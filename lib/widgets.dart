@@ -701,3 +701,158 @@ class IosField extends StatelessWidget {
         ),
       );
 }
+
+// ---------------- iOS bildirimi (Material SnackBar yerine) ----------------
+OverlayEntry? _toastEntry;
+
+/// iOS gibi üstten kayarak inen cam kapsül; birkaç saniye sonra kendiliğinden çekilir,
+/// yukarı itince kapanır. Eski SnackBar çağrıları da buraya yönlenir.
+void iosToast(BuildContext context, SnackBar s) {
+  final c = s.content;
+  final text = c is Text ? (c.data ?? '') : '';
+  final a = s.action;
+  showIosToast(context, text, duration: s.duration, actionLabel: a?.label, onAction: a?.onPressed);
+}
+
+void showIosToast(BuildContext context, String text,
+    {Duration duration = const Duration(milliseconds: 2800), String? actionLabel, VoidCallback? onAction}) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  _toastEntry?.remove();
+  _toastEntry = null;
+  final low = text.toLowerCase();
+  final bad = RegExp(r'amadı|emedi|amadı|hata|başarısız').hasMatch(low);
+  final info = !bad && RegExp(r'zaten|henüz|bekle').hasMatch(low);
+  final icon = bad
+      ? CupertinoIcons.exclamationmark_circle_fill
+      : info
+          ? CupertinoIcons.info_circle_fill
+          : CupertinoIcons.checkmark_circle_fill;
+  final color = bad ? const Color(0xFFFF6961) : (info ? const Color(0xFFF5F5F7) : kAccent);
+  late OverlayEntry e;
+  e = OverlayEntry(
+    builder: (_) => _IosToast(
+      text: text,
+      icon: icon,
+      color: color,
+      duration: duration > const Duration(seconds: 6) ? const Duration(seconds: 6) : duration,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      onDone: () {
+        if (_toastEntry == e) _toastEntry = null;
+        if (e.mounted) e.remove();
+      },
+    ),
+  );
+  _toastEntry = e;
+  overlay.insert(e);
+  HapticFeedback.lightImpact();
+}
+
+class _IosToast extends StatefulWidget {
+  final String text;
+  final IconData icon;
+  final Color color;
+  final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final VoidCallback onDone;
+  const _IosToast({required this.text, required this.icon, required this.color, required this.duration, this.actionLabel, this.onAction, required this.onDone});
+  @override
+  State<_IosToast> createState() => _IosToastState();
+}
+
+class _IosToastState extends State<_IosToast> with SingleTickerProviderStateMixin {
+  late final AnimationController a = AnimationController(vsync: this, duration: const Duration(milliseconds: 520), reverseDuration: const Duration(milliseconds: 300));
+  Timer? t;
+  double drag = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    a.forward();
+    t = Timer(widget.duration, _close);
+  }
+
+  Future<void> _close() async {
+    t?.cancel();
+    if (!mounted) return;
+    await a.reverse();
+    widget.onDone();
+  }
+
+  @override
+  void dispose() {
+    t?.cancel();
+    a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top + 8;
+    final w = MediaQuery.sizeOf(context).width;
+    return Positioned(
+      top: top,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: AnimatedBuilder(
+          animation: a,
+          builder: (_, child) {
+            final k = Curves.easeOutBack.transform(a.value.clamp(0.0, 1.0));
+            return Transform.translate(
+              offset: Offset(0, (1 - k) * -(top + 80) + drag.clamp(-200.0, 12.0)),
+              child: Opacity(opacity: a.value.clamp(0.0, 1.0), child: child),
+            );
+          },
+          child: GestureDetector(
+            onVerticalDragUpdate: (d) => setState(() => drag += d.delta.dy),
+            onVerticalDragEnd: (d) {
+              if (drag < -20 || (d.primaryVelocity ?? 0) < -300) {
+                _close();
+              } else {
+                setState(() => drag = 0);
+              }
+            },
+            child: Material(
+              type: MaterialType.transparency,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: min(w - 24, 520)),
+                child: Glass(
+                  radius: 26,
+                  color: const Color(0xD92C2C32),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(widget.icon, size: 22, color: widget.color),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        widget.text,
+                        style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 14.5, fontWeight: FontWeight.w500, height: 1.3, letterSpacing: -.1),
+                      ),
+                    ),
+                    if (widget.actionLabel != null) ...[
+                      const SizedBox(width: 10),
+                      CupertinoButton(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        minSize: 30,
+                        borderRadius: BorderRadius.circular(15),
+                        color: const Color(0x33FFFFFF),
+                        onPressed: () {
+                          widget.onAction?.call();
+                          _close();
+                        },
+                        child: Text(widget.actionLabel!, style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 13.5, fontWeight: FontWeight.w600)),
+                      ),
+                    ],
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

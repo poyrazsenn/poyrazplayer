@@ -75,9 +75,9 @@ class _Preview extends StatelessWidget {
       try {
         on ? await api.post('/Users/${api.uid}/$path/${x['Id']}') : await api.delete('/Users/${api.uid}/$path/${x['Id']}');
         refreshBus.value++;
-        if (origin.mounted) ScaffoldMessenger.of(origin).showSnackBar(SnackBar(content: Text(msg)));
+        if (origin.mounted) iosToast(origin, SnackBar(content: Text(msg)));
       } catch (_) {
-        if (origin.mounted) ScaffoldMessenger.of(origin).showSnackBar(const SnackBar(content: Text('Yapılamadı, tekrar dene.')));
+        if (origin.mounted) iosToast(origin, const SnackBar(content: Text('Yapılamadı, tekrar dene.')));
       }
     }
 

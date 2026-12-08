@@ -933,7 +933,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             final idx = (r['StreamIndex'] as num?)?.toInt();
             if (idx != null) await _selectSub(idx);
             if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
+              iosToast(context, 
                   const SnackBar(content: Text('Altyazı indirildi ve açıldı.'), duration: Duration(seconds: 2)));
             }
           } catch (e) {

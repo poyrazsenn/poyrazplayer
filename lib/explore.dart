@@ -356,11 +356,10 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       await Seerr.I.request(<String, dynamic>{'mediaType': widget.type, 'id': int.tryParse(widget.id) ?? widget.id});
       if (!mounted) return;
       setState(() => v['mediaInfo'] = {...((v['mediaInfo'] as Map?) ?? const {}), 'status': 2});
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_title(v)} istendi.')));
+      iosToast(context, SnackBar(content: Text('${_title(v)} istendi.')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e is SeerrError ? e.toString() : 'İstek gönderilemedi.')));
+      iosToast(context, SnackBar(content: Text(e is SeerrError ? e.toString() : 'İstek gönderilemedi.')));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -386,8 +385,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       }
       if (!mounted) return;
       if (it == null) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.')));
+        iosToast(context, const SnackBar(content: Text('Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.')));
         return;
       }
       await openItem(context, it);

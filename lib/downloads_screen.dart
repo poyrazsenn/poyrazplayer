@@ -41,7 +41,7 @@ Future<void> askDownload(BuildContext context, List<J> items, {String? title}) a
   if (q == null) return;
   dl.add(items, q);
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    iosToast(context, SnackBar(
       content: Text(items.length == 1 ? 'İndirme sıraya eklendi.' : '${items.length} bölüm sıraya eklendi.'),
       duration: const Duration(seconds: 2),
     ));

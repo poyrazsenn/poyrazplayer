@@ -376,7 +376,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       } else if (e is! ApiError && Downloads.I.hasDone) {
         // sunucuya ulaşılamıyor: indirilenlerle devam
         setState(() => tab = dlTab);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        iosToast(context, const SnackBar(
             content: Text('Sunucuya ulaşılamadı. İndirdiklerini izleyebilirsin.'), duration: Duration(seconds: 4)));
       }
     });
@@ -554,7 +554,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     setState(() => offline = false);
     _online();
     refreshBus.value++;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    iosToast(context, SnackBar(
       content: const Text('İnternet geri geldi.'),
       duration: const Duration(seconds: 4),
       action: tab == 0 ? null : SnackBarAction(label: 'Ana sayfa', onPressed: () => setState(() => tab = 0)),

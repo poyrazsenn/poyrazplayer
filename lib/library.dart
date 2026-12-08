@@ -113,7 +113,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final id = RegExp(r'ParentId=([0-9a-f]+)').firstMatch(widget.extra)!.group(1)!;
     final ok = await Scanner.I.scanOne(id);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    iosToast(context, SnackBar(
         content: Text(ok ? 'Tarama başladı. Yeni dosyalar birkaç dakika içinde görünür.' : 'Tarama başlatılamadı.')));
     if (ok) {
       Future.delayed(const Duration(seconds: 25), () {
