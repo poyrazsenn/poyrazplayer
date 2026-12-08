@@ -126,7 +126,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   late final srv = TextEditingController(
-      text: widget.server ?? (Api.I.accounts.isNotEmpty ? Api.I.accounts.last.url : Api.defaultServer));
+      text: widget.server ?? (Api.I.accounts.isNotEmpty ? Api.I.accounts.last.url : ''));
   late final usr = TextEditingController(text: widget.user ?? '');
   final pwd = TextEditingController();
   bool busy = false;
@@ -175,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Text('Jellyfin sunucuna giriş yap', textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 15, color: Color(0x99F5F5F7))),
                   const SizedBox(height: 30),
-                  IosField(srv, 'Sunucu adresi', keyboardType: TextInputType.url, action: TextInputAction.next),
+                  IosField(srv, 'Sunucu adresi (http://sunucu:8096)', keyboardType: TextInputType.url, action: TextInputAction.next),
                   const SizedBox(height: 10),
                   IosField(usr, 'Kullanıcı adı', action: TextInputAction.next),
                   const SizedBox(height: 10),
