@@ -1,5 +1,23 @@
-## Poyraz Player 3.0 — beta 25
+## Poyraz Player 3.0 — RC (sürüm adayı)
+Bu, 3.0'ın son hâli. 18 Aralık'a kadar sadece hata düzeltmesi gelecek; bir sorun görürsen söyle.
+
 **Yenilikler**
+
+- **iOS tarzı bildirimler:** "İndirme sıraya eklendi", "İstendi" gibi mesajlar artık alttan çıkan Android kutusu yerine üstten kayarak inen cam bir kapsülde geliyor. Yukarı iterek kapatabilirsin.
+- **Gömülü sunucu adresi kaldırıldı:** Giriş ekranı artık hazır bir sunucu adresiyle gelmiyor; kayıtlı hesabın etkilenmiyor. Web istemcisi de Seerr adresini Jellyfin sunucusundan kendisi buluyor.
+
+**3.0'da neler var (özet)**
+
+- **Yeni ad ve tasarım:** Poyraz Player adı, A · Cam arayüzü, iOS'a özgü ekranlar, iPad düzeni.
+- **Keşif:** Keşfet sekmesi (Seerr'den trendler), Top 10, Yakında takvimi, koleksiyonlar, basılı tutunca önizleme.
+- **Detay sayfası:** Netflix gibi yerleşim, önce tema müziği sonra fragman, isabetli Benzerleri ve "Sunucunda olmayan benzerleri".
+- **Oynatıcı:** Yeni cam menüler, gece modu, pil tasarrufu, donanım çözücü.
+- **Güncellemeler:** SideStore'dan otomatik güncelleme ve uygulama içi güncelleme uyarısı.
+
+**Sonraki:** 3.0 kararlı 18 Aralık. Ardından 4.0 — Birlikte.
+
+## Poyraz Player 3.0 — beta 25
+**Beta 25'te gelenler**
 
 - **Gizli parlaklık hareketi kaldırıldı:** Oynatıcıda ekranı yukarı-aşağı kaydırınca istemeden açılan parlaklık çubuğu artık yok. Parlaklığı üstteki Görüntü panelinden ayarlıyorsun.
 

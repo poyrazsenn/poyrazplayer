@@ -66,7 +66,7 @@ String prettyVersion(String v) {
   final t = v.replaceFirst(RegExp(r'^v'), '');
   final core = t.split('-').first.split('.');
   final short = core.length >= 3 && core[2] == '0' ? '${core[0]}.${core[1]}' : core.join('.');
-  final pre = t.contains('-') ? t.substring(t.indexOf('-') + 1).replaceAll('.', ' ') : '';
+  final pre = t.contains('-') ? t.substring(t.indexOf('-') + 1).replaceAll('.', ' ').replaceFirst(RegExp(r'^rc'), 'RC') : '';
   return pre.isEmpty ? short : '$short $pre';
 }
 
