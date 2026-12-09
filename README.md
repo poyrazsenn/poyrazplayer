@@ -93,11 +93,17 @@ Poyraz Player App Store'da yok; IPA dosyası olarak yan yüklenir (sideload). Ü
 | **3.0 beta** | Yeni tasarım (Cam), yeni oynatıcı, iPad düzeni, keşif. Betalar [Sürümler](https://github.com/poyrazsenn/poyrazplayer/releases)'de |
 | **3.0** | 18 Aralık 2026 |
 
-Sıradakiler: Keşfet sekmesi (Seerr'den trendler, popüler ve yakında çıkacaklar), uzun basınca önizleme menüsü, ortak ayarlar.
+Sıradaki: 3.0 RC (~10 Aralık) ve 3.0 kararlı (18 Aralık); ardından 4.0 — Birlikte (bildirim merkezi, birlikte izle, izleme istatistikleri).
 
 ## Ekran görüntüleri
 
-Yakında. 3.0 kararlı sürümle birlikte buraya iPhone ve iPad ekran görüntüleri eklenecek.
+<p align="center">
+  <img src="docs/screens.png" alt="Ana sayfa, Keşfet, dizi sayfası ve Profil" width="100%">
+</p>
+
+| Ana sayfa | Keşfet | Dizi sayfası | Profil |
+| --- | --- | --- | --- |
+| <img src="docs/screen_home.png" width="200"> | <img src="docs/screen_kesfet.png" width="200"> | <img src="docs/screen_detay.png" width="200"> | <img src="docs/screen_profil.png" width="200"> |
 
 ## Kaynaktan derleme
 
