@@ -19,13 +19,13 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "3.0.0-beta.25",
-          "buildVersion": "54",
-          "marketingVersion": "3.0 beta 25",
-          "date": "2026-12-05T20:27:10Z",
-          "localizedDescription": "• Gizli parlaklık hareketi kaldırıldı: Oynatıcıda ekranı yukarı-aşağı kaydırınca istemeden açılan parlaklık çubuğu artık yok. Parlaklığı üstteki Görüntü panelinden ayarlıyorsun.",
-          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v3.0.0-beta.25/JellyPlus.ipa",
-          "size": 16745621,
+          "version": "3.0.0-rc.1",
+          "buildVersion": "55",
+          "marketingVersion": "3.0 rc 1",
+          "date": "2026-12-09T08:06:49Z",
+          "localizedDescription": "• iOS tarzı bildirimler: \"İndirme sıraya eklendi\", \"İstendi\" gibi mesajlar artık alttan çıkan Android kutusu yerine üstten kayarak inen cam bir kapsülde geliyor. Yukarı iterek kapatabilirsin.\n• Gömülü sunucu adresi kaldırıldı: Giriş ekranı artık hazır bir sunucu adresiyle gelmiyor; kayıtlı hesabın etkilenmiyor. Web istemcisi de Seerr adresini Jellyfin sunucusundan kendisi buluyor.",
+          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v3.0.0-rc.1/JellyPlus.ipa",
+          "size": 16746509,
           "minOSVersion": "14.0"
         }
       ],
