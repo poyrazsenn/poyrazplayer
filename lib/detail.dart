@@ -472,14 +472,6 @@ class _DetailScreenState extends State<DetailScreen> {
                       ),
                     ),
                   )),
-                  if (res && runT > 0)
-                    Align(
-                      alignment: Alignment.bottomLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: (resTicks / runT).clamp(0, 1).toDouble(),
-                        child: Container(height: 3, color: kBlue),
-                      ),
-                    ),
                   Positioned(left: side, right: side, bottom: 22, child: titleW(size: 44)),
                 ]),
               ),
@@ -560,14 +552,6 @@ class _DetailScreenState extends State<DetailScreen> {
                           stops: [0, .7, 1]),
                     ),
                   )),
-                  if (res && runT > 0)
-                    Align(
-                      alignment: Alignment.bottomLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: (resTicks / runT).clamp(0, 1).toDouble(),
-                        child: Container(height: 3, color: kBlue),
-                      ),
-                    ),
                 ]),
               ),
               Positioned(
