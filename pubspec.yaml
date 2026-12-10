@@ -1,7 +1,7 @@
 name: jellyplus
 description: Jelly+ — Jellyfin için Disney+ tarzı iOS istemcisi
 publish_to: 'none'
-version: 2.1.1+22
+version: 2.1.2+23
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

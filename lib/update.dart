@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
@@ -122,4 +123,97 @@ Future<void> checkUpdate(BuildContext context) async {
       ],
     ),
   );
+}
+
+// ---------------- Zorunlu güncelleme (2.1.2) ----------------
+/// GitHub'daki ayar dosyası; "minVersion"dan eski sürümler geçilemeyen güncelleme sayfasında kalır.
+const _kRepo = 'poyrazsenn/poyrazplayer';
+const _kRemoteConfig = 'https://raw.githubusercontent.com/$_kRepo/sidestore/config.json';
+
+/// Sadece dosya o an internetten okunabildiğinde engeller: çevrimdışıyken indirdiklerin izlenebilir.
+Future<bool> checkRequired(BuildContext context) async {
+  Map cfg;
+  try {
+    final r = await http
+        .get(Uri.parse('$_kRemoteConfig?t=${DateTime.now().millisecondsSinceEpoch ~/ 60000}'))
+        .timeout(const Duration(seconds: 6));
+    if (r.statusCode != 200) return false;
+    cfg = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+  } catch (_) {
+    return false;
+  }
+  final min = '${cfg['minVersion'] ?? ''}';
+  if (min.isEmpty || compareVersions(kVersion, min) >= 0 || !context.mounted) return false;
+  await Navigator.of(context, rootNavigator: true).push(PageRouteBuilder(
+    opaque: true,
+    pageBuilder: (_, __, ___) => _UpdateRequired(min: min, note: '${cfg['minNote'] ?? ''}'),
+    transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
+  ));
+  return true;
+}
+
+String _pretty(String v) {
+  final t = v.replaceFirst(RegExp(r'^v'), '');
+  final core = t.split('-').first.split('.');
+  final short = core.length >= 3 && core[2] == '0' ? '${core[0]}.${core[1]}' : core.join('.');
+  return t.contains('-') ? '$short ${t.substring(t.indexOf('-') + 1).replaceAll('.', ' ')}' : short;
+}
+
+class _UpdateRequired extends StatelessWidget {
+  final String min, note;
+  const _UpdateRequired({required this.min, required this.note});
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0B0B0D),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(children: [
+              const Spacer(flex: 3),
+              const Icon(Icons.system_update_rounded, size: 72, color: Color(0xFFFFC98F)),
+              const SizedBox(height: 24),
+              const Text('Güncelleme gerekli',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFFF5F5F7), fontSize: 28, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              Text(
+                note.isNotEmpty
+                    ? note
+                    : 'Sende Jelly+ $kVersion var. Bu sürüm artık desteklenmiyor; devam etmek için '
+                        'Poyraz Player ${_pretty(min)} ya da daha yenisini kur. Girişlerin ve indirdiklerin silinmez.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Color(0x99F5F5F7), fontSize: 16, height: 1.45),
+              ),
+              const Spacer(flex: 4),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFF5F5F7),
+                    foregroundColor: const Color(0xFF0B0B0D),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: () async {
+                    final ok = await launchUrl(Uri.parse('sidestore://'), mode: LaunchMode.externalApplication).catchError((_) => false);
+                    if (!ok) await launchUrl(Uri.parse('https://github.com/$_kRepo/releases'), mode: LaunchMode.externalApplication);
+                  },
+                  child: const Text("SideStore'da güncelle", style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () => launchUrl(Uri.parse('https://github.com/$_kRepo/releases'), mode: LaunchMode.externalApplication),
+                child: const Text("IPA'yı GitHub'dan indir", style: TextStyle(color: Color(0x99F5F5F7), fontSize: 15)),
+              ),
+              const SizedBox(height: 20),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }

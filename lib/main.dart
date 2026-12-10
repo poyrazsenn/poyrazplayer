@@ -306,6 +306,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (!mounted) return;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
+        if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
+        if (!mounted) return;
         await showWhatsNew(context);
         if (mounted) await checkUpdate(context);
       });

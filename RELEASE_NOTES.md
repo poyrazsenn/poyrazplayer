@@ -1,3 +1,8 @@
+## Jelly+ 2.1.2
+
+**Yenilikler**
+- **Güncelleme zorunluluğu:** Poyraz Player 3.0 çıktığında bu sürüm seni güncellemeye yönlendirir. Eski sürüm desteklenmediğinde tam ekran "Güncelleme gerekli" sayfası açılır; SideStore'a ya da GitHub'a tek dokunuşla gidersin. İnternet yokken hiçbir şey kilitlenmez, indirdiklerini izleyebilirsin.
+
 ## Jelly+ 2.1.1
 
 **Yenilikler**
