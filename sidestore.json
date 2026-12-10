@@ -19,13 +19,13 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "2.1.1",
-          "buildVersion": "22",
-          "marketingVersion": "2.1.1",
-          "date": "2026-11-16T18:18:37Z",
-          "localizedDescription": "• Çevrimdışı geçiş: İnternet kesildiği an uygulama İndirilenler sekmesine geçer; bağlantı gelince haber verir ve izlediğin yeri Jellyfin'e yazar.",
-          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v2.1.1/JellyPlus.ipa",
-          "size": 15626045,
+          "version": "2.1.2",
+          "buildVersion": "23",
+          "marketingVersion": "2.1.2",
+          "date": "2026-12-10T08:15:51Z",
+          "localizedDescription": "• Güncelleme zorunluluğu: Desteklenmeyen eski sürümlerde tam ekran \"Güncelleme gerekli\" sayfası açılır; SideStore'a ya da GitHub'a tek dokunuşla gidersin. İnternet yokken hiçbir şey kilitlenmez.",
+          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v2.1.2/JellyPlus.ipa",
+          "size": 15933714,
           "minOSVersion": "14.0"
         }
       ],
