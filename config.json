@@ -1,0 +1,5 @@
+{
+  "minVersion": "3.0.0-rc.1",
+  "minNote": "",
+  "_aciklama": "minVersion: bundan eski sürümler Güncelleme gerekli sayfasında kalır (3.0 ve sonrası). minNote: o sayfadaki yazı (boşsa varsayılan)."
+}
