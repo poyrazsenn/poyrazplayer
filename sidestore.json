@@ -19,13 +19,13 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "2.1.2",
-          "buildVersion": "23",
-          "marketingVersion": "2.1.2",
-          "date": "2026-12-10T08:15:51Z",
-          "localizedDescription": "• Güncelleme zorunluluğu: Desteklenmeyen eski sürümlerde tam ekran \"Güncelleme gerekli\" sayfası açılır; SideStore'a ya da GitHub'a tek dokunuşla gidersin. İnternet yokken hiçbir şey kilitlenmez.",
-          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v2.1.2/JellyPlus.ipa",
-          "size": 15933714,
+          "version": "3.0.1",
+          "buildVersion": "57",
+          "marketingVersion": "3.0.1",
+          "date": "2026-12-10T10:48:59Z",
+          "localizedDescription": "• Zorunlu güncelleme düzeltmesi: Uygulama internetsiz açılınca sürüm denetimi yapılamıyordu ve internet geri gelince de tekrarlanmıyordu. Artık bağlantı geri geldiğinde ve uygulamaya geri döndüğünde de denetleniyor.",
+          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v3.0.1/JellyPlus.ipa",
+          "size": 16748257,
           "minOSVersion": "14.0"
         }
       ],
