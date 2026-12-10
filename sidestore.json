@@ -19,13 +19,13 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "3.0.1",
-          "buildVersion": "57",
-          "marketingVersion": "3.0.1",
-          "date": "2026-12-10T10:48:59Z",
-          "localizedDescription": "• Zorunlu güncelleme düzeltmesi: Uygulama internetsiz açılınca sürüm denetimi yapılamıyordu ve internet geri gelince de tekrarlanmıyordu. Artık bağlantı geri geldiğinde ve uygulamaya geri döndüğünde de denetleniyor.",
-          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v3.0.1/JellyPlus.ipa",
-          "size": 16748257,
+          "version": "2.1.1",
+          "buildVersion": "22",
+          "marketingVersion": "2.1.1",
+          "date": "2026-11-16T18:18:37Z",
+          "localizedDescription": "• Çevrimdışı geçiş: İnternet kesildiği an uygulama İndirilenler sekmesine geçer; bağlantı gelince haber verir ve izlediğin yeri Jellyfin'e yazar.",
+          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v2.1.1/JellyPlus.ipa",
+          "size": 15626045,
           "minOSVersion": "14.0"
         }
       ],
