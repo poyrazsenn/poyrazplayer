@@ -19,13 +19,13 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "3.0.0-rc.1",
-          "buildVersion": "55",
-          "marketingVersion": "3.0 rc 1",
-          "date": "2026-12-09T08:06:49Z",
-          "localizedDescription": "• iOS tarzı bildirimler: \"İndirme sıraya eklendi\", \"İstendi\" gibi mesajlar artık alttan çıkan Android kutusu yerine üstten kayarak inen cam bir kapsülde geliyor. Yukarı iterek kapatabilirsin.\n• Gömülü sunucu adresi kaldırıldı: Giriş ekranı artık hazır bir sunucu adresiyle gelmiyor; kayıtlı hesabın etkilenmiyor. Web istemcisi de Seerr adresini Jellyfin sunucusundan kendisi buluyor.",
-          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v3.0.0-rc.1/JellyPlus.ipa",
-          "size": 16746509,
+          "version": "3.0.0",
+          "buildVersion": "56",
+          "marketingVersion": "3.0",
+          "date": "2026-12-10T10:35:52Z",
+          "localizedDescription": "• Yeni ad ve tasarım: Poyraz Player adı ve P simgesi, A · Cam arayüzü, havada duran cam alt bar, iOS'a özgü ekranlar ve iPad düzeni. Android'den kalma her şey gitti; bildirimler bile üstten inen cam kapsül.\n• Keşfet: Seerr'den trendler, popüler filmler ve diziler, yakında çıkacaklar; sunucunda olmayanı tek dokunuşla iste.\n• Top 10 ve Yakında: Bu hafta en çok izlenenler ve takip ettiğin dizilerin yeni bölüm takvimi (TVmaze).\n• Netflix gibi detay sayfası: Önce tema müziği, 20 saniye sonra yumuşak geçişle fragman; isabetli Benzerleri ve \"Sunucunda olmayan benzerleri\".\n• Koleksiyonlar ve önizleme: Seri sırasıyla koleksiyonlar; karta basılı tutunca önizleme menüsü.\n• Yeni oynatıcı: Cam ses ve altyazı menüleri, gece modu, sonraki bölüme geri sayım, pil tasarrufu ve donanım çözücü.\n• Güncellemeler: SideStore'dan otomatik güncelleme, uygulama içi güncelleme uyarısı; çok eski sürümler için zorunlu güncelleme.",
+          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v3.0.0/JellyPlus.ipa",
+          "size": 16750114,
           "minOSVersion": "14.0"
         }
       ],
