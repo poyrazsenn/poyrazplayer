@@ -3,6 +3,11 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['star', 'iOS tarzı bildirimler', '"İndirme sıraya eklendi", "İstendi" gibi mesajlar artık alttan çıkan Android kutusu yerine üstten kayarak inen cam bir kapsülde geliyor. Yukarı iterek kapatabilirsin.'],
-  ['web', 'Gömülü sunucu adresi kaldırıldı', 'Giriş ekranı artık hazır bir sunucu adresiyle gelmiyor; kayıtlı hesabın etkilenmiyor. Web istemcisi de Seerr adresini Jellyfin sunucusundan kendisi buluyor.'],
+  ['layout', 'Yeni ad ve tasarım', 'Poyraz Player adı ve P simgesi, A · Cam arayüzü, havada duran cam alt bar, iOS\'a özgü ekranlar ve iPad düzeni. Android\'den kalma her şey gitti; bildirimler bile üstten inen cam kapsül.'],
+  ['explore', 'Keşfet', 'Seerr\'den trendler, popüler filmler ve diziler, yakında çıkacaklar; sunucunda olmayanı tek dokunuşla iste.'],
+  ['top', 'Top 10 ve Yakında', 'Bu hafta en çok izlenenler ve takip ettiğin dizilerin yeni bölüm takvimi (TVmaze).'],
+  ['trailer', 'Netflix gibi detay sayfası', 'Önce tema müziği, 20 saniye sonra yumuşak geçişle fragman; isabetli Benzerleri ve "Sunucunda olmayan benzerleri".'],
+  ['preview', 'Koleksiyonlar ve önizleme', 'Seri sırasıyla koleksiyonlar; karta basılı tutunca önizleme menüsü.'],
+  ['battery', 'Yeni oynatıcı', 'Cam ses ve altyazı menüleri, gece modu, sonraki bölüme geri sayım, pil tasarrufu ve donanım çözücü.'],
+  ['update', 'Güncellemeler', 'SideStore\'dan otomatik güncelleme, uygulama içi güncelleme uyarısı; çok eski sürümler için zorunlu güncelleme.'],
 ];
