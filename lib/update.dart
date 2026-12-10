@@ -66,7 +66,7 @@ String prettyVersion(String v) {
   final t = v.replaceFirst(RegExp(r'^v'), '');
   final core = t.split('-').first.split('.');
   final short = core.length >= 3 && core[2] == '0' ? '${core[0]}.${core[1]}' : core.join('.');
-  final pre = t.contains('-') ? t.substring(t.indexOf('-') + 1).replaceAll('.', ' ') : '';
+  final pre = t.contains('-') ? t.substring(t.indexOf('-') + 1).replaceAll('.', ' ').replaceFirst(RegExp(r'^rc'), 'RC') : '';
   return pre.isEmpty ? short : '$short $pre';
 }
 
@@ -169,3 +169,110 @@ Future<void> _say(BuildContext context, String title, String msg) => showCuperti
         actions: [CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(c), child: const Text('Tamam'))],
       ),
     );
+
+// ---------------- Uzaktan ayar ve zorunlu güncelleme ----------------
+/// GitHub'daki küçük ayar dosyası (sidestore dalında, derleme tetiklemez).
+/// {"minVersion": "3.0.0", ...} — ileride Wrapped gibi özelliklerin anahtarları da burada.
+const kRemoteConfig = 'https://raw.githubusercontent.com/$kRepo/sidestore/config.json';
+
+class RemoteConfig {
+  RemoteConfig._();
+  static final I = RemoteConfig._();
+  Map<String, dynamic> data = {};
+  /// Son fetch internetten mi geldi (false: önbellekten)
+  bool live = false;
+
+  /// Son okunan ayar (internet yoksa bir önceki).
+  Future<Map<String, dynamic>> fetch() async {
+    final p = Api.I.prefs;
+    try {
+      final r = await http
+          .get(Uri.parse('$kRemoteConfig?t=${DateTime.now().millisecondsSinceEpoch ~/ 60000}'))
+          .timeout(const Duration(seconds: 6));
+      if (r.statusCode == 200) {
+        data = (jsonDecode(utf8.decode(r.bodyBytes)) as Map).cast<String, dynamic>();
+        live = true;
+        await p.setString('rcfg', jsonEncode(data));
+        return data;
+      }
+    } catch (_) {}
+    live = false;
+    try {
+      data = (jsonDecode(p.getString('rcfg') ?? '{}') as Map).cast<String, dynamic>();
+    } catch (_) {}
+    return data;
+  }
+}
+
+/// Yüklü sürüm, ayar dosyasındaki "minVersion"dan eskiyse geçilemeyen güncelleme sayfası.
+/// Sadece internetten o an okunabildiğinde engeller: çevrimdışıyken indirdiklerin hep izlenebilir.
+Future<bool> checkRequired(BuildContext context) async {
+  final cfg = await RemoteConfig.I.fetch();
+  final fresh = RemoteConfig.I.live && cfg.isNotEmpty;
+  final min = '${cfg['minVersion'] ?? ''}';
+  if (!fresh || min.isEmpty || compareVersions(kVersion, min) >= 0 || !context.mounted) return false;
+  await Navigator.of(context, rootNavigator: true).push(PageRouteBuilder(
+    opaque: true,
+    pageBuilder: (_, __, ___) => _UpdateRequired(min: min, note: '${cfg['minNote'] ?? ''}'),
+    transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
+  ));
+  return true;
+}
+
+class _UpdateRequired extends StatelessWidget {
+  final String min, note;
+  const _UpdateRequired({required this.min, required this.note});
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0B0B0D),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(children: [
+              const Spacer(flex: 3),
+              const Icon(CupertinoIcons.arrow_down_circle_fill, size: 72, color: Color(0xFFFFC98F)),
+              const SizedBox(height: 24),
+              const Text('Güncelleme gerekli',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFFF5F5F7), fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -.5)),
+              const SizedBox(height: 12),
+              Text(
+                note.isNotEmpty
+                    ? note
+                    : 'Sende Poyraz Player ${prettyVersion(kVersion)} var. Bu sürüm artık desteklenmiyor; '
+                        'devam etmek için ${prettyVersion(min)} ya da daha yenisini kur. Girişlerin ve indirdiklerin silinmez.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Color(0x99F5F5F7), fontSize: 16, height: 1.45),
+              ),
+              const Spacer(flex: 4),
+              SizedBox(
+                width: double.infinity,
+                child: CupertinoButton(
+                  color: const Color(0xFFF5F5F7),
+                  borderRadius: BorderRadius.circular(28),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  onPressed: () async {
+                    // SideStore'u aç; yoksa GitHub'daki son sürüm sayfası
+                    final ok = await launchUrl(Uri.parse('sidestore://'), mode: LaunchMode.externalApplication).catchError((_) => false);
+                    if (!ok) await launchUrl(Uri.parse('https://github.com/$kRepo/releases'), mode: LaunchMode.externalApplication);
+                  },
+                  child: const Text("SideStore'da güncelle",
+                      style: TextStyle(color: Color(0xFF0B0B0D), fontSize: 17, fontWeight: FontWeight.w600)),
+                ),
+              ),
+              const SizedBox(height: 10),
+              CupertinoButton(
+                onPressed: () => launchUrl(Uri.parse('https://github.com/$kRepo/releases'), mode: LaunchMode.externalApplication),
+                child: const Text('IPA\'yı GitHub\'dan indir', style: TextStyle(color: Color(0x99F5F5F7), fontSize: 15)),
+              ),
+              const SizedBox(height: 20),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -345,7 +345,7 @@ class _DetailScreenState extends State<DetailScreen> {
           _act(Icons.download_for_offline_outlined, season == 0 ? 'Özeller' : 'Sezon $season', () {
             final todo = eps.where((e) => e['ParentIndexNumber'] == season && Downloads.I.of('${e['Id']}') == null).toList();
             if (todo.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bu sezonun bölümleri zaten indirildi ya da sırada.')));
+              iosToast(context, const SnackBar(content: Text('Bu sezonun bölümleri zaten indirildi ya da sırada.')));
               return;
             }
             askDownload(context, todo, title: '${todo.length} bölümü indir');
@@ -472,14 +472,6 @@ class _DetailScreenState extends State<DetailScreen> {
                       ),
                     ),
                   )),
-                  if (res && runT > 0)
-                    Align(
-                      alignment: Alignment.bottomLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: (resTicks / runT).clamp(0, 1).toDouble(),
-                        child: Container(height: 3, color: kBlue),
-                      ),
-                    ),
                   Positioned(left: side, right: side, bottom: 22, child: titleW(size: 44)),
                 ]),
               ),
@@ -560,14 +552,6 @@ class _DetailScreenState extends State<DetailScreen> {
                           stops: [0, .7, 1]),
                     ),
                   )),
-                  if (res && runT > 0)
-                    Align(
-                      alignment: Alignment.bottomLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: (resTicks / runT).clamp(0, 1).toDouble(),
-                        child: Container(height: 3, color: kBlue),
-                      ),
-                    ),
                 ]),
               ),
               Positioned(
@@ -687,7 +671,7 @@ class _DetailScreenState extends State<DetailScreen> {
                   onTap: () {
                     final todo = list.where((e) => Downloads.I.of('${e['Id']}') == null).toList();
                     if (todo.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      iosToast(context, 
                           const SnackBar(content: Text('Bu sezonun bölümleri zaten indirildi ya da sırada.')));
                       return;
                     }

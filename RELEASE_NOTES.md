@@ -1,5 +1,36 @@
-## Poyraz Player 3.0 — beta 23
+## Poyraz Player 3.0
+Jelly+ artık Poyraz Player: yeni ad, yeni simge ve baştan tasarlanan iOS arayüzü.
+
 **Yenilikler**
+
+- **Yeni ad ve tasarım:** Poyraz Player adı ve P simgesi, A · Cam arayüzü, havada duran cam alt bar, iOS'a özgü ekranlar ve iPad düzeni. Android'den kalma her şey gitti; bildirimler bile üstten inen cam kapsül.
+- **Keşfet:** Seerr'den trendler, popüler filmler ve diziler, yakında çıkacaklar; sunucunda olmayanı tek dokunuşla iste.
+- **Top 10 ve Yakında:** Bu hafta en çok izlenenler ve takip ettiğin dizilerin yeni bölüm takvimi (TVmaze).
+- **Netflix gibi detay sayfası:** Önce tema müziği, 20 saniye sonra yumuşak geçişle fragman; isabetli Benzerleri ve "Sunucunda olmayan benzerleri".
+- **Koleksiyonlar ve önizleme:** Seri sırasıyla koleksiyonlar; karta basılı tutunca önizleme menüsü.
+- **Yeni oynatıcı:** Cam ses ve altyazı menüleri, gece modu, sonraki bölüme geri sayım, pil tasarrufu ve donanım çözücü.
+- **Güncellemeler:** SideStore'dan otomatik güncelleme, uygulama içi güncelleme uyarısı; çok eski sürümler için zorunlu güncelleme.
+
+**RC'den sonra**
+
+- **Detay sayfası:** Görselin altındaki ilerleme çubuğu kalktı; nerede kaldığın bölümün altında görünüyor.
+- **Zorunlu güncelleme:** Desteklenmeyen eski sürümler açılınca "Güncelleme gerekli" sayfası çıkar. İnternet yokken hiçbir şey kilitlenmez.
+
+**Sonraki:** 4.0 — Birlikte (bildirim merkezi, birlikte izle, uzaktan kumanda, açılış animasyonu).
+
+**Kurulum:** SideStore'da Poyraz Player'ın yanındaki "Update"e bas, ya da `JellyPlus.ipa`'yı indirip eskisinin üzerine kur. Girişlerin ve indirdiklerin silinmez.
+
+## Poyraz Player 3.0 — beta 25
+**Beta 25'te gelenler**
+
+- **Gizli parlaklık hareketi kaldırıldı:** Oynatıcıda ekranı yukarı-aşağı kaydırınca istemeden açılan parlaklık çubuğu artık yok. Parlaklığı üstteki Görüntü panelinden ayarlıyorsun.
+
+**Beta 24'te gelenler**
+
+- **Benzerleri düzeltmesi:** TMDB'nin sadece tür ve anahtar kelimeye bakan "benzer" listesi kaldırıldı; artık yalnızca izleyici davranışına dayanan öneriler kullanılıyor. Türleri çok farklı yapımlar eleniyor ve romantik olmayan aksiyon, savaş, korku ya da bilim kurgu yapımına romantik film önerilmiyor. Avengers'a Eternal Sunshine çıkmıyor.
+- **Yeni depo adresi:** Güncelleme kontrolü artık GitHub'daki yeni depoya (poyrazplayer) bakıyor.
+
+**Beta 23'te gelenler**
 
 - **Fragmandan önce tema müziği:** Detay sayfasında tema müziği artık 20 saniye çalıyor, fragman ondan sonra başlıyor. Fragman arkada önceden hazırlandığı için beklemiyorsun.
 - **Yumuşak fragman geçişi:** Fragman birden açılmıyor; görselin üstüne yavaşça beliriyor ve hafif yakından yerine oturuyor. Müzik 2 saniyede kısılırken fragmanın sesi aynı sürede yükseliyor.

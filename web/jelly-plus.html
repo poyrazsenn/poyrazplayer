@@ -959,7 +959,7 @@ const doSkip=()=>{$('#vid').currentTime=+$('#skip').dataset.to};
 const toggleAuto=()=>{auto=!auto;L('jf_auto',auto?'1':'0')};
 async function rnd(){const r=await api(`/Users/${S.uid}/Items?SortBy=Random&Limit=1&Recursive=true&IncludeItemTypes=Movie,Series`);if(r.Items[0])detail(r.Items[0].Id)}
 const LANGS={tr:'Türkçe',en:'English',fa:'Farsça',ar:'Arapça',de:'Almanca',fr:'Fransızca',es:'İspanyolca',it:'İtalyanca',pt:'Portekizce',ru:'Rusça',all:'Tüm diller'};
-let subLang=L('jf_sl2')||'tr',subRes=[],SR=(L('jf_sr')||'http://87.76.146.176:5055').replace(/\/+$/,''),subQ='';
+let subLang=L('jf_sl2')||'tr',subRes=[],SR=(L('jf_sr')||(()=>{try{const u=new URL(L('jf_url')||location.origin);return u.protocol+'//'+u.hostname+':5055'}catch(e){return ''}})()).replace(/\/+$/,''),subQ='';
 async function loadTracks(id,show,it){
  const v=VD;v.crossOrigin=S.url===location.origin?null:'anonymous';
  try{const f=it||await getItem(id);if(!cur||cur.id!==id)return;

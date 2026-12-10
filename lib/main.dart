@@ -126,7 +126,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   late final srv = TextEditingController(
-      text: widget.server ?? (Api.I.accounts.isNotEmpty ? Api.I.accounts.last.url : Api.defaultServer));
+      text: widget.server ?? (Api.I.accounts.isNotEmpty ? Api.I.accounts.last.url : ''));
   late final usr = TextEditingController(text: widget.user ?? '');
   final pwd = TextEditingController();
   bool busy = false;
@@ -175,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Text('Jellyfin sunucuna giriş yap', textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 15, color: Color(0x99F5F5F7))),
                   const SizedBox(height: 30),
-                  IosField(srv, 'Sunucu adresi', keyboardType: TextInputType.url, action: TextInputAction.next),
+                  IosField(srv, 'Sunucu adresi (http://sunucu:8096)', keyboardType: TextInputType.url, action: TextInputAction.next),
                   const SizedBox(height: 10),
                   IosField(usr, 'Kullanıcı adı', action: TextInputAction.next),
                   const SizedBox(height: 10),
@@ -365,6 +365,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (!mounted) return;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
+        if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
+        if (!mounted) return;
         await showWhatsNew(context);
         if (mounted) await checkUpdate(context);
       });
@@ -376,7 +378,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       } else if (e is! ApiError && Downloads.I.hasDone) {
         // sunucuya ulaşılamıyor: indirilenlerle devam
         setState(() => tab = dlTab);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        iosToast(context, const SnackBar(
             content: Text('Sunucuya ulaşılamadı. İndirdiklerini izleyebilirsin.'), duration: Duration(seconds: 4)));
       }
     });
@@ -554,7 +556,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     setState(() => offline = false);
     _online();
     refreshBus.value++;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    iosToast(context, SnackBar(
       content: const Text('İnternet geri geldi.'),
       duration: const Duration(seconds: 4),
       action: tab == 0 ? null : SnackBarAction(label: 'Ana sayfa', onPressed: () => setState(() => tab = 0)),

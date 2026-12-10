@@ -42,7 +42,6 @@ class Api {
   String url = '', uid = '', token = '', name = '', deviceId = '';
   bool admin = false;
 
-  static const defaultServer = 'http://87.76.146.176:8096';
 
   Future<void> init() async {
     prefs = await SharedPreferences.getInstance();

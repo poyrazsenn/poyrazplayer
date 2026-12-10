@@ -145,7 +145,9 @@ class Seerr {
     }
 
     // daha çok sayfa: sunucunda olanlarla eşleşme şansı artsın
-    final r = await Future.wait([one('recommendations'), one('recommendations', 2), one('similar')]);
+    // Sadece "öneriler" (izleyici davranışından): TMDB'nin "benzer" listesi tür ve anahtar kelimeyle
+    // eşleştirdiği için Avengers'a Eternal Sunshine gibi saçma sonuçlar veriyordu
+    final r = await Future.wait([one('recommendations'), one('recommendations', 2), one('recommendations', 3)]);
     final seen = <String>{};
     return [...r[0], ...r[1], ...r[2]].where((e) => seen.add('${e['id']}')).toList();
   }
@@ -214,11 +216,11 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
       await Seerr.I.request(widget.r);
       widget.r['mediaInfo'] = {...?(widget.r['mediaInfo'] as Map?), 'status': 2};
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        iosToast(context, SnackBar(
             content: Text('"${widget.r['title'] ?? widget.r['name']}" istendi. Profil → İsteklerim\'den takip edebilirsin.')));
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('İstenemedi: $e')));
+      if (mounted) iosToast(context, SnackBar(content: Text('İstenemedi: $e')));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -316,7 +318,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
           '/Users/${api.uid}/Items?searchTerm=${Uri.encodeQueryComponent(t)}&Recursive=true&IncludeItemTypes=Movie,Series&Limit=5&Fields=$kFields');
       if (!mounted) return;
       if (r.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        iosToast(context, 
             const SnackBar(content: Text('Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.')));
         return;
       }
