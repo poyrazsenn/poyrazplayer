@@ -555,6 +555,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (!mounted || !offline) return;
     setState(() => offline = false);
     _online();
+    // çevrimdışı açıldıysa açılıştaki sürüm denetimi yapılamamıştı: şimdi yap
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) checkRequired(context);
+    });
     refreshBus.value++;
     iosToast(context, SnackBar(
       content: const Text('İnternet geri geldi.'),
@@ -577,6 +581,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (_pausedAt != null && DateTime.now().difference(_pausedAt!).inSeconds > 30) Api.I.resetConnections();
       _pausedAt = null;
       _online();
+      if (mounted) checkRequired(context);
     }
   }
 

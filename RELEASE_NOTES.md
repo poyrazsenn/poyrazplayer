@@ -1,3 +1,9 @@
+## Poyraz Player 3.0.1
+
+**Yenilikler**
+
+- **Zorunlu güncelleme düzeltmesi:** Uygulama internetsiz açılınca sürüm denetimi yapılamıyordu ve internet geri gelince de tekrarlanmıyordu. Artık bağlantı geri geldiğinde ve uygulamaya geri döndüğünde de denetleniyor.
+
 ## Poyraz Player 3.0
 Jelly+ artık Poyraz Player: yeni ad, yeni simge ve baştan tasarlanan iOS arayüzü.
 

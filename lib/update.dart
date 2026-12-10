@@ -206,11 +206,15 @@ class RemoteConfig {
 
 /// Yüklü sürüm, ayar dosyasındaki "minVersion"dan eskiyse geçilemeyen güncelleme sayfası.
 /// Sadece internetten o an okunabildiğinde engeller: çevrimdışıyken indirdiklerin hep izlenebilir.
+bool _requiredShown = false;
+
 Future<bool> checkRequired(BuildContext context) async {
+  if (_requiredShown) return true; // sayfa zaten açık
   final cfg = await RemoteConfig.I.fetch();
   final fresh = RemoteConfig.I.live && cfg.isNotEmpty;
   final min = '${cfg['minVersion'] ?? ''}';
-  if (!fresh || min.isEmpty || compareVersions(kVersion, min) >= 0 || !context.mounted) return false;
+  if (!fresh || min.isEmpty || compareVersions(kVersion, min) >= 0 || !context.mounted || _requiredShown) return false;
+  _requiredShown = true;
   await Navigator.of(context, rootNavigator: true).push(PageRouteBuilder(
     opaque: true,
     pageBuilder: (_, __, ___) => _UpdateRequired(min: min, note: '${cfg['minNote'] ?? ''}'),
