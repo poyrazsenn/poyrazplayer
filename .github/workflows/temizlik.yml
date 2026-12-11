@@ -1,0 +1,23 @@
+name: Temizlik (sadece 3.0.1 kalsın)
+on:
+  push:
+    branches: [temizlik]
+permissions:
+  contents: write
+jobs:
+  sil:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 3.0.1 dışındaki sürümleri sil (etiketler kalır)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: v3.0.1
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName -q '.[].tagName' | while read t; do
+            case "$t" in
+              "$KEEP") echo "kalıyor: $t" ;;
+              tema-v*) echo "eklenti sürümü, kalıyor: $t" ;;
+              *) gh release delete "$t" --repo "$GITHUB_REPOSITORY" --yes && echo "silindi: $t" ;;
+            esac
+          done
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 50
