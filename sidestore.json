@@ -19,13 +19,13 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "4.0.0-beta.2",
-          "buildVersion": "59",
-          "marketingVersion": "4.0 beta 2",
-          "date": "2026-12-12T14:54:03Z",
-          "localizedDescription": "• Bildirim merkezi: Ana sayfanın sağ üstünde zil. Sunucuna yeni film ya da bölüm eklenince turuncu sayıyla haber verir. Bildirimler \"Bugün, Dün, Bu hafta\" diye gruplanır; aynı gün eklenen bölümler tek satırda (\"Reacher: 3 yeni bölüm\"). Dokununca sayfası açılır, sola kaydırınca silinir. Okundu bilgisi Jellyfin'de saklanır: iPhone'da okuduğun iPad'de de okunmuş olur.\n• Yeni kütüphane düzeni: Filmler, Diziler ve Listem artık büyük başlıklı, dikey afişli bir ızgara. Başlığa dokununca kütüphaneler arasında geçersin. Afişlerde 4K/HD/SD rozeti, izlediklerinde yeşil tik, yarım kalanlarda ilerleme çubuğu var.\n• Filtreler ve sıralama: \"Filtreler\" düğmesiyle içerik (film/dizi), kalite (4K/HD), izlemediklerim, yıl ve tür seçebilirsin; sıralama kapsülüyle ad, eklenme, yıl ya da puana göre sıralarsın.",
-          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v4.0.0-beta.2/JellyPlus.ipa",
-          "size": 16954327,
+          "version": "4.0.0-beta.3",
+          "buildVersion": "60",
+          "marketingVersion": "4.0 beta 3",
+          "date": "2026-12-12T18:20:51Z",
+          "localizedDescription": "• Kilit ekranı bildirimleri: Sunucuna yeni film ya da takip ettiğin (favorilediğin veya izlemeye başladığın) bir dizinin yeni bölümü eklenince bildirim kilit ekranına gelir; dokununca sayfası açılır. Aynı diziden birden çok bölüm tek bildirimde toplanır. Sadece App Store ve TestFlight sürümünde; sunucuda Poyraz Push servisinin kurulu olması gerekir.\n• Bildirim ayarları: Ayarlar → Bildirimler'den kilit ekranı bildirimlerini kapatabilir, yeni filmleri ve dizi bölümlerini ayrı ayrı seçebilirsin. Seçimler hesabında saklanır.",
+          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v4.0.0-beta.3/JellyPlus.ipa",
+          "size": 16983395,
           "minOSVersion": "14.0"
         }
       ],
