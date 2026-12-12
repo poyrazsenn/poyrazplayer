@@ -118,17 +118,28 @@ step("Yaş derecelendirmesi")
 ar = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration", ok_missing=True)
 if ar and ar.get("data"):
     a = ar["data"]
-    vals = {}
-    for k, v in a["attributes"].items():
-        if isinstance(v, bool) or k in ("gambling", "unrestrictedWebAccess", "contests", "lootBox", "messagingAndChat",
-                                        "userGeneratedContent", "advertising", "parentalControls", "ageAssurance", "healthOrWellnessTopics"):
-            vals[k] = False
-        elif k in ("kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"):
-            continue
-        else:
-            vals[k] = "NONE"
-    call("PATCH", f"/v1/ageRatingDeclarations/{a['id']}", {"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": vals}}, ok_missing=True)
-    print("tamam:", ", ".join(sorted(vals)))
+    skip = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl",
+            "gracRatingClassificationNumber"}
+    vals = {k: (False if isinstance(v, bool) else "NONE") for k, v in a["attributes"].items() if k not in skip}
+    for _ in range(25):  # tür hatası verdikçe o alanı düzelt (Apple'ın soru listesi zamanla değişiyor)
+        req = urllib.request.Request(f"{API}/v1/ageRatingDeclarations/{a['id']}", method="PATCH",
+              data=json.dumps({"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": vals}}).encode(),
+              headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json"})
+        try:
+            urllib.request.urlopen(req).read()
+            print("tamam:", len(vals), "soru 'yok' olarak cevaplandı")
+            break
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode(errors="replace")
+            import re
+            m = re.search(r"attribute '([A-Za-z]+)'", msg)
+            if not m or m.group(1) not in vals:
+                print("  yaş derecelendirmesi:", msg[:300]); break
+            k = m.group(1)
+            if "Unexpected json type" in msg:
+                vals[k] = False if isinstance(vals[k], str) else "NONE"
+            else:
+                vals.pop(k)
 
 step("Ekran görüntüleri")
 folder = "appstore/screenshots"
