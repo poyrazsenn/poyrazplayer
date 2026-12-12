@@ -28,6 +28,7 @@ import jwt
 
 log = logging.getLogger("poyraz-push")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", stream=sys.stdout)
+logging.getLogger("httpx").setLevel(logging.WARNING)  # her dakikaki istekleri yazmasın
 
 JF_URL = os.environ.get("JF_URL", "http://jellyfin:8096").rstrip("/")
 JF_KEY = os.environ.get("JF_KEY", "")
