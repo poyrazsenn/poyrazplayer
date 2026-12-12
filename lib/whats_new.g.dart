@@ -3,6 +3,7 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['intro', 'Açılış animasyonu', 'Uygulama açılırken P\'nin gövdesi çizilir, kavisi kayarak gelir, oynat üçgeni sıcak ışıkla ve hafif titreşimle yerine oturur, sonra kamera üçgenin içine dalar. Beklemek istemezsen ekrana dokun, hemen geçer.'],
-  ['photo', 'Profil fotoğrafı', 'Profil\'de yuvarlak resme dokun: fotoğraflarından seç, yeni bir tane çek ya da kaldır. Fotoğraf Jellyfin\'e yüklenir; ana sayfada, iPad üst çubuğunda ve Jellyfin web\'de de görünür.'],
+  ['bell', 'Bildirim merkezi', 'Ana sayfanın sağ üstünde zil. Sunucuna yeni film ya da bölüm eklenince turuncu sayıyla haber verir. Bildirimler "Bugün, Dün, Bu hafta" diye gruplanır; aynı gün eklenen bölümler tek satırda ("Reacher: 3 yeni bölüm"). Dokununca sayfası açılır, sola kaydırınca silinir. Okundu bilgisi Jellyfin\'de saklanır: iPhone\'da okuduğun iPad\'de de okunmuş olur.'],
+  ['grid', 'Yeni kütüphane düzeni', 'Filmler, Diziler ve Listem artık büyük başlıklı, dikey afişli bir ızgara. Başlığa dokununca kütüphaneler arasında geçersin. Afişlerde 4K/HD/SD rozeti, izlediklerinde yeşil tik, yarım kalanlarda ilerleme çubuğu var.'],
+  ['filter', 'Filtreler ve sıralama', '"Filtreler" düğmesiyle içerik (film/dizi), kalite (4K/HD), izlemediklerim, yıl ve tür seçebilirsin; sıralama kapsülüyle ad, eklenme, yıl ya da puana göre sıralarsın.'],
 ];

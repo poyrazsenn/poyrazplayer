@@ -1,0 +1,299 @@
+import 'dart:async';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'api.dart';
+import 'discover.dart' show posterUrl;
+import 'nav.dart';
+import 'util.dart';
+import 'widgets.dart';
+
+/// 4.0 bildirim merkezi (beta 2): sunucuya yeni eklenenler.
+/// Okundu bilgisi Jellyfin'deki ortak ayarlarda durur; iPhone'da okunan iPad'de de okunmuş olur.
+class Notes {
+  Notes._();
+  static final I = Notes._();
+
+  /// Listedeki bildirimler (yeniden eskiye) ve okunmamış sayısı
+  final items = ValueNotifier<List<Note>>([]);
+  final unread = ValueNotifier<int>(0);
+  DateTime? _at;
+  Timer? _timer;
+
+  void start() {
+    _timer ??= Timer.periodic(const Duration(minutes: 15), (_) => refresh());
+    refresh();
+  }
+
+  DateTime get seen {
+    final v = Api.I.notesSeen;
+    // ilk kez: son 2 günü yeni say
+    return v ?? DateTime.now().subtract(const Duration(days: 2));
+  }
+
+  Future<void> refresh({bool force = false}) async {
+    if (!force && _at != null && DateTime.now().difference(_at!).inMinutes < 2) return;
+    _at = DateTime.now();
+    final api = Api.I;
+    if (api.uid.isEmpty) return;
+    try {
+      final since = DateTime.now().subtract(const Duration(days: 30)).toUtc().toIso8601String();
+      final r = await api.items('/Users/${api.uid}/Items?Recursive=true&IncludeItemTypes=Movie,Episode'
+          '&SortBy=DateCreated&SortOrder=Descending&Limit=120&MinDateCreated=$since'
+          '&Fields=DateCreated,SeriesPrimaryImageTag,ParentIndexNumber,IndexNumber&EnableUserData=false');
+      final hidden = api.notesHidden;
+      final out = <Note>[];
+      final bySeries = <String, Note>{};
+      for (final j in r) {
+        final at = DateTime.tryParse('${j['DateCreated']}')?.toLocal();
+        if (at == null) continue;
+        if (j['Type'] == 'Episode' && j['SeriesId'] != null) {
+          // aynı gün aynı diziye eklenen bölümler tek satır
+          final key = '${j['SeriesId']}|${at.year}-${at.month}-${at.day}';
+          final n = bySeries[key];
+          if (n != null) {
+            n.episodes.add(j);
+            continue;
+          }
+          final nn = Note(key, j, at)..episodes.add(j);
+          bySeries[key] = nn;
+          out.add(nn);
+        } else {
+          out.add(Note('${j['Id']}', j, at));
+        }
+      }
+      final list = out.where((n) => !hidden.contains(n.id)).take(60).toList();
+      items.value = list;
+      unread.value = list.where((n) => n.at.isAfter(seen)).length;
+    } catch (_) {}
+  }
+
+  void markAllRead() {
+    Api.I.notesSeen = DateTime.now();
+    unread.value = 0;
+    items.value = [...items.value];
+  }
+
+  void hide(Note n) {
+    Api.I.notesHidden = {...Api.I.notesHidden, n.id};
+    items.value = items.value.where((x) => x.id != n.id).toList();
+    unread.value = items.value.where((x) => x.at.isAfter(seen)).length;
+  }
+}
+
+class Note {
+  final String id;
+  final J item;
+  final DateTime at;
+  final List<J> episodes = [];
+  Note(this.id, this.item, this.at);
+
+  bool get isEpisode => item['Type'] == 'Episode';
+  String get title => isEpisode ? '${item['SeriesName'] ?? ''}' : '${item['Name'] ?? ''}';
+  String get line {
+    if (!isEpisode) return 'Sunucuna eklendi';
+    if (episodes.length > 1) return '${episodes.length} yeni bölüm eklendi';
+    final s = item['ParentIndexNumber'], e = item['IndexNumber'];
+    return 'Yeni bölüm${s != null && e != null ? ': S$s:B$e' : ''} · ${item['Name'] ?? ''}';
+  }
+
+  String? get image {
+    if (isEpisode && item['SeriesId'] != null && item['SeriesPrimaryImageTag'] != null) {
+      return '${Api.I.url}/Items/${item['SeriesId']}/Images/Primary?tag=${item['SeriesPrimaryImageTag']}&maxWidth=200&quality=85';
+    }
+    return posterUrl(item, w: 200);
+  }
+
+  J get target => isEpisode ? {'Id': item['SeriesId'], 'Type': 'Series', 'Name': item['SeriesName']} : item;
+}
+
+/// Ana sayfa ve iPad üst çubuğundaki zil; okunmamış varsa turuncu sayı
+class BellButton extends StatelessWidget {
+  final double size;
+  const BellButton({super.key, this.size = 38});
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: Notes.I.unread,
+      builder: (_, n, __) => Semantics(
+        button: true,
+        label: n > 0 ? 'Bildirimler, $n okunmamış' : 'Bildirimler',
+        child: Pressable(
+          haptic: true,
+          onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const NotificationsScreen())),
+          child: SizedBox(
+            width: size + 6,
+            height: size + 6,
+            child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+              Glass(
+                radius: size / 2,
+                child: SizedBox(
+                  width: size,
+                  height: size,
+                  child: Icon(n > 0 ? CupertinoIcons.bell_fill : CupertinoIcons.bell, size: size * .5, color: const Color(0xFFF5F5F7)),
+                ),
+              ),
+              if (n > 0)
+                Positioned(
+                  right: -1,
+                  top: -1,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 18),
+                    height: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: kAccent, borderRadius: BorderRadius.circular(9), border: Border.all(color: kBg, width: 1.5)),
+                    child: Text(n > 99 ? '99+' : '$n', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0B0B0D))),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class NotificationsScreen extends StatefulWidget {
+  const NotificationsScreen({super.key});
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  late final DateTime seenAtOpen = Notes.I.seen;
+
+  @override
+  void initState() {
+    super.initState();
+    Notes.I.refresh(force: true);
+    // ekran açılınca okundu sayılır; "yeni" vurgusu bu ziyarette kalır
+    WidgetsBinding.instance.addPostFrameCallback((_) => Notes.I.markAllRead());
+  }
+
+  String _group(DateTime d) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    final diff = today.difference(day).inDays;
+    if (diff <= 0) return 'Bugün';
+    if (diff == 1) return 'Dün';
+    if (diff < 7) return 'Bu hafta';
+    return 'Daha önce';
+  }
+
+  String _time(DateTime d) {
+    final m = DateTime.now().difference(d).inMinutes;
+    if (m < 1) return 'şimdi';
+    if (m < 60) return '$m dk';
+    if (m < 60 * 24) return '${m ~/ 60} sa';
+    return '${d.day} ${kTrMonths[d.month - 1].substring(0, 3)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = hPad(context);
+    return Scaffold(
+      backgroundColor: kBg,
+      body: ValueListenableBuilder<List<Note>>(
+        valueListenable: Notes.I.items,
+        builder: (_, list, __) {
+          final rows = <Widget>[];
+          String? last;
+          for (final n in list) {
+            final g = _group(n.at);
+            if (g != last) {
+              rows.add(Padding(
+                padding: EdgeInsets.fromLTRB(pad, rows.isEmpty ? 4 : 22, pad, 8),
+                child: Text(g, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.3)),
+              ));
+              last = g;
+            }
+            rows.add(_row(n, pad));
+          }
+          return CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            slivers: [
+              CupertinoSliverNavigationBar(
+                largeTitle: const Text('Bildirimler', style: TextStyle(color: Color(0xFFF5F5F7))),
+                backgroundColor: const Color(0xCC0B0B0D),
+                border: null,
+                previousPageTitle: 'Geri',
+              ),
+              CupertinoSliverRefreshControl(onRefresh: () => Notes.I.refresh(force: true)),
+              if (list.isEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(32),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(CupertinoIcons.bell, size: 44, color: Color(0x59F5F5F7)),
+                        SizedBox(height: 12),
+                        Text('Yeni bir şey yok', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                        SizedBox(height: 6),
+                        Text('Sunucuna film ya da bölüm eklendiğinde burada görünür.',
+                            textAlign: TextAlign.center, style: TextStyle(color: Color(0x8CF5F5F7))),
+                      ]),
+                    ),
+                  ),
+                )
+              else
+                SliverList(delegate: SliverChildListDelegate([...rows, const SizedBox(height: 120)])),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _row(Note n, double pad) {
+    final isNew = n.at.isAfter(seenAtOpen);
+    final img = n.image;
+    return Dismissible(
+      key: ValueKey(n.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 24),
+        color: const Color(0xFFFF453A),
+        child: const Icon(CupertinoIcons.trash, color: Colors.white),
+      ),
+      onDismissed: (_) {
+        HapticFeedback.lightImpact();
+        Notes.I.hide(n);
+      },
+      child: Pressable(
+        onTap: () => openItem(context, n.target),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: pad, vertical: 8),
+          child: Row(children: [
+            SizedBox(
+              width: 10,
+              child: isNew
+                  ? Container(width: 8, height: 8, decoration: const BoxDecoration(color: kAccent, shape: BoxShape.circle))
+                  : null,
+            ),
+            const SizedBox(width: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(width: 54, height: 80, child: img != null ? netImg(img) : Container(color: kCard)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(n.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 3),
+                Text(n.line, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: Color(0xB3F5F5F7))),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            Text(_time(n.at), style: const TextStyle(fontSize: 13, color: Color(0x73F5F5F7))),
+          ]),
+        ),
+      ),
+    );
+  }
+}

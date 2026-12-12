@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
+import 'discover.dart' show posterUrl;
+import 'nav.dart';
+import 'preview.dart';
 import 'scan.dart';
 import 'util.dart';
 import 'widgets.dart';
@@ -26,8 +29,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
     'PremiereDate|Descending': 'Yıl (yeni)',
     'CommunityRating|Descending': 'Puan',
   };
-  String sort = 'SortName|Ascending', type = '';
+  String sort = 'SortName|Ascending', type = '', quality = '';
   bool unplayed = false, loading = false, first = true;
+  Set<String> genres = {};
+  String decade = '';
+  List<J> allGenres = [];
+  int get activeFilters => (type.isEmpty ? 0 : 1) + (quality.isEmpty ? 0 : 1) + (unplayed ? 1 : 0) + genres.length + (decade.isEmpty ? 0 : 1);
+
+  static const decades = {'2020': "2020'ler", '2010': "2010'lar", '2000': "2000'ler", '1990': "90'lar", 'old': 'Daha eski'};
+
+  String get _years {
+    if (decade.isEmpty) return '';
+    final ys = decade == 'old' ? [for (var y = 1900; y < 1990; y++) y] : [for (var y = int.parse(decade); y < int.parse(decade) + 10; y++) y];
+    return '&Years=${ys.join(',')}';
+  }
   List<J> list = [];
   int total = 0, tok = 0;
   String err = '';
@@ -63,7 +78,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final start = reset ? 0 : list.length;
     final p = '/Users/${api.uid}/Items?Recursive=true&IncludeItemTypes=${type.isEmpty ? 'Movie,Series' : type}'
         '${widget.extra}&SortBy=${s[0]}&SortOrder=${s[1]}${unplayed ? '&Filters=IsUnplayed' : ''}'
-        '&StartIndex=$start&Limit=60&Fields=$kFields&EnableTotalRecordCount=true';
+        '${genres.isEmpty ? '' : '&GenreIds=${genres.join('|')}'}$_years'
+        '${quality == '4k' ? '&Is4K=true' : quality == 'hd' ? '&IsHD=true' : ''}'
+        '&StartIndex=$start&Limit=60&Fields=$kFields,MediaSources&EnableTotalRecordCount=true';
     try {
       final r = await api.get(p);
       if (my != tok || !mounted) return;
@@ -122,114 +139,355 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  /// Başlığa dokununca: diğer kütüphanelere geç
+  Future<void> _switchLibrary() async {
+    HapticFeedback.selectionClick();
+    List<J> views = [];
+    try {
+      views = (await api.items('/Users/${api.uid}/Views'))
+          .where((v) => ['movies', 'tvshows'].contains(v['CollectionType']))
+          .toList();
+    } catch (_) {}
+    if (!mounted) return;
+    final pick = await showCupertinoModalPopup<(String, String)>(
+      context: context,
+      builder: (c) => CupertinoActionSheet(
+        actions: [
+          for (final v in views)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(c, ('${v['Name']}', '&ParentId=${v['Id']}')),
+              child: Text('${v['Name']}', style: TextStyle(fontWeight: widget.extra.contains('${v['Id']}') ? FontWeight.w700 : FontWeight.w400)),
+            ),
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(c, ('Listem', '&IsFavorite=true')),
+            child: Text('Listem', style: TextStyle(fontWeight: widget.extra.contains('IsFavorite') ? FontWeight.w700 : FontWeight.w400)),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+      ),
+    );
+    if (pick == null || !mounted || pick.$2 == widget.extra) return;
+    Navigator.of(context).pushReplacement(PageRouteBuilder(
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (_, __, ___) => LibraryScreen(title: pick.$1, extra: pick.$2, root: widget.root),
+      transitionsBuilder: (_, a, __, ch) => FadeTransition(opacity: a, child: ch),
+    ));
+  }
+
+  Future<void> _filters() async {
+    HapticFeedback.selectionClick();
+    if (allGenres.isEmpty) {
+      try {
+        final pid = RegExp(r'ParentId=([0-9a-f]+)').firstMatch(widget.extra)?.group(1);
+        allGenres = await api.items('/Genres?UserId=${api.uid}&SortBy=SortName${pid != null ? '&ParentId=$pid' : ''}'
+            '&IncludeItemTypes=${type.isEmpty ? 'Movie,Series' : type}');
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    await showCupertinoModalPopup(
+      context: context,
+      builder: (c) => StatefulBuilder(builder: (c, set) {
+        void upd(VoidCallback f) {
+          HapticFeedback.selectionClick();
+          set(f);
+          setState(() {});
+        }
+
+        Widget chip(String label, bool on, VoidCallback tap) => Pressable(
+              onTap: () => upd(tap),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: on ? const Color(0xFFF5F5F7) : const Color(0x1FFFFFFF),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(label,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? const Color(0xFF0B0B0D) : const Color(0xFFF5F5F7))),
+              ),
+            );
+        Widget head(String t) => Padding(
+              padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
+              child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0x8CF5F5F7), letterSpacing: .3)),
+            );
+        final h = MediaQuery.sizeOf(c).height;
+        return Material(
+          type: MaterialType.transparency,
+          child: Container(
+            constraints: BoxConstraints(maxHeight: h * .78),
+            decoration: const BoxDecoration(
+              color: Color(0xFF1C1C1F),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const SizedBox(height: 8),
+                Container(width: 36, height: 5, decoration: BoxDecoration(color: const Color(0x4DFFFFFF), borderRadius: BorderRadius.circular(3))),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 10, 0),
+                  child: Row(children: [
+                    const Text('Filtreler', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F7))),
+                    const Spacer(),
+                    if (activeFilters > 0)
+                      CupertinoButton(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        onPressed: () => upd(() {
+                          type = '';
+                          quality = '';
+                          unplayed = false;
+                          genres.clear();
+                          decade = '';
+                        }),
+                        child: const Text('Temizle', style: TextStyle(color: kAccent, fontSize: 15)),
+                      ),
+                    CupertinoButton(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      onPressed: () => Navigator.pop(c),
+                      child: const Text('Bitti', style: TextStyle(color: Color(0xFFF5F5F7), fontWeight: FontWeight.w600, fontSize: 15)),
+                    ),
+                  ]),
+                ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      head('İÇERİK'),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        chip('Hepsi', type.isEmpty, () => type = ''),
+                        chip('Film', type == 'Movie', () => type = 'Movie'),
+                        chip('Dizi', type == 'Series', () => type = 'Series'),
+                      ]),
+                      head('KALİTE'),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        chip('Hepsi', quality.isEmpty, () => quality = ''),
+                        chip('4K', quality == '4k', () => quality = '4k'),
+                        chip('HD', quality == 'hd', () => quality = 'hd'),
+                      ]),
+                      head('DURUM'),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        chip('Hepsi', !unplayed, () => unplayed = false),
+                        chip('İzlemediklerim', unplayed, () => unplayed = true),
+                      ]),
+                      head('YIL'),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        chip('Hepsi', decade.isEmpty, () => decade = ''),
+                        for (final e in decades.entries) chip(e.value, decade == e.key, () => decade = decade == e.key ? '' : e.key),
+                      ]),
+                      if (allGenres.isNotEmpty) ...[
+                        head('TÜR'),
+                        Wrap(spacing: 8, runSpacing: 8, children: [
+                          for (final g in allGenres)
+                            chip('${g['Name']}', genres.contains('${g['Id']}'), () {
+                              final id = '${g['Id']}';
+                              genres.contains(id) ? genres.remove(id) : genres.add(id);
+                            }),
+                        ]),
+                      ],
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        );
+      }),
+    );
+    load(true);
+  }
+
+  Widget _pill({required Widget child, required VoidCallback onTap, String? label}) => Semantics(
+        button: true,
+        label: label,
+        child: Pressable(
+          onTap: onTap,
+          child: Container(
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: const Color(0x24FFFFFF), borderRadius: BorderRadius.circular(18)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [child]),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
     final pad = hPad(context);
-    final cols = w > 1000 ? 4 : (w > 700 ? 3 : 2);
+    final cols = w > 1000 ? 6 : (w > 700 ? 5 : 3);
     final canScan = Api.I.admin && RegExp(r'ParentId=([0-9a-f]+)').hasMatch(widget.extra);
-    final seg = type.isEmpty ? 0 : (type == 'Movie' ? 1 : 2);
+    const ink = Color(0xFFF5F5F7);
+    final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
       backgroundColor: kBg,
       body: CustomScrollView(
         controller: sc,
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         slivers: [
-          CupertinoSliverNavigationBar(
-            largeTitle: Text(widget.title, style: const TextStyle(color: Color(0xFFF5F5F7))),
-            backgroundColor: const Color(0xCC0B0B0D),
-            border: null,
-            automaticallyImplyLeading: !widget.root,
-            previousPageTitle: widget.root ? null : 'Geri',
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (canScan) ...[
-                GlassIcon(Icons.manage_search_rounded, size: 34, tooltip: 'Bu kütüphaneyi tara', onTap: _scan),
-                const SizedBox(width: 8),
-              ],
-              GlassIcon(Icons.swap_vert_rounded, size: 34, tooltip: 'Sırala: ${sorts[sort]}', onTap: _sortSheet),
-            ]),
-          ),
           CupertinoSliverRefreshControl(onRefresh: () => load(true)),
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(pad, 4, pad, 6),
-              child: Row(children: [
-                Expanded(
-                  child: CupertinoSlidingSegmentedControl<int>(
-                    groupValue: seg,
-                    backgroundColor: const Color(0x1FFFFFFF),
-                    thumbColor: const Color(0xFF636366),
-                    children: const {
-                      0: Padding(padding: EdgeInsets.symmetric(vertical: 7), child: Text('Hepsi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7)))),
-                      1: Padding(padding: EdgeInsets.symmetric(vertical: 7), child: Text('Film', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7)))),
-                      2: Padding(padding: EdgeInsets.symmetric(vertical: 7), child: Text('Dizi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7)))),
-                    },
-                    onValueChanged: (v) {
-                      if (v == null) return;
-                      HapticFeedback.selectionClick();
-                      type = const ['', 'Movie', 'Series'][v];
-                      load(true);
-                    },
+              padding: EdgeInsets.fromLTRB(pad, top + (widget.root ? 12 : 4), pad, 0),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (!widget.root)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: GlassIcon(Icons.arrow_back_ios_new_rounded, size: 38, tooltip: 'Geri', onTap: () => Navigator.maybePop(context)),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Semantics(
-                  button: true,
-                  selected: unplayed,
-                  label: 'İzlemediklerim',
-                  child: Pressable(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      unplayed = !unplayed;
-                      load(true);
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      height: 34,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: unplayed ? kBlue : const Color(0x1FFFFFFF),
-                        borderRadius: BorderRadius.circular(17),
+                Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      label: '${widget.title}, kütüphane değiştir',
+                      child: GestureDetector(
+                        onTap: _switchLibrary,
+                        behavior: HitTestBehavior.opaque,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Flexible(
+                            child: Text(widget.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -.8, color: ink)),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.keyboard_arrow_down_rounded, size: 28, color: Color(0x99F5F5F7)),
+                        ]),
                       ),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(unplayed ? Icons.visibility_off : Icons.visibility_off_outlined,
-                            size: 15, color: unplayed ? kInk : const Color(0xFFF5F5F7)),
-                        const SizedBox(width: 6),
-                        Text('İzlemediklerim',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: unplayed ? kInk : const Color(0xFFF5F5F7))),
-                      ]),
                     ),
                   ),
+                  if (canScan) ...[
+                    GlassIcon(Icons.manage_search_rounded, size: 36, tooltip: 'Bu kütüphaneyi tara', onTap: _scan),
+                    const SizedBox(width: 8),
+                  ],
+                  _pill(
+                    label: 'Filtreler',
+                    onTap: _filters,
+                    child: Row(children: [
+                      const Icon(Icons.filter_list_rounded, size: 18, color: ink),
+                      const SizedBox(width: 6),
+                      Text(activeFilters > 0 ? 'Filtreler · $activeFilters' : 'Filtreler',
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
+                    ]),
+                  ),
+                ]),
+                const SizedBox(height: 2),
+                Text(first ? ' ' : (total > 0 ? '$total içerik' : 'Sonuç yok'), style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 14)),
+                const SizedBox(height: 12),
+                _pill(
+                  label: 'Sırala: ${sorts[sort]}',
+                  onTap: _sortSheet,
+                  child: Row(children: [
+                    Text(sorts[sort]!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: ink),
+                  ]),
                 ),
+                const SizedBox(height: 14),
               ]),
             ),
           ),
-          if (!first && err.isEmpty)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(pad + 2, 6, pad, 10),
-                child: Text(total > 0 ? '$total içerik · ${sorts[sort]}' : 'Sonuç yok.',
-                    style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 13)),
-              ),
-            ),
           if (err.isNotEmpty) SliverFillRemaining(hasScrollBody: false, child: ErrorView(err, retry: () => load(true))),
           if (first) const SliverFillRemaining(hasScrollBody: false, child: Loading()),
           SliverPadding(
             padding: EdgeInsets.symmetric(horizontal: pad),
             sliver: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: cols, mainAxisSpacing: 14, crossAxisSpacing: 12, childAspectRatio: 16 / 9),
-              delegate: SliverChildBuilderDelegate(
-                (c, i) => LayoutBuilder(builder: (c, cs) => WideCard(list[i], width: cs.maxWidth)),
-                childCount: list.length,
-              ),
+                  crossAxisCount: cols, mainAxisSpacing: 12, crossAxisSpacing: 10, childAspectRatio: 2 / 3),
+              delegate: SliverChildBuilderDelegate((c, i) => LibPoster(list[i]), childCount: list.length),
             ),
           ),
           SliverToBoxAdapter(
             child: SizedBox(height: widget.root ? 130 : 60, child: loading && !first ? const Center(child: CupertinoActivityIndicator()) : null),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kütüphane afişi: köşede kalite rozeti (4K/HD/SD), izlendiyse yeşil tik, yarım kaldıysa ilerleme çubuğu.
+class LibPoster extends StatelessWidget {
+  final J x;
+  const LibPoster(this.x, {super.key});
+
+  static String? quality(J x) {
+    if (x['Type'] != 'Movie' && x['Type'] != 'Episode') return null;
+    var w = (x['Width'] as num?)?.toInt() ?? 0;
+    if (w == 0) {
+      for (final s in ((x['MediaSources'] as List?)?.firstOrNull?['MediaStreams'] as List?) ?? const []) {
+        if (s['Type'] == 'Video') {
+          w = (s['Width'] as num?)?.toInt() ?? 0;
+          break;
+        }
+      }
+    }
+    if (w == 0) return null;
+    return w >= 3200 ? '4K' : (w >= 1200 ? 'HD' : 'SD');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final img = posterUrl(x);
+    final ud = x['UserData'] as Map?;
+    final seen = ud?['Played'] == true;
+    final pct = ((ud?['PlayedPercentage'] as num?) ?? 0).toDouble();
+    final q = quality(x);
+    return Semantics(
+      button: true,
+      label: '${x['Name'] ?? ''}${q != null ? ', $q' : ''}${seen ? ', izlendi' : ''}',
+      child: Pressable(
+        onTap: () => openItem(context, x),
+        onLongPress: canPreview(x) ? () => showPreview(context, x) : null,
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: kCard, borderRadius: BorderRadius.circular(12)),
+          child: Stack(fit: StackFit.expand, children: [
+            if (img != null)
+              netImg(img)
+            else
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text('${x['Name'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ),
+            if (q != null)
+              Positioned(
+                left: 6,
+                top: 6,
+                child: Glass(
+                  radius: 7,
+                  blur: 10,
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  child: Text(q, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFF5F5F7), letterSpacing: .2)),
+                ),
+              ),
+            if (seen)
+              Positioned(
+                right: 6,
+                top: 6,
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: const BoxDecoration(color: Color(0xE630D158), shape: BoxShape.circle),
+                  child: const Icon(Icons.check_rounded, size: 15, color: Colors.white),
+                ),
+              ),
+            if (!seen && pct > 1)
+              Positioned(
+                left: 8,
+                right: 8,
+                bottom: 8,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: Stack(children: [
+                    Container(height: 3, color: const Color(0x59FFFFFF)),
+                    FractionallySizedBox(widthFactor: (pct / 100).clamp(0, 1), child: Container(height: 3, color: const Color(0xFFF5F5F7))),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
       ),
     );
   }

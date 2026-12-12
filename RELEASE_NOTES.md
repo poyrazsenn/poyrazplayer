@@ -1,12 +1,17 @@
-## Poyraz Player 4.0 — beta 1
-4.0 — Birlikte'nin ilk betası.
+## Poyraz Player 4.0 — beta 2
 
 **Yenilikler**
+
+- **Bildirim merkezi:** Ana sayfanın sağ üstünde zil. Sunucuna yeni film ya da bölüm eklenince turuncu sayıyla haber verir. Bildirimler "Bugün, Dün, Bu hafta" diye gruplanır; aynı gün eklenen bölümler tek satırda ("Reacher: 3 yeni bölüm"). Dokununca sayfası açılır, sola kaydırınca silinir. Okundu bilgisi Jellyfin'de saklanır: iPhone'da okuduğun iPad'de de okunmuş olur.
+- **Yeni kütüphane düzeni:** Filmler, Diziler ve Listem artık büyük başlıklı, dikey afişli bir ızgara. Başlığa dokununca kütüphaneler arasında geçersin. Afişlerde 4K/HD/SD rozeti, izlediklerinde yeşil tik, yarım kalanlarda ilerleme çubuğu var.
+- **Filtreler ve sıralama:** "Filtreler" düğmesiyle içerik (film/dizi), kalite (4K/HD), izlemediklerim, yıl ve tür seçebilirsin; sıralama kapsülüyle ad, eklenme, yıl ya da puana göre sıralarsın.
+
+**Beta 1'de gelenler**
 
 - **Açılış animasyonu:** Uygulama açılırken P'nin gövdesi çizilir, kavisi kayarak gelir, oynat üçgeni sıcak ışıkla ve hafif titreşimle yerine oturur, sonra kamera üçgenin içine dalar. Beklemek istemezsen ekrana dokun, hemen geçer.
 - **Profil fotoğrafı:** Profil'de yuvarlak resme dokun: fotoğraflarından seç, yeni bir tane çek ya da kaldır. Fotoğraf Jellyfin'e yüklenir; ana sayfada, iPad üst çubuğunda ve Jellyfin web'de de görünür.
 
-**Sonraki betalarda:** bildirim merkezi, uzaktan kumanda, birlikte izle. 4.0 hedefi 3 Mart 2027.
+**Sonraki betalarda:** takip ettiğin dizilerin yeni bölümleri ve yakında çıkacaklar için bildirimler, uzaktan kumanda, birlikte izle. 4.0 hedefi 3 Mart 2027.
 
 ## Poyraz Player 3.0.1
 

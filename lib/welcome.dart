@@ -204,6 +204,9 @@ const _icons = {
   'battery': Icons.battery_charging_full_rounded,
   'web': Icons.language_rounded,
   'intro': Icons.play_circle_outline_rounded,
+  'bell': Icons.notifications_none_rounded,
+  'grid': Icons.grid_view_rounded,
+  'filter': Icons.filter_list_rounded,
   'photo': Icons.account_circle_outlined,
 };
 

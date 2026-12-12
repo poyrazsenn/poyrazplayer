@@ -316,7 +316,30 @@ class Api {
   static const _shared = {
     'psub': 's', 'auto': 'b', 'autonext': 'b', 'theme': 'b', 'compat': 'b',
     'subsize': 'd', 'subcolor': 'i', 'subbg': 'i', 'sublift': 'i',
+    'nseen': 's', 'nhide': 's',
   };
+
+  /// Bildirimler: en son ne zaman okundu ve kaydırılıp silinenler (cihazlar arası ortak)
+  DateTime? get notesSeen => DateTime.tryParse(prefs.getString('nseen') ?? '');
+  set notesSeen(DateTime? v) {
+    if (v == null) return;
+    prefs.setString('nseen', v.toIso8601String());
+    sharedChanged();
+  }
+
+  Set<String> get notesHidden {
+    try {
+      return ((jsonDecode(prefs.getString('nhide') ?? '[]') as List).map((e) => '$e')).toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  set notesHidden(Set<String> v) {
+    final l = v.toList();
+    prefs.setString('nhide', jsonEncode(l.length > 300 ? l.sublist(l.length - 300) : l));
+    sharedChanged();
+  }
   static const _dpPath = '/DisplayPreferences/poyraz?client=poyraz';
   Timer? _pushT;
   bool _pulling = false;

@@ -18,6 +18,7 @@ import 'player.dart' show subtitleText;
 import 'scan.dart';
 import 'search.dart';
 import 'settings.dart';
+import 'notifications.dart';
 import 'splash.dart';
 import 'seerr.dart';
 import 'theme_music.dart';
@@ -367,6 +368,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (!mounted) return;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
+        Notes.I.start();
         if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
         if (!mounted) return;
         await showWhatsNew(context);
@@ -471,6 +473,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             Row(children: [
               const Logo(size: 20),
               const Spacer(),
+              const BellButton(size: 40),
+              const SizedBox(width: 10),
               Semantics(
                 button: true,
                 selected: tab == 4,
@@ -576,6 +580,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (_pausedAt != null && DateTime.now().difference(_pausedAt!).inSeconds > 30) Api.I.resetConnections();
       _pausedAt = null;
       _online();
+      Notes.I.refresh();
       if (mounted) checkRequired(context);
     }
   }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'discover.dart';
 import 'nav.dart';
+import 'notifications.dart';
 import 'util.dart';
 import 'widgets.dart';
 
@@ -305,6 +306,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: const IgnorePointer(child: Logo(size: 21)),
               ),
               const Spacer(),
+              const BellButton(size: 38),
+              const SizedBox(width: 8),
               Semantics(
                 button: true,
                 label: 'Profil',
