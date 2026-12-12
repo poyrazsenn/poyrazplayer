@@ -174,6 +174,9 @@ Future<void> _say(BuildContext context, String title, String msg) => showCuperti
 // ---------------- Uzaktan ayar ve zorunlu güncelleme ----------------
 /// GitHub'daki küçük ayar dosyası (sidestore dalında, derleme tetiklemez).
 /// {"minVersion": "3.0.0", ...} — ileride Wrapped gibi özelliklerin anahtarları da burada.
+/// App Store sayfası. SideStore sürümü bundan sonra güncellenmiyor; güncelleme gerekince buraya yönlendirir.
+const kAppStore = 'https://apps.apple.com/app/id6846407249';
+
 const kRemoteConfig = 'https://raw.githubusercontent.com/$kRepo/sidestore/config.json';
 
 class RemoteConfig {
@@ -248,8 +251,8 @@ class _UpdateRequired extends StatelessWidget {
               Text(
                 note.isNotEmpty
                     ? note
-                    : 'Sende Poyraz Player ${prettyVersion(kVersion)} var. Bu sürüm artık desteklenmiyor; '
-                        'devam etmek için ${prettyVersion(min)} ya da daha yenisini kur. Girişlerin ve indirdiklerin silinmez.',
+                    : 'Sende Poyraz Player ${prettyVersion(kVersion)} var. Bu sürüm artık desteklenmiyor. '
+                        'Poyraz Player artık App Store\'da: güncel sürümü oradan ücretsiz indirebilirsin.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Color(0x99F5F5F7), fontSize: 16, height: 1.45),
               ),
@@ -260,19 +263,20 @@ class _UpdateRequired extends StatelessWidget {
                   color: const Color(0xFFF5F5F7),
                   borderRadius: BorderRadius.circular(28),
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  onPressed: () async {
-                    // SideStore'u aç; yoksa GitHub'daki son sürüm sayfası
-                    final ok = await launchUrl(Uri.parse('sidestore://'), mode: LaunchMode.externalApplication).catchError((_) => false);
-                    if (!ok) await launchUrl(Uri.parse('https://github.com/$kRepo/releases'), mode: LaunchMode.externalApplication);
+                  onPressed: () {
+                    final u = '${RemoteConfig.I.data['storeUrl'] ?? ''}';
+                    launchUrl(Uri.parse(u.startsWith('https://') ? u : kAppStore), mode: LaunchMode.externalApplication);
                   },
-                  child: const Text("SideStore'da güncelle",
+                  child: const Text("App Store'dan indir",
                       style: TextStyle(color: Color(0xFF0B0B0D), fontSize: 17, fontWeight: FontWeight.w600)),
                 ),
               ),
-              const SizedBox(height: 10),
-              CupertinoButton(
-                onPressed: () => launchUrl(Uri.parse('https://github.com/$kRepo/releases'), mode: LaunchMode.externalApplication),
-                child: const Text('IPA\'yı GitHub\'dan indir', style: TextStyle(color: Color(0x99F5F5F7), fontSize: 15)),
+              const SizedBox(height: 14),
+              const Text(
+                'App Store sürümü ayrı bir uygulama olarak kurulur. Giriş yapınca ayarların Jellyfin hesabından geri gelir; '
+                'indirdiğin bölümleri yeniden indirmen gerekir. Kurduktan sonra bu uygulamayı silebilirsin.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0x66F5F5F7), fontSize: 13, height: 1.4),
               ),
               const SizedBox(height: 20),
             ]),

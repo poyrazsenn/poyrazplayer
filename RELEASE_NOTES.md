@@ -1,3 +1,9 @@
+## Poyraz Player 3.0.2
+
+**Yenilikler**
+
+- **Poyraz Player artık App Store'da:** Bu, SideStore'daki son sürüm. Bundan sonraki güncellemeler (4.0 ve sonrası) sadece App Store'dan gelecek. Bu sürüm bir süre daha çalışmaya devam eder; desteği bittiğinde uygulama seni App Store sayfasına yönlendirir.
+
 ## Poyraz Player 3.0.1
 
 **Yenilikler**

@@ -3,5 +3,5 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['update', 'Zorunlu güncelleme düzeltmesi', 'Uygulama internetsiz açılınca sürüm denetimi yapılamıyordu ve internet geri gelince de tekrarlanmıyordu. Artık bağlantı geri geldiğinde ve uygulamaya geri döndüğünde de denetleniyor.'],
+  ['update', 'Poyraz Player artık App Store\'da', 'Bu, SideStore\'daki son sürüm. Bundan sonraki güncellemeler (4.0 ve sonrası) sadece App Store\'dan gelecek. Bu sürüm bir süre daha çalışmaya devam eder; desteği bittiğinde uygulama seni App Store sayfasına yönlendirir.'],
 ];
