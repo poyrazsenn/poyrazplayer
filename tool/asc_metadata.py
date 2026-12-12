@@ -86,6 +86,50 @@ call("PATCH", f"/v1/appInfos/{info['id']}", {"data": {"type": "appInfos", "id": 
      "secondaryCategory": {"data": {"type": "appCategories", "id": M["secondaryCategory"]}}}}}, ok_missing=True)
 print("tamam")
 
+step("Fiyat: ücretsiz")
+sched = call("GET", f"/v1/apps/{APP}/appPriceSchedule", ok_missing=True)
+pts = call("GET", f"/v1/apps/{APP}/appPricePoints?filter[territory]=USA&limit=200", ok_missing=True)
+free = next((p for p in (pts or {}).get("data", []) if float(p["attributes"]["customerPrice"]) == 0.0), None)
+if free:
+    call("POST", "/v1/appPriceSchedules", {
+        "data": {"type": "appPriceSchedules", "relationships": {
+            "app": {"data": {"type": "apps", "id": APP}},
+            "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+            "manualPrices": {"data": [{"type": "appPrices", "id": "${p0}"}]}}},
+        "included": [{"type": "appPrices", "id": "${p0}", "attributes": {"startDate": None},
+                      "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]}, ok_missing=True)
+    print("ücretsiz")
+else:
+    print("  ücretsiz fiyat noktası bulunamadı")
+
+step("Satış bölgeleri: hepsi")
+terr = call("GET", "/v1/territories?limit=200", ok_missing=True)
+ids = [t["id"] for t in (terr or {}).get("data", [])]
+if ids:
+    inc = [{"type": "territoryAvailabilities", "id": f"${{t{i}}}", "attributes": {"available": True},
+            "relationships": {"territory": {"data": {"type": "territories", "id": tid}}}} for i, tid in enumerate(ids)]
+    call("POST", "/v2/appAvailabilities", {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True},
+         "relationships": {"app": {"data": {"type": "apps", "id": APP}},
+                           "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": x["id"]} for x in inc]}}},
+         "included": inc}, ok_missing=True)
+    print(len(ids), "bölge")
+
+step("Yaş derecelendirmesi")
+ar = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration", ok_missing=True)
+if ar and ar.get("data"):
+    a = ar["data"]
+    vals = {}
+    for k, v in a["attributes"].items():
+        if isinstance(v, bool) or k in ("gambling", "unrestrictedWebAccess", "contests", "lootBox", "messagingAndChat",
+                                        "userGeneratedContent", "advertising", "parentalControls", "ageAssurance", "healthOrWellnessTopics"):
+            vals[k] = False
+        elif k in ("kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"):
+            continue
+        else:
+            vals[k] = "NONE"
+    call("PATCH", f"/v1/ageRatingDeclarations/{a['id']}", {"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": vals}}, ok_missing=True)
+    print("tamam:", ", ".join(sorted(vals)))
+
 step("Ekran görüntüleri")
 folder = "appstore/screenshots"
 groups = {}
