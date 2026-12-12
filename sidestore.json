@@ -19,13 +19,13 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "3.0.1",
-          "buildVersion": "57",
-          "marketingVersion": "3.0.1",
-          "date": "2026-12-10T10:48:59Z",
-          "localizedDescription": "• Zorunlu güncelleme düzeltmesi: Uygulama internetsiz açılınca sürüm denetimi yapılamıyordu ve internet geri gelince de tekrarlanmıyordu. Artık bağlantı geri geldiğinde ve uygulamaya geri döndüğünde de denetleniyor.",
-          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v3.0.1/JellyPlus.ipa",
-          "size": 16748257,
+          "version": "4.0.0-beta.1",
+          "buildVersion": "58",
+          "marketingVersion": "4.0 beta 1",
+          "date": "2026-12-12T10:36:31Z",
+          "localizedDescription": "• Açılış animasyonu: Uygulama açılırken P'nin gövdesi çizilir, kavisi kayarak gelir, oynat üçgeni sıcak ışıkla ve hafif titreşimle yerine oturur, sonra kamera üçgenin içine dalar. Beklemek istemezsen ekrana dokun, hemen geçer.\n• Profil fotoğrafı: Profil'de yuvarlak resme dokun: fotoğraflarından seç, yeni bir tane çek ya da kaldır. Fotoğraf Jellyfin'e yüklenir; ana sayfada, iPad üst çubuğunda ve Jellyfin web'de de görünür.",
+          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v4.0.0-beta.1/JellyPlus.ipa",
+          "size": 16935993,
           "minOSVersion": "14.0"
         }
       ],
