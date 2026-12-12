@@ -1,4 +1,4 @@
-name: Temizlik (sadece 3.0.1 kalsın)
+name: Temizlik (4.0 betalarını GitHub'dan kaldır)
 on:
   push:
     branches: [temizlik]
@@ -8,16 +8,18 @@ jobs:
   sil:
     runs-on: ubuntu-latest
     steps:
-      - name: 3.0.1 dışındaki sürümleri sil (etiketler kalır)
+      - name: v4 sürümlerini ve etiketlerini sil (4.0 SideStore'a gelmeyecek)
         env:
           GH_TOKEN: ${{ github.token }}
-          KEEP: v3.0.1
         run: |
           gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName -q '.[].tagName' | while read t; do
             case "$t" in
-              "$KEEP") echo "kalıyor: $t" ;;
-              tema-v*) echo "eklenti sürümü, kalıyor: $t" ;;
-              *) gh release delete "$t" --repo "$GITHUB_REPOSITORY" --yes && echo "silindi: $t" ;;
+              v4.*) gh release delete "$t" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag && echo "silindi: $t" ;;
+              *) echo "kalıyor: $t" ;;
             esac
+          done
+          # sürümü olmayan eski 4.0 beta etiketleri
+          gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v4." -q '.[].ref' | while read r; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/$r" && echo "etiket silindi: $r"
           done
           gh release list --repo "$GITHUB_REPOSITORY" --limit 50
