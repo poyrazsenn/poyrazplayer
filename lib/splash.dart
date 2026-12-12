@@ -27,9 +27,27 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
         HapticFeedback.mediumImpact();
       }
     });
-    a.forward().whenComplete(() {
-      if (mounted) setState(() => done = true);
+    // Bitişi durumdan dinle: dokunup geçince forward()'ın future'ı iptal olur ve hiç tamamlanmaz;
+    // o zaman görünmez katman ekranda kalıp bütün dokunuşları yutuyordu.
+    a.addStatusListener((st) {
+      if (st == AnimationStatus.completed) _finish();
     });
+    a.forward();
+    // ne olursa olsun takılı kalmasın
+    Future.delayed(const Duration(milliseconds: 4000), _finish);
+  }
+
+  void _finish() {
+    if (mounted && !done) setState(() => done = true);
+  }
+
+  void _skip() {
+    if (done) return;
+    if (a.value >= .8) {
+      _finish();
+      return;
+    }
+    a.animateTo(1, duration: const Duration(milliseconds: 350));
   }
 
   @override
@@ -44,20 +62,25 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
       Positioned.fill(child: widget.child),
       if (!done)
         Positioned.fill(
-          child: GestureDetector(
-            // dokununca beklemeden geç
-            onTap: () => a.animateTo(1, duration: const Duration(milliseconds: 350)),
-            child: AnimatedBuilder(
-              animation: a,
-              builder: (_, __) {
-                final t = a.value;
-                final bg = 1 - _seg(t, .80, 1, Curves.easeIn);
-                return ColoredBox(
-                  color: kBg.withOpacity(bg),
-                  child: Center(child: CustomPaint(size: const Size.square(110), painter: _IntroPainter(t))),
-                );
-              },
-            ),
+          child: AnimatedBuilder(
+            animation: a,
+            builder: (_, __) {
+              final t = a.value;
+              final bg = 1 - _seg(t, .80, 1, Curves.easeIn);
+              // son kısımda uygulama görünmeye başlıyor: dokunuşlar artık ona gitsin
+              return IgnorePointer(
+                ignoring: t >= .8,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  // dokununca beklemeden geç
+                  onTap: _skip,
+                  child: ColoredBox(
+                    color: kBg.withOpacity(bg),
+                    child: Center(child: CustomPaint(size: const Size.square(110), painter: _IntroPainter(t))),
+                  ),
+                ),
+              );
+            },
           ),
         ),
     ]);

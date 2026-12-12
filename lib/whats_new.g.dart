@@ -3,6 +3,5 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['bell', 'Kilit ekranı bildirimleri', 'Sunucuna yeni film ya da takip ettiğin (favorilediğin veya izlemeye başladığın) bir dizinin yeni bölümü eklenince bildirim kilit ekranına gelir; dokununca sayfası açılır. Aynı diziden birden çok bölüm tek bildirimde toplanır. Sadece App Store ve TestFlight sürümünde; sunucuda Poyraz Push servisinin kurulu olması gerekir.'],
-  ['settings', 'Bildirim ayarları', 'Ayarlar → Bildirimler\'den kilit ekranı bildirimlerini kapatabilir, yeni filmleri ve dizi bölümlerini ayrı ayrı seçebilirsin. Seçimler hesabında saklanır.'],
+  ['fix', 'Açılış animasyonu düzeltmesi', 'Animasyonu dokunarak geçince uygulama donuyor, hiçbir yere basılamıyordu. Düzeltildi; animasyon her durumda en geç birkaç saniyede kapanır.'],
 ];
