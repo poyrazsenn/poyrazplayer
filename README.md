@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/poyrazsenn/poyrazplayer/releases"><img src="https://img.shields.io/github/v/release/poyrazsenn/poyrazplayer?include_prereleases&label=son%20s%C3%BCr%C3%BCm&color=FFC98F&labelColor=1C1C21" alt="Son sürüm"></a>
+  <a href="https://apps.apple.com/app/id6846407249"><img src="https://img.shields.io/badge/App%20Store-3.0.1-FFC98F?logo=appstore&logoColor=white&labelColor=1C1C21" alt="App Store"></a>
   <img src="https://img.shields.io/badge/iOS-14%2B-F5F5F7?labelColor=1C1C21" alt="iOS 14+">
   <img src="https://img.shields.io/badge/iPhone%20%C2%B7%20iPad-destekli-F5F5F7?labelColor=1C1C21" alt="iPhone ve iPad">
   <img src="https://img.shields.io/badge/Flutter-3-54C5F8?labelColor=1C1C21" alt="Flutter">
@@ -58,27 +58,24 @@
 - **Tam ekran detay sayfası**: boydan boya görsel, altında iki sütun bilgi
 - Ekran genişliğine göre kendiliğinden geçer; tek uygulama, ayrı sürüm yok
 
+### 🔔 Bildirimler (4.0 beta)
+- **Bildirim merkezi**: sunucuna eklenen yeni film ve bölümler; okundu bilgisi cihazlar arasında ortak
+- **Kilit ekranı bildirimleri**: yeni film ya da takip ettiğin dizinin yeni bölümü eklenince anında bildirim (sunucuda [Poyraz Push](https://github.com/poyrazsenn/poyrazplayer/tree/v2/server-push) servisi gerekir)
+
 ### 🔄 Güncellemeler
-- Yeni sürüm çıkınca uygulama **kendisi haber verir** (betalar dahil)
-- **SideStore kaynağı** ile tek dokunuşla güncelleme
+- Güncellemeler **App Store**'dan gelir
 - Her güncellemeden sonra "Bu sürümde yeni" sayfası
 
 ## Kurulum
 
-Poyraz Player App Store'da yok; IPA dosyası olarak yan yüklenir (sideload). Ücretsiz Apple ID yeterli, uygulama 7 günde bir yeniden imzalanır.
+<p align="center">
+  <a href="https://apps.apple.com/app/id6846407249"><b>App Store'dan indir →</b></a>
+</p>
 
-### Yol 1 · SideStore (önerilen, bilgisayarsız güncelleme)
-1. [SideStore](https://sidestore.io)'u kur ([iloader](https://github.com/nab138/iloader) ile, bilgisayar sadece ilk seferde lazım).
-2. SideStore → **Sources** → **+** → şu adresi ekle:
-   ```
-   https://raw.githubusercontent.com/poyrazsenn/poyrazplayer/sidestore/sidestore.json
-   ```
-3. Poyraz Player'ı kur. Yeni sürümler **My Apps**'te "Update" olarak görünür; SideStore 7 günlük süreyi de kendisi yeniler.
+Poyraz Player App Store'da ücretsiz. Uygulamayı kur, Jellyfin sunucunun adresini ve hesabını gir, hepsi bu.
 
-### Yol 2 · Sideloadly
-1. [Sürümler](https://github.com/poyrazsenn/poyrazplayer/releases) sayfasından en yeni `JellyPlus.ipa`'yı indir.
-2. [Sideloadly](https://sideloadly.io) ile iPhone ya da iPad'ine kur.
-3. Ayrıntılı adımlar: [KURULUM.md](KURULUM.md)
+### SideStore (desteği bitti)
+SideStore ile dağıtım **3.0.2** ile sona erdi; 4.0 ve sonrası sadece App Store'dan gelir. SideStore'dan kurulmuş 3.0.x sürümleri bir süre daha çalışır. Desteği bittiğinde uygulama seni App Store sayfasına yönlendirir. App Store sürümü ayrı bir uygulama olarak kurulur. Giriş yapınca ayarların Jellyfin hesabından geri gelir; indirdiğin bölümleri yeniden indirmen gerekir.
 
 ### Gereksinimler
 - iOS / iPadOS 14 veya üstü
@@ -89,11 +86,11 @@ Poyraz Player App Store'da yok; IPA dosyası olarak yan yüklenir (sideload). Ü
 
 | Sürüm | Durum |
 |---|---|
-| **2.1.1** | Kararlı sürüm |
-| **3.0 beta** | Yeni tasarım (Cam), yeni oynatıcı, iPad düzeni, keşif. Betalar [Sürümler](https://github.com/poyrazsenn/poyrazplayer/releases)'de |
-| **3.0** | 18 Aralık 2026 |
-
-Sıradaki: 3.0 RC (~10 Aralık) ve 3.0 kararlı (18 Aralık); ardından 4.0 — Birlikte (bildirim merkezi, birlikte izle, izleme istatistikleri).
+| **3.0.1** | Kararlı sürüm, [App Store](https://apps.apple.com/app/id6846407249)'da |
+| **3.0.2** | SideStore'daki son sürüm |
+| **4.0 · Birlikte** | Beta (TestFlight). Bildirim merkezi, kilit ekranı bildirimleri, yeni kütüphane düzeni ve filtreler, açılış animasyonu, profil fotoğrafı. Sırada: uzaktan kumanda, birlikte izle ve misafir hesabı. Hedef: 3 Mart 2027 |
+| **4.1** | AirPlay ve resim içinde resim |
+| **4.2** | Android ve Android TV |
 
 ## Ekran görüntüleri
 
@@ -107,7 +104,7 @@ Sıradaki: 3.0 RC (~10 Aralık) ve 3.0 kararlı (18 Aralık); ardından 4.0 — 
 
 ## Kaynaktan derleme
 
-Uygulama Flutter ile yazıldı. Her `main` ve `v2` gönderiminde GitHub Actions bir macOS makinesinde imzasız IPA üretir ve sürüm numarası yeniyse otomatik olarak yayınlar ([.github/workflows/ios.yml](.github/workflows/ios.yml)).
+Uygulama Flutter ile yazıldı. Her gönderimde GitHub Actions kodu bir macOS makinesinde derleyip kontrol eder ([ios.yml](.github/workflows/ios.yml)). Sürüm numarası değişince App Store sürümü imzalanıp TestFlight'a yüklenir ([testflight.yml](.github/workflows/testflight.yml)). `main` kararlı sürüm, `v2` 4.0 betalarıdır.
 
 Kendin derlemek için (macOS + Xcode gerekir):
 ```bash
@@ -123,6 +120,10 @@ flutter build ios --release --no-codesign
 ## Teşekkürler
 
 [Jellyfin](https://jellyfin.org) · [Seerr](https://github.com/seerr-team/seerr) · [media_kit / mpv](https://github.com/media-kit/media-kit) · [TVmaze](https://www.tvmaze.com) · [TMDB](https://www.themoviedb.org) · [SideStore](https://sidestore.io) · [background_downloader](https://pub.dev/packages/background_downloader)
+
+## Gizlilik
+
+Poyraz Player hiçbir veri toplamaz; sadece senin Jellyfin (ve varsa Seerr) sunucunla konuşur. Ayrıntılar: [Gizlilik politikası](docs/gizlilik.md)
 
 ## Lisans
 
