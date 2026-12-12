@@ -1,0 +1,14 @@
+{
+  "version": "3.0.1",
+  "locale": "tr",
+  "subtitle": "Jellyfin için şık oynatıcı",
+  "privacyPolicyUrl": "https://github.com/poyrazsenn/poyrazplayer/blob/main/docs/gizlilik.md",
+  "supportUrl": "https://github.com/poyrazsenn/poyrazplayer/issues",
+  "marketingUrl": "https://github.com/poyrazsenn/poyrazplayer",
+  "primaryCategory": "ENTERTAINMENT",
+  "secondaryCategory": "PHOTO_AND_VIDEO",
+  "keywords": "jellyfin,medya sunucusu,film,dizi,oynatıcı,mkv,altyazı,ev sineması,indir,seerr,plex,emby",
+  "promotionalText": "Kendi Jellyfin sunucundaki film ve diziler, Netflix kadar akıcı bir arayüzde. Fragmanlar, Top 10, Keşfet ve internetsiz izleme.",
+  "description": "Poyraz Player, kendi Jellyfin sunucundaki film ve dizileri iPhone ve iPad'de izlemenin en şık yolu.\n\nNOT: Poyraz Player bir içerik hizmeti değildir; kullanmak için kendine ait ya da erişimin olan bir Jellyfin sunucusu gerekir. Uygulamada film veya dizi bulunmaz.\n\nÖNE ÇIKANLAR\n• Sade, cam görünümlü iOS arayüzü ve iPad düzeni\n• Detay sayfasında önce tema müziği, ardından yumuşak geçişle fragman\n• Top 10, Yakında takvimi ve isabetli Benzerleri önerileri\n• Koleksiyonlar seri sırasıyla, basılı tutunca hızlı önizleme\n• MKV, 4K ve çok kanallı sesi dönüştürmeden oynatan güçlü oynatıcı\n• Altyazı dili ve görünümü, gece modu, sonraki bölüme geri sayım, giriş ve jenerik atlama\n• Film ve bölümleri indirip internetsiz izleme; bağlantı gelince kaldığın yer sunucuya yazılır\n• Seerr bağlıysa Keşfet sekmesi: trendler ve yakında çıkacaklar, sunucunda olmayanı tek dokunuşla iste\n• Birden fazla sunucu ve kullanıcı arasında hızlı geçiş\n\nGİZLİLİK\nGeliştirici hiçbir veri toplamaz. Hesabın, izleme geçmişin ve ayarların yalnızca kendi Jellyfin sunucunda durur.\n\nJellyfin, Jellyfin Projesi'nin ticari markasıdır; Poyraz Player bağımsız bir uygulamadır.",
+  "reviewNotes": "Poyraz Player, kullanıcının kendi Jellyfin medya sunucusuna bağlanan bir istemcidir (Swiftfin ve Infuse gibi). Uygulama içerik sağlamaz. İnceleme için deneme sunucusu adresi ve hesap bilgileri Sign-In Information alanındadır: giriş ekranında önce sunucu adresini, sonra kullanıcı adı ve şifreyi girin. Deneme kitaplığında yalnızca telifsiz açık filmler (Blender Foundation) bulunur."
+}
