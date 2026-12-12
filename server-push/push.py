@@ -273,8 +273,11 @@ def test(name: str) -> None:
 
 def main() -> None:
     missing = [k for k, v in {"JF_KEY": JF_KEY, "APNS_KEY_ID": KEY_ID}.items() if not v]
-    if missing or not os.path.exists(KEY_FILE):
-        log.error("eksik ayar: %s%s", ", ".join(missing), "" if os.path.exists(KEY_FILE) else f" ve {KEY_FILE} dosyası")
+    if os.path.isdir(KEY_FILE):
+        log.error("%s bir klasör, dosya değil: sunucudaki apns.p8 klasörünü silip Apple'dan indirdiğin .p8 dosyasını o adla koy", KEY_FILE)
+        sys.exit(1)
+    if missing or not os.path.isfile(KEY_FILE):
+        log.error("eksik ayar: %s%s", ", ".join(missing), "" if os.path.isfile(KEY_FILE) else f" ve {KEY_FILE} dosyası")
         sys.exit(1)
     try:
         log.info("Jellyfin: %s (%d kullanıcı) · APNs: %s", JF_URL, len(jget("/Users")), APNS)
