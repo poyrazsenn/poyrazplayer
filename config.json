@@ -1,5 +1,7 @@
 {
   "minVersion": "3.0.1",
   "minNote": "",
-  "_aciklama": "minVersion: bundan eski sürümler Güncelleme gerekli sayfasında kalır (3.0 ve sonrası). minNote: o sayfadaki yazı (boşsa varsayılan)."
+  "minStoreVersion": "",
+  "storeUrl": "https://apps.apple.com/app/id6846407249",
+  "_aciklama": "minVersion: SideStore sürümlerinin alt sınırı; eskileri 'Güncelleme gerekli' sayfasında kalır (3.0.2'den itibaren App Store'a yönlendirir). 5.0 çıkınca 5.0.0 yapılacak. minStoreVersion: App Store/TestFlight sürümlerinin alt sınırı (4.0 ve sonrası; boş = kapalı). minNote: o sayfadaki yazı (boşsa varsayılan). storeUrl: App Store sayfası."
 }
