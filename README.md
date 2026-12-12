@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6846407249"><img src="https://img.shields.io/badge/App%20Store-3.0.1-FFC98F?logo=appstore&logoColor=white&labelColor=1C1C21" alt="App Store"></a>
-  <img src="https://img.shields.io/badge/iOS-14%2B-F5F5F7?labelColor=1C1C21" alt="iOS 14+">
+  <img src="https://img.shields.io/badge/iOS-15%2B-F5F5F7?labelColor=1C1C21" alt="iOS 15+">
   <img src="https://img.shields.io/badge/iPhone%20%C2%B7%20iPad-destekli-F5F5F7?labelColor=1C1C21" alt="iPhone ve iPad">
   <img src="https://img.shields.io/badge/Flutter-3-54C5F8?labelColor=1C1C21" alt="Flutter">
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-AGPL--3.0-9C9CA6?labelColor=1C1C21" alt="AGPL-3.0"></a>
@@ -78,7 +78,7 @@ Poyraz Player App Store'da ücretsiz. Uygulamayı kur, Jellyfin sunucunun adresi
 SideStore ile dağıtım **3.0.2** ile sona erdi; 4.0 ve sonrası sadece App Store'dan gelir. SideStore'dan kurulmuş 3.0.x sürümleri bir süre daha çalışır. Desteği bittiğinde uygulama seni App Store sayfasına yönlendirir. App Store sürümü ayrı bir uygulama olarak kurulur. Giriş yapınca ayarların Jellyfin hesabından geri gelir; indirdiğin bölümleri yeniden indirmen gerekir.
 
 ### Gereksinimler
-- iOS / iPadOS 14 veya üstü
+- iOS / iPadOS 15 veya üstü
 - Bir Jellyfin sunucusu
 - İsteğe bağlı: Seerr (istekler, Top 10, Keşfet)
 
