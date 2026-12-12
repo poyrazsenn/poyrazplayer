@@ -19,13 +19,13 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "4.0.0-beta.3",
-          "buildVersion": "60",
-          "marketingVersion": "4.0 beta 3",
-          "date": "2026-12-12T18:20:51Z",
-          "localizedDescription": "• Kilit ekranı bildirimleri: Sunucuna yeni film ya da takip ettiğin (favorilediğin veya izlemeye başladığın) bir dizinin yeni bölümü eklenince bildirim kilit ekranına gelir; dokununca sayfası açılır. Aynı diziden birden çok bölüm tek bildirimde toplanır. Sadece App Store ve TestFlight sürümünde; sunucuda Poyraz Push servisinin kurulu olması gerekir.\n• Bildirim ayarları: Ayarlar → Bildirimler'den kilit ekranı bildirimlerini kapatabilir, yeni filmleri ve dizi bölümlerini ayrı ayrı seçebilirsin. Seçimler hesabında saklanır.",
-          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v4.0.0-beta.3/JellyPlus.ipa",
-          "size": 16983395,
+          "version": "3.0.2",
+          "buildVersion": "58",
+          "marketingVersion": "3.0.2",
+          "date": "2026-12-12T19:38:17Z",
+          "localizedDescription": "• Poyraz Player artık App Store'da: Bu, SideStore'daki son sürüm. Bundan sonraki güncellemeler (4.0 ve sonrası) sadece App Store'dan gelecek. Bu sürüm bir süre daha çalışmaya devam eder; desteği bittiğinde uygulama seni App Store sayfasına yönlendirir.",
+          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v3.0.2/JellyPlus.ipa",
+          "size": 16846652,
           "minOSVersion": "14.0"
         }
       ],
