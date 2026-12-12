@@ -19,6 +19,7 @@ import 'scan.dart';
 import 'search.dart';
 import 'settings.dart';
 import 'notifications.dart';
+import 'push.dart';
 import 'splash.dart';
 import 'seerr.dart';
 import 'theme_music.dart';
@@ -62,6 +63,7 @@ class JellyPlus extends StatelessWidget {
       start = const LoginScreen();
     }
     return MaterialApp(
+      navigatorKey: navKey,
       title: 'Poyraz Player',
       builder: (context, child) => SplashGate(child: child ?? const SizedBox()),
       debugShowCheckedModeBanner: false,
@@ -369,6 +371,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
         Notes.I.start();
+        unawaited(Push.I.start());
         if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
         if (!mounted) return;
         await showWhatsNew(context);

@@ -8,6 +8,7 @@ import 'downloads.dart';
 import 'main.dart' show LoginScreen, ProfilesScreen;
 import 'nav.dart';
 import 'player.dart' show subtitleText;
+import 'push.dart';
 import 'scan.dart';
 import 'seerr.dart';
 import 'trailer.dart' show kTrailerModes;
@@ -308,6 +309,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
         _head('UYGULAMA'),
         _group([
+          if (Push.I.supported)
+            _Row(
+              lead: _tile(Icons.notifications_rounded, const Color(0xFFFF3B30)),
+              label: 'Bildirimler',
+              onTap: () => push(const _PushPage()),
+            ),
           _Row(
             lead: _tile(Icons.auto_awesome_rounded, const Color(0xFF8E8E93)),
             label: 'Bu sürümdeki yenilikler',
@@ -325,6 +332,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Center(
           child: Pressable(
             onTap: () async {
+              await Push.I.remove();
               await api.logout();
               toRoot(api.accounts.isNotEmpty ? const ProfilesScreen() : const LoginScreen());
             },
@@ -375,6 +383,49 @@ class _SubLangPageState extends State<_SubLangPage> {
       ]),
       _foot('Oynatıcı bu dildeki altyazıyı kendiliğinden açar. Yoksa altyazı kapalı başlar.'),
     ]);
+  }
+}
+
+// ---------------- Bildirimler ----------------
+class _PushPage extends StatefulWidget {
+  const _PushPage();
+  @override
+  State<_PushPage> createState() => _PushPageState();
+}
+
+class _PushPageState extends State<_PushPage> {
+  @override
+  Widget build(BuildContext context) {
+    final api = Api.I;
+    final p = Push.I;
+    return ValueListenableBuilder<String>(
+      valueListenable: p.status,
+      builder: (context, st, _) {
+        final on = p.enabled && st != 'denied';
+        return _IosPage(title: 'Bildirimler', children: [
+          const SizedBox(height: 6),
+          _group([
+            _toggle(_tile(Icons.notifications_active_rounded, const Color(0xFFFF3B30)), 'Kilit ekranı bildirimleri', on, (v) async {
+              await p.setEnabled(v);
+              if (mounted) setState(() {});
+            }),
+          ]),
+          if (st == 'denied')
+            _foot('iOS bildirim iznini kapatmışsın. Açmak için iPhone Ayarlar → Poyraz → Bildirimler.'),
+          if (on) ...[
+            _head('NELER GELSİN'),
+            _group([
+              _toggle(_tile(Icons.movie_rounded, const Color(0xFF0A84FF)), 'Yeni eklenen filmler', api.pushMovies,
+                  (v) => setState(() => api.pushMovies = v)),
+              _toggle(_tile(Icons.tv_rounded, const Color(0xFF30D158)), 'Takip ettiğim dizilerin yeni bölümleri', api.pushEpisodes,
+                  (v) => setState(() => api.pushEpisodes = v)),
+            ]),
+          ],
+          _foot('Sunucuna yeni film ya da izlediğin, favorilediğin bir dizinin yeni bölümü eklenince kilit ekranına bildirim gelir. '
+              'Bunun için sunucunda Poyraz Push servisinin kurulu olması gerekir. Uygulama içindeki bildirim merkezi her zaman çalışır.'),
+        ]);
+      },
+    );
   }
 }
 

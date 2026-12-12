@@ -1,6 +1,11 @@
-## Poyraz Player 4.0 — beta 2
+## Poyraz Player 4.0 — beta 3
 
 **Yenilikler**
+
+- **Kilit ekranı bildirimleri:** Sunucuna yeni film ya da takip ettiğin (favorilediğin veya izlemeye başladığın) bir dizinin yeni bölümü eklenince bildirim kilit ekranına gelir; dokununca sayfası açılır. Aynı diziden birden çok bölüm tek bildirimde toplanır. Sadece App Store ve TestFlight sürümünde; sunucuda Poyraz Push servisinin kurulu olması gerekir.
+- **Bildirim ayarları:** Ayarlar → Bildirimler'den kilit ekranı bildirimlerini kapatabilir, yeni filmleri ve dizi bölümlerini ayrı ayrı seçebilirsin. Seçimler hesabında saklanır.
+
+**Beta 2'de gelenler**
 
 - **Bildirim merkezi:** Ana sayfanın sağ üstünde zil. Sunucuna yeni film ya da bölüm eklenince turuncu sayıyla haber verir. Bildirimler "Bugün, Dün, Bu hafta" diye gruplanır; aynı gün eklenen bölümler tek satırda ("Reacher: 3 yeni bölüm"). Dokununca sayfası açılır, sola kaydırınca silinir. Okundu bilgisi Jellyfin'de saklanır: iPhone'da okuduğun iPad'de de okunmuş olur.
 - **Yeni kütüphane düzeni:** Filmler, Diziler ve Listem artık büyük başlıklı, dikey afişli bir ızgara. Başlığa dokununca kütüphaneler arasında geçersin. Afişlerde 4K/HD/SD rozeti, izlediklerinde yeşil tik, yarım kalanlarda ilerleme çubuğu var.
@@ -11,7 +16,7 @@
 - **Açılış animasyonu:** Uygulama açılırken P'nin gövdesi çizilir, kavisi kayarak gelir, oynat üçgeni sıcak ışıkla ve hafif titreşimle yerine oturur, sonra kamera üçgenin içine dalar. Beklemek istemezsen ekrana dokun, hemen geçer.
 - **Profil fotoğrafı:** Profil'de yuvarlak resme dokun: fotoğraflarından seç, yeni bir tane çek ya da kaldır. Fotoğraf Jellyfin'e yüklenir; ana sayfada, iPad üst çubuğunda ve Jellyfin web'de de görünür.
 
-**Sonraki betalarda:** takip ettiğin dizilerin yeni bölümleri ve yakında çıkacaklar için bildirimler, uzaktan kumanda, birlikte izle. 4.0 hedefi 3 Mart 2027.
+**Sonraki betalarda:** yakında çıkacaklar için bildirimler, uzaktan kumanda, birlikte izle. 4.0 hedefi 3 Mart 2027.
 
 ## Poyraz Player 3.0.1
 

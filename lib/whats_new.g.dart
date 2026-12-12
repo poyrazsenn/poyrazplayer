@@ -3,7 +3,6 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['bell', 'Bildirim merkezi', 'Ana sayfanın sağ üstünde zil. Sunucuna yeni film ya da bölüm eklenince turuncu sayıyla haber verir. Bildirimler "Bugün, Dün, Bu hafta" diye gruplanır; aynı gün eklenen bölümler tek satırda ("Reacher: 3 yeni bölüm"). Dokununca sayfası açılır, sola kaydırınca silinir. Okundu bilgisi Jellyfin\'de saklanır: iPhone\'da okuduğun iPad\'de de okunmuş olur.'],
-  ['grid', 'Yeni kütüphane düzeni', 'Filmler, Diziler ve Listem artık büyük başlıklı, dikey afişli bir ızgara. Başlığa dokununca kütüphaneler arasında geçersin. Afişlerde 4K/HD/SD rozeti, izlediklerinde yeşil tik, yarım kalanlarda ilerleme çubuğu var.'],
-  ['filter', 'Filtreler ve sıralama', '"Filtreler" düğmesiyle içerik (film/dizi), kalite (4K/HD), izlemediklerim, yıl ve tür seçebilirsin; sıralama kapsülüyle ad, eklenme, yıl ya da puana göre sıralarsın.'],
+  ['bell', 'Kilit ekranı bildirimleri', 'Sunucuna yeni film ya da takip ettiğin (favorilediğin veya izlemeye başladığın) bir dizinin yeni bölümü eklenince bildirim kilit ekranına gelir; dokununca sayfası açılır. Aynı diziden birden çok bölüm tek bildirimde toplanır. Sadece App Store ve TestFlight sürümünde; sunucuda Poyraz Push servisinin kurulu olması gerekir.'],
+  ['settings', 'Bildirim ayarları', 'Ayarlar → Bildirimler\'den kilit ekranı bildirimlerini kapatabilir, yeni filmleri ve dizi bölümlerini ayrı ayrı seçebilirsin. Seçimler hesabında saklanır.'],
 ];

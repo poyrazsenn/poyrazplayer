@@ -1,5 +1,5 @@
 /// Uygulama sürümü. Yeni sürüm uyarısı, "Yenilikler" penceresi ve GitHub sürüm etiketi bunu kullanır.
-const kVersion = '4.0.0-beta.2';
+const kVersion = '4.0.0-beta.3';
 
 /// App Store / TestFlight derlemesi mi (`--dart-define=STORE=true`).
 /// Bu derlemede GitHub'a bakan güncelleme uyarısı ve SideStore yönlendirmeleri kapalıdır:

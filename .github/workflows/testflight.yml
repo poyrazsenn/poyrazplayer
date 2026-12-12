@@ -91,6 +91,21 @@ jobs:
           sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = com\.jellyplus\.jellyplus;/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;/g" ios/Runner.xcodeproj/project.pbxproj
           grep -m1 "PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;" ios/Runner.xcodeproj/project.pbxproj
 
+      - name: Anlık bildirim yetkisi (APNs)
+        run: |
+          python3 tool/asc_push_cap.py
+          cat > ios/Runner/Runner.entitlements <<'PL'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>aps-environment</key><string>development</string>
+          </dict></plist>
+          PL
+          sed -i '' 's/^ *//' ios/Runner/Runner.entitlements
+          # App Store'a dışa aktarırken Xcode bunu "production" yapar
+          sed -i '' "s|PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;|PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID; CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;|g" ios/Runner.xcodeproj/project.pbxproj
+          grep -c "CODE_SIGN_ENTITLEMENTS" ios/Runner.xcodeproj/project.pbxproj
+
       - name: Flutter derle (App Store sürümü)
         run: flutter build ios --release --no-codesign --dart-define=STORE=true --build-name="$NUM" --build-number="$BUILD"
 

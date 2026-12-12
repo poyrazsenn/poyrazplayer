@@ -316,8 +316,21 @@ class Api {
   static const _shared = {
     'psub': 's', 'auto': 'b', 'autonext': 'b', 'theme': 'b', 'compat': 'b',
     'subsize': 'd', 'subcolor': 'i', 'subbg': 'i', 'sublift': 'i',
-    'nseen': 's', 'nhide': 's',
+    'nseen': 's', 'nhide': 's', 'pmov': 'b', 'pep': 'b',
   };
+
+  /// Kilit ekranı bildirimleri: hangi türler gelsin (sunucudaki Poyraz Push servisi okur)
+  bool get pushMovies => prefs.getBool('pmov') ?? true;
+  set pushMovies(bool v) {
+    prefs.setBool('pmov', v);
+    sharedChanged();
+  }
+
+  bool get pushEpisodes => prefs.getBool('pep') ?? true;
+  set pushEpisodes(bool v) {
+    prefs.setBool('pep', v);
+    sharedChanged();
+  }
 
   /// Bildirimler: en son ne zaman okundu ve kaydırılıp silinenler (cihazlar arası ortak)
   DateTime? get notesSeen => DateTime.tryParse(prefs.getString('nseen') ?? '');
@@ -360,6 +373,27 @@ class Api {
         if (v != null) cp['p_$k'] = '$v';
       }
       cp['p_at'] = '${DateTime.now().millisecondsSinceEpoch}';
+      m
+        ..['CustomPrefs'] = cp
+        ..['Id'] = m['Id'] ?? 'poyraz'
+        ..['Client'] = 'poyraz';
+      await post('$_dpPath&userId=$uid', m);
+    } catch (_) {}
+  }
+
+  /// Hesaptaki tek bir özel değeri yaz (null → sil). Diğer ayarlara dokunmaz.
+  Future<void> setCustomPref(String key, String? value) async {
+    try {
+      final d = await get('$_dpPath&userId=$uid');
+      final m = d is Map ? Map<String, dynamic>.from(d) : <String, dynamic>{};
+      final cp = Map<String, dynamic>.from((m['CustomPrefs'] as Map?) ?? const {});
+      if (value == null) {
+        if (!cp.containsKey(key)) return;
+        cp.remove(key);
+      } else {
+        if (cp[key] == value) return;
+        cp[key] = value;
+      }
       m
         ..['CustomPrefs'] = cp
         ..['Id'] = m['Id'] ?? 'poyraz'
