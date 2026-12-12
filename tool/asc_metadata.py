@@ -38,6 +38,9 @@ step("Uygulama")
 app = call("GET", f"/v1/apps?filter[bundleId]={urllib.parse.quote(os.environ['BUNDLE_ID'])}")["data"][0]
 APP = app["id"]
 print("app:", APP, app["attributes"]["name"])
+# içerik hakları: uygulama kullanıcının kendi sunucusundaki ve TMDB'deki üçüncü taraf içeriği gösterir
+call("PATCH", f"/v1/apps/{APP}", {"data": {"type": "apps", "id": APP,
+     "attributes": {"contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT"}}}, ok_missing=True)
 
 step(f"Sürüm {M['version']}")
 vers = call("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=20")["data"]
