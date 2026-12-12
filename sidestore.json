@@ -19,13 +19,13 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "4.0.0-beta.1",
-          "buildVersion": "58",
-          "marketingVersion": "4.0 beta 1",
-          "date": "2026-12-12T10:36:31Z",
-          "localizedDescription": "• Açılış animasyonu: Uygulama açılırken P'nin gövdesi çizilir, kavisi kayarak gelir, oynat üçgeni sıcak ışıkla ve hafif titreşimle yerine oturur, sonra kamera üçgenin içine dalar. Beklemek istemezsen ekrana dokun, hemen geçer.\n• Profil fotoğrafı: Profil'de yuvarlak resme dokun: fotoğraflarından seç, yeni bir tane çek ya da kaldır. Fotoğraf Jellyfin'e yüklenir; ana sayfada, iPad üst çubuğunda ve Jellyfin web'de de görünür.",
-          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v4.0.0-beta.1/JellyPlus.ipa",
-          "size": 16935993,
+          "version": "4.0.0-beta.2",
+          "buildVersion": "59",
+          "marketingVersion": "4.0 beta 2",
+          "date": "2026-12-12T14:54:03Z",
+          "localizedDescription": "• Bildirim merkezi: Ana sayfanın sağ üstünde zil. Sunucuna yeni film ya da bölüm eklenince turuncu sayıyla haber verir. Bildirimler \"Bugün, Dün, Bu hafta\" diye gruplanır; aynı gün eklenen bölümler tek satırda (\"Reacher: 3 yeni bölüm\"). Dokununca sayfası açılır, sola kaydırınca silinir. Okundu bilgisi Jellyfin'de saklanır: iPhone'da okuduğun iPad'de de okunmuş olur.\n• Yeni kütüphane düzeni: Filmler, Diziler ve Listem artık büyük başlıklı, dikey afişli bir ızgara. Başlığa dokununca kütüphaneler arasında geçersin. Afişlerde 4K/HD/SD rozeti, izlediklerinde yeşil tik, yarım kalanlarda ilerleme çubuğu var.\n• Filtreler ve sıralama: \"Filtreler\" düğmesiyle içerik (film/dizi), kalite (4K/HD), izlemediklerim, yıl ve tür seçebilirsin; sıralama kapsülüyle ad, eklenme, yıl ya da puana göre sıralarsın.",
+          "downloadURL": "https://github.com/poyrazsenn/poyrazplayer/releases/download/v4.0.0-beta.2/JellyPlus.ipa",
+          "size": 16954327,
           "minOSVersion": "14.0"
         }
       ],
