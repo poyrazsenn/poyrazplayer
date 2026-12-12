@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'api.dart';
 import 'downloads.dart';
@@ -191,16 +192,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           decoration: BoxDecoration(color: _groupBg, borderRadius: BorderRadius.circular(16)),
           child: Row(children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34506B), Color(0xFF16222E)]),
-              ),
-              alignment: Alignment.center,
-              child: Text(api.name.isEmpty ? '?' : api.name[0].toUpperCase(),
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            Pressable(
+              onTap: () => _changePhoto(context),
+              child: Stack(clipBehavior: Clip.none, children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34506B), Color(0xFF16222E)]),
+                  ),
+                  child: const Avatar(size: 52, fontSize: 22),
+                ),
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(color: const Color(0xFF3A3A3F), shape: BoxShape.circle, border: Border.all(color: _groupBg, width: 2)),
+                    child: const Icon(CupertinoIcons.camera_fill, size: 11, color: Color(0xFFF5F5F7)),
+                  ),
+                ),
+              ]),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -473,5 +487,48 @@ class _SubStylePageState extends State<_SubStylePage> {
       _group([_seg(const ['Alt', 'Biraz yukarı', 'Yukarı'], api.subLift, (v) => api.subLift = v)]),
       _foot('Ayarlar bir sonraki oynatmada değil, hemen geçerli olur.'),
     ]);
+  }
+}
+
+// ---------------- Profil fotoğrafı ----------------
+/// Fotoğraf seç / çek / kaldır; Jellyfin'e yüklenir, web'de ve diğer uygulamalarda da görünür.
+Future<void> _changePhoto(BuildContext context) async {
+  final api = Api.I;
+  final pick = await showCupertinoModalPopup<String>(
+    context: context,
+    builder: (c) => CupertinoActionSheet(
+      title: const Text('Profil fotoğrafı'),
+      message: const Text('Fotoğrafın Jellyfin\'de de görünür.'),
+      actions: [
+        CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'gallery'), child: const Text('Fotoğraflardan seç')),
+        CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'camera'), child: const Text('Fotoğraf çek')),
+        if (api.avatarTag.isNotEmpty)
+          CupertinoActionSheetAction(isDestructiveAction: true, onPressed: () => Navigator.pop(c, 'remove'), child: const Text('Fotoğrafı kaldır')),
+      ],
+      cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+    ),
+  );
+  if (pick == null || !context.mounted) return;
+  try {
+    if (pick == 'remove') {
+      await api.removeAvatar();
+      if (context.mounted) showIosToast(context, 'Profil fotoğrafı kaldırıldı.');
+      return;
+    }
+    final f = await ImagePicker().pickImage(
+      source: pick == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      preferredCameraDevice: CameraDevice.front,
+      maxWidth: 600,
+      maxHeight: 600,
+      imageQuality: 85,
+    );
+    if (f == null) return;
+    final bytes = await f.readAsBytes();
+    final mime = f.name.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+    if (context.mounted) showIosToast(context, 'Fotoğraf yükleniyor…', duration: const Duration(seconds: 2));
+    await api.uploadAvatar(bytes, mime);
+    if (context.mounted) showIosToast(context, 'Profil fotoğrafı güncellendi.');
+  } catch (_) {
+    if (context.mounted) showIosToast(context, 'Fotoğraf yüklenemedi. Sunucuya ulaşılamadı.');
   }
 }

@@ -203,6 +203,8 @@ const _icons = {
   'similar': Icons.auto_awesome_motion_outlined,
   'battery': Icons.battery_charging_full_rounded,
   'web': Icons.language_rounded,
+  'intro': Icons.play_circle_outline_rounded,
+  'photo': Icons.account_circle_outlined,
 };
 
 /// 3.1 ve sonrası: küçük güncellemelerde uygulamanın üstüne açılan cam yenilikler sayfası.

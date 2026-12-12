@@ -317,14 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Center(
                       child: Glass(
                         radius: 19,
-                        child: SizedBox(
-                          width: 38,
-                          height: 38,
-                          child: Center(
-                            child: Text(api.name.isEmpty ? '?' : api.name[0].toUpperCase(),
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                          ),
-                        ),
+                        child: const Avatar(size: 38),
                       ),
                     ),
                   ),

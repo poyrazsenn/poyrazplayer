@@ -1,3 +1,13 @@
+## Poyraz Player 4.0 — beta 1
+4.0 — Birlikte'nin ilk betası.
+
+**Yenilikler**
+
+- **Açılış animasyonu:** Uygulama açılırken P'nin gövdesi çizilir, kavisi kayarak gelir, oynat üçgeni sıcak ışıkla ve hafif titreşimle yerine oturur, sonra kamera üçgenin içine dalar. Beklemek istemezsen ekrana dokun, hemen geçer.
+- **Profil fotoğrafı:** Profil'de yuvarlak resme dokun: fotoğraflarından seç, yeni bir tane çek ya da kaldır. Fotoğraf Jellyfin'e yüklenir; ana sayfada, iPad üst çubuğunda ve Jellyfin web'de de görünür.
+
+**Sonraki betalarda:** bildirim merkezi, uzaktan kumanda, birlikte izle. 4.0 hedefi 3 Mart 2027.
+
 ## Poyraz Player 3.0.1
 
 **Yenilikler**

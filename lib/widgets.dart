@@ -856,3 +856,41 @@ class _IosToastState extends State<_IosToast> with SingleTickerProviderStateMixi
     );
   }
 }
+
+// ---------------- Profil fotoğrafı ----------------
+/// Jellyfin'deki profil fotoğrafı; yoksa adın baş harfi. Fotoğraf değişince kendini yeniler.
+class Avatar extends StatelessWidget {
+  final double size;
+  final double fontSize;
+  const Avatar({super.key, this.size = 38, this.fontSize = 15});
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: Api.I.avatarBus,
+      builder: (_, __, ___) {
+        final api = Api.I;
+        final letter = Center(
+          child: Text(api.name.isEmpty ? '?' : api.name[0].toUpperCase(),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: fontSize, color: const Color(0xFFF5F5F7))),
+        );
+        final u = api.avatarUrl(w: (size * 3).round());
+        return SizedBox(
+          width: size,
+          height: size,
+          child: u == null
+              ? letter
+              : ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: u,
+                    httpHeaders: api.headers,
+                    fit: BoxFit.cover,
+                    fadeInDuration: const Duration(milliseconds: 200),
+                    placeholder: (_, __) => letter,
+                    errorWidget: (_, __, ___) => letter,
+                  ),
+                ),
+        );
+      },
+    );
+  }
+}

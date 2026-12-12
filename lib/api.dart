@@ -209,9 +209,35 @@ class Api {
     await upsertCurrent();
   }
 
+  /// Profil fotoğrafı (Jellyfin kullanıcı görseli); değişince [avatarBus] artar
+  String avatarTag = '';
+  final avatarBus = ValueNotifier<int>(0);
+  String? avatarUrl({int w = 160}) =>
+      avatarTag.isEmpty ? null : '$url/Users/$uid/Images/Primary?tag=$avatarTag&maxWidth=$w&quality=90';
+
+  /// Fotoğrafı Jellyfin'e yükler (gövde base64, Jellyfin'in istediği gibi)
+  Future<void> uploadAvatar(List<int> bytes, String mime) async {
+    final r = await _c
+        .post(Uri.parse('$url/Users/$uid/Images/Primary'),
+            headers: {...headers, 'Content-Type': mime}, body: base64Encode(bytes))
+        .timeout(const Duration(seconds: 60));
+    if (r.statusCode >= 400) throw ApiError(r.statusCode);
+    await loadMe();
+  }
+
+  Future<void> removeAvatar() async {
+    await delete('/Users/$uid/Images/Primary');
+    await loadMe();
+  }
+
   Future<void> loadMe() async {
     final me = await get('/Users/$uid');
     name = '${me['Name'] ?? name}';
+    final tag = '${me['PrimaryImageTag'] ?? ''}';
+    if (tag != avatarTag) {
+      avatarTag = tag;
+      avatarBus.value++;
+    }
     admin = me['Policy']?['IsAdministrator'] == true;
     await upsertCurrent();
     unawaited(pullShared());

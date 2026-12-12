@@ -58,6 +58,11 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$P"
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoadsForMedia bool true" "$P"
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Poyraz" "$P" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Poyraz" "$P"
+          # profil fotoğrafı (image_picker)
+          /usr/libexec/PlistBuddy -c "Delete :NSPhotoLibraryUsageDescription" "$P" || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Profil fotoğrafını seçmek için" "$P"
+          /usr/libexec/PlistBuddy -c "Delete :NSCameraUsageDescription" "$P" || true
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Profil fotoğrafı çekmek için" "$P"
           /usr/libexec/PlistBuddy -c "Delete :UIStatusBarStyle" "$P" || true
           /usr/libexec/PlistBuddy -c "Add :UIStatusBarStyle string UIStatusBarStyleLightContent" "$P"
           /usr/libexec/PlistBuddy -c "Delete :UIViewControllerBasedStatusBarAppearance" "$P" || true

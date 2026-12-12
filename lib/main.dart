@@ -18,6 +18,7 @@ import 'player.dart' show subtitleText;
 import 'scan.dart';
 import 'search.dart';
 import 'settings.dart';
+import 'splash.dart';
 import 'seerr.dart';
 import 'theme_music.dart';
 import 'update.dart';
@@ -61,6 +62,7 @@ class JellyPlus extends StatelessWidget {
     }
     return MaterialApp(
       title: 'Poyraz Player',
+      builder: (context, child) => SplashGate(child: child ?? const SizedBox()),
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
@@ -481,14 +483,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   child: Glass(
                     radius: 20,
                     color: tab == 4 ? const Color(0x52FFFFFF) : kGlass,
-                    child: SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: Center(
-                        child: Text(Api.I.name.isEmpty ? '?' : Api.I.name[0].toUpperCase(),
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                      ),
-                    ),
+                    child: const Avatar(size: 40),
                   ),
                 ),
               ),
