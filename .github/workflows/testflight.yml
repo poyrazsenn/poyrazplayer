@@ -1,0 +1,125 @@
+name: TestFlight'a yükle
+
+# Yeni bir sürüm numarası girildiğinde (lib/version.dart) App Store sürümü imzalanıp TestFlight'a gider.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main, v2]
+    paths:
+      - 'lib/version.dart'
+      - '.github/workflows/testflight.yml'
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      BUNDLE_ID: com.poyrazsenn.poyrazplayer
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Anahtarlar tanımlı mı
+        run: |
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            if [ -z "${!v}" ]; then echo "::error::$v secret'ı eksik"; exit 1; fi
+          done
+
+      - name: En yeni Xcode'u seç
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: iOS proje dosyalarını oluştur
+        run: |
+          if [ ! -d ios ]; then
+            flutter create --platforms=ios --org com.jellyplus --project-name jellyplus .
+          fi
+          rm -f test/widget_test.dart
+
+      - name: Yenilikler, paketler, simge
+        run: |
+          python3 tool/gen_whats_new.py
+          flutter pub get
+          dart run flutter_launcher_icons || echo "simge oluşturulamadı"
+
+      - name: Takım kimliği ve API anahtarı
+        run: |
+          pip3 install --quiet --break-system-packages pyjwt cryptography || pip3 install --quiet pyjwt cryptography
+          TEAM=$(python3 tool/asc_team.py)
+          echo "TEAM=$TEAM" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          echo "KEYPATH=$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+          echo "Takım: $TEAM"
+
+      - name: Sürüm ve Info.plist (App Store)
+        run: |
+          V=$(sed -n "s/^const kVersion = '\(.*\)';/\1/p" lib/version.dart)
+          NUM=${V%%-*}                       # 4.0.0-beta.1 → 4.0.0 (App Store sadece sayı kabul eder)
+          BUILD=$(( ${{ github.run_number }} + 100 ))
+          echo "NUM=$NUM" >> "$GITHUB_ENV"; echo "BUILD=$BUILD" >> "$GITHUB_ENV"; echo "V=$V" >> "$GITHUB_ENV"
+          P=ios/Runner/Info.plist
+          pb() { /usr/libexec/PlistBuddy -c "$1" "$P" || true; }
+          pb "Delete :NSAppTransportSecurity"; pb "Add :NSAppTransportSecurity dict"
+          pb "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true"
+          pb "Add :NSAppTransportSecurity:NSAllowsArbitraryLoadsForMedia bool true"
+          pb "Delete :CFBundleDisplayName"; pb "Add :CFBundleDisplayName string Poyraz"
+          pb "Delete :NSPhotoLibraryUsageDescription"; pb "Add :NSPhotoLibraryUsageDescription string Profil fotoğrafını seçmek için"
+          pb "Delete :NSCameraUsageDescription"; pb "Add :NSCameraUsageDescription string Profil fotoğrafı çekmek için"
+          pb "Delete :NSLocalNetworkUsageDescription"; pb "Add :NSLocalNetworkUsageDescription string Ev ağındaki Jellyfin sunucuna bağlanmak için"
+          pb "Delete :UIStatusBarStyle"; pb "Add :UIStatusBarStyle string UIStatusBarStyleLightContent"
+          pb "Delete :UIViewControllerBasedStatusBarAppearance"; pb "Add :UIViewControllerBasedStatusBarAppearance bool true"
+          pb "Delete :UISupportedInterfaceOrientations"; pb "Add :UISupportedInterfaceOrientations array"
+          pb "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait"
+          pb "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeLeft"
+          pb "Add :UISupportedInterfaceOrientations:2 string UIInterfaceOrientationLandscapeRight"
+          pb "Delete :ITSAppUsesNonExemptEncryption"; pb "Add :ITSAppUsesNonExemptEncryption bool false"
+          # paket kimliği (SideStore sürümünden ayrı)
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = com\.jellyplus\.jellyplus;/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;/g" ios/Runner.xcodeproj/project.pbxproj
+          grep -m1 "PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;" ios/Runner.xcodeproj/project.pbxproj
+
+      - name: Flutter derle (App Store sürümü)
+        run: flutter build ios --release --no-codesign --dart-define=STORE=true --build-name="$NUM" --build-number="$BUILD"
+
+      - name: Arşivle ve imzala
+        run: |
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEYPATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            archive | tail -40
+          test -d "$RUNNER_TEMP/Runner.xcarchive"
+
+      - name: TestFlight'a yükle
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEYPATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40
+          echo "Yüklendi: $V → TestFlight $NUM ($BUILD). Apple'ın işlemesi 10–30 dk sürer."

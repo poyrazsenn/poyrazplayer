@@ -73,6 +73,7 @@ String prettyVersion(String v) {
 /// Uygulama açılınca (6 saatte bir) ve Profil → Güncellemeleri denetle'den:
 /// GitHub'daki sürümlere bakar. Beta kullanıyorsan betaları da gösterir.
 Future<void> checkUpdate(BuildContext context, {bool manual = false}) async {
+  if (kStore) return; // App Store / TestFlight güncellemeyi kendisi yapar
   final api = Api.I;
   final p = api.prefs;
   final now = DateTime.now().millisecondsSinceEpoch;
@@ -209,6 +210,7 @@ class RemoteConfig {
 bool _requiredShown = false;
 
 Future<bool> checkRequired(BuildContext context) async {
+  if (kStore) return false; // App Store sürümünde başka yere yönlendirme yok
   if (_requiredShown) return true; // sayfa zaten açık
   final cfg = await RemoteConfig.I.fetch();
   final fresh = RemoteConfig.I.live && cfg.isNotEmpty;
