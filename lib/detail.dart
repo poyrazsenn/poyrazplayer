@@ -426,8 +426,7 @@ class _DetailScreenState extends State<DetailScreen> {
           )
         : Text('${x['Name'] ?? ''}', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1));
 
-    Widget themeBtn() => GlassIcon(api.themeOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-            size: 36, tooltip: api.themeOn ? 'Tema müziğini kapat' : 'Tema müziğini aç', onTap: () {
+    Widget themeBtn() => MuteButton(on: api.themeOn, onTap: () {
           setState(() => api.themeOn = !api.themeOn);
           api.themeOn ? ThemeMusic.I.start(widget.id) : ThemeMusic.I.stop(ifOwner: widget.id);
         });
@@ -559,7 +558,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 left: 14,
                 child: GlassIcon(Icons.arrow_back_ios_new_rounded, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
               ),
-              if (hasTheme) Positioned(right: 12, top: top + imgH - 48, child: themeBtn()),
+              if (hasTheme) Positioned(right: 14, top: top + imgH - 46, child: themeBtn()),
             ]),
           ),
         ),
