@@ -1,6 +1,10 @@
-## Poyraz Player 4.0 — beta 4
+## Poyraz Player 4.0 — beta 4.1
 
 **Yenilikler**
+
+- **Tek ses düğmesi:** Film ve dizi sayfasında fragman oynarken iki ses düğmesi üst üste biniyordu. Artık tek, sade bir düğme var: fragman oynarken fragmanın sesini, oynamıyorken tema müziğini açıp kapatır.
+
+**Beta 4'te gelenler**
 
 - **Açılış animasyonu düzeltmesi:** Animasyonu dokunarak geçince uygulama donuyor, hiçbir yere basılamıyordu. Düzeltildi; animasyon her durumda en geç birkaç saniyede kapanır.
 

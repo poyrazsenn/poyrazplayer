@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -21,7 +22,10 @@ class TrailerBackdrop extends StatefulWidget {
   final Widget image;
   final double height;
   final EdgeInsets buttonPad;
-  const TrailerBackdrop({super.key, required this.itemId, required this.trailerId, required this.image, required this.height, this.buttonPad = const EdgeInsets.all(14)});
+  /// Fragmanın kendi ses düğmesi görünürken true: sayfa tema müziği düğmesini gizler (üst üste binmesin)
+  final ValueNotifier<bool>? buttonShown;
+  const TrailerBackdrop({super.key, required this.itemId, required this.trailerId, required this.image, required this.height,
+      this.buttonPad = const EdgeInsets.all(14), this.buttonShown});
   @override
   State<TrailerBackdrop> createState() => _TrailerBackdropState();
 }
@@ -198,6 +202,14 @@ class _TrailerBackdropState extends State<TrailerBackdrop> with WidgetsBindingOb
 
   @override
   void dispose() {
+    final n = widget.buttonShown;
+    if (n != null && n.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          n.value = false;
+        } catch (_) {} // sayfa da kapandıysa
+      });
+    }
     wait?.cancel();
     ramp?.cancel();
     pos?.removeListener(_sync);
@@ -211,6 +223,11 @@ class _TrailerBackdropState extends State<TrailerBackdrop> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) {
     final v = c;
+    final btn = v != null && (shown || ended);
+    final n = widget.buttonShown;
+    if (n != null && n.value != btn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => n.value = btn);
+    }
     return Stack(fit: StackFit.expand, children: [
       widget.image,
       if (v != null && v.value.isInitialized)
@@ -234,15 +251,15 @@ class _TrailerBackdropState extends State<TrailerBackdrop> with WidgetsBindingOb
             ),
           ),
         ),
-      if (v != null && (shown || ended))
+      if (btn)
         Align(
           alignment: Alignment.bottomRight,
           child: Padding(
             padding: widget.buttonPad,
-            child: GlassIcon(
-              ended ? Icons.replay_rounded : (muted ? Icons.volume_off_rounded : Icons.volume_up_rounded),
-              size: 34,
-              tooltip: ended ? 'Fragmanı yeniden oynat' : (muted ? 'Fragmanın sesini aç' : 'Fragmanın sesini kapat'),
+            child: MuteButton(
+              on: !muted,
+              icon: ended ? CupertinoIcons.arrow_counterclockwise : null,
+              label: ended ? 'Fragmanı yeniden oynat' : (muted ? 'Fragmanın sesini aç' : 'Fragmanın sesini kapat'),
               onTap: _button,
             ),
           ),

@@ -39,6 +39,8 @@ class _DetailScreenState extends State<DetailScreen> {
   String err = '';
   bool moreText = false;
   bool hasTheme = false, themeTried = false;
+  /// fragmanın kendi ses düğmesi görünüyor mu (görünüyorsa tema düğmesi gizlenir)
+  final trailerBtn = ValueNotifier(false);
 
   @override
   void initState() {
@@ -426,10 +428,15 @@ class _DetailScreenState extends State<DetailScreen> {
           )
         : Text('${x['Name'] ?? ''}', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1));
 
-    Widget themeBtn() => MuteButton(on: api.themeOn, onTap: () {
-          setState(() => api.themeOn = !api.themeOn);
-          api.themeOn ? ThemeMusic.I.start(widget.id) : ThemeMusic.I.stop(ifOwner: widget.id);
-        });
+    Widget themeBtn() => ValueListenableBuilder<bool>(
+          valueListenable: trailerBtn,
+          builder: (_, up, __) => up
+              ? const SizedBox.shrink()
+              : MuteButton(on: api.themeOn, onTap: () {
+                  setState(() => api.themeOn = !api.themeOn);
+                  api.themeOn ? ThemeMusic.I.start(widget.id) : ThemeMusic.I.stop(ifOwner: widget.id);
+                }),
+        );
 
     // iPad: tam ekran. Üstte boydan boya görsel, altında iki sütun bilgi, sonra sekmeler bütün genişlikte.
     if (wideLayout(context)) {
@@ -445,6 +452,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 height: heroH,
                 child: Stack(fit: StackFit.expand, children: [
                   TrailerBackdrop(
+                    buttonShown: trailerBtn,
                     itemId: widget.id,
                     trailerId: trailerId,
                     height: heroH,
@@ -536,6 +544,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 height: imgH,
                 child: Stack(fit: StackFit.expand, children: [
                   TrailerBackdrop(
+                    buttonShown: trailerBtn,
                     itemId: widget.id,
                     trailerId: trailerId,
                     height: top + imgH,

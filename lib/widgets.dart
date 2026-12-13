@@ -189,18 +189,21 @@ class MuteButton extends StatelessWidget {
   final bool on;
   final VoidCallback onTap;
   final double size;
-  const MuteButton({super.key, required this.on, required this.onTap, this.size = 32});
+  /// Ses yerine başka bir simge (örn. fragmanı yeniden oynat)
+  final IconData? icon;
+  final String? label;
+  const MuteButton({super.key, required this.on, required this.onTap, this.size = 32, this.icon, this.label});
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: on ? 'Sesi kapat' : 'Sesi aç',
+        label: label ?? (on ? 'Sesi kapat' : 'Sesi aç'),
         child: Pressable(
           onTap: onTap,
           child: Container(
             width: size,
             height: size,
             decoration: const BoxDecoration(color: Color(0x59000000), shape: BoxShape.circle),
-            child: Icon(on ? CupertinoIcons.speaker_2_fill : CupertinoIcons.speaker_slash_fill,
+            child: Icon(icon ?? (on ? CupertinoIcons.speaker_2_fill : CupertinoIcons.speaker_slash_fill),
                 size: size * .44, color: const Color(0xE6FFFFFF)),
           ),
         ),
