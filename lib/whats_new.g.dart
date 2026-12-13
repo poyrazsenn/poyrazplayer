@@ -3,5 +3,5 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['update', 'Poyraz Player artık App Store\'da', 'Bu, SideStore\'daki son sürüm. Bundan sonraki güncellemeler (4.0 ve sonrası) sadece App Store\'dan gelecek. Bu sürüm bir süre daha çalışmaya devam eder; desteği bittiğinde uygulama seni App Store sayfasına yönlendirir.'],
+  ['audio', 'Sade ses düğmesi', 'Film ve dizi sayfalarında tema müziğini açıp kapatan düğme küçüldü ve sadeleşti.'],
 ];

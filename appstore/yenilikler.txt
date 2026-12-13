@@ -1,0 +1,7 @@
+Bu güncelleme film ve dizi sayfalarındaki ses düğmesini sadeleştiriyor.
+
+İyileştirmeler
+• Film ve dizi sayfalarındaki ses düğmesi sadeleştirildi
+
+Düzeltmeler
+• Çeşitli arayüz ve kararlılık sorunları düzeltildi

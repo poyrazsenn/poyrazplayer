@@ -64,6 +64,9 @@ step("Sürüm metinleri")
 locs = call("GET", f"/v1/appStoreVersions/{VER}/appStoreVersionLocalizations")["data"]
 loc = next((l for l in locs if l["attributes"]["locale"] == LOC), None)
 attrs = {k: M[k] for k in ("description", "keywords", "promotionalText", "supportUrl", "marketingUrl")}
+# "Yenilikler" metni (ilk sürümde Apple kabul etmez; sonraki her sürümde zorunlu)
+if os.path.exists("appstore/yenilikler.txt") and any(v["attributes"]["versionString"] != M["version"] for v in vers):
+    attrs["whatsNew"] = open("appstore/yenilikler.txt", encoding="utf-8").read().strip()
 if loc is None:
     loc = call("POST", "/v1/appStoreVersionLocalizations", {"data": {"type": "appStoreVersionLocalizations",
           "attributes": {"locale": LOC, **attrs},

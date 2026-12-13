@@ -1,3 +1,9 @@
+## Poyraz Player 3.0.4
+
+**Yenilikler**
+
+- **Sade ses düğmesi:** Film ve dizi sayfalarında tema müziğini açıp kapatan düğme küçüldü ve sadeleşti.
+
 ## Poyraz Player 3.0.2
 
 **Yenilikler**
