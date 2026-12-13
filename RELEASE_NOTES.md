@@ -1,3 +1,9 @@
+## Poyraz Player 3.0.5
+
+**Yenilikler**
+
+- **Tek ses düğmesi:** Film ve dizi sayfasında fragman oynarken iki ses düğmesi üst üste görünüyordu. Artık tek, sade bir düğme var: fragman oynarken fragmanın sesini, oynamıyorken tema müziğini açıp kapatır.
+
 ## Poyraz Player 3.0.4
 
 **Yenilikler**
