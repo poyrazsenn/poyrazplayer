@@ -32,7 +32,7 @@ plug.update({
 md5 = hashlib.md5(open(zp, 'rb').read()).hexdigest()
 entry = {
     'version': ver,
-    'changelog': f'Poyraz Tema {ver}',
+    'changelog': f'Poyraz Tema {ver}' + (': sahipsiz fragman ve tema müziklerini temizleme görevi' if ver.startswith('1.5') else ''),
     'targetAbi': abi,
     'sourceUrl': f'https://github.com/{repo}/releases/download/tema-v{ver}/poyraz-tema_{ver}.zip',
     'checksum': md5,
