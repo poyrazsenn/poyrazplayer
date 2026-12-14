@@ -264,7 +264,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     transcode = burn && loc == null;
     final q = 'MediaSourceId=$msId&DeviceId=${api.deviceId}&ApiKey=${api.token}&PlaySessionId=$sid';
     final url = transcode
-        ? '${api.url}/Videos/$id/master.m3u8?$q&VideoCodec=h264&AudioCodec=aac&TranscodingMaxAudioChannels=2'
+        ? '${api.url}/Videos/$id/master.m3u8?$q&VideoCodec=h264&AudioCodec=aac&TranscodingMaxAudioChannels=${api.audioCh == 1 ? 6 : 2}'
             '&SegmentContainer=ts&MinSegments=1&BreakOnNonKeyFrames=True&MaxStreamingBitrate=20000000'
             '${audioIdx != null ? '&AudioStreamIndex=$audioIdx' : ''}'
             '${subIdx != null ? '&SubtitleStreamIndex=$subIdx&SubtitleMethod=Encode' : ''}'
@@ -273,6 +273,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
             : '${api.url}/Videos/$id/stream?static=true&$q';
     ready = false;
     if (mounted) setState(() => buffering = true);
+    try {
+      await (player.platform as dynamic).setProperty('audio-channels', const ['auto-safe', '5.1,stereo,mono', 'stereo'][api.audioCh.clamp(0, 2)]);
+    } catch (_) {}
     try {
       await player.open(Media(url), play: false);
     } catch (e) {
@@ -349,6 +352,53 @@ class _PlayerScreenState extends State<PlayerScreen> {
       await (player.platform as dynamic).setProperty('sub-delay', (subDelay.inMilliseconds / 1000).toStringAsFixed(3));
     } catch (_) {}
   }
+
+  /// Oynatıcıdaki "Dosya bilgisi" satırları
+  List<(String, String)> _infoRows() {
+    final v = _video, m = ms;
+    String up(dynamic x) => '${x ?? ''}'.toUpperCase();
+    String mbps(dynamic b) => b is num && b > 0 ? '${(b / 1e6).toStringAsFixed(b >= 1e7 ? 0 : 1)} Mb/sn' : '';
+    String size(dynamic b) => b is num && b > 0
+        ? (b >= 1e9 ? '${(b / 1e9).toStringAsFixed(1)} GB' : '${(b / 1e6).round()} MB')
+        : '';
+    final ai = audioIdx ?? defAudio;
+    final a = streams.where((x) => x['Type'] == 'Audio' && x['Index'] == ai).firstOrNull ??
+        streams.where((x) => x['Type'] == 'Audio').firstOrNull;
+    final sub = subIdx == null ? null : streams.where((x) => x['Index'] == subIdx).firstOrNull;
+    String ch(dynamic c) => c == 2 ? 'Stereo' : c == 6 ? '5.1' : c == 8 ? '7.1' : c == 1 ? 'Mono' : c != null ? '$c kanal' : '';
+    final how = loc != null
+        ? 'İndirilen dosya${loc!.quality == 'small' ? ' (küçük kopya)' : ''}'
+        : transcode
+            ? 'Sunucuda dönüştürülüyor'
+            : 'Doğrudan oynatma';
+    return [
+      ('Oynatma', how),
+      if (m?['Container'] != null) ('Kapsayıcı', up(m?['Container'])),
+      if (v != null)
+        ('Video', [
+          up(v['Codec']),
+          if (v['Width'] != null) '${v['Width']}×${v['Height']}',
+          if (v['VideoRangeType'] != null && '${v['VideoRangeType']}' != 'SDR') '${v['VideoRangeType']}',
+          if (v['BitDepth'] != null) '${v['BitDepth']} bit',
+          mbps(v['BitRate']),
+        ].where((e) => e.isNotEmpty).join(' · ')),
+      if ((player.state.width ?? 0) > 0) ('Ekranda', '${player.state.width}×${player.state.height}'),
+      if (a != null)
+        ('Ses', [
+          up(a['Codec']),
+          ch(a['Channels']),
+          if (a['Language'] != null) '${a['Language']}',
+          mbps(a['BitRate']),
+        ].where((e) => e.isNotEmpty).join(' · ')),
+      ('Altyazı', sub == null ? 'Kapalı' : [up(sub['Codec']), if (sub['Language'] != null) '${sub['Language']}'].join(' · ')),
+      if (hw.isNotEmpty) ('Çözücü', hw == 'no' ? 'Yazılım' : 'Donanım ($hw)'),
+      if (size(m?['Size']).isNotEmpty) ('Boyut', size(m?['Size'])),
+      if (mbps(m?['Bitrate']).isNotEmpty) ('Bit hızı', mbps(m?['Bitrate'])),
+      ('Ses çıkışı', kAudioChLabel[api.audioCh.clamp(0, 2)]),
+    ];
+  }
+
+  static const kAudioChLabel = ['Orijinal', "5.1'e kadar", 'Stereo'];
 
   String _info() {
     final v = _video, m = ms;
@@ -674,6 +724,20 @@ class _PlayerScreenState extends State<PlayerScreen> {
     } else {
       _armHide();
     }
+  }
+
+  /// Altyazının alttan uzaklığı. "Siyah bant": geniş ekran filmlerde altyazı görüntünün altındaki siyah banda iner.
+  double _subBottom(BuildContext context) {
+    if (ui) return 110;
+    final l = api.subLift.clamp(0, 3);
+    if (l < 3) return 30 + const [0.0, 50.0, 100.0][l];
+    final sz = MediaQuery.sizeOf(context);
+    final w = player.state.width ?? 0, h = player.state.height ?? 0;
+    if (w <= 0 || h <= 0 || sz.width <= 0) return 30;
+    final shown = sz.width * h / w; // görüntünün ekrandaki yüksekliği
+    final bar = (sz.height - shown) / 2; // alttaki siyah bandın yüksekliği
+    if (bar < 8) return 12; // bant yok (görüntü ekranı dolduruyor): en alta yakın
+    return (bar / 2 - 18).clamp(4.0, bar);
   }
 
   void _setNight(bool v) {
@@ -1098,7 +1162,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               duration: const Duration(milliseconds: 200),
               left: 48,
               right: 48,
-              bottom: (ui ? 110 : 30) + const [0.0, 50.0, 100.0][api.subLift.clamp(0, 2)],
+              bottom: _subBottom(context),
               child: Center(child: subtitleText(cue)),
             ),
           if (buffering && err.isEmpty) const Center(child: CircularProgressIndicator.adaptive()),
@@ -1615,6 +1679,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   _eq(k, v);
                   setState(() {});
                 }),
+              const SizedBox(height: 10),
+              const Text('DOSYA BİLGİSİ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1, color: Color(0x80F5F5F7))),
+              const SizedBox(height: 6),
+              for (final r in _infoRows())
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SizedBox(
+                      width: 92,
+                      child: Text(r.$1, style: const TextStyle(fontSize: 13, color: Color(0x99F5F5F7))),
+                    ),
+                    Expanded(child: Text(r.$2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))),
+                  ]),
+                ),
+              const SizedBox(height: 8),
             ]),
           ),
         ),

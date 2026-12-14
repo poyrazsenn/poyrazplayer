@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import 'api.dart';
+import 'discover.dart' show Discover;
 import 'util.dart';
 
 enum DlState { queued, running, paused, done, failed }
@@ -203,6 +204,7 @@ class Downloads extends ChangeNotifier {
     d.got = await f.exists() ? await f.length() : d.got;
     d.total = d.got;
     d.state = DlState.done;
+    if (!d.isEpisode) syncBoxes(); // koleksiyonu internetsiz gruplamak için
     await _save();
     notifyListeners();
   }
@@ -466,6 +468,61 @@ class Downloads extends ChangeNotifier {
     kick();
   }
 
+  /// Başarısız indirmeleri (istenirse sadece bir dizinin / sezonun) baştan kuyruğa al.
+  /// Kaç indirmenin yeniden denendiğini döner.
+  int retryAll({String? seriesId, num? season}) {
+    var n = 0;
+    for (final d in list) {
+      if (d.state != DlState.failed) continue;
+      if (seriesId != null && '${d.item['SeriesId']}' != seriesId) continue;
+      if (season != null && d.season != season) continue;
+      d.state = DlState.queued;
+      d.err = '';
+      d.bg = false;
+      n++;
+    }
+    if (n > 0) {
+      _save();
+      notifyListeners();
+      kick();
+    }
+    return n;
+  }
+
+  /// İndirilen filmlerin koleksiyon bilgisini (internet varken) öğrenip sakla; İndirilenler internetsiz de gruplayabilsin.
+  Future<void> syncBoxes() async {
+    final movies = list.where((d) => !d.isEpisode).toList();
+    if (movies.isEmpty) return;
+    try {
+      final m = await Discover.I.boxesFor(movies.map((d) => d.id));
+      var changed = false;
+      for (final d in movies) {
+        final b = m[d.id];
+        final cur = d.item['_box'] as Map?;
+        if (b == null) {
+          if (cur != null) {
+            d.item.remove('_box');
+            changed = true;
+          }
+        } else if (cur == null || cur['Id'] != b.id || cur['Name'] != b.name) {
+          d.item['_box'] = {'Id': b.id, 'Name': b.name};
+          changed = true;
+        }
+      }
+      if (changed) {
+        _save();
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
+  int failedCount({String? seriesId, num? season}) => list
+      .where((d) =>
+          d.state == DlState.failed &&
+          (seriesId == null || '${d.item['SeriesId']}' == seriesId) &&
+          (season == null || d.season == season))
+      .length;
+
   Future<void> remove(Dl d) async {
     list.remove(d);
     if (_cur == d) _client?.close();
@@ -625,6 +682,7 @@ class Downloads extends ChangeNotifier {
       if (len > 0 && d.got < start + len) throw const SocketException('eksik');
       d.total = d.got;
       d.state = DlState.done;
+      if (!d.isEpisode) syncBoxes(); // koleksiyonu internetsiz gruplamak için
       await _save();
       notifyListeners();
       return true;

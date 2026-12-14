@@ -402,6 +402,18 @@ class Discover {
 
   DateTime _indexedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// Verilen filmlerin koleksiyonları: film id → (koleksiyon id, adı). İndirilenleri gruplamak için.
+  Future<Map<String, ({String id, String name})>> boxesFor(Iterable<String> ids) async {
+    await seriesOrder(''); // dizini hazırla / eskiyse tazele
+    final out = <String, ({String id, String name})>{};
+    for (final id in ids) {
+      final bid = _boxOf?[id];
+      if (bid == null) continue;
+      out[id] = (id: bid, name: '${_boxes[bid]?['Name'] ?? 'Koleksiyon'}');
+    }
+    return out;
+  }
+
   /// Bu filmin bağlı olduğu koleksiyon ve içindekiler, çıkış sırasına göre.
   Future<({J box, List<J> items})?> seriesOrder(String id) async {
     // koleksiyonlar sonradan oluşabilir / yeni filmler eklenebilir: 10 dk'dan eskiyse yeniden oku

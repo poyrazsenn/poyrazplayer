@@ -128,10 +128,34 @@ String _status(Dl d) {
 
 const _muted = Color(0x8CF5F5F7);
 
-Widget _sec(String t, double pad) => Padding(
+Widget _sec(String t, double pad, {String? action, VoidCallback? onAction}) => Padding(
       padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 8),
-      child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .5, color: _muted)),
+      child: Row(children: [
+        Expanded(child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .5, color: _muted))),
+        if (action != null)
+          Pressable(
+            onTap: onAction ?? () {},
+            child: Container(
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: kAccent.withAlpha(36), borderRadius: BorderRadius.circular(14)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.refresh_rounded, size: 15, color: kAccent),
+                const SizedBox(width: 5),
+                Text(action, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: kAccent)),
+              ]),
+            ),
+          ),
+      ]),
     );
+
+/// Başarısız indirmeleri yeniden dener ve kısa bir bildirim gösterir.
+void _retry(BuildContext context, {String? seriesId, num? season}) {
+  HapticFeedback.mediumImpact();
+  final n = Downloads.I.retryAll(seriesId: seriesId, season: season);
+  if (n > 0) showIosToast(context, n == 1 ? 'İndirme yeniden denenecek.' : '$n indirme yeniden denenecek.');
+}
 
 Widget _thumb(String? path, {double w = 112, double h = 63, double r = 10, double prog = 0}) => ClipRRect(
       borderRadius: BorderRadius.circular(r),
@@ -186,7 +210,16 @@ class DownloadsScreen extends StatelessWidget {
           final dl = Downloads.I;
           final active = dl.list.where((d) => d.state != DlState.done).toList()..sort((a, b) => a.added.compareTo(b.added));
           final done = dl.list.where((d) => d.state == DlState.done).toList();
-          final movies = done.where((d) => !d.isEpisode).toList()..sort((a, b) => b.added.compareTo(a.added));
+          final allMovies = done.where((d) => !d.isEpisode).toList()..sort((a, b) => b.added.compareTo(a.added));
+          // en az iki filmi inmiş koleksiyonlar ayrı grupta; diğer filmler tek tek
+          final byBox = <String, List<Dl>>{};
+          for (final d in allMovies) {
+            final b = d.item['_box'] as Map?;
+            if (b != null) (byBox['${b['Id']}'] ??= []).add(d);
+          }
+          byBox.removeWhere((_, l) => l.length < 2);
+          final inBox = {for (final l in byBox.values) ...l.map((d) => d.id)};
+          final movies = allMovies.where((d) => !inBox.contains(d.id)).toList();
           final bySeries = <String, List<Dl>>{};
           for (final d in done.where((d) => d.isEpisode)) {
             (bySeries['${d.item['SeriesId'] ?? d.series}'] ??= []).add(d);
@@ -258,7 +291,14 @@ class DownloadsScreen extends StatelessWidget {
                   ),
                 ),
                 if (active.isNotEmpty) ...[
-                  SliverToBoxAdapter(child: _sec('İNDİRİLİYOR', pad)),
+                  SliverToBoxAdapter(
+                    child: Builder(builder: (c) {
+                      final nf = dl.failedCount();
+                      return _sec('İNDİRİLİYOR', pad,
+                          action: nf > 0 ? (nf == 1 ? 'Yeniden dene' : 'Hepsini yeniden dene ($nf)') : null,
+                          onAction: () => _retry(c));
+                    }),
+                  ),
                   SliverPadding(
                     padding: EdgeInsets.symmetric(horizontal: pad),
                     sliver: SliverList.separated(
@@ -278,6 +318,20 @@ class DownloadsScreen extends StatelessWidget {
                       itemBuilder: (c, i) {
                         final e = bySeries.entries.elementAt(i);
                         return _SeriesCard(e.key, e.value);
+                      },
+                    ),
+                  ),
+                ],
+                if (byBox.isNotEmpty) ...[
+                  SliverToBoxAdapter(child: _sec('KOLEKSİYONLAR', pad)),
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: pad),
+                    sliver: SliverList.separated(
+                      itemCount: byBox.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (c, i) {
+                        final e = byBox.entries.elementAt(i);
+                        return _BoxCard(e.key, e.value);
                       },
                     ),
                   ),
@@ -413,6 +467,95 @@ class _SeriesCard extends StatelessWidget {
   }
 }
 
+/// İndirilmiş filmlerden oluşan bir koleksiyon (seri); internetsiz açılır.
+class _BoxCard extends StatelessWidget {
+  final String bid;
+  final List<Dl> films;
+  const _BoxCard(this.bid, this.films);
+
+  String get name => '${(films.first.item['_box'] as Map?)?['Name'] ?? 'Koleksiyon'}';
+
+  @override
+  Widget build(BuildContext context) {
+    final size = films.fold<int>(0, (a, d) => a + d.got);
+    final posters = films.map((d) => d.poster).whereType<String>().take(3).toList();
+    return Pressable(
+      onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => _BoxDlPage(bid, name))),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: Colors.white.withAlpha(13), borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          // üst üste duran afişler
+          SizedBox(
+            width: 52 + 14.0 * (posters.length - 1).clamp(0, 2),
+            height: 78,
+            child: Stack(children: [
+              for (var i = posters.length - 1; i >= 0; i--)
+                Positioned(left: 14.0 * i, child: _thumb(Downloads.I.abs(posters[i]), w: 52, h: 78, r: 8)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text('${films.length} film · ${fmtBytes(size)}', style: const TextStyle(fontSize: 12, color: _muted)),
+            ]),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: _muted),
+        ]),
+      ),
+    );
+  }
+}
+
+class _BoxDlPage extends StatelessWidget {
+  final String bid, name;
+  const _BoxDlPage(this.bid, this.name);
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = hPad(context);
+    return Scaffold(
+      backgroundColor: kBg,
+      body: ListenableBuilder(
+        listenable: Downloads.I,
+        builder: (context, _) {
+          final films = Downloads.I.list
+              .where((d) => !d.isEpisode && d.state == DlState.done && '${(d.item['_box'] as Map?)?['Id']}' == bid)
+              .toList()
+            ..sort((a, b) => '${a.item['PremiereDate'] ?? a.item['ProductionYear'] ?? ''}'
+                .compareTo('${b.item['PremiereDate'] ?? b.item['ProductionYear'] ?? ''}'));
+          return CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              CupertinoSliverNavigationBar(
+                largeTitle: Text(name, style: const TextStyle(color: Color(0xFFF5F5F7))),
+                previousPageTitle: 'İndirilenler',
+                backgroundColor: const Color(0xCC0B0B0D),
+                border: null,
+              ),
+              if (films.isEmpty)
+                const SliverFillRemaining(
+                    hasScrollBody: false, child: Center(child: Text('Bu koleksiyondan indirilen film kalmadı.', style: TextStyle(color: _muted)))),
+              SliverToBoxAdapter(child: _sec('ÇIKIŞ SIRASIYLA', pad)),
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: pad),
+                sliver: SliverList.separated(
+                  itemCount: films.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (c, i) => _DoneTile(films[i]),
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 130)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _SeriesDlPage extends StatelessWidget {
   final String sid, name;
   const _SeriesDlPage(this.sid, this.name);
@@ -426,7 +569,10 @@ class _SeriesDlPage extends StatelessWidget {
         listenable: Downloads.I,
         builder: (context, _) {
           final eps = Downloads.I.list
-              .where((d) => d.isEpisode && d.state == DlState.done && '${d.item['SeriesId'] ?? d.series}' == sid)
+              .where((d) =>
+                  d.isEpisode &&
+                  (d.state == DlState.done || d.state == DlState.failed) &&
+                  '${d.item['SeriesId'] ?? d.series}' == sid)
               .toList()
             ..sort((a, b) {
               final s = a.season.compareTo(b.season);
@@ -448,14 +594,29 @@ class _SeriesDlPage extends StatelessWidget {
               if (eps.isEmpty)
                 const SliverFillRemaining(
                     hasScrollBody: false, child: Center(child: Text('Bu dizinin indirilen bölümü kalmadı.', style: TextStyle(color: _muted)))),
+              if (Downloads.I.failedCount(seriesId: sid) > 1 && seasons.length > 1)
+                SliverToBoxAdapter(
+                  child: Builder(
+                    builder: (c) => _sec('İNDİRİLEMEYENLER', pad,
+                        action: 'Dizinin hepsini yeniden dene (${Downloads.I.failedCount(seriesId: sid)})',
+                        onAction: () => _retry(c, seriesId: sid)),
+                  ),
+                ),
               for (final e in seasons.entries) ...[
-                SliverToBoxAdapter(child: _sec(e.key == 0 ? 'ÖZEL' : 'SEZON ${e.key}', pad)),
+                SliverToBoxAdapter(
+                  child: Builder(builder: (c) {
+                    final nf = e.value.where((d) => d.state == DlState.failed).length;
+                    return _sec(e.key == 0 ? 'ÖZEL' : 'SEZON ${e.key}', pad,
+                        action: nf > 0 ? (nf == 1 ? 'Yeniden dene' : 'Yeniden dene ($nf)') : null,
+                        onAction: () => _retry(c, seriesId: sid, season: e.key));
+                  }),
+                ),
                 SliverPadding(
                   padding: EdgeInsets.symmetric(horizontal: pad),
                   sliver: SliverList.separated(
                     itemCount: e.value.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (c, i) => _DoneTile(e.value[i]),
+                    itemBuilder: (c, i) => e.value[i].state == DlState.done ? _DoneTile(e.value[i]) : _ActiveTile(e.value[i]),
                   ),
                 ),
               ],

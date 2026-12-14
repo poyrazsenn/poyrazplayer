@@ -371,6 +371,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
         Notes.I.start();
+        unawaited(Downloads.I.syncBoxes());
         unawaited(Push.I.start());
         if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
         if (!mounted) return;
@@ -573,6 +574,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void _online() {
     Downloads.I.sync();
     Downloads.I.retryFailed();
+    Downloads.I.syncBoxes();
   }
 
   @override

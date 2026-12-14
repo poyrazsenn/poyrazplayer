@@ -299,7 +299,14 @@ class Api {
     prefs.setInt('subbg', v);
     sharedChanged();
   }
-  /// 0 alt, 1 biraz yukarı, 2 yukarı
+  /// Ses kanalları: 0 orijinal, 1 en fazla 5.1, 2 stereo
+  int get audioCh => prefs.getInt('ach') ?? 0;
+  set audioCh(int v) {
+    prefs.setInt('ach', v);
+    sharedChanged();
+  }
+
+  /// 0 alt, 1 biraz yukarı, 2 yukarı, 3 siyah bant
   int get subLift => prefs.getInt('sublift') ?? 0;
   set subLift(int v) {
     prefs.setInt('sublift', v);
@@ -315,7 +322,7 @@ class Api {
   /// Telefonda, iPad'de ve yeni kurulumda aynı gelsin diye Jellyfin'in DisplayPreferences'ına yazılır.
   static const _shared = {
     'psub': 's', 'auto': 'b', 'autonext': 'b', 'theme': 'b', 'compat': 'b',
-    'subsize': 'd', 'subcolor': 'i', 'subbg': 'i', 'sublift': 'i',
+    'subsize': 'd', 'subcolor': 'i', 'subbg': 'i', 'sublift': 'i', 'ach': 'i',
     'nseen': 's', 'nhide': 's', 'pmov': 'b', 'pep': 'b',
   };
 

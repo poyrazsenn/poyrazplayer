@@ -258,6 +258,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: kTrailerModes[api.trailerMode],
             onTap: () => push(const _TrailerPage()),
           ),
+          _Row(
+            lead: _tile(Icons.surround_sound_rounded, const Color(0xFF64D2FF)),
+            label: 'Ses kanalları',
+            value: kAudioChs[api.audioCh.clamp(0, 2)],
+            onTap: () => push(const _AudioChPage()),
+          ),
           _toggle(_tile(Icons.fast_forward_rounded, const Color(0xFFFF9F0A)), 'Giriş ve jeneriği atla', api.autoSkip,
               (v) => setState(() => api.autoSkip = v)),
           _toggle(_tile(Icons.skip_next_rounded, const Color(0xFF30B0C7)), 'Sonraki bölümü başlat', api.autoNext,
@@ -458,6 +464,38 @@ class _TrailerPageState extends State<_TrailerPage> {
   }
 }
 
+// ---------------- Ses kanalları ----------------
+const kAudioChs = ['Orijinal', "5.1'e kadar", 'Stereo'];
+
+class _AudioChPage extends StatefulWidget {
+  const _AudioChPage();
+  @override
+  State<_AudioChPage> createState() => _AudioChPageState();
+}
+
+class _AudioChPageState extends State<_AudioChPage> {
+  @override
+  Widget build(BuildContext context) {
+    final api = Api.I;
+    return _IosPage(title: 'Ses kanalları', children: [
+      const SizedBox(height: 6),
+      _group([
+        for (var i = 0; i < kAudioChs.length; i++)
+          _Row(
+            label: kAudioChs[i],
+            chevron: false,
+            trailing: i == api.audioCh ? const Icon(Icons.check_rounded, size: 20, color: kAccent) : null,
+            onTap: () => setState(() => api.audioCh = i),
+          ),
+      ]),
+      _foot('Orijinal: dosyadaki ses olduğu gibi, cihaz desteklemezse kendiliğinden indirgenir. '
+          "5.1'e kadar: 7.1 ses 5.1'e indirilir. "
+          'Stereo: çok kanallı ses iki kanala indirilir; kulaklıkta diyaloglar kısık geliyorsa bunu seç. '
+          'Seçim bir sonraki oynatmada geçerli olur.'),
+    ]);
+  }
+}
+
 // ---------------- Altyazı görünümü ----------------
 class _SubStylePage extends StatefulWidget {
   const _SubStylePage();
@@ -500,7 +538,7 @@ class _SubStylePageState extends State<_SubStylePage> {
         height: 150,
         margin: const EdgeInsets.symmetric(horizontal: 16),
         clipBehavior: Clip.antiAlias,
-        alignment: Alignment(0, [0.78, 0.3, -0.18][api.subLift.clamp(0, 2)]),
+        alignment: Alignment(0, [0.78, 0.3, -0.18, 0.95][api.subLift.clamp(0, 3)]),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: const LinearGradient(
@@ -536,8 +574,9 @@ class _SubStylePageState extends State<_SubStylePage> {
       _head('ARKA PLAN'),
       _group([_seg(const ['Gölge', 'Yarı saydam', 'Siyah kutu'], api.subBg, (v) => api.subBg = v)]),
       _head('KONUM'),
-      _group([_seg(const ['Alt', 'Biraz yukarı', 'Yukarı'], api.subLift, (v) => api.subLift = v)]),
-      _foot('Ayarlar bir sonraki oynatmada değil, hemen geçerli olur.'),
+      _group([_seg(const ['Alt', 'Biraz yukarı', 'Yukarı', 'Siyah bant'], api.subLift, (v) => api.subLift = v)]),
+      _foot('"Siyah bant": geniş ekran filmlerde altyazı görüntünün üstünde değil, alttaki siyah bantta durur. '
+          'Görüntü ekranı dolduruyorsa en alta yakın görünür. Ayarlar hemen geçerli olur.'),
     ]);
   }
 }
