@@ -3,6 +3,14 @@
     "guid": "5eacc010-65b0-4df5-b3de-6958a110efcb",
     "versions": [
       {
+        "version": "1.5.0.0",
+        "changelog": "Poyraz Tema 1.5.0.0: sahipsiz fragman ve tema müziklerini temizleme görevi",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.5.0.0/poyraz-tema_1.5.0.0.zip",
+        "checksum": "019203f40365fd24d9bca2aef3a5da0c",
+        "timestamp": "2026-12-14T10:34:34Z"
+      },
+      {
         "version": "1.4.0.0",
         "changelog": "Poyraz Tema 1.4.0.0",
         "targetAbi": "12.0.0.0",
@@ -33,14 +41,6 @@
         "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.1.0.0/poyraz-tema_1.1.0.0.zip",
         "checksum": "8048b4cfc31c899db523e414aa2cb26b",
         "timestamp": "2026-11-27T16:35:43Z"
-      },
-      {
-        "version": "1.0.0.0",
-        "changelog": "Poyraz Tema 1.0.0.0",
-        "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.0.0.0/poyraz-tema_1.0.0.0.zip",
-        "checksum": "66d70f6469de371b18f00fdddf7499ee",
-        "timestamp": "2026-11-27T15:06:45Z"
       }
     ],
     "name": "Poyraz Tema",
