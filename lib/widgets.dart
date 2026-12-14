@@ -694,7 +694,7 @@ Widget iosNav(String title, {String? back = 'Geri', Widget? trailing}) => Cupert
       largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
       backgroundColor: const Color(0xCC0B0B0D),
       border: null,
-      previousPageTitle: back == null ? null : tx(back!),
+      previousPageTitle: back == null ? null : tx(back),
       trailing: trailing,
     );
 

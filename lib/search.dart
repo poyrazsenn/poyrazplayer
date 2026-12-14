@@ -193,9 +193,9 @@ class _SearchScreenState extends State<SearchScreen> {
                         autocorrect: false,
                         cursorColor: kAccent,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: tx('Film, dizi, oyuncu'),
-                          hintStyle: TextStyle(color: _muted, fontWeight: FontWeight.w400),
+                          hintStyle: const TextStyle(color: _muted, fontWeight: FontWeight.w400),
                           border: InputBorder.none,
                           isDense: true,
                           contentPadding: EdgeInsets.zero,

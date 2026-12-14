@@ -9,6 +9,7 @@ import 'package:http/io_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'version.dart';
+import 'l10n.dart';
 
 typedef J = Map<String, dynamic>;
 

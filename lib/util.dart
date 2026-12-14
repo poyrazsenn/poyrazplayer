@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'l10n.dart';
 
 // Poyraz Player · A · Cam tasarım sistemi
 const kBg = Color(0xFF0B0B0D); // zemin
