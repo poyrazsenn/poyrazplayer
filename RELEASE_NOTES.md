@@ -1,6 +1,19 @@
-## Poyraz Player 4.0 — beta 4.1
+## Poyraz Player 4.0 — beta 5
 
 **Yenilikler**
+
+- **Dil desteği:** Uygulama artık İngilizce ve Almanca da konuşuyor. Dil telefonunun diline göre seçilir; Ayarlar → Dil'den değiştirebilirsin. Kilit ekranı bildirimleri de seçtiğin dilde gelir.
+- **Ses kanalları:** Ayarlar → Oynatma → Ses kanalları: Orijinal, 5.1'e kadar ya da Stereo. Kulaklıkta diyaloglar kısık geliyorsa Stereo'yu seç.
+- **Dosya bilgisi:** Oynatıcıda Görüntü menüsünün altında oynayan dosyanın bilgileri var: kodek, çözünürlük, HDR, ses, doğrudan oynatma mı dönüştürme mi.
+- **Altyazı siyah bantta:** Altyazı görünümü → Konum → Siyah bant: geniş ekran filmlerde altyazı görüntünün üstünde değil, altındaki siyah bantta durur.
+- **Toplu yeniden deneme:** İndirilenler'de başarısız indirmeleri tek dokunuşla yeniden dene. Dizi sayfasında sezon sezon da yapabilirsin.
+- **İndirilenlerde koleksiyonlar:** Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.
+
+**Düzeltmeler**
+
+- Koleksiyonlar sonradan eklenen filmlerde de birkaç dakika içinde görünüyor; uygulamayı yeniden başlatmak gerekmiyor.
+
+**Beta 4.1'de gelenler**
 
 - **Tek ses düğmesi:** Film ve dizi sayfasında fragman oynarken iki ses düğmesi üst üste biniyordu. Artık tek, sade bir düğme var: fragman oynarken fragmanın sesini, oynamıyorken tema müziğini açıp kapatır.
 

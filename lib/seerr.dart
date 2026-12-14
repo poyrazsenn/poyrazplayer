@@ -9,6 +9,7 @@ import 'api.dart';
 import 'nav.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 class SeerrError implements Exception {
   final int code;
@@ -16,8 +17,8 @@ class SeerrError implements Exception {
   SeerrError(this.code, this.msg);
   @override
   String toString() => code == 401 || code == 403
-      ? 'API anahtarı geçersiz ($code)'
-      : (msg.isNotEmpty ? msg : 'Seerr hatası ($code)');
+      ? tf('API anahtarı geçersiz ({c})', {'c': code})
+      : (msg.isNotEmpty ? msg : tf('Seerr hatası ({c})', {'c': code}));
 }
 
 /// Jellyseerr / Overseerr (Seerr) API'si. Kimlik: Seerr → Ayarlar → Genel → API Anahtarı.
@@ -65,7 +66,7 @@ class Seerr {
     } on SeerrError catch (e) {
       return '$e';
     } catch (e) {
-      return 'Seerr\'e ulaşılamadı ($url). Adresi kontrol et.';
+      return tf('Seerr\'e ulaşılamadı ({u}). Adresi kontrol et.', {'u': url});
     }
   }
 
@@ -185,7 +186,7 @@ class Seerr {
         return (text: 'Kısmen hazır', color: const Color(0xFF4ADE80), frac: frac);
       case 3:
         return (
-          text: frac != null ? 'İndiriliyor %${(frac * 100).round()}' : 'İşleniyor',
+          text: frac != null ? '${tx('İndiriliyor')} %${(frac * 100).round()}' : 'İşleniyor',
           color: kBlue,
           frac: frac
         );
@@ -217,10 +218,10 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
       widget.r['mediaInfo'] = {...?(widget.r['mediaInfo'] as Map?), 'status': 2};
       if (mounted) {
         iosToast(context, SnackBar(
-            content: Text('"${widget.r['title'] ?? widget.r['name']}" istendi. Profil → İsteklerim\'den takip edebilirsin.')));
+            content: T('"${widget.r['title'] ?? widget.r['name']}" istendi. Profil → İsteklerim\'den takip edebilirsin.')));
       }
     } catch (e) {
-      if (mounted) iosToast(context, SnackBar(content: Text('İstenemedi: $e')));
+      if (mounted) iosToast(context, SnackBar(content: T(tf('İstenemedi: {e}', {'e': e}))));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -249,10 +250,10 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${r['title'] ?? r['name'] ?? ''}',
+            T('${r['title'] ?? r['name'] ?? ''}',
                 maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
-            Text([r['mediaType'] == 'tv' ? 'Dizi' : 'Film', if (year.isNotEmpty) year].join(' · '),
+            T([r['mediaType'] == 'tv' ? 'Dizi' : 'Film', if (year.isNotEmpty) year].join(' · '),
                 style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 12)),
           ]),
         ),
@@ -267,11 +268,11 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
               decoration: BoxDecoration(color: kBlue, borderRadius: BorderRadius.circular(16)),
               child: busy
                   ? const CupertinoActivityIndicator(radius: 8, color: kInk)
-                  : const Text('İste', style: TextStyle(color: kInk, fontWeight: FontWeight.w700, fontSize: 13)),
+                  : const T('İste', style: TextStyle(color: kInk, fontWeight: FontWeight.w700, fontSize: 13)),
             ),
           )
         else
-          Text(s.text, style: const TextStyle(color: kAccent, fontWeight: FontWeight.w600, fontSize: 12)),
+          T(s.text, style: const TextStyle(color: kAccent, fontWeight: FontWeight.w600, fontSize: 12)),
       ]),
     );
   }
@@ -304,7 +305,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => err = 'İstekler alınamadı.\n$e');
+      if (mounted) setState(() => err = tf('İstekler alınamadı.\n{e}', {'e': e}));
     }
   }
 
@@ -319,7 +320,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
       if (!mounted) return;
       if (r.isEmpty) {
         iosToast(context, 
-            const SnackBar(content: Text('Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.')));
+            const SnackBar(content: T('Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.')));
         return;
       }
       final y = '${x['_year'] ?? ''}';
@@ -349,7 +350,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(40, 0, 40, 120),
                 child: Center(
-                  child: Text('Henüz istek yok. Ara sekmesinde sunucuda olmayan bir film arayınca "İste" çıkar.',
+                  child: T('Henüz istek yok. Ara sekmesinde sunucuda olmayan bir film arayınca "İste" çıkar.',
                       textAlign: TextAlign.center, style: TextStyle(color: Color(0x8CF5F5F7), height: 1.4)),
                 ),
               ),
@@ -385,18 +386,18 @@ class _RequestsScreenState extends State<RequestsScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${x['_title'] ?? 'TMDB ${m?['tmdbId'] ?? ''}'}',
+                            T('${x['_title'] ?? 'TMDB ${m?['tmdbId'] ?? ''}'}',
                                 maxLines: 2, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 3),
-                            Text(
+                            T(
                                 [
                                   type,
                                   if ('${x['_year'] ?? ''}'.isNotEmpty) '${x['_year']}',
-                                  if (when != null) '${when.day}.${when.month}.${when.year} istendi',
+                                  if (when != null) tf('{d} istendi', {'d': '${when.day}.${when.month}.${when.year}'}),
                                 ].join(' · '),
                                 style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 12)),
                             const SizedBox(height: 6),
-                            Text(s.text, style: const TextStyle(color: kAccent, fontWeight: FontWeight.w600, fontSize: 13)),
+                            T(s.text, style: const TextStyle(color: kAccent, fontWeight: FontWeight.w600, fontSize: 13)),
                             if (s.frac != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
@@ -466,7 +467,7 @@ class _SeerrSettingsScreenState extends State<SeerrSettingsScreen> {
         SliverPadding(
           padding: EdgeInsets.fromLTRB(hPad(context), 4, hPad(context), 40),
           sliver: SliverList.list(children: [
-            const Text(
+            const T(
                 'Seerr\'de Ayarlar → Genel sayfasındaki "API Anahtarı"nı kopyalayıp buraya yapıştır. '
                 'Anahtar sadece bu telefonda saklanır.',
                 style: TextStyle(color: Color(0x8CF5F5F7), height: 1.4)),
@@ -479,7 +480,7 @@ class _SeerrSettingsScreenState extends State<SeerrSettingsScreen> {
             if (msg.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 14),
-                child: Text(msg, style: TextStyle(color: ok ? const Color(0xFF34C759) : const Color(0xFFFF8A8A))),
+                child: T(msg, style: TextStyle(color: ok ? const Color(0xFF34C759) : const Color(0xFFFF8A8A))),
               ),
           ]),
         ),

@@ -11,6 +11,7 @@ import 'api.dart';
 import 'nav.dart';
 import 'preview.dart';
 import 'util.dart';
+import 'l10n.dart';
 
 Widget netImg(String? url,
     {BoxFit fit = BoxFit.cover, Alignment align = Alignment.center, Widget? error}) {
@@ -80,7 +81,7 @@ class Logo extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         PMark(size: size * 1.25),
         SizedBox(width: size * .3),
-        Text('Poyraz', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.5, color: Colors.white)),
+        T('Poyraz', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.5, color: Colors.white)),
       ]);
 }
 
@@ -173,7 +174,7 @@ class GlassIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: tooltip,
+        label: tooltip == null ? null : tx(tooltip!),
         child: Pressable(
           onTap: onTap,
           child: Glass(
@@ -196,7 +197,7 @@ class MuteButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: label ?? (on ? 'Sesi kapat' : 'Sesi aç'),
+        label: tx(label ?? (on ? 'Sesi kapat' : 'Sesi aç')),
         child: Pressable(
           onTap: onTap,
           child: Container(
@@ -233,7 +234,7 @@ class PillButton extends StatelessWidget {
             if (icon != null && !busy) ...[Icon(icon, color: kInk, size: 24), const SizedBox(width: 6)],
             if (!busy)
             Flexible(
-              child: Text(label,
+              child: T(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: kInk, fontWeight: FontWeight.w700, fontSize: 16)),
@@ -265,7 +266,7 @@ class AgeBadge extends StatelessWidget {
           : Padding(
               padding: EdgeInsets.all(size * .13),
               child: FittedBox(
-                child: Text('$k+',
+                child: T('$k+',
                     style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white, height: 1)),
               ),
             ),
@@ -305,7 +306,7 @@ class WideCard extends StatelessWidget {
     final showT = !text && (ep || season || (!w.art && lg == null));
     final p = ((item['UserData']?['PlayedPercentage']) as num?)?.toDouble() ?? 0;
     final r = width > 180 ? 14.0 : 12.0;
-    Widget title() => Text(name,
+    Widget title() => T(name,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, shadows: [Shadow(blurRadius: 8)]));
@@ -379,16 +380,16 @@ class ResumeCard extends StatelessWidget {
     final title = ep ? '${item['SeriesName'] ?? item['Name'] ?? ''}' : '${item['Name'] ?? ''}';
     final sub = [
       if (ep && s != null && e != null) 'S$s · B$e' else if (!ep) 'Film',
-      if (l.isNotEmpty) '$l kaldı',
+      if (l.isNotEmpty) tf('{t} kaldı', {'t': l}),
     ].join(' · ');
     return SizedBox(
       width: width,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         WideCard(item, width: width, text: true, onTap: () => openPlayer(context, item)),
         const SizedBox(height: 8),
-        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        T(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
-        Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
+        T(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
       ]),
     );
   }
@@ -414,7 +415,7 @@ class Shelf extends StatelessWidget {
         child: Pressable(
           onTap: more,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+            T(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
             if (more != null) const Icon(Icons.chevron_right_rounded, size: 24, color: Color(0x99F5F5F7)),
           ]),
         ),
@@ -451,7 +452,7 @@ class BrandTile extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) Padding(padding: const EdgeInsets.only(right: 8), child: Icon(icon, size: 20)),
         Flexible(
-          child: Text(title.toUpperCase(),
+          child: T(title.toUpperCase(),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -612,7 +613,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
                             : _heroTitle(it, wide),
                       ),
                       const SizedBox(height: 10),
-                      Text(meta, style: const TextStyle(fontSize: 13, color: Color(0xB8F5F5F7))),
+                      T(meta, style: const TextStyle(fontSize: 13, color: Color(0xB8F5F5F7))),
                       const SizedBox(height: 14),
                       Row(children: [
                         PillButton(it['Type'] == 'Series' ? 'Göz at' : 'Oynat',
@@ -654,7 +655,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
 
   Widget _heroTitle(J it, bool wide) => Align(
         alignment: Alignment.bottomLeft,
-        child: Text('${it['Name'] ?? ''}',
+        child: T('${it['Name'] ?? ''}',
             maxLines: 2,
             style: TextStyle(fontSize: wide ? 52 : 36, height: 1, fontWeight: FontWeight.w800, letterSpacing: -1)),
       );
@@ -678,7 +679,7 @@ class ErrorView extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.cloud_off, size: 42, color: kMuted),
             const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: kMuted)),
+            T(text, textAlign: TextAlign.center, style: const TextStyle(color: kMuted)),
             if (retry != null) ...[
               const SizedBox(height: 16),
               PillButton('Tekrar dene', onTap: retry!, height: 42),
@@ -690,10 +691,10 @@ class ErrorView extends StatelessWidget {
 
 /// iOS büyük başlıklı üst çubuk (sliver)
 Widget iosNav(String title, {String? back = 'Geri', Widget? trailing}) => CupertinoSliverNavigationBar(
-      largeTitle: Text(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
+      largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
       backgroundColor: const Color(0xCC0B0B0D),
       border: null,
-      previousPageTitle: back,
+      previousPageTitle: back == null ? null : tx(back!),
       trailing: trailing,
     );
 
@@ -710,7 +711,7 @@ class IosField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CupertinoTextField(
         controller: controller,
-        placeholder: placeholder,
+        placeholder: tx(placeholder),
         obscureText: obscure,
         keyboardType: keyboardType,
         textInputAction: action,
@@ -853,7 +854,7 @@ class _IosToastState extends State<_IosToast> with SingleTickerProviderStateMixi
                     Icon(widget.icon, size: 22, color: widget.color),
                     const SizedBox(width: 10),
                     Flexible(
-                      child: Text(
+                      child: T(
                         widget.text,
                         style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 14.5, fontWeight: FontWeight.w500, height: 1.3, letterSpacing: -.1),
                       ),
@@ -869,7 +870,7 @@ class _IosToastState extends State<_IosToast> with SingleTickerProviderStateMixi
                           widget.onAction?.call();
                           _close();
                         },
-                        child: Text(widget.actionLabel!, style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 13.5, fontWeight: FontWeight.w600)),
+                        child: T(widget.actionLabel!, style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 13.5, fontWeight: FontWeight.w600)),
                       ),
                     ],
                   ]),
@@ -896,7 +897,7 @@ class Avatar extends StatelessWidget {
       builder: (_, __, ___) {
         final api = Api.I;
         final letter = Center(
-          child: Text(api.name.isEmpty ? '?' : api.name[0].toUpperCase(),
+          child: T(api.name.isEmpty ? '?' : api.name[0].toUpperCase(),
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: fontSize, color: const Color(0xFFF5F5F7))),
         );
         final u = api.avatarUrl(w: (size * 3).round());

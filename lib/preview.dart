@@ -9,6 +9,7 @@ import 'downloads_screen.dart';
 import 'nav.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 /// Önizlenebilir mi? (gerçek Jellyfin öğesi: film, dizi, bölüm)
 bool canPreview(J x) =>
@@ -21,7 +22,7 @@ Future<void> showPreview(BuildContext context, J x) {
     context: context,
     useRootNavigator: true,
     barrierDismissible: true,
-    barrierLabel: 'Kapat',
+    barrierLabel: tx('Kapat'),
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 260),
     // Diyalogda Material/yazı stili yok: kendimiz veriyoruz (yoksa yazılar kırmızı ve altı çizili çıkar)
@@ -75,9 +76,9 @@ class _Preview extends StatelessWidget {
       try {
         on ? await api.post('/Users/${api.uid}/$path/${x['Id']}') : await api.delete('/Users/${api.uid}/$path/${x['Id']}');
         refreshBus.value++;
-        if (origin.mounted) iosToast(origin, SnackBar(content: Text(msg)));
+        if (origin.mounted) iosToast(origin, SnackBar(content: T(msg)));
       } catch (_) {
-        if (origin.mounted) iosToast(origin, const SnackBar(content: Text('Yapılamadı, tekrar dene.')));
+        if (origin.mounted) iosToast(origin, const SnackBar(content: T('Yapılamadı, tekrar dene.')));
       }
     }
 
@@ -145,16 +146,16 @@ class _Preview extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      T(title, maxLines: 1, overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -.3)),
                       if (sub.isNotEmpty) ...[
                         const SizedBox(height: 3),
-                        Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        T(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 13, color: Color(0xB3F5F5F7))),
                       ],
                       if ('${x['Overview'] ?? ''}'.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        Text('${x['Overview']}', maxLines: 3, overflow: TextOverflow.ellipsis,
+                        T('${x['Overview']}', maxLines: 3, overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xD9F5F5F7))),
                       ],
                     ]),
@@ -187,7 +188,7 @@ class _Preview extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                               child: Row(children: [
-                                Expanded(child: Text(actions[i].$2, style: const TextStyle(fontSize: 16))),
+                                Expanded(child: T(actions[i].$2, style: const TextStyle(fontSize: 16))),
                                 Icon(actions[i].$1, size: 20, color: const Color(0xFFF5F5F7)),
                               ]),
                             ),

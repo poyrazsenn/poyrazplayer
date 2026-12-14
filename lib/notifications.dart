@@ -9,6 +9,7 @@ import 'discover.dart' show posterUrl;
 import 'nav.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 /// 4.0 bildirim merkezi (beta 2): sunucuya yeni eklenenler.
 /// Okundu bilgisi Jellyfin'deki ortak ayarlarda durur; iPhone'da okunan iPad'de de okunmuş olur.
@@ -94,9 +95,9 @@ class Note {
   String get title => isEpisode ? '${item['SeriesName'] ?? ''}' : '${item['Name'] ?? ''}';
   String get line {
     if (!isEpisode) return 'Sunucuna eklendi';
-    if (episodes.length > 1) return '${episodes.length} yeni bölüm eklendi';
+    if (episodes.length > 1) return tf('{n} yeni bölüm eklendi', {'n': episodes.length});
     final s = item['ParentIndexNumber'], e = item['IndexNumber'];
-    return 'Yeni bölüm${s != null && e != null ? ': S$s:B$e' : ''} · ${item['Name'] ?? ''}';
+    return '${tx('Yeni bölüm')}${s != null && e != null ? ': S$s:B$e' : ''} · ${item['Name'] ?? ''}';
   }
 
   String? get image {
@@ -145,7 +146,7 @@ class BellButton extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: kAccent, borderRadius: BorderRadius.circular(9), border: Border.all(color: kBg, width: 1.5)),
-                    child: Text(n > 99 ? '99+' : '$n', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0B0B0D))),
+                    child: T(n > 99 ? '99+' : '$n', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0B0B0D))),
                   ),
                 ),
             ]),
@@ -187,9 +188,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   String _time(DateTime d) {
     final m = DateTime.now().difference(d).inMinutes;
     if (m < 1) return 'şimdi';
-    if (m < 60) return '$m dk';
-    if (m < 60 * 24) return '${m ~/ 60} sa';
-    return '${d.day} ${kTrMonths[d.month - 1].substring(0, 3)}';
+    if (m < 60) return '$m ${tx('dk')}';
+    if (m < 60 * 24) return '${m ~/ 60} ${tx('sa')}';
+    return '${d.day} ${tx(kTrMonths[d.month - 1]).substring(0, 3)}';
   }
 
   @override
@@ -207,7 +208,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             if (g != last) {
               rows.add(Padding(
                 padding: EdgeInsets.fromLTRB(pad, rows.isEmpty ? 4 : 22, pad, 8),
-                child: Text(g, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.3)),
+                child: T(g, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.3)),
               ));
               last = g;
             }
@@ -217,7 +218,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             slivers: [
               CupertinoSliverNavigationBar(
-                largeTitle: const Text('Bildirimler', style: TextStyle(color: Color(0xFFF5F5F7))),
+                largeTitle: const T('Bildirimler', style: TextStyle(color: Color(0xFFF5F5F7))),
                 backgroundColor: const Color(0xCC0B0B0D),
                 border: null,
                 previousPageTitle: 'Geri',
@@ -232,9 +233,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Icon(CupertinoIcons.bell, size: 44, color: Color(0x59F5F5F7)),
                         SizedBox(height: 12),
-                        Text('Yeni bir şey yok', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                        T('Yeni bir şey yok', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                         SizedBox(height: 6),
-                        Text('Sunucuna film ya da bölüm eklendiğinde burada görünür.',
+                        T('Sunucuna film ya da bölüm eklendiğinde burada görünür.',
                             textAlign: TextAlign.center, style: TextStyle(color: Color(0x8CF5F5F7))),
                       ]),
                     ),
@@ -284,13 +285,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(n.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                T(n.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
-                Text(n.line, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: Color(0xB3F5F5F7))),
+                T(n.line, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: Color(0xB3F5F5F7))),
               ]),
             ),
             const SizedBox(width: 8),
-            Text(_time(n.at), style: const TextStyle(fontSize: 13, color: Color(0x73F5F5F7))),
+            T(_time(n.at), style: const TextStyle(fontSize: 13, color: Color(0x73F5F5F7))),
           ]),
         ),
       ),

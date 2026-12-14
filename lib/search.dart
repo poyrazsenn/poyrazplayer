@@ -9,6 +9,7 @@ import 'person.dart';
 import 'seerr.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -96,8 +97,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _head(String t, double pad, {String? side}) => Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 22, pad + 4, 10),
         child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-          Expanded(child: Text(t, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4))),
-          if (side != null) Text(side, style: const TextStyle(fontSize: 12, color: _muted)),
+          Expanded(child: T(t, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4))),
+          if (side != null) T(side, style: const TextStyle(fontSize: 12, color: _muted)),
         ]),
       );
 
@@ -114,9 +115,9 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           WideCard(x, width: cw),
           const SizedBox(height: 7),
-          Text('${x['Name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          T('${x['Name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
-          Text(_meta(x), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: _muted)),
+          T(_meta(x), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: _muted)),
         ]),
       );
 
@@ -136,11 +137,11 @@ class _SearchScreenState extends State<SearchScreen> {
               alignment: Alignment.center,
               child: tag != null
                   ? netImg(api.image('${p['Id']}', 'Primary', tag: '$tag', w: 200))
-                  : Text(n.isEmpty ? '?' : n[0].toUpperCase(), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                  : T(n.isEmpty ? '?' : n[0].toUpperCase(), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
             ),
           ),
           const SizedBox(height: 6),
-          Text(n, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, height: 1.3)),
+          T(n, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, height: 1.3)),
         ]),
       ),
     );
@@ -162,7 +163,7 @@ class _SearchScreenState extends State<SearchScreen> {
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             const CupertinoSliverNavigationBar(
-              largeTitle: Text('Ara', style: TextStyle(color: Color(0xFFF5F5F7))),
+              largeTitle: T('Ara', style: TextStyle(color: Color(0xFFF5F5F7))),
               backgroundColor: Color(0xCC0B0B0D),
               border: null,
               automaticallyImplyLeading: false,
@@ -193,7 +194,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         cursorColor: kAccent,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                         decoration: const InputDecoration(
-                          hintText: 'Film, dizi, oyuncu',
+                          hintText: tx('Film, dizi, oyuncu'),
                           hintStyle: TextStyle(color: _muted, fontWeight: FontWeight.w400),
                           border: InputBorder.none,
                           isDense: true,
@@ -249,7 +250,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             ],
                           ),
                         ),
-                        child: Text(g, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                        child: T(g, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                       ),
                     );
                   }, childCount: genres.length),
@@ -263,11 +264,11 @@ class _SearchScreenState extends State<SearchScreen> {
                   hasScrollBody: false,
                   child: Padding(
                     padding: EdgeInsets.only(bottom: 120),
-                    child: Center(child: Text('Sonuç bulunamadı.', style: TextStyle(color: _muted, fontSize: 15))),
+                    child: Center(child: T('Sonuç bulunamadı.', style: TextStyle(color: _muted, fontSize: 15))),
                   ),
                 ),
               if (results.isNotEmpty) ...[
-                SliverToBoxAdapter(child: _head('Sunucunda', pad, side: '${results.length} sonuç')),
+                SliverToBoxAdapter(child: _head('Sunucunda', pad, side: tf('{n} sonuç', {'n': results.length}))),
                 SliverToBoxAdapter(
                   child: SizedBox(
                     height: cw * 9 / 16 + 48,

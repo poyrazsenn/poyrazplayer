@@ -16,6 +16,7 @@ import 'theme_music.dart';
 import 'trailer.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 class DetailScreen extends StatefulWidget {
   final String id;
@@ -130,7 +131,7 @@ class _DetailScreenState extends State<DetailScreen> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => err = 'Yüklenemedi.\n$e');
+      if (mounted) setState(() => err = tf('Yüklenemedi.\n{e}', {'e': e}));
     }
   }
 
@@ -218,7 +219,7 @@ class _DetailScreenState extends State<DetailScreen> {
             border: fill ? null : Border.all(color: const Color(0x80F5F5F7), width: 1),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Text(t, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xE6F5F5F7))),
+          child: T(t, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xE6F5F5F7))),
         );
 
     Widget dlPill() {
@@ -227,10 +228,10 @@ class _DetailScreenState extends State<DetailScreen> {
       final done = d?.state == DlState.done;
       final what = epOf.isNotEmpty ? ' $epOf' : '';
       final text = b.frac != null
-          ? 'İndiriliyor$what${b.frac! > 0 ? ' · %${(b.frac! * 100).round()}' : ''}'
+          ? '${tx('İndiriliyor')}$what${b.frac! > 0 ? ' · %${(b.frac! * 100).round()}' : ''}'
           : done
-              ? 'İndirildi$what'
-              : 'İndir$what';
+              ? '${tx('İndirildi')}$what'
+              : '${tx('İndir')}$what';
       return Semantics(
         button: true,
         label: text,
@@ -252,7 +253,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(done ? Icons.check_rounded : Icons.download_rounded, size: 22, color: const Color(0xFFF5F5F7)),
                   const SizedBox(width: 8),
-                  Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  T(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 ]),
               ),
             ]),
@@ -262,24 +263,24 @@ class _DetailScreenState extends State<DetailScreen> {
     }
 
     final metaW = Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        if (x['ProductionYear'] != null) Text('${x['ProductionYear']}', style: const TextStyle(fontSize: 14, color: Color(0xD9F5F5F7))),
+        if (x['ProductionYear'] != null) T('${x['ProductionYear']}', style: const TextStyle(fontSize: 14, color: Color(0xD9F5F5F7))),
         if (age != null) badge(age, fill: true),
         if (isSeries)
           (() {
             final n = eps.map((e) => e['ParentIndexNumber']).where((v) => v != 0 && v != null).toSet().length;
-            return n > 0 ? Text('$n Sezon', style: const TextStyle(fontSize: 14, color: Color(0xD9F5F5F7))) : const SizedBox.shrink();
+            return n > 0 ? T(tf('{n} Sezon', {'n': n}), style: const TextStyle(fontSize: 14, color: Color(0xD9F5F5F7))) : const SizedBox.shrink();
           })()
         else if (rt(x['RunTimeTicks']).isNotEmpty)
-          Text(rt(x['RunTimeTicks']), style: const TextStyle(fontSize: 14, color: Color(0xD9F5F5F7))),
+          T(rt(x['RunTimeTicks']), style: const TextStyle(fontSize: 14, color: Color(0xD9F5F5F7))),
         for (final c in chips) badge(c),
         if (x['CommunityRating'] != null)
-          Text('★ ${(x['CommunityRating'] as num).toStringAsFixed(1)}', style: const TextStyle(fontSize: 13, color: Color(0xD9F5F5F7))),
+          T('★ ${(x['CommunityRating'] as num).toStringAsFixed(1)}', style: const TextStyle(fontSize: 13, color: Color(0xD9F5F5F7))),
       ]);
     final playW = PillButton(res ? 'Devam et' : 'Oynat', icon: Icons.play_arrow_rounded, height: 48, expand: true, onTap: () => openPlayer(context, p));
     final epW = <Widget>[
       if (epOf.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text('$epOf ${p['IndexNumber']}. Bölüm: ${p['Name'] ?? ''}',
+        T(tf('{a} {b}. Bölüm: {c}', {'a': epOf, 'b': p['IndexNumber'], 'c': p['Name'] ?? ''}),
             maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
       ],
       if (res && runT > 0) ...[
@@ -297,7 +298,7 @@ class _DetailScreenState extends State<DetailScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          Text('${rt(runT - resTicks)} kaldı', style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
+          T(tf('{t} kaldı', {'t': rt(runT - resTicks)}), style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
         ]),
       ],
     ];
@@ -307,7 +308,7 @@ class _DetailScreenState extends State<DetailScreen> {
           onTap: () => setState(() => moreText = !moreText),
           child: Padding(
             padding: const EdgeInsets.only(top: 14),
-            child: Text(overview,
+            child: T(overview,
                 maxLines: moreText ? null : 4,
                 overflow: moreText ? null : TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 15, height: 1.45)),
@@ -322,8 +323,8 @@ class _DetailScreenState extends State<DetailScreen> {
             padding: const EdgeInsets.only(top: 10),
             child: Text.rich(
               TextSpan(children: [
-                TextSpan(text: 'Oyuncular: ${actors.join(', ')}'),
-                const TextSpan(text: ' … daha fazla', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xCCF5F5F7))),
+                TextSpan(text: tf('Oyuncular: {a}', {'a': actors.join(', ')})),
+                TextSpan(text: ' … ${tx('daha fazla')}', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xCCF5F5F7))),
               ]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -334,7 +335,7 @@ class _DetailScreenState extends State<DetailScreen> {
       if (directors.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text('Yönetmen: ${directors.join(', ')}',
+          child: T(tf('Yönetmen: {a}', {'a': directors.join(', ')}),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0x8CF5F5F7))),
         ),
     ];
@@ -344,13 +345,13 @@ class _DetailScreenState extends State<DetailScreen> {
         if (tr != null) _act(Icons.movie_creation_outlined, 'Fragman', () => launchUrl(Uri.parse(tr), mode: LaunchMode.externalApplication)),
         if (res) _act(Icons.replay_rounded, 'Baştan', () => openPlayer(context, p, restart: true)),
         if (isSeries && season != null)
-          _act(Icons.download_for_offline_outlined, season == 0 ? 'Özeller' : 'Sezon $season', () {
+          _act(Icons.download_for_offline_outlined, season == 0 ? 'Özeller' : tf('Sezon {n}', {'n': season}), () {
             final todo = eps.where((e) => e['ParentIndexNumber'] == season && Downloads.I.of('${e['Id']}') == null).toList();
             if (todo.isEmpty) {
-              iosToast(context, const SnackBar(content: Text('Bu sezonun bölümleri zaten indirildi ya da sırada.')));
+              iosToast(context, const SnackBar(content: T('Bu sezonun bölümleri zaten indirildi ya da sırada.')));
               return;
             }
-            askDownload(context, todo, title: '${todo.length} bölümü indir');
+            askDownload(context, todo, title: tf('{n} bölümü indir', {'n': todo.length}));
           }),
       ]);
     final info = <Widget>[
@@ -398,7 +399,7 @@ class _DetailScreenState extends State<DetailScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text(t[1],
+                      T(t[1],
                           style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
@@ -422,11 +423,11 @@ class _DetailScreenState extends State<DetailScreen> {
                   imageUrl: lg,
                   fit: BoxFit.contain,
                   alignment: Alignment.centerLeft,
-                  errorWidget: (_, __, ___) => Text('${x['Name'] ?? ''}',
+                  errorWidget: (_, __, ___) => T('${x['Name'] ?? ''}',
                       style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.8))),
             ),
           )
-        : Text('${x['Name'] ?? ''}', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1));
+        : T('${x['Name'] ?? ''}', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1));
 
     Widget themeBtn() => ValueListenableBuilder<bool>(
           valueListenable: trailerBtn,
@@ -601,7 +602,7 @@ class _DetailScreenState extends State<DetailScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(i, size: 28, color: const Color(0xFFF5F5F7)),
               const SizedBox(height: 6),
-              Text(label,
+              T(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -658,7 +659,7 @@ class _DetailScreenState extends State<DetailScreen> {
                               color: s == season ? kBlue : const Color(0x1FFFFFFF),
                               borderRadius: BorderRadius.circular(18),
                             ),
-                            child: Text(s == null || s == 0 ? 'Özel' : 'Sezon $s',
+                            child: T(s == null || s == 0 ? 'Özel' : tf('Sezon {n}', {'n': s}),
                                 style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -680,10 +681,10 @@ class _DetailScreenState extends State<DetailScreen> {
                     final todo = list.where((e) => Downloads.I.of('${e['Id']}') == null).toList();
                     if (todo.isEmpty) {
                       iosToast(context, 
-                          const SnackBar(content: Text('Bu sezonun bölümleri zaten indirildi ya da sırada.')));
+                          const SnackBar(content: T('Bu sezonun bölümleri zaten indirildi ya da sırada.')));
                       return;
                     }
-                    askDownload(context, todo, title: '${todo.length} bölümü indir');
+                    askDownload(context, todo, title: tf('{n} bölümü indir', {'n': todo.length}));
                   },
                   child: Container(
                     height: 34,
@@ -692,7 +693,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.arrow_downward_rounded, size: 16, color: Color(0xFFF5F5F7)),
                       const SizedBox(width: 6),
-                      Text(season == null || season == 0 ? 'Özel bölümleri indir' : 'Sezon $season\'i indir',
+                      T(season == null || season == 0 ? 'Özel bölümleri indir' : tf('Sezon {n} indir', {'n': season}),
                           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                     ]),
                   ),
@@ -715,7 +716,7 @@ class _DetailScreenState extends State<DetailScreen> {
         }
         return [
           if (similar.isEmpty)
-            const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(20), child: Text('Sunucunda benzer yapım yok.', style: TextStyle(color: kMuted))))
+            const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(20), child: T('Sunucunda benzer yapım yok.', style: TextStyle(color: kMuted))))
           else ...[const SliverToBoxAdapter(child: SizedBox(height: 6)), posterGrid(similar, pad, w)],
           if (simMissing.isNotEmpty)
             SliverToBoxAdapter(
@@ -724,11 +725,11 @@ class _DetailScreenState extends State<DetailScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: pad),
-                    child: const Text('Sunucunda olmayan benzerleri', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.3)),
+                    child: const T('Sunucunda olmayan benzerleri', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.3)),
                   ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(pad, 3, pad, 10),
-                    child: const Text('Beğendiğini aç, Seerr\'den iste.', style: TextStyle(fontSize: 13, color: kMuted)),
+                    child: const T('Beğendiğini aç, Seerr\'den iste.', style: TextStyle(fontSize: 13, color: kMuted)),
                   ),
                   SizedBox(
                     height: 210,
@@ -755,10 +756,10 @@ class _DetailScreenState extends State<DetailScreen> {
                 onTap: () => openItem(context, o.box),
                 child: Row(children: [
                   Expanded(
-                    child: Text('${o.box['Name'] ?? ''} · ${o.items.length} yapım · çıkış sırasıyla',
+                    child: T('${o.box['Name'] ?? ''} · ${o.items.length} yapım · çıkış sırasıyla',
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0x99F5F5F7))),
                   ),
-                  const Text('Tümü', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  const T('Tümü', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   const Icon(Icons.chevron_right_rounded, size: 20),
                 ]),
               ),
@@ -809,13 +810,13 @@ class _DetailScreenState extends State<DetailScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${e['IndexNumber'] ?? ''}. ${e['Name'] ?? ''}',
+            T('${e['IndexNumber'] ?? ''}. ${e['Name'] ?? ''}',
                 maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
             const SizedBox(height: 3),
-            Text([rt(e['RunTimeTicks']), if (ud['Played'] == true) 'İzlendi ✓'].where((s) => s.isNotEmpty).join(' · '),
+            T([rt(e['RunTimeTicks']), if (ud['Played'] == true) 'İzlendi ✓'].where((s) => s.isNotEmpty).join(' · '),
                 style: const TextStyle(color: kMuted, fontSize: 12)),
             const SizedBox(height: 4),
-            Text('${e['Overview'] ?? ''}',
+            T('${e['Overview'] ?? ''}',
                 maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7), height: 1.4)),
           ]),
         ),
@@ -875,7 +876,7 @@ class _DetailScreenState extends State<DetailScreen> {
     final cast = people.where((p) => p['Type'] == 'Actor' || p['Type'] == 'Director').take(24).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (cast.isNotEmpty) ...[
-        const Text('Oyuncular ve ekip', style: TextStyle(color: kMuted, fontSize: 12)),
+        const T('Oyuncular ve ekip', style: TextStyle(color: kMuted, fontSize: 12)),
         const SizedBox(height: 8),
         SizedBox(
           height: 128,
@@ -903,9 +904,9 @@ class _DetailScreenState extends State<DetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text('${p['Name']}',
+                    T('${p['Name']}',
                         maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
-                    Text(p['Type'] == 'Director' ? 'Yönetmen' : '${p['Role'] ?? ''}',
+                    T(p['Type'] == 'Director' ? 'Yönetmen' : '${p['Role'] ?? ''}',
                         maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 10, color: kMuted)),
                   ]),
@@ -919,15 +920,15 @@ class _DetailScreenState extends State<DetailScreen> {
       if (((x['Taglines'] as List?) ?? const []).isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 14),
-          child: Text('"${x['Taglines'][0]}"', style: const TextStyle(fontStyle: FontStyle.italic, color: Color(0xFFCFD5EA))),
+          child: T('"${x['Taglines'][0]}"', style: const TextStyle(fontStyle: FontStyle.italic, color: Color(0xFFCFD5EA))),
         ),
       for (final r in rows)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(r[0], style: const TextStyle(color: kMuted, fontSize: 12)),
+            T(r[0], style: const TextStyle(color: kMuted, fontSize: 12)),
             const SizedBox(height: 2),
-            Text(r[1], style: const TextStyle(fontSize: 14)),
+            T(r[1], style: const TextStyle(fontSize: 14)),
           ]),
         ),
     ]);

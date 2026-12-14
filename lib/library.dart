@@ -9,6 +9,7 @@ import 'preview.dart';
 import 'scan.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 /// Kütüphane / koleksiyon / stüdyo / tür / kişi / Listem sayfası — filtre ve sıralamalı ızgara.
 class LibraryScreen extends StatefulWidget {
@@ -96,7 +97,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       setState(() {
         loading = false;
         first = false;
-        err = 'Yüklenemedi.\n$e';
+        err = tf('Yüklenemedi.\n{e}', {'e': e});
       });
     }
   }
@@ -106,18 +107,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final v = await showCupertinoModalPopup<String>(
       context: context,
       builder: (c) => CupertinoActionSheet(
-        title: const Text('Sırala'),
+        title: const T('Sırala'),
         actions: [
           for (final e in sorts.entries)
             CupertinoActionSheetAction(
               onPressed: () => Navigator.pop(c, e.key),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(e.value, style: TextStyle(fontWeight: e.key == sort ? FontWeight.w600 : FontWeight.w400)),
+                T(e.value, style: TextStyle(fontWeight: e.key == sort ? FontWeight.w600 : FontWeight.w400)),
                 if (e.key == sort) ...[const SizedBox(width: 8), const Icon(Icons.check_rounded, size: 18)],
               ]),
             ),
         ],
-        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(c), child: const T('Vazgeç')),
       ),
     );
     if (v != null && v != sort) {
@@ -131,7 +132,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final ok = await Scanner.I.scanOne(id);
     if (!mounted) return;
     iosToast(context, SnackBar(
-        content: Text(ok ? 'Tarama başladı. Yeni dosyalar birkaç dakika içinde görünür.' : 'Tarama başlatılamadı.')));
+        content: T(ok ? 'Tarama başladı. Yeni dosyalar birkaç dakika içinde görünür.' : 'Tarama başlatılamadı.')));
     if (ok) {
       Future.delayed(const Duration(seconds: 25), () {
         if (mounted) load(true);
@@ -156,14 +157,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
           for (final v in views)
             CupertinoActionSheetAction(
               onPressed: () => Navigator.pop(c, ('${v['Name']}', '&ParentId=${v['Id']}')),
-              child: Text('${v['Name']}', style: TextStyle(fontWeight: widget.extra.contains('${v['Id']}') ? FontWeight.w700 : FontWeight.w400)),
+              child: T('${v['Name']}', style: TextStyle(fontWeight: widget.extra.contains('${v['Id']}') ? FontWeight.w700 : FontWeight.w400)),
             ),
           CupertinoActionSheetAction(
             onPressed: () => Navigator.pop(c, ('Listem', '&IsFavorite=true')),
-            child: Text('Listem', style: TextStyle(fontWeight: widget.extra.contains('IsFavorite') ? FontWeight.w700 : FontWeight.w400)),
+            child: T('Listem', style: TextStyle(fontWeight: widget.extra.contains('IsFavorite') ? FontWeight.w700 : FontWeight.w400)),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(c), child: const T('Vazgeç')),
       ),
     );
     if (pick == null || !mounted || pick.$2 == widget.extra) return;
@@ -202,13 +203,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   color: on ? const Color(0xFFF5F5F7) : const Color(0x1FFFFFFF),
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Text(label,
+                child: T(label,
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? const Color(0xFF0B0B0D) : const Color(0xFFF5F5F7))),
               ),
             );
         Widget head(String t) => Padding(
               padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
-              child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0x8CF5F5F7), letterSpacing: .3)),
+              child: T(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0x8CF5F5F7), letterSpacing: .3)),
             );
         final h = MediaQuery.sizeOf(c).height;
         return Material(
@@ -227,7 +228,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 10, 10, 0),
                   child: Row(children: [
-                    const Text('Filtreler', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F7))),
+                    const T('Filtreler', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F7))),
                     const Spacer(),
                     if (activeFilters > 0)
                       CupertinoButton(
@@ -239,12 +240,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           genres.clear();
                           decade = '';
                         }),
-                        child: const Text('Temizle', style: TextStyle(color: kAccent, fontSize: 15)),
+                        child: const T('Temizle', style: TextStyle(color: kAccent, fontSize: 15)),
                       ),
                     CupertinoButton(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       onPressed: () => Navigator.pop(c),
-                      child: const Text('Bitti', style: TextStyle(color: Color(0xFFF5F5F7), fontWeight: FontWeight.w600, fontSize: 15)),
+                      child: const T('Bitti', style: TextStyle(color: Color(0xFFF5F5F7), fontWeight: FontWeight.w600, fontSize: 15)),
                     ),
                   ]),
                 ),
@@ -344,7 +345,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         behavior: HitTestBehavior.opaque,
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Flexible(
-                            child: Text(widget.title,
+                            child: T(widget.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -.8, color: ink)),
@@ -365,19 +366,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     child: Row(children: [
                       const Icon(Icons.filter_list_rounded, size: 18, color: ink),
                       const SizedBox(width: 6),
-                      Text(activeFilters > 0 ? 'Filtreler · $activeFilters' : 'Filtreler',
+                      T(activeFilters > 0 ? '${tx('Filtreler')} · $activeFilters' : 'Filtreler',
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
                     ]),
                   ),
                 ]),
                 const SizedBox(height: 2),
-                Text(first ? ' ' : (total > 0 ? '$total içerik' : 'Sonuç yok'), style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 14)),
+                T(first ? ' ' : (total > 0 ? tf('{n} içerik', {'n': total}) : 'Sonuç yok'), style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 14)),
                 const SizedBox(height: 12),
                 _pill(
                   label: 'Sırala: ${sorts[sort]}',
                   onTap: _sortSheet,
                   child: Row(children: [
-                    Text(sorts[sort]!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
+                    T(sorts[sort]!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
                     const SizedBox(width: 4),
                     const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: ink),
                   ]),
@@ -448,7 +449,7 @@ class LibPoster extends StatelessWidget {
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Text('${x['Name'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  child: T('${x['Name'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             if (q != null)
@@ -459,7 +460,7 @@ class LibPoster extends StatelessWidget {
                   radius: 7,
                   blur: 10,
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  child: Text(q, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFF5F5F7), letterSpacing: .2)),
+                  child: T(q, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFF5F5F7), letterSpacing: .2)),
                 ),
               ),
             if (seen)

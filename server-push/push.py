@@ -92,12 +92,30 @@ def prefs(uid: str) -> dict:
 
 
 def tokens(cp: dict) -> dict:
-    """t_<cihaz> = '<jeton>|<gün>' → {anahtar: jeton}"""
+    """t_<cihaz> = '<jeton>|<gün>|<dil>' → {anahtar: (jeton, dil)}"""
     out = {}
     for k, v in cp.items():
         if k.startswith("t_") and isinstance(v, str) and v:
-            out[k] = v.split("|")[0]
+            p = v.split("|")
+            out[k] = (p[0], p[2] if len(p) > 2 and p[2] in TX else "tr")
     return out
+
+
+# bildirim metinleri (uygulamanın diline göre)
+TX = {
+    "tr": {"movie": "Yeni film eklendi. İzlemek için dokun.", "movies": "{n} yeni film eklendi", "more": "{names} ve daha fazlası",
+           "ep": "Yeni bölüm: {code} · {name}", "ep0": "Yeni bölüm: {name}", "season": "{s}. sezondan {n} yeni bölüm eklendi",
+           "eps": "{n} yeni bölüm eklendi", "code": "S{s}:B{e}", "show": "Dizi", "newmovie": "Yeni film",
+           "test": "Poyraz Push çalışıyor", "testb": "Yeni film ve bölümler artık kilit ekranına gelecek."},
+    "en": {"movie": "New movie added. Tap to watch.", "movies": "{n} new movies added", "more": "{names} and more",
+           "ep": "New episode: {code} · {name}", "ep0": "New episode: {name}", "season": "{n} new episodes from season {s}",
+           "eps": "{n} new episodes added", "code": "S{s}:E{e}", "show": "Show", "newmovie": "New movie",
+           "test": "Poyraz Push is working", "testb": "New movies and episodes will now appear on your lock screen."},
+    "de": {"movie": "Neuer Film hinzugefügt. Zum Ansehen tippen.", "movies": "{n} neue Filme hinzugefügt", "more": "{names} und mehr",
+           "ep": "Neue Folge: {code} · {name}", "ep0": "Neue Folge: {name}", "season": "{n} neue Folgen aus Staffel {s}",
+           "eps": "{n} neue Folgen hinzugefügt", "code": "S{s}:F{e}", "show": "Serie", "newmovie": "Neuer Film",
+           "test": "Poyraz Push funktioniert", "testb": "Neue Filme und Folgen erscheinen jetzt im Sperrbildschirm."},
+}
 
 
 def drop_token(uid: str, key: str) -> None:
@@ -135,15 +153,16 @@ def followed(uid: str, sid: str, cache: dict) -> bool:
     return ok
 
 
-def ep_code(e: dict) -> str:
+def ep_code(e: dict, x: dict) -> str:
     s, n = e.get("ParentIndexNumber"), e.get("IndexNumber")
     if s is None or n is None:
         return ""
-    return f"S{s}:B{n}"
+    return x["code"].format(s=s, e=n)
 
 
-def build(uid: str, items: list, cp: dict) -> list:
+def build(uid: str, items: list, cp: dict, lang: str = "tr", cache: dict | None = None) -> list:
     """Yeni öğelerden bildirim listesi: [(başlık, metin, veri, grup)]"""
+    x = TX.get(lang, TX["tr"])
     want_mov = cp.get("p_pmov", "true") != "false"
     want_ep = cp.get("p_pep", "true") != "false"
     out = []
@@ -154,14 +173,14 @@ def build(uid: str, items: list, cp: dict) -> list:
         if len(movies) <= 3:
             for m in movies:
                 y = f" ({m['ProductionYear']})" if m.get("ProductionYear") else ""
-                out.append((f"{m.get('Name', 'Yeni film')}{y}", "Yeni film eklendi. İzlemek için dokun.",
+                out.append((f"{m.get('Name', x['newmovie'])}{y}", x["movie"],
                             {"item": m["Id"], "type": "Movie"}, "movies"))
         else:
             names = ", ".join(m.get("Name", "") for m in movies[:3])
-            out.append((f"{len(movies)} yeni film eklendi", f"{names} ve daha fazlası", {}, "movies"))
+            out.append((x["movies"].format(n=len(movies)), x["more"].format(names=names), {}, "movies"))
 
     if want_ep and eps:
-        cache: dict = {}
+        cache = {} if cache is None else cache
         by: dict = {}
         for e in eps:
             by.setdefault(e["SeriesId"], []).append(e)
@@ -169,21 +188,21 @@ def build(uid: str, items: list, cp: dict) -> list:
             if not followed(uid, sid, cache):
                 continue
             group.sort(key=lambda e: (e.get("ParentIndexNumber") or 0, e.get("IndexNumber") or 0))
-            name = group[0].get("SeriesName") or "Dizi"
+            name = group[0].get("SeriesName") or x["show"]
             season = group[0].get("ParentIndexNumber")
             data = {"item": sid, "type": "Series"}
             if season is not None:
                 data["season"] = season
             if len(group) == 1:
                 e = group[0]
-                code = ep_code(e)
-                body = f"Yeni bölüm: {code} · {e.get('Name', '')}" if code else f"Yeni bölüm: {e.get('Name', '')}"
+                code = ep_code(e, x)
+                body = x["ep"].format(code=code, name=e.get("Name", "")) if code else x["ep0"].format(name=e.get("Name", ""))
             else:
                 seasons = sorted({e.get("ParentIndexNumber") for e in group if e.get("ParentIndexNumber") is not None})
                 if len(seasons) == 1:
-                    body = f"{seasons[0]}. sezondan {len(group)} yeni bölüm eklendi"
+                    body = x["season"].format(s=seasons[0], n=len(group))
                 else:
-                    body = f"{len(group)} yeni bölüm eklendi"
+                    body = x["eps"].format(n=len(group))
             out.append((name, body, data, sid))
     return out
 
@@ -242,16 +261,22 @@ def tick(state: dict) -> None:
         fresh = [i for i in r.get("Items", []) if i["Id"] not in done and not i.get("IsVirtualItem")]
         if not fresh:
             continue
-        notes = build(uid, fresh, cp)
-        for title, body, data, thread in notes:
-            for key, tok in list(toks.items()):
-                res = send(tok, title, body, data, thread)
-                if res == "gone":
-                    drop_token(uid, key)
-                    toks.pop(key, None)
-                elif res:
-                    log.warning("%s → %s: %s", u.get("Name"), key, res)
-            log.info("%s: %s — %s (%d cihaz)", u.get("Name"), title, body, len(toks))
+        cache: dict = {}
+        for lang in sorted({lg for _, lg in toks.values()}):
+            for title, body, data, thread in build(uid, fresh, cp, lang, cache):
+                sent_to = 0
+                for key, (tok, lg) in list(toks.items()):
+                    if lg != lang:
+                        continue
+                    res = send(tok, title, body, data, thread)
+                    if res == "gone":
+                        drop_token(uid, key)
+                        toks.pop(key, None)
+                    elif res:
+                        log.warning("%s → %s: %s", u.get("Name"), key, res)
+                    else:
+                        sent_to += 1
+                log.info("%s [%s]: %s — %s (%d cihaz)", u.get("Name"), lang, title, body, sent_to)
         sent[uid] = (list(done) + [i["Id"] for i in fresh])[-2000:]
     state["since"] = now.isoformat()
 
@@ -264,8 +289,9 @@ def test(name: str) -> None:
         if not toks:
             log.warning("deneme: %s için kayıtlı cihaz yok (uygulamada bildirim izni verildi mi?)", name)
             return
-        for key, tok in toks.items():
-            res = send(tok, "Poyraz Push çalışıyor", "Yeni film ve bölümler artık kilit ekranına gelecek.", {}, "test")
+        for key, (tok, lang) in toks.items():
+            x = TX.get(lang, TX["tr"])
+            res = send(tok, x["test"], x["testb"], {}, "test")
             log.info("deneme → %s: %s", key, res or "gönderildi")
         return
     log.warning("deneme: %s adında kullanıcı yok", name)

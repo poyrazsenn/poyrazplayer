@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
+import 'l10n.dart';
 import 'nav.dart';
 import 'notifications.dart';
 import 'version.dart';
@@ -96,9 +97,19 @@ class Push {
     await Api.I.setCustomPref(_key, null);
   }
 
+  String? _token;
+
+  /// Dil değişti: jetonu yeni dille yeniden yaz
+  void relang() {
+    final tk = _token;
+    if (supported && enabled && tk != null) _save(tk);
+  }
+
   Future<void> _save(String token) async {
     if (Api.I.token.isEmpty) return;
-    final v = '$token|${DateTime.now().millisecondsSinceEpoch ~/ 86400000}'; // gün: aynı gün tekrar yazmaz
+    _token = token;
+    // jeton|gün|dil — dil: bildirimler bu cihaza hangi dilde gelsin (Poyraz Push okur)
+    final v = '$token|${DateTime.now().millisecondsSinceEpoch ~/ 86400000}|${L.lang}';
     await Api.I.setCustomPref(_key, v);
     // girişteki ayar eşitlemesiyle çakışıp silindiyse birkaç saniye sonra yeniden yaz
     Future.delayed(const Duration(seconds: 8), () => Api.I.setCustomPref(_key, v));

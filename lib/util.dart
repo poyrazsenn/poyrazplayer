@@ -31,7 +31,7 @@ double cardWidth(BuildContext c) {
 String rt(num? ticks) {
   if (ticks == null || ticks == 0) return '';
   final m = (ticks / 6e8).round();
-  return m >= 60 ? '${m ~/ 60} sa ${m % 60} dk' : '$m dk';
+  return m >= 60 ? '${m ~/ 60} ${tx('sa')} ${m % 60} ${tx('dk')}' : '$m ${tx('dk')}';
 }
 
 String fmt(Duration d) {
@@ -148,7 +148,7 @@ const kTrMonths = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temm
 /// "2025-03-07T00:00:00Z" → "7 Mart 2025" (saat dilimi kaymasın diye sadece tarih kısmı)
 String trDate(dynamic v) {
   final d = DateTime.tryParse('$v'.split('T').first);
-  return d == null ? '' : '${d.day} ${kTrMonths[d.month - 1]} ${d.year}';
+  return d == null ? '' : '${d.day} ${tx(kTrMonths[d.month - 1])} ${d.year}';
 }
 
 /// "TR-13+" → "13 yaş ve üzeri", "TR-G" → "Genel izleyici kitlesi"; tanınmazsa olduğu gibi
@@ -158,5 +158,5 @@ String ageText(dynamic r) {
   if (k == 'all') return kAgeText['all']!;
   // gerçek yaşı koru (TR-16+ → 16 yaş ve üzeri); harf etiketlerde (R, TV-MA) gruba düş
   final n = RegExp(r'\d+').firstMatch('$r');
-  return n != null ? '${n.group(0)} yaş ve üzeri' : kAgeText[k]!;
+  return n != null ? tf('{n} yaş ve üzeri', {'n': n.group(0)}) : tx(kAgeText[k]!);
 }

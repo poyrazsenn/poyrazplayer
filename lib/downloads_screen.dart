@@ -9,6 +9,7 @@ import 'downloads.dart';
 import 'nav.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 /// Kalite seçtirip indirmeyi kuyruğa ekler.
 Future<void> askDownload(BuildContext context, List<J> items, {String? title}) async {
@@ -22,19 +23,19 @@ Future<void> askDownload(BuildContext context, List<J> items, {String? title}) a
             isDefaultAction: dl.defaultQuality == k,
             onPressed: () => Navigator.pop(c, k),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(t),
+              T(t),
               const SizedBox(height: 2),
-              Text(sub, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7), fontWeight: FontWeight.w400)),
+              T(sub, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7), fontWeight: FontWeight.w400)),
             ]),
           );
       return CupertinoActionSheet(
-        title: Text(title ?? (items.length == 1 ? 'İndir' : '${items.length} bölümü indir')),
-        message: const Text('İndirme telefon kilitliyken ve uygulama kapalıyken de sürer.'),
+        title: T(title ?? (items.length == 1 ? 'İndir' : tf('{n} bölümü indir', {'n': items.length}))),
+        message: const T('İndirme telefon kilitliyken ve uygulama kapalıyken de sürer.'),
         actions: [
-          opt('orig', 'Orijinal kalite', '${orig > 0 ? '${fmtBytes(orig)} · ' : ''}Kaldığı yerden devam eder'),
-          opt('small', 'Küçük (720p)', '${small > 0 ? 'yaklaşık ${fmtBytes(small)} · ' : ''}Yer kazandırır'),
+          opt('orig', 'Orijinal kalite', '${orig > 0 ? '${fmtBytes(orig)} · ' : ''}${tx('Kaldığı yerden devam eder')}'),
+          opt('small', 'Küçük (720p)', '${small > 0 ? tf('yaklaşık {s} · ', {'s': fmtBytes(small)}) : ''}${tx('Yer kazandırır')}'),
         ],
-        cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+        cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const T('Vazgeç')),
       );
     },
   );
@@ -42,7 +43,7 @@ Future<void> askDownload(BuildContext context, List<J> items, {String? title}) a
   dl.add(items, q);
   if (context.mounted) {
     iosToast(context, SnackBar(
-      content: Text(items.length == 1 ? 'İndirme sıraya eklendi.' : '${items.length} bölüm sıraya eklendi.'),
+      content: T(items.length == 1 ? 'İndirme sıraya eklendi.' : tf('{n} bölüm sıraya eklendi.', {'n': items.length})),
       duration: const Duration(seconds: 2),
     ));
   }
@@ -72,22 +73,22 @@ Future<void> dlActions(BuildContext context, Dl d) async {
   final a = await showCupertinoModalPopup<String>(
     context: context,
     builder: (c) => CupertinoActionSheet(
-      title: Text(d.isEpisode ? '${d.series} · S${d.season} B${d.index}' : d.name),
-      message: Text(_status(d)),
+      title: T(d.isEpisode ? '${d.series} · S${d.season} B${d.index}' : d.name),
+      message: T(_status(d)),
       actions: [
         if (d.state == DlState.done)
-          CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(c, 'play'), child: const Text('Oynat')),
+          CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(c, 'play'), child: const T('Oynat')),
         if (d.state == DlState.running || d.state == DlState.queued)
-          CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'pause'), child: const Text('Duraklat')),
+          CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'pause'), child: const T('Duraklat')),
         if (d.state == DlState.paused || d.state == DlState.failed)
-          CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'resume'), child: const Text('Devam et')),
+          CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'resume'), child: const T('Devam et')),
         CupertinoActionSheetAction(
           isDestructiveAction: true,
           onPressed: () => Navigator.pop(c, 'del'),
-          child: Text(d.state == DlState.done ? 'İndirmeyi sil' : 'İptal et ve sil'),
+          child: T(d.state == DlState.done ? 'İndirmeyi sil' : 'İptal et ve sil'),
         ),
       ],
-      cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+      cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const T('Vazgeç')),
     ),
   );
   switch (a) {
@@ -111,16 +112,16 @@ String _status(Dl d) {
   switch (d.state) {
     case DlState.done:
       final run = ((d.item['RunTimeTicks'] as num?) ?? 0);
-      final left = run > 0 && d.posTicks > 0 ? ' · ${rt(run - d.posTicks)} kaldı' : '';
-      return '${fmtBytes(d.got)} · $q${d.watched ? ' · İzlendi' : left}';
+      final left = run > 0 && d.posTicks > 0 ? ' · ${tf('{t} kaldı', {'t': rt(run - d.posTicks)})}' : '';
+      return '${fmtBytes(d.got)} · ${tx(q)}${d.watched ? ' · ${tx('İzlendi')}' : left}';
     case DlState.running:
       return d.total > 0
-          ? 'İndiriliyor %${(d.frac * 100).round()} · ${fmtBytes(d.got)} / ${d.quality == 'small' ? '~' : ''}${fmtBytes(d.total)}'
-          : 'İndiriliyor · ${fmtBytes(d.got)}';
+          ? '${tx('İndiriliyor')} %${(d.frac * 100).round()} · ${fmtBytes(d.got)} / ${d.quality == 'small' ? '~' : ''}${fmtBytes(d.total)}'
+          : '${tx('İndiriliyor')} · ${fmtBytes(d.got)}';
     case DlState.queued:
-      return 'Sırada · $q';
+      return '${tx('Sırada')} · ${tx(q)}';
     case DlState.paused:
-      return 'Duraklatıldı · ${fmtBytes(d.got)}';
+      return '${tx('Duraklatıldı')} · ${fmtBytes(d.got)}';
     default:
       return d.err.isEmpty ? 'İndirilemedi' : d.err;
   }
@@ -131,7 +132,7 @@ const _muted = Color(0x8CF5F5F7);
 Widget _sec(String t, double pad, {String? action, VoidCallback? onAction}) => Padding(
       padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 8),
       child: Row(children: [
-        Expanded(child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .5, color: _muted))),
+        Expanded(child: T(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .5, color: _muted))),
         if (action != null)
           Pressable(
             onTap: onAction ?? () {},
@@ -143,7 +144,7 @@ Widget _sec(String t, double pad, {String? action, VoidCallback? onAction}) => P
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.refresh_rounded, size: 15, color: kAccent),
                 const SizedBox(width: 5),
-                Text(action, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: kAccent)),
+                T(action, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: kAccent)),
               ]),
             ),
           ),
@@ -154,7 +155,7 @@ Widget _sec(String t, double pad, {String? action, VoidCallback? onAction}) => P
 void _retry(BuildContext context, {String? seriesId, num? season}) {
   HapticFeedback.mediumImpact();
   final n = Downloads.I.retryAll(seriesId: seriesId, season: season);
-  if (n > 0) showIosToast(context, n == 1 ? 'İndirme yeniden denenecek.' : '$n indirme yeniden denenecek.');
+  if (n > 0) showIosToast(context, n == 1 ? tx('İndirme yeniden denenecek.') : tf('{n} indirme yeniden denenecek.', {'n': n}));
 }
 
 Widget _thumb(String? path, {double w = 112, double h = 63, double r = 10, double prog = 0}) => ClipRRect(
@@ -234,7 +235,7 @@ class DownloadsScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             slivers: [
               const CupertinoSliverNavigationBar(
-                largeTitle: Text('İndirilenler', style: TextStyle(color: Color(0xFFF5F5F7))),
+                largeTitle: T('İndirilenler', style: TextStyle(color: Color(0xFFF5F5F7))),
                 backgroundColor: Color(0xCC0B0B0D),
                 border: null,
                 automaticallyImplyLeading: false,
@@ -253,9 +254,9 @@ class DownloadsScreen extends StatelessWidget {
                         child: const Icon(Icons.arrow_downward_rounded, size: 44, color: Color(0xFFF5F5F7)),
                       ),
                       const SizedBox(height: 18),
-                      const Text('Henüz indirilen yok', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                      const T('Henüz indirilen yok', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 8),
-                      const Text('Bir filmin ya da bölümün sayfasındaki indirme düğmesine bas; internet yokken buradan izlersin.',
+                      const T('Bir filmin ya da bölümün sayfasındaki indirme düğmesine bas; internet yokken buradan izlersin.',
                           textAlign: TextAlign.center, style: TextStyle(color: _muted, height: 1.4)),
                     ]),
                   ),
@@ -272,11 +273,11 @@ class DownloadsScreen extends StatelessWidget {
                         border: Border.all(color: Colors.white.withAlpha(20)),
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${done.length} içerik · ${fmtBytes(dl.usedBytes)}',
+                        T('${tf('{n} içerik', {'n': done.length})} · ${fmtBytes(dl.usedBytes)}',
                             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
                         Row(children: [
-                          const Expanded(child: Text('İzleyince sil', style: TextStyle(fontSize: 15))),
+                          const Expanded(child: T('İzleyince sil', style: TextStyle(fontSize: 15))),
                           CupertinoSwitch(
                             value: dl.autoDelete,
                             activeColor: const Color(0xFF34C759),
@@ -295,7 +296,7 @@ class DownloadsScreen extends StatelessWidget {
                     child: Builder(builder: (c) {
                       final nf = dl.failedCount();
                       return _sec('İNDİRİLİYOR', pad,
-                          action: nf > 0 ? (nf == 1 ? 'Yeniden dene' : 'Hepsini yeniden dene ($nf)') : null,
+                          action: nf > 0 ? (nf == 1 ? 'Yeniden dene' : tf('Hepsini yeniden dene ({n})', {'n': nf})) : null,
                           onAction: () => _retry(c));
                     }),
                   ),
@@ -375,7 +376,7 @@ class _ActiveTile extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            T(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             ClipRRect(
               borderRadius: BorderRadius.circular(2),
@@ -387,8 +388,8 @@ class _ActiveTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
-              d.state == DlState.running ? '${_status(d)} · Kilitliyken de sürer' : _status(d),
+            T(
+              d.state == DlState.running ? '${_status(d)} · ${tx('Kilitliyken de sürer')}' : _status(d),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11, color: failed ? const Color(0xFFFF8A8A) : _muted),
@@ -422,9 +423,9 @@ class _DoneTile extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            T(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
-            Text(_status(d), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _muted)),
+            T(_status(d), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _muted)),
           ]),
         ),
         const SizedBox(width: 10),
@@ -455,9 +456,9 @@ class _SeriesCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(f.series, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              T(f.series, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text('${eps.length} bölüm · ${fmtBytes(size)}', style: const TextStyle(fontSize: 12, color: _muted)),
+              T('${tf('{n} bölüm', {'n': eps.length})} · ${fmtBytes(size)}', style: const TextStyle(fontSize: 12, color: _muted)),
             ]),
           ),
           const Icon(Icons.chevron_right_rounded, color: _muted),
@@ -497,9 +498,9 @@ class _BoxCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              T(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text('${films.length} film · ${fmtBytes(size)}', style: const TextStyle(fontSize: 12, color: _muted)),
+              T('${tf('{n} film', {'n': films.length})} · ${fmtBytes(size)}', style: const TextStyle(fontSize: 12, color: _muted)),
             ]),
           ),
           const Icon(Icons.chevron_right_rounded, color: _muted),
@@ -530,14 +531,14 @@ class _BoxDlPage extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             slivers: [
               CupertinoSliverNavigationBar(
-                largeTitle: Text(name, style: const TextStyle(color: Color(0xFFF5F5F7))),
-                previousPageTitle: 'İndirilenler',
+                largeTitle: T(name, style: const TextStyle(color: Color(0xFFF5F5F7))),
+                previousPageTitle: tx('İndirilenler'),
                 backgroundColor: const Color(0xCC0B0B0D),
                 border: null,
               ),
               if (films.isEmpty)
                 const SliverFillRemaining(
-                    hasScrollBody: false, child: Center(child: Text('Bu koleksiyondan indirilen film kalmadı.', style: TextStyle(color: _muted)))),
+                    hasScrollBody: false, child: Center(child: T('Bu koleksiyondan indirilen film kalmadı.', style: TextStyle(color: _muted)))),
               SliverToBoxAdapter(child: _sec('ÇIKIŞ SIRASIYLA', pad)),
               SliverPadding(
                 padding: EdgeInsets.symmetric(horizontal: pad),
@@ -586,19 +587,19 @@ class _SeriesDlPage extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             slivers: [
               CupertinoSliverNavigationBar(
-                largeTitle: Text(name, style: const TextStyle(color: Color(0xFFF5F5F7))),
-                previousPageTitle: 'İndirilenler',
+                largeTitle: T(name, style: const TextStyle(color: Color(0xFFF5F5F7))),
+                previousPageTitle: tx('İndirilenler'),
                 backgroundColor: const Color(0xCC0B0B0D),
                 border: null,
               ),
               if (eps.isEmpty)
                 const SliverFillRemaining(
-                    hasScrollBody: false, child: Center(child: Text('Bu dizinin indirilen bölümü kalmadı.', style: TextStyle(color: _muted)))),
+                    hasScrollBody: false, child: Center(child: T('Bu dizinin indirilen bölümü kalmadı.', style: TextStyle(color: _muted)))),
               if (Downloads.I.failedCount(seriesId: sid) > 1 && seasons.length > 1)
                 SliverToBoxAdapter(
                   child: Builder(
                     builder: (c) => _sec('İNDİRİLEMEYENLER', pad,
-                        action: 'Dizinin hepsini yeniden dene (${Downloads.I.failedCount(seriesId: sid)})',
+                        action: tf('Dizinin hepsini yeniden dene ({n})', {'n': Downloads.I.failedCount(seriesId: sid)}),
                         onAction: () => _retry(c, seriesId: sid)),
                   ),
                 ),
@@ -606,8 +607,8 @@ class _SeriesDlPage extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: Builder(builder: (c) {
                     final nf = e.value.where((d) => d.state == DlState.failed).length;
-                    return _sec(e.key == 0 ? 'ÖZEL' : 'SEZON ${e.key}', pad,
-                        action: nf > 0 ? (nf == 1 ? 'Yeniden dene' : 'Yeniden dene ($nf)') : null,
+                    return _sec(e.key == 0 ? 'ÖZEL' : tf('SEZON {n}', {'n': e.key}), pad,
+                        action: nf > 0 ? (nf == 1 ? 'Yeniden dene' : tf('Yeniden dene ({n})', {'n': nf})) : null,
                         onAction: () => _retry(c, seriesId: sid, season: e.key));
                   }),
                 ),

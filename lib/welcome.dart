@@ -5,6 +5,7 @@ import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
 import 'whats_new.g.dart';
+import 'l10n.dart';
 
 class _Card {
   final String title, body;
@@ -129,7 +130,7 @@ class _WelcomeTourState extends State<WelcomeTour> {
                     child: Glass(
                       radius: 18,
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: const Text('Atla', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      child: const T('Atla', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                     ),
                   ),
                 ),
@@ -149,10 +150,10 @@ class _WelcomeTourState extends State<WelcomeTour> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 28),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(x.title,
+                          T(x.title,
                               style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.9, height: 1.1)),
                           const SizedBox(height: 12),
-                          Text(x.body, style: const TextStyle(fontSize: 15, height: 1.5, color: Color(0xB8F5F5F7))),
+                          T(x.body, style: const TextStyle(fontSize: 15, height: 1.5, color: Color(0xB8F5F5F7))),
                         ]),
                       ),
                     ),
@@ -230,9 +231,9 @@ Future<void> showSmallWhatsNew(BuildContext context) => showModalBottomSheet(
               ),
               const SizedBox(width: 12),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${kVersion.split('-').first.split('.').take(2).join('.')}\'de yeni',
+                T('${kVersion.split('-').first.split('.').take(2).join('.')}\'de yeni',
                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.5)),
-                Text('Poyraz Player $kVersion', style: const TextStyle(fontSize: 12, color: Color(0x8CF5F5F7))),
+                T('Poyraz Player $kVersion', style: const TextStyle(fontSize: 12, color: Color(0x8CF5F5F7))),
               ]),
             ]),
             const SizedBox(height: 18),
@@ -249,9 +250,9 @@ Future<void> showSmallWhatsNew(BuildContext context) => showModalBottomSheet(
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(w[1], style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                      T(w[1], style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 3),
-                      Text(w[2], style: const TextStyle(fontSize: 13, height: 1.45, color: Color(0xADF5F5F7))),
+                      T(w[2], style: const TextStyle(fontSize: 13, height: 1.45, color: Color(0xADF5F5F7))),
                     ]),
                   ),
                 ]),

@@ -9,6 +9,7 @@ import 'nav.dart';
 import 'notifications.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -106,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         loading = false;
         slow = false;
-        err = 'Ana sayfa yüklenemedi.\n$e';
+        err = tf('Ana sayfa yüklenemedi.\n{e}', {'e': e});
       });
     }
   }
@@ -183,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[Icon(icon, size: 17, color: const Color(0xFFF5F5F7)), const SizedBox(width: 7)],
-              Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              T(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ]),
           ),
         ),
@@ -200,9 +201,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const CupertinoActivityIndicator(radius: 14),
                       const SizedBox(height: 18),
-                      const Text('Sunucu yavaş yanıt veriyor', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                      const T('Sunucu yavaş yanıt veriyor', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
-                      const Text('Bekleyebilir, yeniden deneyebilir ya da indirdiklerini izleyebilirsin.',
+                      const T('Bekleyebilir, yeniden deneyebilir ya da indirdiklerini izleyebilirsin.',
                           textAlign: TextAlign.center, style: TextStyle(color: Color(0x99F5F5F7), height: 1.4)),
                       const SizedBox(height: 18),
                       PillButton('Yeniden dene', onTap: () {
@@ -214,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         onTap: () => tabBus.value = 3,
                         child: const Padding(
                           padding: EdgeInsets.all(10),
-                          child: Text('İndirilenlere git', style: TextStyle(fontWeight: FontWeight.w600)),
+                          child: T('İndirilenlere git', style: TextStyle(fontWeight: FontWeight.w600)),
                         ),
                       ),
                     ]),
@@ -260,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     SliverToBoxAdapter(child: Shelf('Listem', fav, more: () => tabBus.value = 2)),
                     for (var i = 0; i < libs.length && i < lat.length; i++)
                       SliverToBoxAdapter(
-                          child: Shelf('Yeni: ${libs[i]['Name']}', lat[i],
+                          child: Shelf(tf('Yeni: {n}', {'n': libs[i]['Name']}), lat[i],
                               more: () => openLibrary(context, '${libs[i]['Name']}', '&ParentId=${libs[i]['Id']}'))),
                     SliverToBoxAdapter(child: Shelf('Koleksiyonlar', cols)),
                     if (studios.isNotEmpty)
@@ -268,7 +269,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Padding(
                             padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 10),
-                            child: const Text('Stüdyolar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+                            child: const T('Stüdyolar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
                           ),
                           SizedBox(
                             height: 44,

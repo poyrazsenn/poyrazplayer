@@ -88,7 +88,7 @@ jobs:
           pb "Add :UISupportedInterfaceOrientations:2 string UIInterfaceOrientationLandscapeRight"
           pb "Delete :ITSAppUsesNonExemptEncryption"; pb "Add :ITSAppUsesNonExemptEncryption bool false"
           # uygulama dili: App Store'da "Diller" buradan okunur (İngilizce/Almanca gelince LANGS'e eklenecek)
-          LANGS="tr"
+          LANGS="tr en de"
           pb "Delete :CFBundleDevelopmentRegion"; pb "Add :CFBundleDevelopmentRegion string tr"
           pb "Delete :CFBundleLocalizations"; pb "Add :CFBundleLocalizations array"
           i=0; for l in $LANGS; do pb "Add :CFBundleLocalizations:$i string $l"; i=$((i+1)); done

@@ -20,7 +20,7 @@ class ApiError implements Exception {
   ApiError(this.code);
   @override
   String toString() =>
-      code == 401 ? 'Kullanıcı adı veya şifre hatalı (401)' : 'Sunucu hatası ($code)';
+      code == 401 ? tx('Kullanıcı adı veya şifre hatalı (401)') : tf('Sunucu hatası ({c})', {'c': code});
 }
 
 class Account {

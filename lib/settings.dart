@@ -16,6 +16,7 @@ import 'update.dart';
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 const kSubLangs = {
   'off': 'Kapalı',
@@ -46,12 +47,12 @@ Widget _tile(IconData i, Color c) => Container(
 
 Widget _head(String t) => Padding(
       padding: const EdgeInsets.fromLTRB(32, 22, 32, 7),
-      child: Text(t, style: const TextStyle(fontSize: 13, color: Color(0x8CF5F5F7), letterSpacing: .3)),
+      child: T(t, style: const TextStyle(fontSize: 13, color: Color(0x8CF5F5F7), letterSpacing: .3)),
     );
 
 Widget _foot(String t) => Padding(
       padding: const EdgeInsets.fromLTRB(32, 7, 32, 0),
-      child: Text(t, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Color(0x73F5F5F7))),
+      child: T(t, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Color(0x73F5F5F7))),
     );
 
 /// Yuvarlak köşeli grup; satırların arasına ince çizgi
@@ -104,11 +105,11 @@ class _RowState extends State<_Row> {
         child: Row(children: [
           if (widget.lead != null) ...[widget.lead!, const SizedBox(width: 14)],
           Expanded(
-            child: Text(widget.label, style: TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7))),
+            child: T(widget.label, style: TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7))),
           ),
           if (widget.value != null)
             Flexible(
-              child: Text(widget.value!,
+              child: T(widget.value!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
@@ -148,7 +149,7 @@ class _IosPage extends StatelessWidget {
         backgroundColor: kBg,
         body: CustomScrollView(slivers: [
           CupertinoSliverNavigationBar(
-            largeTitle: Text(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
+            largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
             backgroundColor: const Color(0xCC0B0B0D),
             border: null,
             automaticallyImplyLeading: back,
@@ -220,9 +221,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(api.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                T(api.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text('${api.admin ? 'Yönetici · ' : ''}$host',
+                T('${api.admin ? '${tx('Yönetici')} · ' : ''}$host',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0x8CF5F5F7))),
               ]),
             ),
@@ -233,11 +234,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: const Color(0x24FFFFFF), borderRadius: BorderRadius.circular(16)),
-                child: const Text('Profil değiştir', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                child: const T('Profil değiştir', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               ),
             ),
           ]),
         ),
+
+        _head('DİL'),
+        _group([
+          _Row(
+            lead: _tile(Icons.language_rounded, const Color(0xFF0A84FF)),
+            label: 'Dil',
+            value: L.choice == 'auto' ? '${tx('Otomatik')} (${L.langs[L.lang]})' : L.langs[L.choice],
+            onTap: () => push(const _LangPage()),
+          ),
+        ]),
 
         _head('OYNATMA'),
         _group([
@@ -347,17 +358,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 26),
               alignment: Alignment.center,
               decoration: BoxDecoration(color: const Color(0x24FF453A), borderRadius: BorderRadius.circular(22)),
-              child: const Text('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961))),
+              child: const T('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961))),
             ),
           ),
         ),
         const SizedBox(height: 14),
         const Center(child: PMark(size: 26)),
         const SizedBox(height: 6),
-        const Center(child: Text('Poyraz Player $kVersion', style: TextStyle(color: Color(0x66F5F5F7), fontSize: 12))),
+        const Center(child: T('Poyraz Player $kVersion', style: TextStyle(color: Color(0x66F5F5F7), fontSize: 12))),
         const SizedBox(height: 4),
         const Center(
-          child: Text('Oynatma ve altyazı ayarların Jellyfin hesabına kaydedilir; iPad\'de ve yeni kurulumda aynı gelir.',
+          child: T('Oynatma ve altyazı ayarların Jellyfin hesabına kaydedilir; iPad\'de ve yeni kurulumda aynı gelir.',
               textAlign: TextAlign.center, style: TextStyle(color: Color(0x4DF5F5F7), fontSize: 11)),
         ),
       ],
@@ -464,6 +475,36 @@ class _TrailerPageState extends State<_TrailerPage> {
   }
 }
 
+// ---------------- Dil ----------------
+class _LangPage extends StatefulWidget {
+  const _LangPage();
+  @override
+  State<_LangPage> createState() => _LangPageState();
+}
+
+class _LangPageState extends State<_LangPage> {
+  @override
+  Widget build(BuildContext context) {
+    return _IosPage(title: 'Dil', children: [
+      const SizedBox(height: 6),
+      _group([
+        for (final e in L.langs.entries)
+          _Row(
+            label: e.key == 'auto' ? '${tx('Otomatik')} · ${tx('Telefonun dili')}' : e.value,
+            chevron: false,
+            trailing: e.key == L.choice ? const Icon(Icons.check_rounded, size: 20, color: kAccent) : null,
+            onTap: () async {
+              await L.set(e.key);
+              Push.I.relang();
+              if (mounted) setState(() {});
+            },
+          ),
+      ]),
+      _foot('Uygulamanın dili. Film ve dizi bilgileri (ad, özet) sunucunun metadata diline göre gelir; onu Jellyfin ayarlarından değiştirebilirsin.'),
+    ]);
+  }
+}
+
 // ---------------- Ses kanalları ----------------
 const kAudioChs = ['Orijinal', "5.1'e kadar", 'Stereo'];
 
@@ -516,7 +557,7 @@ class _SubStylePageState extends State<_SubStylePage> {
               for (var i = 0; i < opts.length; i++)
                 i: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Text(opts[i], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7))),
+                  child: T(opts[i], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7))),
                 ),
             },
             onValueChanged: (v) {
@@ -554,7 +595,7 @@ class _SubStylePageState extends State<_SubStylePage> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           child: Row(children: [
-            const Text('A', style: TextStyle(fontSize: 13, color: Color(0xB3F5F5F7))),
+            const T('A', style: TextStyle(fontSize: 13, color: Color(0xB3F5F5F7))),
             Expanded(
               child: CupertinoSlider(
                 value: api.subSize.clamp(.7, 1.8),
@@ -565,7 +606,7 @@ class _SubStylePageState extends State<_SubStylePage> {
                 onChanged: (v) => setState(() => api.subSize = v),
               ),
             ),
-            const Text('A', style: TextStyle(fontSize: 22, color: Color(0xB3F5F5F7))),
+            const T('A', style: TextStyle(fontSize: 22, color: Color(0xB3F5F5F7))),
           ]),
         ),
       ]),
@@ -588,15 +629,15 @@ Future<void> _changePhoto(BuildContext context) async {
   final pick = await showCupertinoModalPopup<String>(
     context: context,
     builder: (c) => CupertinoActionSheet(
-      title: const Text('Profil fotoğrafı'),
-      message: const Text('Fotoğrafın Jellyfin\'de de görünür.'),
+      title: const T('Profil fotoğrafı'),
+      message: const T('Fotoğrafın Jellyfin\'de de görünür.'),
       actions: [
-        CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'gallery'), child: const Text('Fotoğraflardan seç')),
-        CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'camera'), child: const Text('Fotoğraf çek')),
+        CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'gallery'), child: const T('Fotoğraflardan seç')),
+        CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'camera'), child: const T('Fotoğraf çek')),
         if (api.avatarTag.isNotEmpty)
-          CupertinoActionSheetAction(isDestructiveAction: true, onPressed: () => Navigator.pop(c, 'remove'), child: const Text('Fotoğrafı kaldır')),
+          CupertinoActionSheetAction(isDestructiveAction: true, onPressed: () => Navigator.pop(c, 'remove'), child: const T('Fotoğrafı kaldır')),
       ],
-      cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+      cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const T('Vazgeç')),
     ),
   );
   if (pick == null || !context.mounted) return;

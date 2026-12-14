@@ -27,11 +27,13 @@ import 'update.dart';
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
   await Api.I.init();
+  await L.init(Api.I.prefs);
   try {
     await Downloads.I.init();
   } catch (_) {}
@@ -147,7 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const Shell()), (_) => false);
     } catch (e) {
-      setState(() => err = e is ApiError ? '$e' : 'Sunucuya ulaşılamadı. Adresi kontrol et.\n($e)');
+      setState(() => err = e is ApiError ? '$e' : tf('Sunucuya ulaşılamadı. Adresi kontrol et.\n({e})', {'e': e}));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -174,10 +176,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   const Center(child: PMark(size: 72)),
                   const SizedBox(height: 18),
-                  const Text('Poyraz Player', textAlign: TextAlign.center,
+                  const T('Poyraz Player', textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.8)),
                   const SizedBox(height: 6),
-                  const Text('Jellyfin sunucuna giriş yap', textAlign: TextAlign.center,
+                  const T('Jellyfin sunucuna giriş yap', textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 15, color: Color(0x99F5F5F7))),
                   const SizedBox(height: 30),
                   IosField(srv, 'Sunucu adresi (http://sunucu:8096)', keyboardType: TextInputType.url, action: TextInputAction.next),
@@ -186,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 10),
                   IosField(pwd, 'Şifre', obscure: true, action: TextInputAction.go, onSubmitted: (_) => go()),
                   if (err.isNotEmpty)
-                    Padding(padding: const EdgeInsets.only(top: 14), child: Text(err, style: const TextStyle(color: Color(0xFFFF8A8A)))),
+                    Padding(padding: const EdgeInsets.only(top: 14), child: T(err, style: const TextStyle(color: Color(0xFFFF8A8A)))),
                   const SizedBox(height: 22),
                   PillButton('Giriş yap', height: 54, expand: true, busy: busy, onTap: go),
                 ]),
@@ -259,7 +261,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(children: [
-                Text(edit ? 'Profilleri düzenle' : 'Kim izliyor?',
+                T(edit ? 'Profilleri düzenle' : 'Kim izliyor?',
                     style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.8)),
                 const SizedBox(height: 32),
                 Wrap(spacing: 22, runSpacing: 22, alignment: WrapAlignment.center, children: [
@@ -278,7 +280,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                                 child: SizedBox.expand(
                                   child: Stack(fit: StackFit.expand, children: [
                                     Center(
-                                        child: Text(acc[i].name.isEmpty ? '?' : acc[i].name[0].toUpperCase(),
+                                        child: T(acc[i].name.isEmpty ? '?' : acc[i].name[0].toUpperCase(),
                                             style: TextStyle(fontSize: size * .42, fontWeight: FontWeight.w700, color: Colors.white))),
                                     CachedNetworkImage(
                                         imageUrl: Api.I.avatar(acc[i]),
@@ -297,7 +299,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                               ),
                           ]),
                           const SizedBox(height: 10),
-                          Text(acc[i].name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, color: Color(0xB8F5F5F7))),
+                          T(acc[i].name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, color: Color(0xB8F5F5F7))),
                         ]),
                       ),
                     ),
@@ -311,7 +313,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                             backgroundColor: Colors.white.withAlpha(20),
                             child: Icon(Icons.add, size: size * .4, color: Colors.white)),
                         const SizedBox(height: 10),
-                        const Text('Profil ekle', style: TextStyle(fontSize: 15, color: Color(0xB8F5F5F7))),
+                        const T('Profil ekle', style: TextStyle(fontSize: 15, color: Color(0xB8F5F5F7))),
                       ]),
                     ),
                   ),
@@ -322,7 +324,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                   child: Glass(
                     radius: 22,
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-                    child: Text(edit ? 'Bitti' : 'Profilleri düzenle', style: const TextStyle(fontWeight: FontWeight.w600)),
+                    child: T(edit ? 'Bitti' : 'Profilleri düzenle', style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ),
               ]),
@@ -387,7 +389,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         // sunucuya ulaşılamıyor: indirilenlerle devam
         setState(() => tab = dlTab);
         iosToast(context, const SnackBar(
-            content: Text('Sunucuya ulaşılamadı. İndirdiklerini izleyebilirsin.'), duration: Duration(seconds: 4)));
+            content: T('Sunucuya ulaşılamadı. İndirdiklerini izleyebilirsin.'), duration: Duration(seconds: 4)));
       }
     });
   }
@@ -520,7 +522,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                           color: tab == order[i] ? Colors.white.withAlpha(46) : Colors.transparent,
                           borderRadius: BorderRadius.circular(19),
                         ),
-                        child: Text(labels[i],
+                        child: T(labels[i],
                             style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: tab == order[i] ? FontWeight.w600 : FontWeight.w500,
@@ -564,7 +566,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     });
     refreshBus.value++;
     iosToast(context, SnackBar(
-      content: const Text('İnternet geri geldi.'),
+      content: const T('İnternet geri geldi.'),
       duration: const Duration(seconds: 4),
       action: tab == 0 ? null : SnackBarAction(label: 'Ana sayfa', onPressed: () => setState(() => tab = 0)),
     ));
@@ -600,14 +602,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final tablet = wideLayout(context);
     final mq = MediaQuery.of(context);
     // Görünmeyen sekmelerde animasyonlar ve zamanlayıcılar durur (pil)
-    Widget t(int i, Widget w) => TickerMode(enabled: tab == i, child: tabNav(i, w));
+    Widget tx(int i, Widget w) => TickerMode(enabled: tab == i, child: tabNav(i, w));
     final stack = IndexedStack(index: tab, children: [
-      t(0, const HomeScreen()),
-      t(1, const SearchScreen()),
-      t(2, const LibraryScreen(title: 'Listem', extra: '&IsFavorite=true', root: true)),
-      t(3, const DownloadsScreen()),
-      t(4, const SettingsScreen()),
-      t(5, const ExploreScreen()),
+      tx(0, const HomeScreen()),
+      tx(1, const SearchScreen()),
+      tx(2, const LibraryScreen(title: 'Listem', extra: '&IsFavorite=true', root: true)),
+      tx(3, const DownloadsScreen()),
+      tx(4, const SettingsScreen()),
+      tx(5, const ExploreScreen()),
     ]);
     return PopScope(
       canPop: false,
@@ -642,7 +644,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                       const Icon(Icons.cloud_off, size: 16, color: Colors.white70),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: T(
                             Downloads.I.hasDone ? 'Çevrimdışısın. İndirdiklerini izleyebilirsin.' : 'Çevrimdışısın. İnternet yokken indirdiklerin burada olur.',
                             style: const TextStyle(fontSize: 12, color: Colors.white70)),
                       ),
