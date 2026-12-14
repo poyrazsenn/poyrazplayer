@@ -397,10 +397,18 @@ class Discover {
       }));
     }
     _boxOf = map;
+    _indexedAt = DateTime.now();
   }
+
+  DateTime _indexedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Bu filmin bağlı olduğu koleksiyon ve içindekiler, çıkış sırasına göre.
   Future<({J box, List<J> items})?> seriesOrder(String id) async {
+    // koleksiyonlar sonradan oluşabilir / yeni filmler eklenebilir: 10 dk'dan eskiyse yeniden oku
+    if (_boxOf != null && DateTime.now().difference(_indexedAt) > const Duration(minutes: 10)) {
+      _boxOf = null;
+      _indexing = null;
+    }
     if (_boxOf == null) {
       _indexing ??= _index().catchError((_) {
         _indexing = null;
