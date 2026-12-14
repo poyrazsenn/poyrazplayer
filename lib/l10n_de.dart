@@ -462,4 +462,5 @@ const Map<String, String> kDe = {
   'İndirilenler\'de başarısız indirmeleri tek dokunuşla yeniden dene. Dizi sayfasında sezon sezon da yapabilirsin.': 'Versuche fehlgeschlagene Downloads mit einem Tipp erneut. Auf der Seite einer Serie geht das auch pro Staffel.',
   'İndirilenlerde koleksiyonlar': 'Sammlungen in Downloads',
   'Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.': 'Filme aus derselben Reihe werden zu einer Sammlung zusammengefasst und öffnen sich in Erscheinungsreihenfolge, auch offline.',
+  '{v} sürümünde yenilikler': 'Neu in {v}',
 };

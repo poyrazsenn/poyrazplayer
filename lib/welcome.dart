@@ -1,6 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'update.dart' show prettyVersion;
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
@@ -214,52 +216,110 @@ const _icons = {
 };
 
 /// 3.1 ve sonrası: küçük güncellemelerde uygulamanın üstüne açılan cam yenilikler sayfası.
-Future<void> showSmallWhatsNew(BuildContext context) => showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xF2202026),
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: const Color(0xFF16171B), borderRadius: BorderRadius.circular(11)),
-                child: const Center(child: PMark(size: 30)),
-              ),
-              const SizedBox(width: 12),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                T('${kVersion.split('-').first.split('.').take(2).join('.')}\'de yeni',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.5)),
-                T('Poyraz Player $kVersion', style: const TextStyle(fontSize: 12, color: Color(0x8CF5F5F7))),
-              ]),
-            ]),
-            const SizedBox(height: 18),
-            for (final w in kWhatsNew)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(color: Colors.white.withAlpha(26), shape: BoxShape.circle),
-                    child: Icon(_icons[w[0]] ?? Icons.auto_awesome_outlined, size: 20, color: kAccent),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      T(w[1], style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 3),
-                      T(w[2], style: const TextStyle(fontSize: 13, height: 1.45, color: Color(0xADF5F5F7))),
+/// iOS'taki "Yenilikler" sayfası gibi: büyük ortalanmış başlık, solda dolgulu simgeler, altta Devam.
+Future<void> showSmallWhatsNew(BuildContext context) {
+  HapticFeedback.lightImpact();
+  return showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: kSheet,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+    clipBehavior: Clip.antiAlias,
+    builder: (c) {
+      final ver = prettyVersion(kVersion);
+      final major = ver.split(' ').first;
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .92, maxWidth: 560),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          // tutamaç
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            width: 36,
+            height: 5,
+            decoration: BoxDecoration(color: Colors.white.withAlpha(60), borderRadius: BorderRadius.circular(3)),
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(32, 36, 32, 8),
+              child: Column(children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(color: const Color(0xFF16171B), borderRadius: BorderRadius.circular(15)),
+                  child: const Center(child: PMark(size: 42)),
+                ),
+                const SizedBox(height: 18),
+                T(tf('{v} sürümünde yenilikler', {'v': major}),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 30, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -.8)),
+                const SizedBox(height: 6),
+                T('Poyraz Player $ver', style: const TextStyle(fontSize: 13, color: Color(0x8CF5F5F7))),
+                const SizedBox(height: 30),
+                for (final w in kWhatsNew)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 22),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      SizedBox(
+                        width: 44,
+                        child: Icon(_cupIcons[w[0]] ?? CupertinoIcons.sparkles, size: 32, color: kAccent),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          T(w[1], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -.2)),
+                          const SizedBox(height: 3),
+                          T(w[2], style: const TextStyle(fontSize: 14.5, height: 1.4, color: Color(0xB3F5F5F7))),
+                        ]),
+                      ),
                     ]),
                   ),
-                ]),
-              ),
-            const SizedBox(height: 4),
-            PillButton('Tamam', height: 52, expand: true, onTap: () => Navigator.pop(c)),
-          ]),
-        ),
-      ),
-    );
+              ]),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(32, 8, 32, 20),
+            child: PillButton('Devam', height: 54, expand: true, onTap: () => Navigator.pop(c)),
+          ),
+        ]),
+      );
+    },
+  );
+}
+
+/// iOS tarzı (SF Symbols benzeri) dolgulu simgeler
+const _cupIcons = <String, IconData>{
+  'download': CupertinoIcons.arrow_down_circle_fill,
+  'retry': CupertinoIcons.arrow_clockwise_circle_fill,
+  'request': CupertinoIcons.plus_circle_fill,
+  'preview': CupertinoIcons.rectangle_stack_fill,
+  'next': CupertinoIcons.forward_end_fill,
+  'subtitles': CupertinoIcons.captions_bubble_fill,
+  'layout': CupertinoIcons.rectangle_grid_2x2_fill,
+  'person': CupertinoIcons.person_crop_circle_fill,
+  'library': CupertinoIcons.film_fill,
+  'update': CupertinoIcons.sparkles,
+  'audio': CupertinoIcons.speaker_2_fill,
+  'night': CupertinoIcons.moon_fill,
+  'top': CupertinoIcons.star_circle_fill,
+  'explore': CupertinoIcons.compass_fill,
+  'sync': CupertinoIcons.arrow_2_circlepath,
+  'calendar': CupertinoIcons.calendar,
+  'order': CupertinoIcons.list_number,
+  'speed': CupertinoIcons.speedometer,
+  'trailer': CupertinoIcons.play_rectangle_fill,
+  'similar': CupertinoIcons.square_stack_3d_up_fill,
+  'battery': CupertinoIcons.battery_full,
+  'web': CupertinoIcons.globe,
+  'language': CupertinoIcons.globe,
+  'info': CupertinoIcons.info_circle_fill,
+  'intro': CupertinoIcons.play_circle_fill,
+  'photo': CupertinoIcons.camera_fill,
+  'bell': CupertinoIcons.bell_fill,
+  'grid': CupertinoIcons.square_grid_2x2_fill,
+  'filter': CupertinoIcons.line_horizontal_3_decrease_circle_fill,
+  'settings': CupertinoIcons.gear_solid,
+  'fix': CupertinoIcons.wrench_fill,
+  'star': CupertinoIcons.star_fill,
+};

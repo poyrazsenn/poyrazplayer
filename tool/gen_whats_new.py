@@ -15,6 +15,9 @@ notes = (root / 'RELEASE_NOTES.md').read_text(encoding='utf-8').splitlines()
 
 # anahtar kelime → Material simgesi (ilk eşleşen kazanır)
 ICONS = [
+    (r'dil desteği|dil seç', 'language'),
+    (r'dosya bilgi', 'info'),
+    (r'yeniden dene', 'retry'),
     (r'düzeltme', 'fix'),
     (r'bildirim ayar', 'settings'),
     (r'bildirim', 'bell'),

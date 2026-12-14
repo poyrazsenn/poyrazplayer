@@ -464,4 +464,5 @@ D = {
 "İndirilenler'de başarısız indirmeleri tek dokunuşla yeniden dene. Dizi sayfasında sezon sezon da yapabilirsin.": ('Retry failed downloads with a single tap in Downloads. On a show’s page you can also do it season by season.', 'Versuche fehlgeschlagene Downloads mit einem Tipp erneut. Auf der Seite einer Serie geht das auch pro Staffel.'),
 'İndirilenlerde koleksiyonlar': ('Collections in Downloads', 'Sammlungen in Downloads'),
 'Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.': ('Movies you download from the same series are grouped into a collection and open in release order, even offline.', 'Filme aus derselben Reihe werden zu einer Sammlung zusammengefasst und öffnen sich in Erscheinungsreihenfolge, auch offline.'),
+'{v} sürümünde yenilikler': ('What’s New in {v}', 'Neu in {v}'),
 }

@@ -465,4 +465,5 @@ const Map<String, String> kEn = {
   'İndirilenler\'de başarısız indirmeleri tek dokunuşla yeniden dene. Dizi sayfasında sezon sezon da yapabilirsin.': 'Retry failed downloads with a single tap in Downloads. On a show’s page you can also do it season by season.',
   'İndirilenlerde koleksiyonlar': 'Collections in Downloads',
   'Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.': 'Movies you download from the same series are grouped into a collection and open in release order, even offline.',
+  '{v} sürümünde yenilikler': 'What’s New in {v}',
 };
