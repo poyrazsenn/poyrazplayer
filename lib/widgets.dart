@@ -736,7 +736,8 @@ OverlayEntry? _toastEntry;
 /// yukarı itince kapanır. Eski SnackBar çağrıları da buraya yönlenir.
 void iosToast(BuildContext context, SnackBar s) {
   final c = s.content;
-  final text = c is Text ? (c.data ?? '') : '';
+  // içerik çoğunlukla çevrilen T, bazen düz Text
+  final text = c is T ? tx(c.data) : (c is Text ? (c.data ?? '') : '');
   final a = s.action;
   showIosToast(context, text, duration: s.duration, actionLabel: a?.label, onAction: a?.onPressed);
 }

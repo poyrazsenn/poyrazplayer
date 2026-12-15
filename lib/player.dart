@@ -942,7 +942,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xF2202026),
+      backgroundColor: kSheet,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+      clipBehavior: Clip.antiAlias,
+      showDragHandle: true,
+      dragHandleColor: const Color(0x3CFFFFFF),
+      dragHandleSize: const Size(36, 5),
       constraints: BoxConstraints(maxWidth: 760, maxHeight: MediaQuery.sizeOf(context).height * .92),
       builder: (c) => StatefulBuilder(builder: (c, set) {
         Future<void> search() async {

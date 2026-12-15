@@ -73,6 +73,8 @@ class JellyPlus extends StatelessWidget {
         brightness: Brightness.dark,
         scaffoldBackgroundColor: kBg,
         colorScheme: const ColorScheme.dark(primary: kBlue, onPrimary: kInk, secondary: kBlue, onSecondary: kInk, secondaryContainer: kBlue, onSecondaryContainer: kInk, surface: kSheet),
+        progressIndicatorTheme: const ProgressIndicatorThemeData(color: Colors.white),
+        dividerTheme: const DividerThemeData(color: Color(0x14FFFFFF)),
         appBarTheme: const AppBarTheme(
           backgroundColor: kBg,
           elevation: 0,
@@ -105,17 +107,6 @@ class JellyPlus extends StatelessWidget {
           insetPadding: const EdgeInsets.fromLTRB(24, 0, 24, 100),
           elevation: 0,
         ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(backgroundColor: kBlue, foregroundColor: kInk, shape: const StadiumBorder()),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white, side: const BorderSide(color: Colors.white24), shape: const StadiumBorder()),
-        ),
-        textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: Colors.white)),
-        progressIndicatorTheme: const ProgressIndicatorThemeData(color: Colors.white),
-        dividerTheme: const DividerThemeData(color: Color(0x14FFFFFF)),
-        listTileTheme: const ListTileThemeData(iconColor: Color(0xCCF5F5F7)),
         chipTheme: const ChipThemeData(shape: StadiumBorder(), side: BorderSide(color: Colors.white24), showCheckmark: false, selectedColor: kBlue, secondaryLabelStyle: TextStyle(color: kInk, fontWeight: FontWeight.w600)),
       ),
       home: start,
