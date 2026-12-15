@@ -1297,7 +1297,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               alignment: Alignment.center,
               padding: const EdgeInsets.all(30),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Flexible(child: SingleChildScrollView(child: SelectableText(err, textAlign: TextAlign.center))),
+                Flexible(child: SingleChildScrollView(child: T(err, textAlign: TextAlign.center))),
                 const SizedBox(height: 18),
                 PillButton('Kapat', onTap: _close),
               ]),

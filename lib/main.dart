@@ -237,7 +237,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                         width: size + 10,
                         child: Column(children: [
                           Stack(children: [
-                            CircleAvatar(
+                            Avatar(
                               radius: size / 2,
                               backgroundColor: colors[i % colors.length],
                               child: ClipOval(
@@ -272,7 +272,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                     child: SizedBox(
                       width: size + 10,
                       child: Column(children: [
-                        CircleAvatar(
+                        Avatar(
                             radius: size / 2,
                             backgroundColor: Color(0xFFFFFFFF).withAlpha(20),
                             child: Icon(CupertinoIcons.add, size: size * .4, color: Color(0xFFFFFFFF))),
