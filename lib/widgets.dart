@@ -1150,11 +1150,11 @@ class _IosSheetState extends State<_IosSheet> {
 }
 
 /// Yuvarlak profil resmi kabı (CircleAvatar yerine)
-class Avatar extends StatelessWidget {
+class CircleBox extends StatelessWidget {
   final double radius;
   final Color backgroundColor;
   final Widget? child;
-  const Avatar({super.key, required this.radius, required this.backgroundColor, this.child});
+  const CircleBox({super.key, required this.radius, required this.backgroundColor, this.child});
   @override
   Widget build(BuildContext context) => Container(
         width: radius * 2,
