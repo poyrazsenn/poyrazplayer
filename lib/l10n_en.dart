@@ -467,4 +467,8 @@ const Map<String, String> kEn = {
   'Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.': 'Movies you download from the same series are grouped into a collection and open in release order, even offline.',
   '{v} sürümünde yenilikler': 'What’s New in {v}',
   '"{n}" istendi. Profil → İsteklerim\'den takip edebilirsin.': '"{n}" requested. Track it in Profile → My Requests.',
+  'Tamamen iOS tasarımı': 'Fully iOS design',
+  'Uygulamanın her köşesi artık iOS düzeninde: sayfa geçişleri, simgeler, alttan açılan sayfalar, arama kutusu, kaydırıcılar ve ilerleme göstergeleri iPhone\'un kendi tarzında. Alttan açılan sayfaları tutamaçtan aşağı çekerek kapatabilirsin.': 'Every corner of the app now follows iOS: page transitions, icons, bottom sheets, the search field, sliders and progress indicators all look like the iPhone\'s own. Pull a sheet down by its handle to close it.',
+  'Yeni zaman çubuğu': 'New timeline',
+  'Oynatıcıdaki zaman çubuğu Apple TV\'deki gibi düğmesiz, sade bir çubuk oldu; sürüklerken kalınlaşır, dokunduğun yere atlar.': 'The player\'s timeline is now a clean bar without a knob, like on Apple TV; it thickens while you drag and jumps to where you tap.',
 };

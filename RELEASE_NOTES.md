@@ -1,6 +1,16 @@
-## Poyraz Player 4.0 — beta 5
+## Poyraz Player 4.0 — beta 5.1
 
 **Yenilikler**
+
+- **Tamamen iOS tasarımı:** Uygulamanın her köşesi artık iOS düzeninde: sayfa geçişleri, simgeler, alttan açılan sayfalar, arama kutusu, kaydırıcılar ve ilerleme göstergeleri iPhone'un kendi tarzında. Alttan açılan sayfaları tutamaçtan aşağı çekerek kapatabilirsin.
+- **Yeni zaman çubuğu:** Oynatıcıdaki zaman çubuğu Apple TV'deki gibi düğmesiz, sade bir çubuk oldu; sürüklerken kalınlaşır, dokunduğun yere atlar.
+
+**Düzeltmeler**
+
+- Bazı bildirim baloncukları boş görünüyordu; düzeltildi.
+- Yenilikler ekranı iOS tarzında yeniden tasarlandı.
+
+**Beta 5'te gelenler**
 
 - **Dil desteği:** Uygulama artık İngilizce ve Almanca da konuşuyor. Dil telefonunun diline göre seçilir; Ayarlar → Dil'den değiştirebilirsin. Kilit ekranı bildirimleri de seçtiğin dilde gelir.
 - **Ses kanalları:** Ayarlar → Oynatma → Ses kanalları: Orijinal, 5.1'e kadar ya da Stereo. Kulaklıkta diyaloglar kısık geliyorsa Stereo'yu seç.

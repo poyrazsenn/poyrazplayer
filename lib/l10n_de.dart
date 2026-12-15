@@ -464,4 +464,8 @@ const Map<String, String> kDe = {
   'Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.': 'Filme aus derselben Reihe werden zu einer Sammlung zusammengefasst und öffnen sich in Erscheinungsreihenfolge, auch offline.',
   '{v} sürümünde yenilikler': 'Neu in {v}',
   '"{n}" istendi. Profil → İsteklerim\'den takip edebilirsin.': '„{n}“ angefragt. Verfolge es unter Profil → Meine Anfragen.',
+  'Tamamen iOS tasarımı': 'Komplett im iOS-Design',
+  'Uygulamanın her köşesi artık iOS düzeninde: sayfa geçişleri, simgeler, alttan açılan sayfalar, arama kutusu, kaydırıcılar ve ilerleme göstergeleri iPhone\'un kendi tarzında. Alttan açılan sayfaları tutamaçtan aşağı çekerek kapatabilirsin.': 'Jede Ecke der App folgt jetzt iOS: Seitenübergänge, Symbole, Bottom Sheets, das Suchfeld, Schieberegler und Fortschrittsanzeigen sehen aus wie auf dem iPhone selbst. Ziehe ein Sheet am Griff nach unten, um es zu schließen.',
+  'Yeni zaman çubuğu': 'Neue Zeitleiste',
+  'Oynatıcıdaki zaman çubuğu Apple TV\'deki gibi düğmesiz, sade bir çubuk oldu; sürüklerken kalınlaşır, dokunduğun yere atlar.': 'Die Zeitleiste im Player ist jetzt ein schlichter Balken ohne Regler, wie auf dem Apple TV; beim Ziehen wird sie dicker und springt dorthin, wo du tippst.',
 };
