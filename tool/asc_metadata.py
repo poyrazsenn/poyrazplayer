@@ -58,7 +58,7 @@ if ver is None:
 VER = ver["id"]
 print("sürüm:", VER, ver["attributes"].get("appStoreState"))
 call("PATCH", f"/v1/appStoreVersions/{VER}", {"data": {"type": "appStoreVersions", "id": VER,
-     "attributes": {"copyright": f"{time.gmtime().tm_year} Poyraz Şen", "releaseType": "AFTER_APPROVAL"}}}, ok_missing=True)
+     "attributes": {"copyright": f"{time.gmtime().tm_year} Poyraz Şen", "releaseType": "MANUAL"}}}, ok_missing=True)
 
 step("Sürüm metinleri")
 locs = call("GET", f"/v1/appStoreVersions/{VER}/appStoreVersionLocalizations")["data"]
