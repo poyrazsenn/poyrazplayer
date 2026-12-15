@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
@@ -53,7 +52,7 @@ Future<void> showWhatsNew(BuildContext context, {bool force = false}) async {
   if (major == '3' && (!tourDone || force)) {
     await p.setBool('tour$major', true);
     await Navigator.of(context, rootNavigator: true)
-        .push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const WelcomeTour()));
+        .push(CupertinoPageRoute(fullscreenDialog: true, builder: (_) => const WelcomeTour()));
     return;
   }
   if (kWhatsNew.isEmpty) return;
@@ -236,9 +235,9 @@ class _UpdateRequired extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: Scaffold(
+      child: CupertinoPageScaffold(
         backgroundColor: const Color(0xFF0B0B0D),
-        body: SafeArea(
+        child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Column(children: [

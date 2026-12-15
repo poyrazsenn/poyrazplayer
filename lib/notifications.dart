@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
@@ -196,9 +195,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final pad = hPad(context);
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: ValueListenableBuilder<List<Note>>(
+      child: ValueListenableBuilder<List<Note>>(
         valueListenable: Notes.I.items,
         builder: (_, list, __) {
           final rows = <Widget>[];
@@ -260,7 +259,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 24),
         color: const Color(0xFFFF453A),
-        child: const Icon(CupertinoIcons.trash, color: Colors.white),
+        child: const Icon(CupertinoIcons.trash, color: Color(0xFFFFFFFF)),
       ),
       onDismissed: (_) {
         HapticFeedback.lightImpact();

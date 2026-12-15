@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
 
@@ -64,50 +63,24 @@ class JellyPlus extends StatelessWidget {
     } else {
       start = const LoginScreen();
     }
-    return MaterialApp(
+    return CupertinoApp(
       navigatorKey: navKey,
       title: 'Poyraz Player',
-      builder: (context, child) => SplashGate(child: child ?? const SizedBox()),
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
+      theme: const CupertinoThemeData(
         brightness: Brightness.dark,
+        primaryColor: kAccent,
         scaffoldBackgroundColor: kBg,
-        colorScheme: const ColorScheme.dark(primary: kBlue, onPrimary: kInk, secondary: kBlue, onSecondary: kInk, secondaryContainer: kBlue, onSecondaryContainer: kInk, surface: kSheet),
-        progressIndicatorTheme: const ProgressIndicatorThemeData(color: Colors.white),
-        dividerTheme: const DividerThemeData(color: Color(0x14FFFFFF)),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: kBg,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: true,
-          titleTextStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7)),
+        barBackgroundColor: Color(0xCC0B0B0D),
+        textTheme: CupertinoTextThemeData(
+          primaryColor: kAccent,
+          textStyle: TextStyle(fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7)),
         ),
-        useMaterial3: true,
-        // iOS hissi: dalga efekti yok, iOS sayfa geçişleri, yuvarlak sayfalar, kapsül düğmeler
-        splashFactory: NoSplash.splashFactory,
-        highlightColor: const Color(0x14FFFFFF),
-        canvasColor: kBg,
-        pageTransitionsTheme: const PageTransitionsTheme(builders: {
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-        }),
-        bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: kSheet,
-          modalBackgroundColor: kSheet,
-          showDragHandle: true,
-          dragHandleColor: Color(0x4DF5F5F7),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-        ),
-        snackBarTheme: SnackBarThemeData(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xF22C2C32),
-          contentTextStyle: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 14),
-          actionTextColor: kAccent,
-          shape: const StadiumBorder(),
-          insetPadding: const EdgeInsets.fromLTRB(24, 0, 24, 100),
-          elevation: 0,
-        ),
-        chipTheme: const ChipThemeData(shape: StadiumBorder(), side: BorderSide(color: Colors.white24), showCheckmark: false, selectedColor: kBlue, secondaryLabelStyle: TextStyle(color: kInk, fontWeight: FontWeight.w600)),
+      ),
+      // simgeler varsayılan olarak turuncu değil, beyaz olsun
+      builder: (context, child) => IconTheme(
+        data: const IconThemeData(color: Color(0xFFF5F5F7)),
+        child: SplashGate(child: child ?? const SizedBox()),
       ),
       home: start,
     );
@@ -138,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await Api.I.login(srv.text, usr.text.trim(), pwd.text);
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const Shell()), (_) => false);
+      Navigator.of(context).pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => const Shell()), (_) => false);
     } catch (e) {
       setState(() => err = e is ApiError ? '$e' : tf('Sunucuya ulaşılamadı. Adresi kontrol et.\n({e})', {'e': e}));
     } finally {
@@ -149,9 +122,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final canBack = Navigator.of(context).canPop();
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: Stack(children: [
+      child: Stack(children: [
         Container(
           height: 420,
           decoration: const BoxDecoration(
@@ -191,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Positioned(
             left: 14,
             top: MediaQuery.paddingOf(context).top + 8,
-            child: GlassIcon(Icons.arrow_back_ios_new_rounded, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
+            child: GlassIcon(CupertinoIcons.chevron_back, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
           ),
       ]),
     );
@@ -214,14 +187,14 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
     if (edit) {
       await api.removeAccount(a);
       if (api.accounts.isEmpty && mounted) {
-        Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false);
+        Navigator.of(context).pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => const LoginScreen()), (_) => false);
         return;
       }
       setState(() {});
       return;
     }
     if (a.token.isEmpty) {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => LoginScreen(server: a.url, user: a.name)));
+      Navigator.of(context).push(CupertinoPageRoute(builder: (_) => LoginScreen(server: a.url, user: a.name)));
       return;
     }
     api.use(a);
@@ -229,22 +202,22 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
       await api.loadMe();
     } catch (e) {
       if (e is ApiError && e.code == 401 && mounted) {
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => LoginScreen(server: a.url, user: a.name)));
+        Navigator.of(context).push(CupertinoPageRoute(builder: (_) => LoginScreen(server: a.url, user: a.name)));
         return;
       }
       // ağ hatası: yine de devam et, ana sayfa hata gösterir
     }
     if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const Shell()), (_) => false);
+    Navigator.of(context).pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => const Shell()), (_) => false);
   }
 
   @override
   Widget build(BuildContext context) {
     final acc = Api.I.accounts;
     final size = MediaQuery.sizeOf(context).width > 700 ? 120.0 : 92.0;
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: Container(
+      child: Container(
         decoration: const BoxDecoration(
             gradient: RadialGradient(center: Alignment(.5, -1.1), radius: 1.2, colors: [Color(0x38FFD6AA), Color(0x000B0B0D)])),
         child: SafeArea(
@@ -272,7 +245,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                                   child: Stack(fit: StackFit.expand, children: [
                                     Center(
                                         child: T(acc[i].name.isEmpty ? '?' : acc[i].name[0].toUpperCase(),
-                                            style: TextStyle(fontSize: size * .42, fontWeight: FontWeight.w700, color: Colors.white))),
+                                            style: TextStyle(fontSize: size * .42, fontWeight: FontWeight.w700, color: Color(0xFFFFFFFF)))),
                                     CachedNetworkImage(
                                         imageUrl: Api.I.avatar(acc[i]),
                                         fit: BoxFit.cover,
@@ -284,8 +257,8 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                             if (edit)
                               Positioned.fill(
                                 child: Container(
-                                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black54),
-                                  child: const Icon(Icons.close, size: 34),
+                                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x8A000000)),
+                                  child: const Icon(CupertinoIcons.xmark, size: 34),
                                 ),
                               ),
                           ]),
@@ -295,14 +268,14 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                       ),
                     ),
                   Pressable(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen())),
+                    onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const LoginScreen())),
                     child: SizedBox(
                       width: size + 10,
                       child: Column(children: [
                         CircleAvatar(
                             radius: size / 2,
-                            backgroundColor: Colors.white.withAlpha(20),
-                            child: Icon(Icons.add, size: size * .4, color: Colors.white)),
+                            backgroundColor: Color(0xFFFFFFFF).withAlpha(20),
+                            child: Icon(CupertinoIcons.add, size: size * .4, color: Color(0xFFFFFFFF))),
                         const SizedBox(height: 10),
                         const T('Profil ekle', style: TextStyle(fontSize: 15, color: Color(0xB8F5F5F7))),
                       ]),
@@ -375,12 +348,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (!mounted) return;
       if (e is ApiError && e.code == 401) {
         Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => LoginScreen(server: Api.I.url, user: Api.I.name)), (_) => false);
+            CupertinoPageRoute(builder: (_) => LoginScreen(server: Api.I.url, user: Api.I.name)), (_) => false);
       } else if (e is! ApiError && Downloads.I.hasDone) {
         // sunucuya ulaşılamıyor: indirilenlerle devam
         setState(() => tab = dlTab);
-        iosToast(context, const SnackBar(
-            content: T('Sunucuya ulaşılamadı. İndirdiklerini izleyebilirsin.'), duration: Duration(seconds: 4)));
+        iosToast(context, 'Sunucuya ulaşılamadı. İndirdiklerini izleyebilirsin.', duration: const Duration(seconds: 4));
       }
     });
   }
@@ -404,11 +376,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   /// A · Cam: ekranın altında havada duran buğulu cam şerit. Profil sağ üstteki düğmeden açılır.
   Widget _glassBar(BuildContext context) {
     const items = [
-      [Icons.home_outlined, Icons.home_rounded, 'Ana sayfa'],
-      [Icons.explore_outlined, Icons.explore_rounded, 'Keşfet'],
-      [Icons.search_rounded, Icons.search_rounded, 'Ara'],
-      [Icons.bookmark_border_rounded, Icons.bookmark_rounded, 'Listem'],
-      [Icons.download_outlined, Icons.download_rounded, 'İndirilenler'],
+      [CupertinoIcons.house, CupertinoIcons.house_fill, 'Ana sayfa'],
+      [CupertinoIcons.compass, CupertinoIcons.compass_fill, 'Keşfet'],
+      [CupertinoIcons.search, CupertinoIcons.search, 'Ara'],
+      [CupertinoIcons.bookmark, CupertinoIcons.bookmark_fill, 'Listem'],
+      [CupertinoIcons.arrow_down_to_line, CupertinoIcons.arrow_down_to_line, 'İndirilenler'],
     ];
     final wide = MediaQuery.sizeOf(context).width > 700;
     return SafeArea(
@@ -440,11 +412,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                           width: 54,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: tab == order[i] ? Colors.white.withAlpha(42) : Colors.transparent,
+                            color: tab == order[i] ? Color(0xFFFFFFFF).withAlpha(42) : Color(0x00000000),
                             borderRadius: BorderRadius.circular(22),
                           ),
                           child: Icon((tab == order[i] ? items[i][1] : items[i][0]) as IconData,
-                              size: 25, color: tab == order[i] ? Colors.white : const Color(0x99F5F5F7)),
+                              size: 25, color: tab == order[i] ? Color(0xFFFFFFFF) : const Color(0x99F5F5F7)),
                         ),
                       ),
                     ),
@@ -510,7 +482,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: tab == order[i] ? Colors.white.withAlpha(46) : Colors.transparent,
+                          color: tab == order[i] ? Color(0xFFFFFFFF).withAlpha(46) : Color(0x00000000),
                           borderRadius: BorderRadius.circular(19),
                         ),
                         child: T(labels[i],
@@ -556,11 +528,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (mounted) checkRequired(context);
     });
     refreshBus.value++;
-    iosToast(context, SnackBar(
-      content: const T('İnternet geri geldi.'),
-      duration: const Duration(seconds: 4),
-      action: tab == 0 ? null : SnackBarAction(label: 'Ana sayfa', onPressed: () => setState(() => tab = 0)),
-    ));
+    iosToast(context, 'İnternet geri geldi.',
+        duration: const Duration(seconds: 4),
+        action: tab == 0 ? null : 'Ana sayfa',
+        onAction: () => setState(() => tab = 0));
   }
 
   /// Sunucuya ulaşılınca: bekleyen çevrimdışı ilerlemeyi yaz, yarım indirmeleri sürdür.
@@ -585,7 +556,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   Widget tabNav(int i, Widget root) => Navigator(
         key: keys[i],
-        onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => root),
+        onGenerateRoute: (_) => CupertinoPageRoute(builder: (_) => root),
       );
 
   @override
@@ -608,8 +579,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         if (didPop) return;
         keys[tab].currentState?.maybePop();
       },
-      child: Scaffold(
-        body: tablet
+      child: CupertinoPageScaffold(
+        backgroundColor: kBg,
+        child: Column(children: [
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: !tablet,
+              child: tablet
             ? Stack(children: [
                 // sayfalar, üst çubuğun altından başlasın diye üst boşluk büyütülür
                 MediaQuery(
@@ -622,7 +599,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 Positioned(left: 0, right: 0, top: 0, child: _topBar(context)),
               ])
             : stack,
-        bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+            ),
+          ),
           AnimatedSize(
             duration: const Duration(milliseconds: 250),
             child: offline
@@ -632,12 +610,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     decoration: BoxDecoration(color: const Color(0xFF26262C), borderRadius: BorderRadius.circular(14)),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     child: Row(children: [
-                      const Icon(Icons.cloud_off, size: 16, color: Colors.white70),
+                      const Icon(CupertinoIcons.wifi_slash, size: 16, color: Color(0xB3FFFFFF)),
                       const SizedBox(width: 8),
                       Expanded(
                         child: T(
                             Downloads.I.hasDone ? 'Çevrimdışısın. İndirdiklerini izleyebilirsin.' : 'Çevrimdışısın. İnternet yokken indirdiklerin burada olur.',
-                            style: const TextStyle(fontSize: 12, color: Colors.white70)),
+                            style: const TextStyle(fontSize: 12, color: Color(0xB3FFFFFF))),
                       ),
                     ]),
                   )

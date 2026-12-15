@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'discover.dart';
@@ -18,14 +17,14 @@ Future<void> openItem(BuildContext c, J it) async {
   // Bölüm ya da sezon → dizinin sayfası, ilgili sezon seçili
   if ((t == 'Episode' || t == 'Season') && it['SeriesId'] != null) {
     final s = (t == 'Season' ? it['IndexNumber'] : it['ParentIndexNumber']) as num?;
-    await Navigator.of(c).push(MaterialPageRoute(builder: (_) => DetailScreen(id: '${it['SeriesId']}', season: s)));
+    await Navigator.of(c).push(CupertinoPageRoute(builder: (_) => DetailScreen(id: '${it['SeriesId']}', season: s)));
     return;
   }
-  await Navigator.of(c).push(MaterialPageRoute(builder: (_) => DetailScreen(id: '${it['Id']}')));
+  await Navigator.of(c).push(CupertinoPageRoute(builder: (_) => DetailScreen(id: '${it['Id']}')));
 }
 
 Future<void> openLibrary(BuildContext c, String title, String extra) =>
-    Navigator.of(c).push(MaterialPageRoute(builder: (_) => LibraryScreen(title: title, extra: extra)));
+    Navigator.of(c).push(CupertinoPageRoute(builder: (_) => LibraryScreen(title: title, extra: extra)));
 
 /// Oynatıcı açıkken arka plandaki ekranlar (vitrin vb.) kendini durdurur.
 final playerOpen = ValueNotifier<bool>(false);

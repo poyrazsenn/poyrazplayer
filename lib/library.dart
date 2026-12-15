@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
@@ -114,7 +113,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               onPressed: () => Navigator.pop(c, e.key),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 T(e.value, style: TextStyle(fontWeight: e.key == sort ? FontWeight.w600 : FontWeight.w400)),
-                if (e.key == sort) ...[const SizedBox(width: 8), const Icon(Icons.check_rounded, size: 18)],
+                if (e.key == sort) ...[const SizedBox(width: 8), const Icon(CupertinoIcons.checkmark, size: 18)],
               ]),
             ),
         ],
@@ -131,8 +130,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final id = RegExp(r'ParentId=([0-9a-f]+)').firstMatch(widget.extra)!.group(1)!;
     final ok = await Scanner.I.scanOne(id);
     if (!mounted) return;
-    iosToast(context, SnackBar(
-        content: T(ok ? 'Tarama başladı. Yeni dosyalar birkaç dakika içinde görünür.' : 'Tarama başlatılamadı.')));
+    iosToast(context, ok ? 'Tarama başladı. Yeni dosyalar birkaç dakika içinde görünür.' : 'Tarama başlatılamadı.');
     if (ok) {
       Future.delayed(const Duration(seconds: 25), () {
         if (mounted) load(true);
@@ -212,8 +210,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
               child: T(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0x8CF5F5F7), letterSpacing: .3)),
             );
         final h = MediaQuery.sizeOf(c).height;
-        return Material(
-          type: MaterialType.transparency,
+        return DefaultTextStyle.merge(
+          style: const TextStyle(decoration: TextDecoration.none),
           child: Container(
             constraints: BoxConstraints(maxHeight: h * .78),
             decoration: const BoxDecoration(
@@ -319,9 +317,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final canScan = Api.I.admin && RegExp(r'ParentId=([0-9a-f]+)').hasMatch(widget.extra);
     const ink = Color(0xFFF5F5F7);
     final top = MediaQuery.paddingOf(context).top;
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: CustomScrollView(
+      child: CustomScrollView(
         controller: sc,
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         slivers: [
@@ -333,7 +331,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 if (!widget.root)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: GlassIcon(Icons.arrow_back_ios_new_rounded, size: 38, tooltip: 'Geri', onTap: () => Navigator.maybePop(context)),
+                    child: GlassIcon(CupertinoIcons.chevron_back, size: 38, tooltip: 'Geri', onTap: () => Navigator.maybePop(context)),
                   ),
                 Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                   Expanded(
@@ -351,20 +349,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -.8, color: ink)),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(Icons.keyboard_arrow_down_rounded, size: 28, color: Color(0x99F5F5F7)),
+                          const Icon(CupertinoIcons.chevron_down, size: 28, color: Color(0x99F5F5F7)),
                         ]),
                       ),
                     ),
                   ),
                   if (canScan) ...[
-                    GlassIcon(Icons.manage_search_rounded, size: 36, tooltip: 'Bu kütüphaneyi tara', onTap: _scan),
+                    GlassIcon(CupertinoIcons.doc_text_search, size: 36, tooltip: 'Bu kütüphaneyi tara', onTap: _scan),
                     const SizedBox(width: 8),
                   ],
                   _pill(
                     label: 'Filtreler',
                     onTap: _filters,
                     child: Row(children: [
-                      const Icon(Icons.filter_list_rounded, size: 18, color: ink),
+                      const Icon(CupertinoIcons.line_horizontal_3_decrease, size: 18, color: ink),
                       const SizedBox(width: 6),
                       T(activeFilters > 0 ? '${tx('Filtreler')} · $activeFilters' : 'Filtreler',
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
@@ -380,7 +378,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   child: Row(children: [
                     T(sorts[sort]!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
                     const SizedBox(width: 4),
-                    const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: ink),
+                    const Icon(CupertinoIcons.chevron_down, size: 20, color: ink),
                   ]),
                 ),
                 const SizedBox(height: 14),
@@ -471,7 +469,7 @@ class LibPoster extends StatelessWidget {
                   width: 22,
                   height: 22,
                   decoration: const BoxDecoration(color: Color(0xE630D158), shape: BoxShape.circle),
-                  child: const Icon(Icons.check_rounded, size: 15, color: Colors.white),
+                  child: const Icon(CupertinoIcons.checkmark, size: 15, color: Color(0xFFFFFFFF)),
                 ),
               ),
             if (!seen && pct > 1)

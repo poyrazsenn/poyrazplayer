@@ -1,7 +1,6 @@
 import 'dart:math' show min;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -151,14 +150,14 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    Widget bare(Widget body) => Scaffold(
+    Widget bare(Widget body) => CupertinoPageScaffold(
           backgroundColor: kBg,
-          body: Stack(children: [
+          child: Stack(children: [
             Positioned.fill(child: body),
             Positioned(
               left: 14,
               top: MediaQuery.paddingOf(context).top + 8,
-              child: GlassIcon(Icons.arrow_back_ios_new_rounded, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
+              child: GlassIcon(CupertinoIcons.chevron_back, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
             ),
           ]),
         );
@@ -215,7 +214,7 @@ class _DetailScreenState extends State<DetailScreen> {
     Widget badge(String t, {bool fill = false}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
           decoration: BoxDecoration(
-            color: fill ? Colors.white.withAlpha(46) : null,
+            color: fill ? Color(0xFFFFFFFF).withAlpha(46) : null,
             border: fill ? null : Border.all(color: const Color(0x80F5F5F7), width: 1),
             borderRadius: BorderRadius.circular(4),
           ),
@@ -242,16 +241,16 @@ class _DetailScreenState extends State<DetailScreen> {
           },
           child: Container(
             height: 48,
-            decoration: BoxDecoration(color: Colors.white.withAlpha(36), borderRadius: BorderRadius.circular(24)),
+            decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(36), borderRadius: BorderRadius.circular(24)),
             child: Stack(children: [
               if (b.frac != null && b.frac! > 0)
                 FractionallySizedBox(
                   widthFactor: b.frac!,
-                  child: Container(decoration: BoxDecoration(color: Colors.white.withAlpha(40), borderRadius: BorderRadius.circular(24))),
+                  child: Container(decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(40), borderRadius: BorderRadius.circular(24))),
                 ),
               Center(
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(done ? Icons.check_rounded : Icons.download_rounded, size: 22, color: const Color(0xFFF5F5F7)),
+                  Icon(done ? CupertinoIcons.checkmark : CupertinoIcons.arrow_down_to_line, size: 22, color: const Color(0xFFF5F5F7)),
                   const SizedBox(width: 8),
                   T(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 ]),
@@ -276,7 +275,7 @@ class _DetailScreenState extends State<DetailScreen> {
         if (x['CommunityRating'] != null)
           T('★ ${(x['CommunityRating'] as num).toStringAsFixed(1)}', style: const TextStyle(fontSize: 13, color: Color(0xD9F5F5F7))),
       ]);
-    final playW = PillButton(res ? 'Devam et' : 'Oynat', icon: Icons.play_arrow_rounded, height: 48, expand: true, onTap: () => openPlayer(context, p));
+    final playW = PillButton(res ? 'Devam et' : 'Oynat', icon: CupertinoIcons.play_fill, height: 48, expand: true, onTap: () => openPlayer(context, p));
     final epW = <Widget>[
       if (epOf.isNotEmpty) ...[
         const SizedBox(height: 16),
@@ -289,10 +288,10 @@ class _DetailScreenState extends State<DetailScreen> {
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(2),
-              child: LinearProgressIndicator(
+              child: LinearBar(
                 value: (resTicks / runT).clamp(0, 1).toDouble(),
                 minHeight: 4,
-                backgroundColor: Colors.white.withAlpha(51),
+                backgroundColor: Color(0xFFFFFFFF).withAlpha(51),
                 color: kBlue,
               ),
             ),
@@ -340,15 +339,15 @@ class _DetailScreenState extends State<DetailScreen> {
         ),
     ];
     final actionsW = Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-        _act(fav ? Icons.check_rounded : Icons.add_rounded, 'Listem', () => flag('fav', !fav)),
-        _act(seen ? Icons.visibility_rounded : Icons.visibility_outlined, seen ? 'İzlendi' : 'İzlenmedi', () => flag('seen', !seen)),
-        if (tr != null) _act(Icons.movie_creation_outlined, 'Fragman', () => launchUrl(Uri.parse(tr), mode: LaunchMode.externalApplication)),
-        if (res) _act(Icons.replay_rounded, 'Baştan', () => openPlayer(context, p, restart: true)),
+        _act(fav ? CupertinoIcons.checkmark : CupertinoIcons.add, 'Listem', () => flag('fav', !fav)),
+        _act(seen ? CupertinoIcons.eye_fill : CupertinoIcons.eye, seen ? 'İzlendi' : 'İzlenmedi', () => flag('seen', !seen)),
+        if (tr != null) _act(CupertinoIcons.film, 'Fragman', () => launchUrl(Uri.parse(tr), mode: LaunchMode.externalApplication)),
+        if (res) _act(CupertinoIcons.arrow_counterclockwise, 'Baştan', () => openPlayer(context, p, restart: true)),
         if (isSeries && season != null)
-          _act(Icons.download_for_offline_outlined, season == 0 ? 'Özeller' : tf('Sezon {n}', {'n': season}), () {
+          _act(CupertinoIcons.arrow_down_circle, season == 0 ? 'Özeller' : tf('Sezon {n}', {'n': season}), () {
             final todo = eps.where((e) => e['ParentIndexNumber'] == season && Downloads.I.of('${e['Id']}') == null).toList();
             if (todo.isEmpty) {
-              iosToast(context, const SnackBar(content: T('Bu sezonun bölümleri zaten indirildi ya da sırada.')));
+              iosToast(context, 'Bu sezonun bölümleri zaten indirildi ya da sırada.');
               return;
             }
             askDownload(context, todo, title: tf('{n} bölümü indir', {'n': todo.length}));
@@ -394,7 +393,7 @@ class _DetailScreenState extends State<DetailScreen> {
                         duration: const Duration(milliseconds: 200),
                         height: 3,
                         decoration: BoxDecoration(
-                          color: tab == t[0] ? kBlue : Colors.transparent,
+                          color: tab == t[0] ? kBlue : Color(0x00000000),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -444,9 +443,9 @@ class _DetailScreenState extends State<DetailScreen> {
       final h = MediaQuery.sizeOf(context).height;
       final heroH = min(h * .6, w * .56);
       const side = 48.0;
-      return Scaffold(
+      return CupertinoPageScaffold(
         backgroundColor: kBg,
-        body: Stack(children: [
+        child: Stack(children: [
           CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
             SliverToBoxAdapter(
               child: SizedBox(
@@ -523,7 +522,7 @@ class _DetailScreenState extends State<DetailScreen> {
           Positioned(
             top: top + 8,
             left: 28,
-            child: GlassIcon(Icons.arrow_back_ios_new_rounded, size: 44, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
+            child: GlassIcon(CupertinoIcons.chevron_back, size: 44, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
           ),
           if (hasTheme) Positioned(top: top + 8, right: 28, child: themeBtn()),
         ]),
@@ -531,9 +530,9 @@ class _DetailScreenState extends State<DetailScreen> {
     }
 
     final imgH = w > 700 ? w * .5 : w * 9 / 16;
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
+      child: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
         SliverToBoxAdapter(
           child: SizedBox(
             height: top + imgH,
@@ -566,7 +565,7 @@ class _DetailScreenState extends State<DetailScreen> {
               Positioned(
                 top: top + 10,
                 left: 14,
-                child: GlassIcon(Icons.arrow_back_ios_new_rounded, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
+                child: GlassIcon(CupertinoIcons.chevron_back, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
               ),
               if (hasTheme) Positioned(right: 14, top: top + imgH - 46, child: themeBtn()),
             ]),
@@ -680,8 +679,7 @@ class _DetailScreenState extends State<DetailScreen> {
                   onTap: () {
                     final todo = list.where((e) => Downloads.I.of('${e['Id']}') == null).toList();
                     if (todo.isEmpty) {
-                      iosToast(context, 
-                          const SnackBar(content: T('Bu sezonun bölümleri zaten indirildi ya da sırada.')));
+                      iosToast(context, 'Bu sezonun bölümleri zaten indirildi ya da sırada.');
                       return;
                     }
                     askDownload(context, todo, title: tf('{n} bölümü indir', {'n': todo.length}));
@@ -691,7 +689,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(17)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.arrow_downward_rounded, size: 16, color: Color(0xFFF5F5F7)),
+                      const Icon(CupertinoIcons.arrow_down, size: 16, color: Color(0xFFF5F5F7)),
                       const SizedBox(width: 6),
                       T(season == null || season == 0 ? 'Özel bölümleri indir' : tf('Sezon {n} indir', {'n': season}),
                           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -760,7 +758,7 @@ class _DetailScreenState extends State<DetailScreen> {
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0x99F5F5F7))),
                   ),
                   const T('Tümü', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  const Icon(Icons.chevron_right_rounded, size: 20),
+                  const Icon(CupertinoIcons.chevron_right, size: 20),
                 ]),
               ),
             ),
@@ -800,7 +798,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     height: 4,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(2),
-                      child: LinearProgressIndicator(value: pr / 100, color: kBlue, backgroundColor: const Color(0x40FFFFFF)),
+                      child: LinearBar(value: pr / 100, color: kBlue, backgroundColor: const Color(0x40FFFFFF)),
                     ),
                   ),
               ]),
@@ -836,7 +834,7 @@ class _DetailScreenState extends State<DetailScreen> {
           SizedBox(
               width: 26,
               height: 26,
-              child: CircularProgressIndicator(value: b.frac == 0 ? null : b.frac, strokeWidth: 2, color: kBlue)),
+              child: RingProgress(value: b.frac == 0 ? null : b.frac, strokeWidth: 2, color: kBlue)),
         Semantics(
           button: true,
           label: b.label,
@@ -847,10 +845,10 @@ class _DetailScreenState extends State<DetailScreen> {
               height: 40,
               child: Icon(
                   b.frac != null
-                      ? Icons.stop_rounded
+                      ? CupertinoIcons.stop_fill
                       : d?.state == DlState.done
-                          ? Icons.check_circle_rounded
-                          : Icons.arrow_circle_down_rounded,
+                          ? CupertinoIcons.checkmark_circle_fill
+                          : CupertinoIcons.arrow_down_circle,
                   size: b.frac != null ? 14 : 24,
                   color: d?.state == DlState.done ? kBlue : const Color(0xB3F5F5F7)),
             ),
@@ -889,7 +887,7 @@ class _DetailScreenState extends State<DetailScreen> {
               final tag = p['PrimaryImageTag'];
               return Pressable(
                 onTap: () => Navigator.of(c).push(
-                    MaterialPageRoute(builder: (_) => PersonScreen(id: '${p['Id']}', name: '${p['Name']}'))),
+                    CupertinoPageRoute(builder: (_) => PersonScreen(id: '${p['Id']}', name: '${p['Name']}'))),
                 child: SizedBox(
                   width: 76,
                   child: Column(children: [
@@ -899,7 +897,7 @@ class _DetailScreenState extends State<DetailScreen> {
                         height: 64,
                         color: kCard,
                         child: tag == null
-                            ? const Icon(Icons.person, color: kMuted)
+                            ? const Icon(CupertinoIcons.person_fill, color: kMuted)
                             : netImg(Api.I.image('${p['Id']}', 'Primary', tag: '$tag', w: 160)),
                       ),
                     ),

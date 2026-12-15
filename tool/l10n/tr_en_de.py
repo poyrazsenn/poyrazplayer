@@ -465,4 +465,6 @@ D = {
 'İndirilenlerde koleksiyonlar': ('Collections in Downloads', 'Sammlungen in Downloads'),
 'Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.': ('Movies you download from the same series are grouped into a collection and open in release order, even offline.', 'Filme aus derselben Reihe werden zu einer Sammlung zusammengefasst und öffnen sich in Erscheinungsreihenfolge, auch offline.'),
 '{v} sürümünde yenilikler': ('What’s New in {v}', 'Neu in {v}'),
+'"{n}" istendi. Profil → İsteklerim\'den takip edebilirsin.': ('"{n}" requested. Track it in Profile → My Requests.', '„{n}“ angefragt. Verfolge es unter Profil → Meine Anfragen.'),
+'Ana sayfa': ('Home', 'Startseite'),
 }

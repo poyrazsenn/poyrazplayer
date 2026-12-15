@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -42,7 +41,7 @@ Widget _tile(IconData i, Color c) => Container(
       width: 30,
       height: 30,
       decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(8)),
-      child: Icon(i, size: 18, color: Colors.white),
+      child: Icon(i, size: 18, color: Color(0xFFFFFFFF)),
     );
 
 Widget _head(String t) => Padding(
@@ -62,7 +61,7 @@ Widget _group(List<Widget> rows) => Container(
       clipBehavior: Clip.antiAlias,
       child: Column(children: [
         for (var i = 0; i < rows.length; i++) ...[
-          if (i > 0) const Padding(padding: EdgeInsets.only(left: 58), child: Divider(height: .5, thickness: .5, color: _sep)),
+          if (i > 0) const Padding(padding: EdgeInsets.only(left: 58), child: Hairline(height: .5, thickness: .5, color: _sep)),
           rows[i],
         ],
       ]),
@@ -99,7 +98,7 @@ class _RowState extends State<_Row> {
             },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 90),
-        color: down ? const Color(0x14FFFFFF) : Colors.transparent,
+        color: down ? const Color(0x14FFFFFF) : Color(0x00000000),
         constraints: const BoxConstraints(minHeight: _rowH),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(children: [
@@ -119,7 +118,7 @@ class _RowState extends State<_Row> {
           if (widget.chevron && tap != null && widget.trailing == null)
             const Padding(
               padding: EdgeInsets.only(left: 6),
-              child: Icon(Icons.chevron_right_rounded, size: 17, color: Color(0x59F5F5F7)),
+              child: Icon(CupertinoIcons.chevron_right, size: 17, color: Color(0x59F5F5F7)),
             ),
         ]),
       ),
@@ -145,9 +144,9 @@ class _IosPage extends StatelessWidget {
   final bool back;
   const _IosPage({required this.title, required this.children, this.trailing, this.back = true});
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => CupertinoPageScaffold(
         backgroundColor: kBg,
-        body: CustomScrollView(slivers: [
+        child: CustomScrollView(slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
             backgroundColor: const Color(0xCC0B0B0D),
@@ -172,7 +171,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final api = Api.I;
 
   void toRoot(Widget w) => Navigator.of(context, rootNavigator: true)
-      .pushAndRemoveUntil(MaterialPageRoute(builder: (_) => w), (_) => false);
+      .pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => w), (_) => false);
 
   Future<void> push(Widget w) async {
     await Navigator.of(context).push(CupertinoPageRoute(builder: (_) => w));
@@ -185,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return _IosPage(
       title: 'Profil',
       back: false,
-      trailing: GlassIcon(Icons.close_rounded, size: 32, tooltip: 'Kapat', onTap: () => tabBus.value = 0),
+      trailing: GlassIcon(CupertinoIcons.xmark, size: 32, tooltip: 'Kapat', onTap: () => tabBus.value = 0),
       children: [
         const SizedBox(height: 6),
         // profil kartı
@@ -243,7 +242,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _head('DİL'),
         _group([
           _Row(
-            lead: _tile(Icons.language_rounded, const Color(0xFF0A84FF)),
+            lead: _tile(CupertinoIcons.globe, const Color(0xFF0A84FF)),
             label: 'Dil',
             value: L.choice == 'auto' ? '${tx('Otomatik')} (${L.langs[L.lang]})' : L.langs[L.choice],
             onTap: () => push(const _LangPage()),
@@ -253,40 +252,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _head('OYNATMA'),
         _group([
           _Row(
-            lead: _tile(Icons.subtitles_rounded, const Color(0xFF0A84FF)),
+            lead: _tile(CupertinoIcons.captions_bubble_fill, const Color(0xFF0A84FF)),
             label: 'Altyazı dili',
             value: kSubLangs[api.subLang] ?? api.subLang,
             onTap: () => push(const _SubLangPage()),
           ),
           _Row(
-            lead: _tile(Icons.text_fields_rounded, const Color(0xFF5E5CE6)),
+            lead: _tile(CupertinoIcons.textformat, const Color(0xFF5E5CE6)),
             label: 'Altyazı görünümü',
             onTap: () => push(const _SubStylePage()),
           ),
           _Row(
-            lead: _tile(Icons.movie_filter_rounded, const Color(0xFFFF375F)),
+            lead: _tile(CupertinoIcons.film_fill, const Color(0xFFFF375F)),
             label: 'Fragmanları otomatik oynat',
             value: kTrailerModes[api.trailerMode],
             onTap: () => push(const _TrailerPage()),
           ),
           _Row(
-            lead: _tile(Icons.surround_sound_rounded, const Color(0xFF64D2FF)),
+            lead: _tile(CupertinoIcons.speaker_3_fill, const Color(0xFF64D2FF)),
             label: 'Ses kanalları',
             value: kAudioChs[api.audioCh.clamp(0, 2)],
             onTap: () => push(const _AudioChPage()),
           ),
-          _toggle(_tile(Icons.fast_forward_rounded, const Color(0xFFFF9F0A)), 'Giriş ve jeneriği atla', api.autoSkip,
+          _toggle(_tile(CupertinoIcons.forward_fill, const Color(0xFFFF9F0A)), 'Giriş ve jeneriği atla', api.autoSkip,
               (v) => setState(() => api.autoSkip = v)),
-          _toggle(_tile(Icons.skip_next_rounded, const Color(0xFF30B0C7)), 'Sonraki bölümü başlat', api.autoNext,
+          _toggle(_tile(CupertinoIcons.forward_end_fill, const Color(0xFF30B0C7)), 'Sonraki bölümü başlat', api.autoNext,
               (v) => setState(() => api.autoNext = v)),
         ]),
         _foot('Sonraki bölüm, jenerik başlayınca 10 saniyelik geri sayımla kendiliğinden başlar.'),
 
         _head('İNDİRMELER'),
         _group([
-          _toggle(_tile(Icons.cloud_download_rounded, const Color(0xFF34C759)), 'Arka planda indir', Downloads.I.bgOn,
+          _toggle(_tile(CupertinoIcons.cloud_download, const Color(0xFF34C759)), 'Arka planda indir', Downloads.I.bgOn,
               (v) => setState(() => Downloads.I.bgOn = v)),
-          _toggle(_tile(Icons.auto_delete_rounded, const Color(0xFFFF453A)), 'İzleyince sil', Downloads.I.autoDelete,
+          _toggle(_tile(CupertinoIcons.trash, const Color(0xFFFF453A)), 'İzleyince sil', Downloads.I.autoDelete,
               (v) => setState(() => Downloads.I.autoDelete = v)),
         ]),
         _foot('Arka planda indirme telefon kilitliyken de sürer. Sorun olursa kapat; o zaman uygulama açıkken iner.'),
@@ -299,7 +298,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               builder: (context, _) {
                 final p = Scanner.I.progress;
                 return _Row(
-                  lead: _tile(Icons.manage_search_rounded, const Color(0xFF64D2FF)),
+                  lead: _tile(CupertinoIcons.doc_text_search, const Color(0xFF64D2FF)),
                   label: 'Kütüphaneyi tara',
                   value: p != null ? '%${p.round()}' : (Scanner.I.error.isNotEmpty ? 'Hata' : null),
                   chevron: false,
@@ -311,14 +310,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           _Row(
-            lead: _tile(Icons.playlist_add_rounded, const Color(0xFFBF5AF2)),
+            lead: _tile(CupertinoIcons.plus, const Color(0xFFBF5AF2)),
             label: 'Seerr',
             value: Seerr.I.on ? 'Bağlı' : 'Bağlı değil',
             onTap: () => push(const SeerrSettingsScreen()),
           ),
           if (Seerr.I.on)
             _Row(
-              lead: _tile(Icons.playlist_add_check_rounded, const Color(0xFFFF375F)),
+              lead: _tile(CupertinoIcons.checkmark, const Color(0xFFFF375F)),
               label: 'İsteklerim',
               onTap: () => push(const RequestsScreen()),
             ),
@@ -328,18 +327,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _group([
           if (Push.I.supported)
             _Row(
-              lead: _tile(Icons.notifications_rounded, const Color(0xFFFF3B30)),
+              lead: _tile(CupertinoIcons.bell_fill, const Color(0xFFFF3B30)),
               label: 'Bildirimler',
               onTap: () => push(const _PushPage()),
             ),
           _Row(
-            lead: _tile(Icons.auto_awesome_rounded, const Color(0xFF8E8E93)),
+            lead: _tile(CupertinoIcons.sparkles, const Color(0xFF8E8E93)),
             label: 'Bu sürümdeki yenilikler',
             onTap: () => showWhatsNew(context, force: true),
           ),
           if (!kStore)
             _Row(
-              lead: _tile(Icons.system_update_rounded, const Color(0xFF0A84FF)),
+              lead: _tile(CupertinoIcons.arrow_down_circle, const Color(0xFF0A84FF)),
               label: 'Güncellemeleri denetle',
               onTap: () => checkUpdate(context, manual: true),
             ),
@@ -394,7 +393,7 @@ class _SubLangPageState extends State<_SubLangPage> {
           _Row(
             label: e.value,
             chevron: false,
-            trailing: e.key == api.subLang ? const Icon(Icons.check_rounded, size: 20, color: kAccent) : null,
+            trailing: e.key == api.subLang ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () => setState(() => api.subLang = e.key),
           ),
       ]),
@@ -422,7 +421,7 @@ class _PushPageState extends State<_PushPage> {
         return _IosPage(title: 'Bildirimler', children: [
           const SizedBox(height: 6),
           _group([
-            _toggle(_tile(Icons.notifications_active_rounded, const Color(0xFFFF3B30)), 'Kilit ekranı bildirimleri', on, (v) async {
+            _toggle(_tile(CupertinoIcons.bell_fill, const Color(0xFFFF3B30)), 'Kilit ekranı bildirimleri', on, (v) async {
               await p.setEnabled(v);
               if (mounted) setState(() {});
             }),
@@ -432,9 +431,9 @@ class _PushPageState extends State<_PushPage> {
           if (on) ...[
             _head('NELER GELSİN'),
             _group([
-              _toggle(_tile(Icons.movie_rounded, const Color(0xFF0A84FF)), 'Yeni eklenen filmler', api.pushMovies,
+              _toggle(_tile(CupertinoIcons.film_fill, const Color(0xFF0A84FF)), 'Yeni eklenen filmler', api.pushMovies,
                   (v) => setState(() => api.pushMovies = v)),
-              _toggle(_tile(Icons.tv_rounded, const Color(0xFF30D158)), 'Takip ettiğim dizilerin yeni bölümleri', api.pushEpisodes,
+              _toggle(_tile(CupertinoIcons.tv, const Color(0xFF30D158)), 'Takip ettiğim dizilerin yeni bölümleri', api.pushEpisodes,
                   (v) => setState(() => api.pushEpisodes = v)),
             ]),
           ],
@@ -464,7 +463,7 @@ class _TrailerPageState extends State<_TrailerPage> {
           _Row(
             label: e.value,
             chevron: false,
-            trailing: e.key == api.trailerMode ? const Icon(Icons.check_rounded, size: 20, color: kAccent) : null,
+            trailing: e.key == api.trailerMode ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () => setState(() => api.trailerMode = e.key),
           ),
       ]),
@@ -492,7 +491,7 @@ class _LangPageState extends State<_LangPage> {
           _Row(
             label: e.key == 'auto' ? '${tx('Otomatik')} · ${tx('Telefonun dili')}' : e.value,
             chevron: false,
-            trailing: e.key == L.choice ? const Icon(Icons.check_rounded, size: 20, color: kAccent) : null,
+            trailing: e.key == L.choice ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () async {
               await L.set(e.key);
               Push.I.relang();
@@ -525,7 +524,7 @@ class _AudioChPageState extends State<_AudioChPage> {
           _Row(
             label: kAudioChs[i],
             chevron: false,
-            trailing: i == api.audioCh ? const Icon(Icons.check_rounded, size: 20, color: kAccent) : null,
+            trailing: i == api.audioCh ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () => setState(() => api.audioCh = i),
           ),
       ]),

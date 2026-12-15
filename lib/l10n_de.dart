@@ -463,4 +463,5 @@ const Map<String, String> kDe = {
   'İndirilenlerde koleksiyonlar': 'Sammlungen in Downloads',
   'Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.': 'Filme aus derselben Reihe werden zu einer Sammlung zusammengefasst und öffnen sich in Erscheinungsreihenfolge, auch offline.',
   '{v} sürümünde yenilikler': 'Neu in {v}',
+  '"{n}" istendi. Profil → İsteklerim\'den takip edebilirsin.': '„{n}“ angefragt. Verfolge es unter Profil → Meine Anfragen.',
 };

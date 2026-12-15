@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
@@ -42,28 +41,26 @@ Future<void> askDownload(BuildContext context, List<J> items, {String? title}) a
   if (q == null) return;
   dl.add(items, q);
   if (context.mounted) {
-    iosToast(context, SnackBar(
-      content: T(items.length == 1 ? 'İndirme sıraya eklendi.' : tf('{n} bölüm sıraya eklendi.', {'n': items.length})),
-      duration: const Duration(seconds: 2),
-    ));
+    iosToast(context, items.length == 1 ? 'İndirme sıraya eklendi.' : tf('{n} bölüm sıraya eklendi.', {'n': items.length}),
+        duration: const Duration(seconds: 2));
   }
 }
 
 /// Detay sayfasındaki indirme düğmesinin simgesi / yazısı.
 ({IconData icon, String label, double? frac}) dlButton(String id) {
   final d = Downloads.I.of(id);
-  if (d == null) return (icon: Icons.download_outlined, label: 'İndir', frac: null);
+  if (d == null) return (icon: CupertinoIcons.arrow_down_to_line, label: 'İndir', frac: null);
   switch (d.state) {
     case DlState.done:
-      return (icon: Icons.download_done, label: 'İndirildi', frac: null);
+      return (icon: CupertinoIcons.checkmark_circle, label: 'İndirildi', frac: null);
     case DlState.running:
-      return (icon: Icons.downloading, label: '%${(d.frac * 100).round()}', frac: d.frac);
+      return (icon: CupertinoIcons.arrow_down_circle, label: '%${(d.frac * 100).round()}', frac: d.frac);
     case DlState.queued:
-      return (icon: Icons.downloading, label: 'Sırada', frac: 0);
+      return (icon: CupertinoIcons.arrow_down_circle, label: 'Sırada', frac: 0);
     case DlState.paused:
-      return (icon: Icons.pause_circle_outline, label: 'Duraklatıldı', frac: null);
+      return (icon: CupertinoIcons.pause_circle, label: 'Duraklatıldı', frac: null);
     default:
-      return (icon: Icons.error_outline, label: 'Hata', frac: null);
+      return (icon: CupertinoIcons.exclamationmark_circle, label: 'Hata', frac: null);
   }
 }
 
@@ -142,7 +139,7 @@ Widget _sec(String t, double pad, {String? action, VoidCallback? onAction}) => P
               alignment: Alignment.center,
               decoration: BoxDecoration(color: kAccent.withAlpha(36), borderRadius: BorderRadius.circular(14)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.refresh_rounded, size: 15, color: kAccent),
+                const Icon(CupertinoIcons.arrow_clockwise, size: 15, color: kAccent),
                 const SizedBox(width: 5),
                 T(action, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: kAccent)),
               ]),
@@ -188,8 +185,8 @@ Widget _circle(IconData i, String label, VoidCallback f, {bool white = false}) =
           height: 36,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: white ? kBlue : Colors.white.withAlpha(20),
-            border: white ? null : Border.all(color: Colors.white.withAlpha(46)),
+            color: white ? kBlue : Color(0xFFFFFFFF).withAlpha(20),
+            border: white ? null : Border.all(color: Color(0xFFFFFFFF).withAlpha(46)),
           ),
           child: Icon(i, size: 18, color: white ? kInk : const Color(0xFFF5F5F7)),
         ),
@@ -203,9 +200,9 @@ class DownloadsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pad = hPad(context);
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: ListenableBuilder(
+      child: ListenableBuilder(
         listenable: Downloads.I,
         builder: (context, _) {
           final dl = Downloads.I;
@@ -250,8 +247,8 @@ class DownloadsScreen extends StatelessWidget {
                         width: 96,
                         height: 96,
                         decoration: BoxDecoration(
-                            color: Colors.white.withAlpha(18), shape: BoxShape.circle, border: Border.all(color: Colors.white.withAlpha(30))),
-                        child: const Icon(Icons.arrow_downward_rounded, size: 44, color: Color(0xFFF5F5F7)),
+                            color: Color(0xFFFFFFFF).withAlpha(18), shape: BoxShape.circle, border: Border.all(color: Color(0xFFFFFFFF).withAlpha(30))),
+                        child: const Icon(CupertinoIcons.arrow_down, size: 44, color: Color(0xFFF5F5F7)),
                       ),
                       const SizedBox(height: 18),
                       const T('Henüz indirilen yok', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
@@ -268,9 +265,9 @@ class DownloadsScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
                       decoration: BoxDecoration(
-                        color: Colors.white.withAlpha(18),
+                        color: Color(0xFFFFFFFF).withAlpha(18),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Colors.white.withAlpha(20)),
+                        border: Border.all(color: Color(0xFFFFFFFF).withAlpha(20)),
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         T('${tf('{n} içerik', {'n': done.length})} · ${fmtBytes(dl.usedBytes)}',
@@ -380,11 +377,11 @@ class _ActiveTile extends StatelessWidget {
             const SizedBox(height: 6),
             ClipRRect(
               borderRadius: BorderRadius.circular(2),
-              child: LinearProgressIndicator(
+              child: LinearBar(
                 value: d.state == DlState.queued || (d.state == DlState.running && d.total == 0) ? null : d.frac,
                 minHeight: 4,
                 color: failed ? const Color(0xFFFF6B6B) : kBlue,
-                backgroundColor: Colors.white.withAlpha(38),
+                backgroundColor: Color(0xFFFFFFFF).withAlpha(38),
               ),
             ),
             const SizedBox(height: 6),
@@ -398,8 +395,8 @@ class _ActiveTile extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         run
-            ? _circle(Icons.pause_rounded, 'Duraklat', () => dl.pause(d))
-            : _circle(Icons.refresh_rounded, 'Devam et', () => dl.resume(d)),
+            ? _circle(CupertinoIcons.pause_fill, 'Duraklat', () => dl.pause(d))
+            : _circle(CupertinoIcons.arrow_clockwise, 'Devam et', () => dl.resume(d)),
       ]),
     );
   }
@@ -429,7 +426,7 @@ class _DoneTile extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 10),
-        _circle(Icons.play_arrow_rounded, 'Oynat', () => openPlayer(context, d.item), white: true),
+        _circle(CupertinoIcons.play_fill, 'Oynat', () => openPlayer(context, d.item), white: true),
       ]),
     );
   }
@@ -450,7 +447,7 @@ class _SeriesCard extends StatelessWidget {
       onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => _SeriesDlPage(sid, f.series))),
       child: Container(
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: Colors.white.withAlpha(13), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(13), borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
           _thumb(Downloads.I.abs(poster), w: 52, h: 78, r: 8),
           const SizedBox(width: 12),
@@ -461,7 +458,7 @@ class _SeriesCard extends StatelessWidget {
               T('${tf('{n} bölüm', {'n': eps.length})} · ${fmtBytes(size)}', style: const TextStyle(fontSize: 12, color: _muted)),
             ]),
           ),
-          const Icon(Icons.chevron_right_rounded, color: _muted),
+          const Icon(CupertinoIcons.chevron_right, color: _muted),
         ]),
       ),
     );
@@ -484,7 +481,7 @@ class _BoxCard extends StatelessWidget {
       onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => _BoxDlPage(bid, name))),
       child: Container(
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: Colors.white.withAlpha(13), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(13), borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
           // üst üste duran afişler
           SizedBox(
@@ -503,7 +500,7 @@ class _BoxCard extends StatelessWidget {
               T('${tf('{n} film', {'n': films.length})} · ${fmtBytes(size)}', style: const TextStyle(fontSize: 12, color: _muted)),
             ]),
           ),
-          const Icon(Icons.chevron_right_rounded, color: _muted),
+          const Icon(CupertinoIcons.chevron_right, color: _muted),
         ]),
       ),
     );
@@ -517,9 +514,9 @@ class _BoxDlPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pad = hPad(context);
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: ListenableBuilder(
+      child: ListenableBuilder(
         listenable: Downloads.I,
         builder: (context, _) {
           final films = Downloads.I.list
@@ -564,9 +561,9 @@ class _SeriesDlPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pad = hPad(context);
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: ListenableBuilder(
+      child: ListenableBuilder(
         listenable: Downloads.I,
         builder: (context, _) {
           final eps = Downloads.I.list

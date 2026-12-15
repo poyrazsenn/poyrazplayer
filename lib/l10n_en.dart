@@ -466,4 +466,5 @@ const Map<String, String> kEn = {
   'İndirilenlerde koleksiyonlar': 'Collections in Downloads',
   'Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.': 'Movies you download from the same series are grouped into a collection and open in release order, even offline.',
   '{v} sürümünde yenilikler': 'What’s New in {v}',
+  '"{n}" istendi. Profil → İsteklerim\'den takip edebilirsin.': '"{n}" requested. Track it in Profile → My Requests.',
 };

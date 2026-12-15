@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'nav.dart';
@@ -154,9 +153,9 @@ class _SearchScreenState extends State<SearchScreen> {
     final cols = w > 1000 ? 4 : (w > 700 ? 3 : 2);
     final cw = w > 700 ? cardWidth(context) : w * .43;
     final searching = q.text.trim().isNotEmpty;
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: GestureDetector(
+      child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -175,15 +174,15 @@ class _SearchScreenState extends State<SearchScreen> {
                   height: 44,
                   padding: const EdgeInsets.only(left: 12, right: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withAlpha(26),
+                    color: Color(0xFFFFFFFF).withAlpha(26),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.white.withAlpha(20)),
+                    border: Border.all(color: Color(0xFFFFFFFF).withAlpha(20)),
                   ),
                   child: Row(children: [
-                    const Icon(Icons.search_rounded, size: 20, color: _muted),
+                    const Icon(CupertinoIcons.search, size: 20, color: _muted),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: TextField(
+                      child: CupertinoTextField(
                         controller: q,
                         onChanged: (v) {
                           setState(() {});
@@ -192,14 +191,12 @@ class _SearchScreenState extends State<SearchScreen> {
                         textInputAction: TextInputAction.search,
                         autocorrect: false,
                         cursorColor: kAccent,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                        decoration: InputDecoration(
-                          hintText: tx('Film, dizi, oyuncu'),
-                          hintStyle: const TextStyle(color: _muted, fontWeight: FontWeight.w400),
-                          border: InputBorder.none,
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                        ),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFFF5F5F7)),
+                        placeholder: tx('Film, dizi, oyuncu'),
+                        placeholderStyle: const TextStyle(fontSize: 16, color: _muted, fontWeight: FontWeight.w400),
+                        decoration: null,
+                        padding: EdgeInsets.zero,
+                        keyboardAppearance: Brightness.dark,
                       ),
                     ),
                     if (searching)
@@ -217,7 +214,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             height: 20,
                             margin: const EdgeInsets.all(4),
                             decoration: const BoxDecoration(color: Color(0x59F5F5F7), shape: BoxShape.circle),
-                            child: const Icon(Icons.close_rounded, size: 14, color: kBg),
+                            child: const Icon(CupertinoIcons.xmark, size: 14, color: kBg),
                           ),
                         ),
                       ),

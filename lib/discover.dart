@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import 'api.dart';
@@ -465,12 +464,12 @@ class Top10Shelf extends StatelessWidget {
           onTap: note == 'none' ? null : () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const SeerrSettingsScreen())),
           child: Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Colors.white.withAlpha(13), borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(13), borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
-              const Icon(Icons.emoji_events_outlined, color: kAccent),
+              const Icon(CupertinoIcons.rosette, color: kAccent),
               const SizedBox(width: 12),
               Expanded(child: T(msg, style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xB8F5F5F7)))),
-              if (note != 'none') const Icon(Icons.chevron_right_rounded, color: _muted),
+              if (note != 'none') const Icon(CupertinoIcons.chevron_right, color: _muted),
             ]),
           ),
         ),
@@ -602,7 +601,7 @@ class UpcomingShelf extends StatelessWidget {
           onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => UpcomingScreen(initial: items))),
           child: const Row(mainAxisSize: MainAxisSize.min, children: [
             T('Yakında', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-            Icon(Icons.chevron_right_rounded, size: 24, color: Color(0x99F5F5F7)),
+            Icon(CupertinoIcons.chevron_right, size: 24, color: Color(0x99F5F5F7)),
           ]),
         ),
       ),
@@ -681,9 +680,9 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
     for (final e in l ?? const <J>[]) {
       (groups[dayLabel(Discover.premiere(e)!)] ??= []).add(e);
     }
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: CustomScrollView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         slivers: [
           iosNav('Yakında', back: 'Ana sayfa'),
@@ -767,7 +766,7 @@ class SeriesOrderShelf extends StatelessWidget {
           onTap: () => openItem(context, box),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const T('Seri sırası', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-            const Icon(Icons.chevron_right_rounded, size: 24, color: Color(0x99F5F5F7)),
+            const Icon(CupertinoIcons.chevron_right, size: 24, color: Color(0x99F5F5F7)),
           ]),
         ),
       ),
@@ -816,14 +815,14 @@ class SeriesOrderShelf extends StatelessWidget {
                       decoration: BoxDecoration(
                           color: me ? kBlue : const Color(0xB3000000), borderRadius: BorderRadius.circular(12)),
                       child: T(me ? tf('{n} · Bu film', {'n': i + 1}) : '${i + 1}',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: me ? kInk : Colors.white)),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: me ? kInk : Color(0xFFFFFFFF))),
                     ),
                   ),
                   if (seen)
                     const Positioned(
                       right: 8,
                       top: 8,
-                      child: Icon(Icons.check_circle_rounded, size: 22, color: Colors.white),
+                      child: Icon(CupertinoIcons.checkmark_circle_fill, size: 22, color: Color(0xFFFFFFFF)),
                     ),
                 ]),
                 const SizedBox(height: 7),
@@ -857,16 +856,16 @@ class NextEpisodeRow extends StatelessWidget {
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: Colors.white.withAlpha(18),
+        color: Color(0xFFFFFFFF).withAlpha(18),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withAlpha(20)),
+        border: Border.all(color: Color(0xFFFFFFFF).withAlpha(20)),
       ),
       child: Row(children: [
         Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(color: kAccent.withAlpha(36), borderRadius: BorderRadius.circular(12)),
-          child: const Icon(Icons.calendar_month_outlined, size: 20, color: kAccent),
+          child: const Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -926,11 +925,11 @@ class PosterTile extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: current ? kBlue : const Color(0xB3000000), borderRadius: BorderRadius.circular(11)),
-                  child: T('$n', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: current ? kInk : Colors.white)),
+                  child: T('$n', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: current ? kInk : Color(0xFFFFFFFF))),
                 ),
               ),
             if (seen)
-              const Positioned(right: 6, top: 6, child: Icon(Icons.check_circle_rounded, size: 20, color: Colors.white)),
+              const Positioned(right: 6, top: 6, child: Icon(CupertinoIcons.checkmark_circle_fill, size: 20, color: Color(0xFFFFFFFF))),
             if (((x['UserData']?['PlayedPercentage'] as num?) ?? 0) > 0 && !seen)
               Positioned(
                 left: 6,
@@ -939,7 +938,7 @@ class PosterTile extends StatelessWidget {
                 height: 3,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
+                  child: LinearBar(
                       value: (x['UserData']['PlayedPercentage'] as num) / 100, color: kBlue, backgroundColor: const Color(0x40FFFFFF)),
                 ),
               ),
@@ -1014,12 +1013,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
     Widget back() => Positioned(
           left: 14,
           top: top + 8,
-          child: GlassIcon(Icons.arrow_back_ios_new_rounded, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
+          child: GlassIcon(CupertinoIcons.chevron_back, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
         );
     if (err.isNotEmpty || b == null || l == null) {
-      return Scaffold(
+      return CupertinoPageScaffold(
         backgroundColor: kBg,
-        body: Stack(children: [
+        child: Stack(children: [
           Positioned.fill(child: err.isNotEmpty ? ErrorView(err, retry: load) : const Loading()),
           back(),
         ]),
@@ -1038,9 +1037,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 ? 'Baştan izle'
                 : tf('Sıradaki · {i}. {n}', {'i': idx, 'n': next['Name'] ?? ''});
     final heroH = w > 700 ? w * .42 : w * 9 / 16 + top;
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: Stack(children: [
+      child: Stack(children: [
         CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
           SliverToBoxAdapter(
             child: SizedBox(
@@ -1070,12 +1069,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 const SizedBox(height: 10),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
-                      value: seen / l.length, minHeight: 4, color: kBlue, backgroundColor: Colors.white.withAlpha(38)),
+                  child: LinearBar(
+                      value: seen / l.length, minHeight: 4, color: kBlue, backgroundColor: Color(0xFFFFFFFF).withAlpha(38)),
                 ),
               ],
               const SizedBox(height: 16),
-              PillButton(label, icon: Icons.play_arrow_rounded, height: 50, expand: true, onTap: () {
+              PillButton(label, icon: CupertinoIcons.play_fill, height: 50, expand: true, onTap: () {
                 if (next['Type'] == 'Series') {
                   openItem(context, next);
                 } else {

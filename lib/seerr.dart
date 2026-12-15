@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import 'api.dart';
@@ -217,11 +216,10 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
       await Seerr.I.request(widget.r);
       widget.r['mediaInfo'] = {...?(widget.r['mediaInfo'] as Map?), 'status': 2};
       if (mounted) {
-        iosToast(context, SnackBar(
-            content: T('"${widget.r['title'] ?? widget.r['name']}" istendi. Profil → İsteklerim\'den takip edebilirsin.')));
+        iosToast(context, tf('"{n}" istendi. Profil → İsteklerim\'den takip edebilirsin.', {'n': widget.r['title'] ?? widget.r['name']}));
       }
     } catch (e) {
-      if (mounted) iosToast(context, SnackBar(content: T(tf('İstenemedi: {e}', {'e': e}))));
+      if (mounted) iosToast(context, tf('İstenemedi: {e}', {'e': e}));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -244,7 +242,7 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
             width: 40,
             height: 60,
             color: kCard,
-            child: img.isEmpty ? const Icon(Icons.movie_outlined, size: 18, color: kMuted) : CachedNetworkImage(imageUrl: img, fit: BoxFit.cover),
+            child: img.isEmpty ? const Icon(CupertinoIcons.film, size: 18, color: kMuted) : CachedNetworkImage(imageUrl: img, fit: BoxFit.cover),
           ),
         ),
         const SizedBox(width: 12),
@@ -319,8 +317,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
           '/Users/${api.uid}/Items?searchTerm=${Uri.encodeQueryComponent(t)}&Recursive=true&IncludeItemTypes=Movie,Series&Limit=5&Fields=$kFields');
       if (!mounted) return;
       if (r.isEmpty) {
-        iosToast(context, 
-            const SnackBar(content: T('Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.')));
+        iosToast(context, 'Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.');
         return;
       }
       final y = '${x['_year'] ?? ''}';
@@ -333,9 +330,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
   Widget build(BuildContext context) {
     final l = list;
     final pad = hPad(context);
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: CustomScrollView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         slivers: [
           iosNav('İsteklerim', back: 'Profil'),
@@ -372,7 +369,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                     onTap: () => open(x),
                     child: Container(
                       padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(color: Colors.white.withAlpha(13), borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(13), borderRadius: BorderRadius.circular(16)),
                       child: Row(children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
@@ -403,13 +400,13 @@ class _RequestsScreenState extends State<RequestsScreen> {
                                 padding: const EdgeInsets.only(top: 6),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(2),
-                                  child: LinearProgressIndicator(
-                                      value: s.frac, minHeight: 4, color: kBlue, backgroundColor: Colors.white.withAlpha(38)),
+                                  child: LinearBar(
+                                      value: s.frac, minHeight: 4, color: kBlue, backgroundColor: Color(0xFFFFFFFF).withAlpha(38)),
                                 ),
                               ),
                           ]),
                         ),
-                        const Icon(Icons.chevron_right_rounded, color: Color(0x8CF5F5F7)),
+                        const Icon(CupertinoIcons.chevron_right, color: Color(0x8CF5F5F7)),
                       ]),
                     ),
                   );
@@ -460,9 +457,9 @@ class _SeerrSettingsScreenState extends State<SeerrSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
+      child: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
         iosNav('Seerr', back: 'Profil'),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(hPad(context), 4, hPad(context), 40),

@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
@@ -95,13 +94,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final w = MediaQuery.sizeOf(context).width;
     final top = MediaQuery.paddingOf(context).top;
     if (!Seerr.I.on) {
-      return Scaffold(
+      return CupertinoPageScaffold(
         backgroundColor: kBg,
-        body: Center(
+        child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.explore_outlined, size: 56, color: kAccent),
+              const Icon(CupertinoIcons.compass, size: 56, color: kAccent),
               const SizedBox(height: 16),
               const T('Keşfet için Seerr gerekiyor', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
@@ -120,9 +119,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final heroList = rows[0].items.where((e) => '${e['backdropPath'] ?? ''}'.isNotEmpty).toList();
     final hero = heroList.isEmpty ? null : heroList.first;
     final heroH = w > 700 ? w * .42 : min2(w * 1.05, 520);
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: CustomScrollView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         slivers: [
           CupertinoSliverRefreshControl(onRefresh: reload),
@@ -202,7 +201,7 @@ class _Hero extends StatelessWidget {
             const SizedBox(height: 14),
             Row(children: [
               PillButton(st >= 4 ? 'Ayrıntılar' : (st >= 2 ? 'İstendi' : 'Ayrıntılar ve iste'),
-                  icon: st >= 4 ? Icons.check_rounded : Icons.info_outline_rounded,
+                  icon: st >= 4 ? CupertinoIcons.checkmark : CupertinoIcons.info_circle,
                   onTap: () => openSeerr(context, x)),
             ]),
           ]),
@@ -299,7 +298,7 @@ class SeerrPoster extends StatelessWidget {
                         color: st >= 4 ? const Color(0xFF34C759) : const Color(0xE6000000),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(st >= 4 ? Icons.check_rounded : Icons.schedule_rounded, size: 15, color: Colors.white),
+                      child: Icon(st >= 4 ? CupertinoIcons.checkmark : CupertinoIcons.clock, size: 15, color: Color(0xFFFFFFFF)),
                     ),
                   ),
               ]),
@@ -357,10 +356,10 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       await Seerr.I.request(<String, dynamic>{'mediaType': widget.type, 'id': int.tryParse(widget.id) ?? widget.id});
       if (!mounted) return;
       setState(() => v['mediaInfo'] = {...((v['mediaInfo'] as Map?) ?? const {}), 'status': 2});
-      iosToast(context, SnackBar(content: T(tf('{n} istendi.', {'n': _title(v)}))));
+      iosToast(context, tf('{n} istendi.', {'n': _title(v)}));
     } catch (e) {
       if (!mounted) return;
-      iosToast(context, SnackBar(content: T(e is SeerrError ? e.toString() : 'İstek gönderilemedi.')));
+      iosToast(context, e is SeerrError ? e.toString() : 'İstek gönderilemedi.');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -386,7 +385,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       }
       if (!mounted) return;
       if (it == null) {
-        iosToast(context, const SnackBar(content: T('Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.')));
+        iosToast(context, 'Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.');
         return;
       }
       await openItem(context, it);
@@ -404,12 +403,12 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     Widget back() => Positioned(
           left: 14,
           top: top + 8,
-          child: GlassIcon(Icons.arrow_back_ios_new_rounded, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
+          child: GlassIcon(CupertinoIcons.chevron_back, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
         );
     if (v == null) {
-      return Scaffold(
+      return CupertinoPageScaffold(
         backgroundColor: kBg,
-        body: Stack(children: [Positioned.fill(child: err.isNotEmpty ? ErrorView(err, retry: load) : const Loading()), back()]),
+        child: Stack(children: [Positioned.fill(child: err.isNotEmpty ? ErrorView(err, retry: load) : const Loading()), back()]),
       );
     }
     final st = Seerr.status(v['mediaInfo'] as Map?);
@@ -429,25 +428,25 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     final imgH = w > 700 ? w * .45 : w * 9 / 16;
 
     Widget action() {
-      if (code >= 4) return PillButton('Oynat', icon: Icons.play_arrow_rounded, height: 50, expand: true, busy: busy, onTap: play);
+      if (code >= 4) return PillButton('Oynat', icon: CupertinoIcons.play_fill, height: 50, expand: true, busy: busy, onTap: play);
       if (code >= 2) {
         return Container(
           height: 50,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: Colors.white.withAlpha(30), borderRadius: BorderRadius.circular(25)),
+          decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(30), borderRadius: BorderRadius.circular(25)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.schedule_rounded, size: 20),
+            const Icon(CupertinoIcons.clock, size: 20),
             const SizedBox(width: 8),
             T('${tx('İstendi')} · ${tx(st.text)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ]),
         );
       }
-      return PillButton('İste', icon: Icons.add_rounded, height: 50, expand: true, busy: busy, onTap: ask);
+      return PillButton('İste', icon: CupertinoIcons.add, height: 50, expand: true, busy: busy, onTap: ask);
     }
 
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: Stack(children: [
+      child: Stack(children: [
         CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
           SliverToBoxAdapter(
             child: SizedBox(
@@ -532,7 +531,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                             width: 64,
                             height: 64,
                             color: kCard,
-                            child: img.isEmpty ? const Icon(Icons.person_rounded, color: kMuted) : netImg(img),
+                            child: img.isEmpty ? const Icon(CupertinoIcons.person_fill, color: kMuted) : netImg(img),
                           ),
                         ),
                         const SizedBox(height: 6),

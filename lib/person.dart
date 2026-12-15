@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 import 'api.dart';
 import 'util.dart';
@@ -71,9 +71,9 @@ class _PersonScreenState extends State<PersonScreen> {
     final w = MediaQuery.sizeOf(context).width;
     final cols = w > 1000 ? 4 : (w > 700 ? 3 : 2);
     final nav = iosNav('${x?['Name'] ?? widget.name}');
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: err.isNotEmpty
+      child: err.isNotEmpty
           ? CustomScrollView(slivers: [nav, SliverFillRemaining(hasScrollBody: false, child: ErrorView(err, retry: load))])
           : x == null
               ? CustomScrollView(slivers: [nav, const SliverFillRemaining(hasScrollBody: false, child: Loading())])
@@ -125,7 +125,7 @@ class _PersonScreenState extends State<PersonScreen> {
               width: 120,
               height: 170,
               color: kCard,
-              child: img == null ? const Icon(Icons.person_rounded, size: 56, color: kMuted) : netImg(img, fit: BoxFit.cover),
+              child: img == null ? const Icon(CupertinoIcons.person_fill, size: 56, color: kMuted) : netImg(img, fit: BoxFit.cover),
             ),
           ),
           const SizedBox(width: 16),

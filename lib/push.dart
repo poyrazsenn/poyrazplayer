@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
@@ -122,7 +122,7 @@ class Push {
     if (c == null) return;
     if (id.isEmpty) {
       // toplu bildirim (birden çok film) → bildirim merkezi
-      navKey.currentState?.push(MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+      navKey.currentState?.push(CupertinoPageRoute(builder: (_) => const NotificationsScreen()));
       return;
     }
     final type = '${m['type'] ?? 'Movie'}';

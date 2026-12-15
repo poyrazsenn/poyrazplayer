@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'discover.dart';
@@ -165,10 +164,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   static IconData _libIcon(Object? t) => t == 'movies'
-      ? Icons.movie_outlined
+      ? CupertinoIcons.film
       : t == 'tvshows'
-          ? Icons.live_tv_outlined
-          : Icons.folder_outlined;
+          ? CupertinoIcons.tv
+          : CupertinoIcons.folder;
 
   Widget _pill(String label, IconData? icon, VoidCallback onTap) => Padding(
         padding: const EdgeInsets.only(right: 8),
@@ -290,9 +289,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 );
     final safeTop = MediaQuery.paddingOf(context).top;
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Stack(children: [
+    return CupertinoPageScaffold(
+      child: Stack(children: [
         Positioned.fill(child: content),
         // Logo ve profil kayan içeriğin dışında: sayfa kayarken/esnerken de dokunuş kaçmaz.
         if (!wideLayout(context) && !loading && err.isEmpty)

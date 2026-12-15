@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'update.dart' show prettyVersion;
@@ -33,7 +32,7 @@ class _WelcomeTourState extends State<WelcomeTour> {
         decoration: BoxDecoration(
           color: const Color(0x8C16171B),
           borderRadius: BorderRadius.circular(r),
-          border: Border.all(color: Colors.white.withAlpha(46)),
+          border: Border.all(color: Color(0xFFFFFFFF).withAlpha(46)),
           boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 40, offset: Offset(0, 20))],
         ),
         child: Center(child: child),
@@ -47,17 +46,17 @@ class _WelcomeTourState extends State<WelcomeTour> {
     _Card('Tam bir iPhone uygulaması',
         'iOS anahtarları, cam menüler, havada duran alt bar. Dokunuşlarda hafif titreşim; dalga efektleri yok.',
         const [Color(0xFF3A3F57), Color(0xFF1B1D2A)],
-        () => _glassBox(const Icon(Icons.phone_iphone_rounded, size: 76, color: Colors.white), w: 130, h: 180)),
+        () => _glassBox(const Icon(CupertinoIcons.device_phone_portrait, size: 76, color: Color(0xFFFFFFFF)), w: 130, h: 180)),
     _Card('Yepyeni oynatıcı',
         'Sade kontroller, altta bölüm kartları. Sol tarafta kaydırarak parlaklık; karanlık sahneler için görüntü ayarları.',
         const [Color(0xFF3E352B), Color(0xFF1D1914)],
         () => _glassBox(
             const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.replay_10_rounded, size: 34, color: Colors.white),
+              Icon(CupertinoIcons.gobackward_10, size: 34, color: Color(0xFFFFFFFF)),
               SizedBox(width: 18),
-              Icon(Icons.pause_circle_filled_rounded, size: 64, color: Colors.white),
+              Icon(CupertinoIcons.pause_circle_fill, size: 64, color: Color(0xFFFFFFFF)),
               SizedBox(width: 18),
-              Icon(Icons.forward_10_rounded, size: 34, color: Colors.white),
+              Icon(CupertinoIcons.goforward_10, size: 34, color: Color(0xFFFFFFFF)),
             ]),
             w: 270,
             h: 150,
@@ -69,8 +68,8 @@ class _WelcomeTourState extends State<WelcomeTour> {
               width: 140,
               height: 140,
               decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(26), shape: BoxShape.circle, border: Border.all(color: Colors.white.withAlpha(46))),
-              child: const Icon(Icons.check_rounded, size: 72, color: Colors.white),
+                  color: Color(0xFFFFFFFF).withAlpha(26), shape: BoxShape.circle, border: Border.all(color: Color(0xFFFFFFFF).withAlpha(46))),
+              child: const Icon(CupertinoIcons.checkmark, size: 72, color: Color(0xFFFFFFFF)),
             )),
   ];
 
@@ -93,9 +92,9 @@ class _WelcomeTourState extends State<WelcomeTour> {
   Widget build(BuildContext context) {
     final c = cards[i];
     final h = MediaQuery.sizeOf(context).height;
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: Stack(children: [
+      child: Stack(children: [
         AnimatedContainer(
           duration: const Duration(milliseconds: 450),
           height: h * .62,
@@ -170,7 +169,7 @@ class _WelcomeTourState extends State<WelcomeTour> {
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   width: k == i ? 22 : 6,
                   height: 6,
-                  decoration: BoxDecoration(color: k == i ? Colors.white : Colors.white30, borderRadius: BorderRadius.circular(3)),
+                  decoration: BoxDecoration(color: k == i ? Color(0xFFFFFFFF) : Color(0x4DFFFFFF), borderRadius: BorderRadius.circular(3)),
                 ),
             ]),
             Padding(
@@ -185,60 +184,49 @@ class _WelcomeTourState extends State<WelcomeTour> {
 }
 
 const _icons = {
-  'download': Icons.download_for_offline_outlined,
-  'request': Icons.playlist_add,
-  'preview': Icons.view_carousel_outlined,
-  'next': Icons.skip_next_outlined,
-  'subtitles': Icons.subtitles_outlined,
-  'layout': Icons.dashboard_outlined,
-  'person': Icons.person_outline,
-  'library': Icons.video_library_outlined,
-  'update': Icons.new_releases_outlined,
-  'audio': Icons.graphic_eq,
-  'night': Icons.nightlight_outlined,
-  'top': Icons.emoji_events_outlined,
-  'explore': Icons.explore_outlined,
-  'sync': Icons.sync_rounded,
-  'calendar': Icons.calendar_month_outlined,
-  'order': Icons.format_list_numbered_rounded,
-  'speed': Icons.speed,
-  'trailer': Icons.movie_filter_outlined,
-  'similar': Icons.auto_awesome_motion_outlined,
-  'battery': Icons.battery_charging_full_rounded,
-  'web': Icons.language_rounded,
-  'intro': Icons.play_circle_outline_rounded,
-  'bell': Icons.notifications_none_rounded,
-  'fix': Icons.build_rounded,
-  'settings': Icons.tune_rounded,
-  'grid': Icons.grid_view_rounded,
-  'filter': Icons.filter_list_rounded,
-  'photo': Icons.account_circle_outlined,
+  'download': CupertinoIcons.arrow_down_circle,
+  'request': CupertinoIcons.plus,
+  'preview': CupertinoIcons.rectangle_stack,
+  'next': CupertinoIcons.forward_end,
+  'subtitles': CupertinoIcons.captions_bubble,
+  'layout': CupertinoIcons.rectangle_grid_2x2,
+  'person': CupertinoIcons.person,
+  'library': CupertinoIcons.film,
+  'update': CupertinoIcons.sparkles,
+  'audio': CupertinoIcons.waveform,
+  'night': CupertinoIcons.moon,
+  'top': CupertinoIcons.rosette,
+  'explore': CupertinoIcons.compass,
+  'sync': CupertinoIcons.arrow_2_circlepath,
+  'calendar': CupertinoIcons.calendar,
+  'order': CupertinoIcons.list_number,
+  'speed': CupertinoIcons.speedometer,
+  'trailer': CupertinoIcons.film,
+  'similar': CupertinoIcons.square_stack_3d_up,
+  'battery': CupertinoIcons.battery_charging,
+  'web': CupertinoIcons.globe,
+  'intro': CupertinoIcons.play_circle,
+  'bell': CupertinoIcons.bell,
+  'fix': CupertinoIcons.wrench_fill,
+  'settings': CupertinoIcons.slider_horizontal_3,
+  'grid': CupertinoIcons.square_grid_2x2,
+  'filter': CupertinoIcons.line_horizontal_3_decrease,
+  'photo': CupertinoIcons.person_crop_circle,
 };
 
 /// 3.1 ve sonrası: küçük güncellemelerde uygulamanın üstüne açılan cam yenilikler sayfası.
 /// iOS'taki "Yenilikler" sayfası gibi: büyük ortalanmış başlık, solda dolgulu simgeler, altta Devam.
 Future<void> showSmallWhatsNew(BuildContext context) {
   HapticFeedback.lightImpact();
-  return showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: kSheet,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
-    clipBehavior: Clip.antiAlias,
+  return showIosSheet(
+    context,
+    maxWidth: 560,
     builder: (c) {
       final ver = prettyVersion(kVersion);
       final major = ver.split(' ').first;
       return ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .92, maxWidth: 560),
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .88),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          // tutamaç
-          Container(
-            margin: const EdgeInsets.only(top: 6),
-            width: 36,
-            height: 5,
-            decoration: BoxDecoration(color: Colors.white.withAlpha(60), borderRadius: BorderRadius.circular(3)),
-          ),
           Flexible(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
