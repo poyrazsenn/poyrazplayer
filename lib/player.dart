@@ -137,7 +137,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }),
       player.stream.error.listen((e) {
         if (!mounted) return;
-        if (!ready && err.isEmpty) setState(() => err = 'Video açılamadı.\n\n$e\n\n${_info()}');
+        // altyazı dosyası açılamadı: video sürsün, altyazı kapansın
+        if (e.contains('/Subtitles/') || RegExp(r'\.(srt|ass|ssa|vtt|sup|sub)\b', caseSensitive: false).hasMatch(e) && !e.contains('/stream')) {
+          _subFailed();
+          return;
+        }
+        if (!ready && err.isEmpty) setState(() => err = 'Video açılamadı.\n\n${_redact(e)}\n\n${_info()}');
       }),
     ]);
     _start(widget.item, restart: widget.restart);
@@ -276,7 +281,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     try {
       await player.open(Media(url), play: false);
     } catch (e) {
-      if (mounted && tok == openTok) setState(() => err = 'Video açılamadı.\n\n$e\n\n${_info()}');
+      if (mounted && tok == openTok) setState(() => err = 'Video açılamadı.\n\n${_redact('$e')}\n\n${_info()}');
       return;
     }
     // süre gelene kadar bekle (dosya açıldı demektir)
@@ -320,6 +325,36 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (k >= 0 && k < real.length) await player.setAudioTrack(real[k]);
   }
 
+  /// Hata metinlerinde erişim anahtarını gizle (ekran görüntüsü paylaşılabilir)
+  static String _redact(String e) =>
+      e.replaceAllMapped(RegExp(r'((?:api_?key|access_?token|token)=)[^&\s]+', caseSensitive: false), (m) => '${m[1]}•••');
+
+  bool _subWarned = false;
+  void _subFailed() {
+    if (!mounted) return;
+    setState(() {
+      subIdx = null;
+      shownCue = null;
+    });
+    player.setSubtitleTrack(SubtitleTrack.no());
+    if (!_subWarned) {
+      _subWarned = true;
+      showIosToast(context, 'Altyazı yüklenemedi; başka bir altyazı seçebilirsin.', duration: const Duration(seconds: 3));
+    }
+  }
+
+  /// Sunucudan yan dosya altyazıyı kendi biçiminde iste: SRT'ye çevrilemeyen ASS/VTT/PGS da açılsın
+  static String _subExt(Map s) {
+    final c = '${s['Codec'] ?? ''}'.toLowerCase();
+    return switch (c) {
+      'ass' => 'ass',
+      'ssa' => 'ssa',
+      'webvtt' || 'vtt' => 'vtt',
+      'pgssub' || 'pgs' || 'sup' => 'sup',
+      _ => 'srt',
+    };
+  }
+
   Future<void> _applySub() async {
     if (burn || subIdx == null) {
       await player.setSubtitleTrack(SubtitleTrack.no());
@@ -333,7 +368,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       await player.setSubtitleTrack(SubtitleTrack.uri(
         loc != null
             ? Downloads.I.subPath(loc!, subIdx!)
-            : '${api.url}/Videos/${it!['Id']}/${ms!['Id']}/Subtitles/$subIdx/0/Stream.srt?ApiKey=${api.token}',
+            : '${api.url}/Videos/${it!['Id']}/${ms!['Id']}/Subtitles/$subIdx/0/Stream.${_subExt(s)}?ApiKey=${api.token}',
         title: '${s['DisplayTitle'] ?? s['Title'] ?? 'Altyazı'}',
         language: '${s['Language'] ?? ''}',
       ));

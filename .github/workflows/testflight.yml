@@ -103,6 +103,9 @@ jobs:
       - name: Flutter derle (App Store sürümü)
         run: flutter build ios --release --no-codesign --dart-define=STORE=true --build-name="$NUM" --build-number="$BUILD"
 
+      - name: Eski CI geliştirme sertifikalarını temizle
+        run: python3 tool/asc_dev_certs.py
+
       - name: Arşivle ve imzala
         run: |
           set -o pipefail
