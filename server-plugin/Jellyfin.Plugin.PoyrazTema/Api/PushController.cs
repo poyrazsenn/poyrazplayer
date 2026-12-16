@@ -38,7 +38,7 @@ public class PushController : ControllerBase
             return BadRequest("Kullanıcı bulunamadı.");
         }
 
-        if (!PushService.GatewayUrl.StartsWith("https://", StringComparison.Ordinal))
+        if (PushService.GatewayUrl.Length == 0)
         {
             return BadRequest("Bildirim geçidi ayarlı değil.");
         }

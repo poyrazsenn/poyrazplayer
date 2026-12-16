@@ -48,18 +48,55 @@ public class PushService : BackgroundService
         _log = log;
     }
 
-    /// <summary>Uygulamayla aynı derlemede gömülen geçit adresi; ayarlardan değiştirilebilir.</summary>
+    /// <summary>Uygulamanın da okuduğu uzaktan ayar: geçit adresi değişirse eklenti güncellemesi gerekmez.</summary>
+    private const string RemoteConfigUrl = "https://raw.githubusercontent.com/poyrazsenn/poyrazplayer/sidestore/config.json";
+
+    private static string _remoteGateway = string.Empty;
+    private DateTime _remoteAt = DateTime.MinValue;
+
+    /// <summary>Geçit adresi: ayarlardaki (kendi geçidini çalıştıranlar) → uzaktan ayar → derlemedeki.</summary>
     public static string GatewayUrl
     {
         get
         {
             var c = Plugin.Instance?.Configuration.PushGateway;
-            var u = string.IsNullOrWhiteSpace(c) ? BuildInfo.Gateway : c.Trim();
-            return u.TrimEnd('/');
+            var u = !string.IsNullOrWhiteSpace(c) ? c.Trim()
+                : !string.IsNullOrEmpty(_remoteGateway) ? _remoteGateway
+                : BuildInfo.Gateway;
+            u = u.TrimEnd('/');
+            return u.StartsWith("https://", StringComparison.Ordinal) ? u : string.Empty;
         }
     }
 
-    private static bool Enabled => (Plugin.Instance?.Configuration.Push ?? true) && GatewayUrl.StartsWith("https://", StringComparison.Ordinal);
+    private async Task RefreshRemote(CancellationToken ct)
+    {
+        if (DateTime.UtcNow - _remoteAt < TimeSpan.FromHours(1))
+        {
+            return;
+        }
+
+        _remoteAt = DateTime.UtcNow;
+        try
+        {
+            var c = _http.CreateClient();
+            c.Timeout = TimeSpan.FromSeconds(15);
+            using var doc = JsonDocument.Parse(await c.GetStringAsync(RemoteConfigUrl, ct).ConfigureAwait(false));
+            if (doc.RootElement.TryGetProperty("pushGateway", out var g) && g.ValueKind == JsonValueKind.String)
+            {
+                var v = (g.GetString() ?? string.Empty).Trim();
+                if (v.StartsWith("https://", StringComparison.Ordinal) && Uri.TryCreate(v, UriKind.Absolute, out _))
+                {
+                    _remoteGateway = v;
+                }
+            }
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException)
+        {
+            _log.LogDebug("Poyraz Push: uzaktan ayar okunamadı: {Msg}", e.Message);
+        }
+    }
+
+    private static bool Enabled => (Plugin.Instance?.Configuration.Push ?? true) && GatewayUrl.Length > 0;
 
     private static string StatePath => Path.Combine(Plugin.Instance!.DataFolderPath, "push-state.json");
 
@@ -77,6 +114,7 @@ public class PushService : BackgroundService
         var state = LoadState();
         while (!stop.IsCancellationRequested)
         {
+            await RefreshRemote(stop).ConfigureAwait(false);
             if (Enabled)
             {
                 try

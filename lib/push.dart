@@ -9,13 +9,24 @@ import 'api.dart';
 import 'l10n.dart';
 import 'nav.dart';
 import 'notifications.dart';
+import 'update.dart';
 import 'version.dart';
 
 /// Uygulamanın tek Navigator'ı: bildirime dokunulunca içerik buradan açılır.
 final navKey = GlobalKey<NavigatorState>();
 
-/// Poyraz Push geçidi (derlemede verilir: --dart-define=PUSH_GW=https://…)
+/// Poyraz Push geçidi. Asıl adres uzaktan ayardan (config.json → pushGateway) gelir, böylece adres
+/// değişirse uygulama güncellemesi gerekmez; derlemedeki değer (--dart-define=PUSH_GW) yalnızca yedektir.
 const kPushGateway = String.fromEnvironment('PUSH_GW');
+
+String get pushGateway {
+  final r = '${RemoteConfig.I.data['pushGateway'] ?? ''}'.trim();
+  var g = r.startsWith('https://') ? r : kPushGateway;
+  while (g.endsWith('/')) {
+    g = g.substring(0, g.length - 1);
+  }
+  return g.startsWith('https://') ? g : '';
+}
 
 /// Kilit ekranı bildirimleri (APNs).
 ///
@@ -29,7 +40,7 @@ class Push {
   static final I = Push._();
 
   static const _ch = MethodChannel('poyraz_push');
-  bool get supported => kStore && kPushGateway.startsWith('https://');
+  bool get supported => kStore;
 
   /// Bu cihazda açık mı (varsayılan açık; ilk açılışta iOS izni sorulur)
   bool get enabled => Api.I.prefs.getBool('push') ?? true;
@@ -44,6 +55,7 @@ class Push {
   Future<void> start() async {
     if (!supported || _started) return;
     _started = true;
+    if (RemoteConfig.I.data.isEmpty) await RemoteConfig.I.fetch();
     _ch.setMethodCallHandler((c) async {
       switch (c.method) {
         case 'open':
@@ -110,22 +122,27 @@ class Push {
   /// Geçitteki kaydı sil (bildirimler kapatıldı): bu cihazın anahtarı artık hiçbir sunucuda işe yaramaz.
   Future<void> _forget() async {
     final c = Api.I.prefs.getString('pgw_c');
+    final g = Api.I.prefs.getString('pgw_g') ?? pushGateway;
     await Api.I.prefs.remove('pgw_c');
     await Api.I.prefs.remove('pgw_t');
-    if (c == null) return;
+    await Api.I.prefs.remove('pgw_g');
+    if (c == null || g.isEmpty) return;
     try {
-      await http.delete(Uri.parse('$kPushGateway/v1/devices'), headers: {'Authorization': 'Bearer $c'}).timeout(const Duration(seconds: 10));
+      await http.delete(Uri.parse('$g/v1/devices'), headers: {'Authorization': 'Bearer $c'}).timeout(const Duration(seconds: 10));
     } catch (_) {}
   }
 
   /// Bu jeton için geçitten alınmış "kimlik.anahtar"; jeton değiştiyse yeniden kaydolur.
   Future<String?> _cred(String token) async {
     final p = Api.I.prefs;
+    final g = pushGateway;
+    if (g.isEmpty) return null;
     final c = p.getString('pgw_c');
-    if (c != null && p.getString('pgw_t') == token) return c;
+    // jeton ya da geçit değiştiyse yeniden kaydol
+    if (c != null && p.getString('pgw_t') == token && p.getString('pgw_g') == g) return c;
     try {
       final r = await http
-          .post(Uri.parse('$kPushGateway/v1/devices'),
+          .post(Uri.parse('$g/v1/devices'),
               headers: {'Content-Type': 'application/json'}, body: jsonEncode({'token': token}))
           .timeout(const Duration(seconds: 15));
       if (r.statusCode != 200) return null;
@@ -133,6 +150,7 @@ class Push {
       final cred = '${m['id']}.${m['key']}';
       await p.setString('pgw_c', cred);
       await p.setString('pgw_t', token);
+      await p.setString('pgw_g', g);
       return cred;
     } catch (_) {
       return null;
