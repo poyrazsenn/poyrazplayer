@@ -327,7 +327,7 @@ class Api {
     'nseen': 's', 'nhide': 's', 'pmov': 'b', 'pep': 'b',
   };
 
-  /// Kilit ekranı bildirimleri: hangi türler gelsin (sunucudaki Poyraz Push servisi okur)
+  /// Kilit ekranı bildirimleri: hangi türler gelsin (sunucudaki Poyraz Tema eklentisi okur)
   bool get pushMovies => prefs.getBool('pmov') ?? true;
   set pushMovies(bool v) {
     prefs.setBool('pmov', v);

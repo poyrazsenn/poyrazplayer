@@ -438,7 +438,7 @@ class _PushPageState extends State<_PushPage> {
             ]),
           ],
           _foot('Sunucuna yeni film ya da izlediğin, favorilediğin bir dizinin yeni bölümü eklenince kilit ekranına bildirim gelir. '
-              'Bunun için sunucunda Poyraz Push servisinin kurulu olması gerekir. Uygulama içindeki bildirim merkezi her zaman çalışır.'),
+              'Bunun için sunucunda Poyraz Tema eklentisinin kurulu olması gerekir. Uygulama içindeki bildirim merkezi her zaman çalışır.'),
         ]);
       },
     );

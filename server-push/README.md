@@ -1,4 +1,6 @@
-# Poyraz Push
+# Poyraz Push (eski)
+
+> **4.0 beta 6 ile yerini [Poyraz Push geçidi](../server-gateway) ve Poyraz Tema eklentisinin bildirim özelliği aldı.** Beta 6 ve sonrası bu servisi kullanmaz; beta 5.x için çalışmaya devam eder. Yeni düzende Jellyfin sunucusu olanların Apple anahtarına ya da Docker servisine ihtiyacı yok: Poyraz Tema eklentisi yeter.
 
 Jellyfin'e yeni film ya da takip ettiğin dizinin yeni bölümü eklenince Poyraz Player'a (App Store / TestFlight sürümü) kilit ekranı bildirimi yollar.
 

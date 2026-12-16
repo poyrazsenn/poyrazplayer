@@ -117,7 +117,7 @@ jobs:
           grep -c "CODE_SIGN_ENTITLEMENTS" ios/Runner.xcodeproj/project.pbxproj
 
       - name: Flutter derle (App Store sürümü)
-        run: flutter build ios --release --no-codesign --dart-define=STORE=true --build-name="$NUM" --build-number="$BUILD"
+        run: flutter build ios --release --no-codesign --dart-define=STORE=true --dart-define=PUSH_GW="${{ vars.PUSH_GATEWAY_URL }}" --build-name="$NUM" --build-number="$BUILD"
 
       - name: Arşivle ve imzala
         run: |
