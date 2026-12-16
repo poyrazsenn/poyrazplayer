@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Jellyfin.Data.Enums;
+using Jellyfin.Database.Implementations.Enums;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
@@ -116,6 +117,11 @@ public class PushService : BackgroundService
         foreach (var user in _users.GetUsers().ToList())
         {
             ct.ThrowIfCancellationRequested();
+            if (user.HasPermission(PermissionKind.IsDisabled))
+            {
+                continue;
+            }
+
             var devices = Devices(user.Id);
             if (devices.Count == 0)
             {
