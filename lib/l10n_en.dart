@@ -476,4 +476,5 @@ const Map<String, String> kEn = {
   'Daha güvenli bildirimler': 'Safer notifications',
   'Telefonunun bildirim kimliği artık Jellyfin sunucusuna yazılmaz; sunucu yalnızca bu cihaza özel, tek işe yarayan bir anahtar tutar. Bildirimleri kapatınca anahtar da silinir.': 'Your phone\'s notification ID is no longer stored on the Jellyfin server; the server only keeps a key that works for this device alone. Turning notifications off deletes the key too.',
   'Kilit ekranı bildirimleri bazı cihazlarda gelmiyordu; düzeltildi. Uygulama artık her açılışta bildirim kaydını kontrol eder, bozulduysa kendiliğinden yeniler.': 'Lock screen notifications didn\'t arrive on some devices; fixed. The app now checks its notification registration on every launch and renews it by itself if it broke.',
+  'Altyazı yüklenemedi; başka bir altyazı seçebilirsin.': 'Couldn\'t load the subtitles; you can pick another track.',
 };

@@ -473,4 +473,5 @@ const Map<String, String> kDe = {
   'Daha güvenli bildirimler': 'Sicherere Mitteilungen',
   'Telefonunun bildirim kimliği artık Jellyfin sunucusuna yazılmaz; sunucu yalnızca bu cihaza özel, tek işe yarayan bir anahtar tutar. Bildirimleri kapatınca anahtar da silinir.': 'Die Mitteilungs-ID deines Telefons wird nicht mehr auf dem Jellyfin-Server gespeichert; der Server bewahrt nur einen Schlüssel auf, der allein für dieses Gerät funktioniert. Schaltest du Mitteilungen aus, wird auch der Schlüssel gelöscht.',
   'Kilit ekranı bildirimleri bazı cihazlarda gelmiyordu; düzeltildi. Uygulama artık her açılışta bildirim kaydını kontrol eder, bozulduysa kendiliğinden yeniler.': 'Mitteilungen im Sperrbildschirm kamen auf manchen Geräten nicht an; behoben. Die App prüft jetzt bei jedem Start ihre Mitteilungs-Registrierung und erneuert sie bei Bedarf selbst.',
+  'Altyazı yüklenemedi; başka bir altyazı seçebilirsin.': 'Untertitel konnten nicht geladen werden; wähle eine andere Spur.',
 };
