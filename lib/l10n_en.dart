@@ -471,4 +471,8 @@ const Map<String, String> kEn = {
   'Uygulamanın her köşesi artık iOS düzeninde: sayfa geçişleri, simgeler, alttan açılan sayfalar, arama kutusu, kaydırıcılar ve ilerleme göstergeleri iPhone\'un kendi tarzında. Alttan açılan sayfaları tutamaçtan aşağı çekerek kapatabilirsin.': 'Every corner of the app now follows iOS: page transitions, icons, bottom sheets, the search field, sliders and progress indicators all look like the iPhone\'s own. Pull a sheet down by its handle to close it.',
   'Yeni zaman çubuğu': 'New timeline',
   'Oynatıcıdaki zaman çubuğu Apple TV\'deki gibi düğmesiz, sade bir çubuk oldu; sürüklerken kalınlaşır, dokunduğun yere atlar.': 'The player\'s timeline is now a clean bar without a knob, like on Apple TV; it thickens while you drag and jumps to where you tap.',
+  'Herkes için bildirimler': 'Notifications for everyone',
+  'Kilit ekranı bildirimleri artık her Jellyfin sunucusunda çalışır; sunucuda Poyraz Tema eklentisinin (1.6 ve üstü) kurulu olması yeter, Apple anahtarı ya da ek servis gerekmez. Bildirimleri yeniden açman gerekmez, kendiliğinden geçer.': 'Lock screen notifications now work on any Jellyfin server; all it needs is the Poyraz Tema plugin (1.6 or later), no Apple key or extra service. You don\'t need to turn notifications on again, it switches over by itself.',
+  'Daha güvenli bildirimler': 'Safer notifications',
+  'Telefonunun bildirim kimliği artık Jellyfin sunucusuna yazılmaz; sunucu yalnızca bu cihaza özel, tek işe yarayan bir anahtar tutar. Bildirimleri kapatınca anahtar da silinir.': 'Your phone\'s notification ID is no longer stored on the Jellyfin server; the server only keeps a key that works for this device alone. Turning notifications off deletes the key too.',
 };

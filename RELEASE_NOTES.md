@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 5.2
+
+**Yenilikler**
+
+- **Herkes için bildirimler:** Kilit ekranı bildirimleri artık her Jellyfin sunucusunda çalışır; sunucuda Poyraz Tema eklentisinin (1.6 ve üstü) kurulu olması yeter, Apple anahtarı ya da ek servis gerekmez. Bildirimleri yeniden açman gerekmez, kendiliğinden geçer.
+- **Daha güvenli bildirimler:** Telefonunun bildirim kimliği artık Jellyfin sunucusuna yazılmaz; sunucu yalnızca bu cihaza özel, tek işe yarayan bir anahtar tutar. Bildirimleri kapatınca anahtar da silinir.
+
 ## Poyraz Player 4.0 — beta 5.1
 
 **Yenilikler**
