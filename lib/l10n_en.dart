@@ -477,4 +477,6 @@ const Map<String, String> kEn = {
   'Telefonunun bildirim kimliği artık Jellyfin sunucusuna yazılmaz; sunucu yalnızca bu cihaza özel, tek işe yarayan bir anahtar tutar. Bildirimleri kapatınca anahtar da silinir.': 'Your phone\'s notification ID is no longer stored on the Jellyfin server; the server only keeps a key that works for this device alone. Turning notifications off deletes the key too.',
   'Kilit ekranı bildirimleri bazı cihazlarda gelmiyordu; düzeltildi. Uygulama artık her açılışta bildirim kaydını kontrol eder, bozulduysa kendiliğinden yeniler.': 'Lock screen notifications didn\'t arrive on some devices; fixed. The app now checks its notification registration on every launch and renews it by itself if it broke.',
   'Altyazı yüklenemedi; başka bir altyazı seçebilirsin.': 'Couldn\'t load the subtitles; you can pick another track.',
+  'Bazı filmler altyazı yüzünden açılmıyordu ("Video açılamadı"); düzeltildi. ASS, VTT ve PGS altyazılar artık açılıyor; bir altyazı yüklenemezse video durmaz, yalnızca altyazı kapanır.': 'Some movies wouldn\'t open because of their subtitles ("Couldn\'t open the video"); fixed. ASS, VTT and PGS subtitles now open, and if a subtitle can\'t load the video keeps playing with subtitles off.',
+  'Hata ekranında sunucu erişim anahtarı artık gizleniyor.': 'The server access key is now hidden on the error screen.',
 };

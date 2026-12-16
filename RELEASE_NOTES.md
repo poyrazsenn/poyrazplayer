@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 5.4
+
+**Düzeltmeler**
+
+- Bazı filmler altyazı yüzünden açılmıyordu ("Video açılamadı"); düzeltildi. ASS, VTT ve PGS altyazılar artık açılıyor; bir altyazı yüklenemezse video durmaz, yalnızca altyazı kapanır.
+- Hata ekranında sunucu erişim anahtarı artık gizleniyor.
+
 ## Poyraz Player 4.0 — beta 5.3
 
 **Düzeltmeler**
