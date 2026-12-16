@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -259,7 +258,8 @@ public class PushService : BackgroundService
     {
         using var req = new HttpRequestMessage(HttpMethod.Post, GatewayUrl + "/v1/send");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", cred);
-        req.Content = JsonContent.Create(new Dictionary<string, object?>
+        // Content-Length'li gövde (geçit parça parça gelen gövdeyi kabul etmez)
+        var json = JsonSerializer.Serialize(new Dictionary<string, object?>
         {
             ["title"] = n.Title,
             ["body"] = n.Body,
@@ -268,15 +268,22 @@ public class PushService : BackgroundService
             ["type"] = n.Type,
             ["season"] = n.Season,
         });
+        req.Content = new StringContent(json, Encoding.UTF8, "application/json");
         try
         {
             var c = _http.CreateClient();
             c.Timeout = TimeSpan.FromSeconds(20);
             using var r = await c.SendAsync(req, ct).ConfigureAwait(false);
+            if (r.StatusCode != HttpStatusCode.OK)
+            {
+                _log.LogWarning("Poyraz Push: geçit {Code} döndü", (int)r.StatusCode);
+            }
+
             return r.StatusCode;
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException e)
         {
+            _log.LogWarning("Poyraz Push: geçide ulaşılamadı: {Msg}", e.Message);
             return HttpStatusCode.BadGateway;
         }
         catch (TaskCanceledException) when (!ct.IsCancellationRequested)

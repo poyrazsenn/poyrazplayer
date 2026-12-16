@@ -270,12 +270,15 @@ class H(BaseHTTPRequestHandler):
         did, token, sandbox = d
         b = self.body()
         if b is None:
+            log.info("gönderim → 400 (gövde yok ya da geçersiz)")
             return self.reply(400)
         title, text = clean(b.get("title"), TITLE_MAX), clean(b.get("body"), BODY_MAX)
         if not title and not text:
+            log.info("gönderim → 400 (boş bildirim)")
             return self.reply(400)
         with db_lock:
             if limited(self.conn, "h:" + did, 3600, PER_HOUR) or limited(self.conn, "d:" + did, 86400, PER_DAY):
+                log.info("gönderim → 429 (hız sınırı)")
                 return self.reply(429)
         aps = {"alert": {"title": title, "body": text}, "sound": "default"}
         thread = clean(b.get("thread"), THREAD_MAX)
