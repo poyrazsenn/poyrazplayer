@@ -113,7 +113,7 @@ public class PushService : BackgroundService
 
         // tarama bir dakikaya yayılabilir: 10 dk geriye bak, gönderilenleri hatırla
         var start = state.Since.Value < now.AddMinutes(-10) ? state.Since.Value : now.AddMinutes(-10);
-        foreach (var user in _users.Users.ToList())
+        foreach (var user in _users.GetUsers().ToList())
         {
             ct.ThrowIfCancellationRequested();
             var devices = Devices(user.Id);
@@ -202,8 +202,7 @@ public class PushService : BackgroundService
         var cp = _prefs.ListCustomItemDisplayPreferences(userId, PrefsId, Client);
         if (cp.Remove(key))
         {
-            _prefs.SetCustomItemDisplayPreference(userId, PrefsId, Client, cp);
-            _prefs.SaveChanges();
+            _prefs.SetCustomItemDisplayPreferences(userId, PrefsId, Client, cp);
             _log.LogInformation("Poyraz Push: geçersiz cihaz kaydı silindi");
         }
     }
@@ -392,7 +391,7 @@ public class PushService : BackgroundService
     /// <summary>Kullanıcı başına kayıtlı cihaz sayısı (durum sayfası).</summary>
     public IEnumerable<object> Status()
     {
-        return _users.Users.Select(u => new { User = u.Username, Devices = Devices(u.Id).Count }).Where(s => s.Devices > 0).ToList();
+        return _users.GetUsers().Select(u => new { User = u.Username, Devices = Devices(u.Id).Count }).Where(s => s.Devices > 0).ToList();
     }
 
     // ---------------- durum ----------------
