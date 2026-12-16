@@ -61,4 +61,4 @@ push.ornek.com {
 ```
 
 4. `docker compose up -d --build poyraz-gateway` → `curl https://push.ornek.com/v1/health` `{"ok": true}` dönmeli.
-5. GitHub → Settings → Secrets and variables → Actions → **Variables** → `PUSH_GATEWAY_URL` = `https://push.ornek.com`. Uygulama ve eklenti bu adresle derlenir.
+5. `sidestore` dalındaki `config.json`'a `"pushGateway": "https://push.ornek.com"` ekle. Uygulama ve eklenti adresi buradan okur (eklenti saatte bir), bu yüzden adres değişirse güncelleme gerekmez. GitHub değişkeni `PUSH_GATEWAY_URL` isteğe bağlı bir yedektir.
