@@ -3,5 +3,6 @@
   "minNote": "",
   "minStoreVersion": "",
   "storeUrl": "https://apps.apple.com/app/id6846407249",
-  "_aciklama": "minVersion: SideStore sürümlerinin alt sınırı; eskileri 'Güncelleme gerekli' sayfasında kalır (3.0.2'den itibaren App Store'a yönlendirir). 5.0 çıkınca 5.0.0 yapılacak. minStoreVersion: App Store/TestFlight sürümlerinin alt sınırı (4.0 ve sonrası; boş = kapalı). minNote: o sayfadaki yazı (boşsa varsayılan). storeUrl: App Store sayfası."
+  "pushGateway": "https://poyrazpush.duckdns.org",
+  "_aciklama": "minVersion: SideStore sürümlerinin alt sınırı; eskileri 'Güncelleme gerekli' sayfasında kalır (3.0.2'den itibaren App Store'a yönlendirir). 5.0 çıkınca 5.0.0 yapılacak. minStoreVersion: App Store/TestFlight sürümlerinin alt sınırı (4.0 ve sonrası; boş = kapalı). minNote: o sayfadaki yazı (boşsa varsayılan). storeUrl: App Store sayfası. pushGateway: Poyraz Push geçidi (uygulama ve Poyraz Tema eklentisi buradan okur; adres değişirse yalnızca bunu güncelle)."
 }
