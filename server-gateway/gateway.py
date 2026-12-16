@@ -18,6 +18,7 @@ Güvenlik modeli
 
 Uç noktalar
   POST   /v1/devices        {"token": "<APNs jetonu>", "sandbox": false}  → {"id", "key"}
+  GET    /v1/devices        (Bearer)                                        → 200 geçerli | 401
   DELETE /v1/devices        (Bearer)                                        → 204
   POST   /v1/send           (Bearer) {"title","body","thread"?,"item"?,"type"?,"season"?}
                                                   → 200 | 401 | 410 (cihaz yok, unut) | 429
@@ -221,6 +222,9 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/v1/health":
             return self.reply(200, {"ok": True})
+        if self.path == "/v1/devices":
+            # uygulama açılışta anahtarının hâlâ geçerli olduğunu doğrular
+            return self.reply(200 if self.device() else 401)
         self.reply(404)
 
     def do_DELETE(self):
@@ -261,6 +265,7 @@ class H(BaseHTTPRequestHandler):
     def send(self):
         d = self.device()
         if not d:
+            log.info("gönderim → 401 (geçersiz anahtar)")
             return self.reply(401)
         did, token, sandbox = d
         b = self.body()
@@ -284,6 +289,7 @@ class H(BaseHTTPRequestHandler):
             if isinstance(s, int) and 0 <= s < 1000:
                 payload["season"] = s
         res = push(token, sandbox, payload)
+        log.info("gönderim → %s", res)
         with db_lock:
             if res == 410:
                 self.conn.execute("DELETE FROM devices WHERE id=?", (did,))

@@ -1,3 +1,9 @@
+## Poyraz Player 4.0 — beta 5.3
+
+**Düzeltmeler**
+
+- Kilit ekranı bildirimleri bazı cihazlarda gelmiyordu; düzeltildi. Uygulama artık her açılışta bildirim kaydını kontrol eder, bozulduysa kendiliğinden yeniler.
+
 ## Poyraz Player 4.0 — beta 5.2
 
 **Yenilikler**

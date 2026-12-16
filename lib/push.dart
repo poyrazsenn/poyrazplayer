@@ -133,13 +133,36 @@ class Push {
   }
 
   /// Bu jeton için geçitten alınmış "kimlik.anahtar"; jeton değiştiyse yeniden kaydolur.
-  Future<String?> _cred(String token) async {
+  /// Aynı anda iki yerden (açılış + Apple'ın jeton bildirimi) çağrılabilir; tek kayıt yapılsın diye paylaşılır.
+  Future<String?>? _credJob;
+  bool _verified = false;
+
+  Future<String?> _cred(String token) {
+    final j = _credJob;
+    if (j != null) return j;
+    return _credJob = _credOnce(token).whenComplete(() => _credJob = null);
+  }
+
+  Future<String?> _credOnce(String token) async {
     final p = Api.I.prefs;
     final g = pushGateway;
     if (g.isEmpty) return null;
     final c = p.getString('pgw_c');
     // jeton ya da geçit değiştiyse yeniden kaydol
-    if (c != null && p.getString('pgw_t') == token && p.getString('pgw_g') == g) return c;
+    if (c != null && p.getString('pgw_t') == token && p.getString('pgw_g') == g) {
+      if (_verified) return c;
+      // açılışta bir kez: anahtar geçitte hâlâ geçerli mi (silindiyse ya da başka kayıtla değiştiyse yenile)
+      try {
+        final r = await http
+            .get(Uri.parse('$g/v1/devices'), headers: {'Authorization': 'Bearer $c'}).timeout(const Duration(seconds: 10));
+        if (r.statusCode != 401) {
+          _verified = true;
+          return c;
+        }
+      } catch (_) {
+        return c; // geçide ulaşılamadı: eldekini kullan
+      }
+    }
     try {
       final r = await http
           .post(Uri.parse('$g/v1/devices'),
@@ -151,6 +174,7 @@ class Push {
       await p.setString('pgw_c', cred);
       await p.setString('pgw_t', token);
       await p.setString('pgw_g', g);
+      _verified = true;
       return cred;
     } catch (_) {
       return null;
