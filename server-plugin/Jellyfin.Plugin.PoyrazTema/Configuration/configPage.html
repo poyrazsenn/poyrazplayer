@@ -71,6 +71,21 @@
                         <option value="1080">1080p</option>
                     </select>
                 </div>
+                <h3 style="margin:1.6em 0 .4em">Kilit ekranı bildirimleri</h3>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="ppPush" type="checkbox" is="emby-checkbox" />
+                        <span>Poyraz Player'a bildirim gönder</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Yeni film ya da takip ettiği dizinin (favori ya da en az bir bölümü izlenmiş) yeni bölümü eklenince, uygulamada bildirimleri açmış kullanıcılara kilit ekranı bildirimi gider. Her kullanıcı yalnızca erişebildiği kütüphanelerin bildirimini alır. Apple anahtarı ya da ek kurulum gerekmez: bildirimler Poyraz Push geçidinden geçer, metinler orada saklanmaz.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="ppGw">Geçit adresi (isteğe bağlı)</label>
+                    <input id="ppGw" type="url" is="emby-input" placeholder="Boş bırak: varsayılan geçit" />
+                    <div class="fieldDescription">Yalnızca kendi geçidini çalıştırıyorsan doldur.</div>
+                </div>
+                <div id="ppStatus" style="opacity:.8;margin:.4em 0 .8em"></div>
+                <button is="emby-button" type="button" id="ppTest" class="emby-button" style="margin-bottom:1.2em"><span>Bana deneme bildirimi gönder</span></button>
                 <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Kaydet</span></button>
             </form>
 
@@ -240,9 +255,36 @@
                     page.querySelector('#ptTrailers').checked = !!c.Trailers;
                     page.querySelector('#ptTMax').value = c.TrailerMaxPerRun || 30;
                     page.querySelector('#ptTH').value = String(c.TrailerHeight || 720);
+                    page.querySelector('#ppPush').checked = c.Push !== false;
+                    page.querySelector('#ppGw').value = c.PushGateway || '';
                     Dashboard.hideLoadingMsg();
                 });
                 panels.forEach(function (p) { p.load(); p.loadMissing(); });
+                pushStatus();
+            });
+
+            function pushStatus() {
+                ApiClient.fetch({ type: 'GET', url: ApiClient.getUrl('PoyrazTema/Push/Status'), dataType: 'json' })
+                    .then(function (r) {
+                        var users = r.Users || [];
+                        var n = users.reduce(function (a, u) { return a + u.Devices; }, 0);
+                        page.querySelector('#ppStatus').textContent = !r.Gateway
+                            ? 'Bu eklenti sürümünde geçit adresi yok; bildirimler kapalı.'
+                            : (n ? users.length + ' kullanıcının ' + n + ' cihazı bildirim alıyor.' : 'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Ayarlar → Bildirimler).');
+                    })
+                    .catch(function () { page.querySelector('#ppStatus').textContent = ''; });
+            }
+
+            page.querySelector('#ppTest').addEventListener('click', function (e) {
+                e.preventDefault();
+                ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl('PoyrazTema/Push/Test'), dataType: 'json' })
+                    .then(function (r) {
+                        Dashboard.alert(!r.Devices
+                            ? 'Hesabında bildirim açık bir cihaz yok. Poyraz Player\'da bu hesapla giriş yapıp bildirimlere izin ver.'
+                            : r.Sent + ' / ' + r.Devices + ' cihaza gönderildi.');
+                        pushStatus();
+                    })
+                    .catch(function () { Dashboard.alert('Gönderilemedi. Geçit adresini kontrol et.'); });
             });
 
             page.querySelector('#PoyrazTemaConfigForm').addEventListener('submit', function (e) {
@@ -260,6 +302,8 @@
                     c.Trailers = page.querySelector('#ptTrailers').checked;
                     c.TrailerMaxPerRun = parseInt(page.querySelector('#ptTMax').value, 10) || 30;
                     c.TrailerHeight = parseInt(page.querySelector('#ptTH').value, 10) || 720;
+                    c.Push = page.querySelector('#ppPush').checked;
+                    c.PushGateway = page.querySelector('#ppGw').value.trim();
                     ApiClient.updatePluginConfiguration(id, c).then(Dashboard.processPluginConfigurationUpdateResult);
                 });
                 return false;

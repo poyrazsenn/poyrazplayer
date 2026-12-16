@@ -28,6 +28,23 @@ jobs:
           V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' server-plugin/Jellyfin.Plugin.PoyrazTema/Jellyfin.Plugin.PoyrazTema.csproj | head -1)
           echo "v=$V" >> "$GITHUB_OUTPUT"
 
+      - name: Bildirim geçidi adresini göm
+        env:
+          GW: ${{ vars.PUSH_GATEWAY_URL }}
+        run: |
+          if [ -n "$GW" ]; then
+            python3 - <<'PY'
+          import os, re
+          p = 'server-plugin/Jellyfin.Plugin.PoyrazTema/BuildInfo.cs'
+          s = open(p).read()
+          gw = os.environ['GW'].strip().rstrip('/')
+          assert re.fullmatch(r'https://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._/-]*)?', gw), 'geçersiz adres'
+          open(p, 'w').write(s.replace('Gateway = "";', f'Gateway = "{gw}";'))
+          PY
+          else
+            echo "::warning::PUSH_GATEWAY_URL tanımlı değil; bildirimler kapalı derlenecek"
+          fi
+
       - name: Derle
         run: dotnet publish server-plugin/Jellyfin.Plugin.PoyrazTema/Jellyfin.Plugin.PoyrazTema.csproj -c Release -o out
 
