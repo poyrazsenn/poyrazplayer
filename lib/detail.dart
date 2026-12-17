@@ -47,6 +47,7 @@ class _DetailScreenState extends State<DetailScreen> {
     super.initState();
     load();
     refreshBus.addListener(_soft);
+    resumeBus.addListener(_soft);
     Downloads.I.addListener(_dl);
   }
 
@@ -57,6 +58,7 @@ class _DetailScreenState extends State<DetailScreen> {
   @override
   void dispose() {
     refreshBus.removeListener(_soft);
+    resumeBus.removeListener(_soft);
     Downloads.I.removeListener(_dl);
     ThemeMusic.I.stop(ifOwner: widget.id);
     super.dispose();

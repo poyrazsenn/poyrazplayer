@@ -546,8 +546,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (s == AppLifecycleState.paused) _pausedAt = DateTime.now();
     if (s == AppLifecycleState.resumed) {
       // 30 sn'den uzun arka planda kaldıysa eski bağlantılar ölmüş olabilir
-      if (_pausedAt != null && DateTime.now().difference(_pausedAt!).inSeconds > 30) Api.I.resetConnections();
+      final away = _pausedAt == null ? 0 : DateTime.now().difference(_pausedAt!).inSeconds;
+      if (away > 30) Api.I.resetConnections();
       _pausedAt = null;
+      // başka yerde izlenenler (Jellyfin web, başka cihaz) ana sayfaya ve açık sayfaya gelsin
+      if (away >= 10 && Api.I.token.isNotEmpty) resumeBus.value++;
       _online();
       Notes.I.refresh();
       if (mounted) checkRequired(context);

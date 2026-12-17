@@ -40,11 +40,13 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => load());
     refreshBus.addListener(_silent);
+    resumeBus.addListener(_silent);
   }
 
   @override
   void dispose() {
     refreshBus.removeListener(_silent);
+    resumeBus.removeListener(_silent);
     scrollY.dispose();
     _slowT?.cancel();
     super.dispose();

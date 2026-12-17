@@ -16,6 +16,10 @@ typedef J = Map<String, dynamic>;
 /// Oynatıcı kapanınca ana sayfa / detay sayfası kendini yenilesin diye.
 final refreshBus = ValueNotifier<int>(0);
 
+/// Uygulamaya geri dönülünce: yalnızca izleme ilerlemesi gösteren ekranlar (ana sayfa, açık detay sayfası)
+/// sessizce yenilensin; başka cihazda ya da Jellyfin web'de izlenenler hemen görünsün.
+final resumeBus = ValueNotifier<int>(0);
+
 class ApiError implements Exception {
   final int code;
   ApiError(this.code);
