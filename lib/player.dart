@@ -86,6 +86,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   bool playing = false, buffering = true;
   Timer? hideT, repT, ageT;
   Duration subDelay = Duration.zero; // + geç, − erken
+  Timer? _repeat; // zamanlama düğmesine basılı tutma
   String? shownCue;
   Offset tapAt = Offset.zero;
   double speed = 1;
@@ -150,6 +151,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    _repeat?.cancel();
     hideT?.cancel();
     repT?.cancel();
     ageT?.cancel();
@@ -817,10 +819,22 @@ class _PlayerScreenState extends State<PlayerScreen> {
           onTap: f,
         );
     Widget val(String t) => T(t, style: const TextStyle(fontSize: 14, color: Color(0x8CF5F5F7)));
+    // basılı tutunca tekrar eder (büyük kaymaları hızla düzeltmek için)
     Widget step(IconData i, String l, VoidCallback f) => Semantics(
           button: true,
           label: l,
-          child: Pressable(
+          child: GestureDetector(
+            onLongPressStart: (_) {
+              _repeat?.cancel();
+              var n = 0;
+              _repeat = Timer.periodic(const Duration(milliseconds: 110), (_) {
+                if (n++ % 5 == 0) HapticFeedback.selectionClick();
+                f();
+              });
+            },
+            onLongPressEnd: (_) => _repeat?.cancel(),
+            onLongPressCancel: () => _repeat?.cancel(),
+            child: Pressable(
             onTap: () {
               HapticFeedback.selectionClick();
               f();
@@ -832,6 +846,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(30), shape: BoxShape.circle),
               child: Icon(i, size: 16, color: const Color(0xFFF5F5F7)),
             ),
+          ),
           ),
         );
     final ms = subDelay.inMilliseconds;
@@ -922,8 +937,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         row(const T('Zamanlama', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                             right: Row(mainAxisSize: MainAxisSize.min, children: [
                               val(delay),
-                              step(CupertinoIcons.minus, 'Altyazıyı erken göster', () => adj(-250)),
-                              step(CupertinoIcons.add, 'Altyazıyı geç göster', () => adj(250)),
+                              step(CupertinoIcons.minus, 'Altyazıyı erken göster', () => adj(-100)),
+                              step(CupertinoIcons.add, 'Altyazıyı geç göster', () => adj(100)),
                             ]),
                             onTap: ms == 0
                                 ? null
