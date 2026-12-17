@@ -435,7 +435,11 @@ class _PushPageState extends State<_PushPage> {
                   (v) => setState(() => api.pushMovies = v)),
               _toggle(_tile(CupertinoIcons.tv, const Color(0xFF30D158)), 'Takip ettiğim dizilerin yeni bölümleri', api.pushEpisodes,
                   (v) => setState(() => api.pushEpisodes = v)),
+              _toggle(_tile(CupertinoIcons.calendar, const Color(0xFFFF9F0A)), 'Yaklaşan bölümler', api.pushUpcoming,
+                  (v) => setState(() => api.pushUpcoming = v)),
             ]),
+            _foot('Yaklaşan bölümler: takip ettiğin bir dizinin yeni bölümü 24 saat içinde yayınlanacaksa haber verir; '
+                'saat, yayın platformunun takvimine göre (TVmaze).'),
           ],
           _foot('Sunucuna yeni film ya da izlediğin, favorilediğin bir dizinin yeni bölümü eklenince kilit ekranına bildirim gelir. '
               'Bunun için sunucunda Poyraz Tema eklentisinin kurulu olması gerekir. Uygulama içindeki bildirim merkezi her zaman çalışır.'),

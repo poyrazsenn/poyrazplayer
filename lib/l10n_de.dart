@@ -476,4 +476,6 @@ const Map<String, String> kDe = {
   'Altyazı yüklenemedi; başka bir altyazı seçebilirsin.': 'Untertitel konnten nicht geladen werden; wähle eine andere Spur.',
   'Bazı filmler altyazı yüzünden açılmıyordu ("Video açılamadı"); düzeltildi. ASS, VTT ve PGS altyazılar artık açılıyor; bir altyazı yüklenemezse video durmaz, yalnızca altyazı kapanır.': 'Manche Filme ließen sich wegen ihrer Untertitel nicht öffnen („Video konnte nicht geöffnet werden“); behoben. ASS-, VTT- und PGS-Untertitel funktionieren jetzt, und lädt ein Untertitel nicht, läuft das Video ohne Untertitel weiter.',
   'Hata ekranında sunucu erişim anahtarı artık gizleniyor.': 'Der Server-Zugriffsschlüssel wird auf dem Fehlerbildschirm jetzt ausgeblendet.',
+  'Yaklaşan bölümler': 'Kommende Folgen',
+  'Yaklaşan bölümler: takip ettiğin bir dizinin yeni bölümü 24 saat içinde yayınlanacaksa haber verir; saat, yayın platformunun takvimine göre (TVmaze).': 'Kommende Folgen: meldet sich, wenn eine neue Folge einer Serie, der du folgst, in den nächsten 24 Stunden erscheint; Zeiten nach dem Sendeplan (TVmaze).',
 };

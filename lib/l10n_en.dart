@@ -479,4 +479,6 @@ const Map<String, String> kEn = {
   'Altyazı yüklenemedi; başka bir altyazı seçebilirsin.': 'Couldn\'t load the subtitles; you can pick another track.',
   'Bazı filmler altyazı yüzünden açılmıyordu ("Video açılamadı"); düzeltildi. ASS, VTT ve PGS altyazılar artık açılıyor; bir altyazı yüklenemezse video durmaz, yalnızca altyazı kapanır.': 'Some movies wouldn\'t open because of their subtitles ("Couldn\'t open the video"); fixed. ASS, VTT and PGS subtitles now open, and if a subtitle can\'t load the video keeps playing with subtitles off.',
   'Hata ekranında sunucu erişim anahtarı artık gizleniyor.': 'The server access key is now hidden on the error screen.',
+  'Yaklaşan bölümler': 'Upcoming episodes',
+  'Yaklaşan bölümler: takip ettiğin bir dizinin yeni bölümü 24 saat içinde yayınlanacaksa haber verir; saat, yayın platformunun takvimine göre (TVmaze).': 'Upcoming episodes: lets you know when a new episode of a show you follow airs within 24 hours; times follow the network\'s schedule (TVmaze).',
 };

@@ -179,6 +179,7 @@ public class PushService : BackgroundService
             state.Sent.TryGetValue(user.Id.ToString("N"), out var doneList);
             var done = new HashSet<string>(doneList ?? new List<string>());
             var fresh = items.Where(i => !done.Contains(i.Id.ToString("N"))).OrderBy(i => i.DateCreated).ToList();
+            await Upcoming(user, devices, state, ct).ConfigureAwait(false);
             if (fresh.Count == 0)
             {
                 continue;
@@ -214,7 +215,7 @@ public class PushService : BackgroundService
     }
 
     // ---------------- cihazlar ----------------
-    public sealed record Device(string Key, string Cred, string Lang);
+    public sealed record Device(string Key, string Cred, string Lang, int Tz);
 
     /// <summary>g_&lt;cihaz&gt; = "kimlik.anahtar|gün|dil"</summary>
     public List<Device> Devices(Guid userId)
@@ -235,7 +236,8 @@ public class PushService : BackgroundService
             }
 
             var lang = p.Length > 2 && Texts.ContainsKey(p[2]) ? p[2] : "tr";
-            list.Add(new Device(k, p[0], lang));
+            var tz = p.Length > 3 && int.TryParse(p[3], out var t) && t is >= -840 and <= 840 ? t : 180;
+            list.Add(new Device(k, p[0], lang, tz));
         }
 
         return list;
@@ -301,6 +303,7 @@ public class PushService : BackgroundService
             ["ep"] = "Yeni bölüm: {code} · {name}", ["ep0"] = "Yeni bölüm: {name}", ["season"] = "{s}. sezondan {n} yeni bölüm eklendi",
             ["eps"] = "{n} yeni bölüm eklendi", ["code"] = "S{s}:B{e}", ["show"] = "Dizi", ["newmovie"] = "Yeni film",
             ["test"] = "Poyraz Push çalışıyor", ["testb"] = "Yeni film ve bölümler artık kilit ekranına gelecek.",
+            ["up"] = "{show} · Yakında", ["today"] = "Bugün {t}", ["tomorrow"] = "Yarın {t}",
         },
         ["en"] = new()
         {
@@ -308,6 +311,7 @@ public class PushService : BackgroundService
             ["ep"] = "New episode: {code} · {name}", ["ep0"] = "New episode: {name}", ["season"] = "{n} new episodes from season {s}",
             ["eps"] = "{n} new episodes added", ["code"] = "S{s}:E{e}", ["show"] = "Show", ["newmovie"] = "New movie",
             ["test"] = "Poyraz Push is working", ["testb"] = "New movies and episodes will now appear on your lock screen.",
+            ["up"] = "{show} · Coming up", ["today"] = "Today {t}", ["tomorrow"] = "Tomorrow {t}",
         },
         ["de"] = new()
         {
@@ -315,6 +319,7 @@ public class PushService : BackgroundService
             ["ep"] = "Neue Folge: {code} · {name}", ["ep0"] = "Neue Folge: {name}", ["season"] = "{n} neue Folgen aus Staffel {s}",
             ["eps"] = "{n} neue Folgen hinzugefügt", ["code"] = "S{s}:F{e}", ["show"] = "Serie", ["newmovie"] = "Neuer Film",
             ["test"] = "Poyraz Push funktioniert", ["testb"] = "Neue Filme und Folgen erscheinen jetzt im Sperrbildschirm.",
+            ["up"] = "{show} · Demnächst", ["today"] = "Heute {t}", ["tomorrow"] = "Morgen {t}",
         },
     };
 
@@ -387,6 +392,204 @@ public class PushService : BackgroundService
         return outp;
     }
 
+    // ---------------- yaklaşan bölümler (TVmaze) ----------------
+    private sealed record NextEp(int Id, int? Season, int? Number, string? Name, DateTimeOffset Air, string? Network);
+
+    private readonly Dictionary<int, (DateTime At, NextEp? Ep)> _next = new();
+    private DateTime _lastTvmaze = DateTime.MinValue;
+
+    /// <summary>Takip edilen devam eden dizilerin sıradaki bölümü 24 saat içinde yayındaysa bir kez bildir.</summary>
+    private async Task Upcoming(Jellyfin.Database.Implementations.Entities.User user, List<Device> devices, PushState state, CancellationToken ct)
+    {
+        var uid = user.Id.ToString("N");
+        if (state.UpAt.TryGetValue(uid, out var at) && DateTime.UtcNow - at < TimeSpan.FromMinutes(30))
+        {
+            return;
+        }
+
+        state.UpAt[uid] = DateTime.UtcNow;
+        var cp = _prefs.ListCustomItemDisplayPreferences(user.Id, PrefsId, Client);
+        if (cp.TryGetValue("p_pup", out var pu) && pu == "false")
+        {
+            return;
+        }
+
+        var series = _library.GetItemList(new InternalItemsQuery(user)
+        {
+            IncludeItemTypes = new[] { BaseItemKind.Series },
+            Recursive = true,
+        }).OfType<Series>().Where(s => s.Status != MediaBrowser.Model.Entities.SeriesStatus.Ended).ToList();
+
+        var cache = new Dictionary<Guid, bool>();
+        var now = DateTimeOffset.UtcNow;
+        foreach (var s in series)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!Followed(user, s.Id, cache))
+            {
+                continue;
+            }
+
+            var ep = await NextEpisode(s, state, ct).ConfigureAwait(false);
+            if (ep == null || ep.Air <= now || ep.Air > now.AddHours(24))
+            {
+                continue;
+            }
+
+            var key = uid + ":" + ep.Id;
+            if (state.UpSent.Contains(key))
+            {
+                continue;
+            }
+
+            state.UpSent.Add(key);
+            if (state.UpSent.Count > 3000)
+            {
+                state.UpSent.RemoveRange(0, state.UpSent.Count - 3000);
+            }
+
+            foreach (var d in devices.ToList())
+            {
+                var x = Texts[d.Lang];
+                var local = ep.Air.ToOffset(TimeSpan.FromMinutes(d.Tz));
+                var today = now.ToOffset(TimeSpan.FromMinutes(d.Tz)).Date;
+                var when = F(local.Date == today ? x["today"] : x["tomorrow"], ("t", local.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)));
+                var parts = new List<string> { when };
+                if (!string.IsNullOrWhiteSpace(ep.Network))
+                {
+                    parts.Add(ep.Network!);
+                }
+
+                var code = ep.Season is int sn && ep.Number is int en ? F(x["code"], ("s", sn), ("e", en)) : null;
+                var tail = string.Join(" · ", new[] { code, ep.Name }.Where(v => !string.IsNullOrWhiteSpace(v)));
+                var body = string.Join(" · ", parts) + (tail.Length > 0 ? " — " + tail : string.Empty);
+                var res = await Send(d.Cred, new Note(F(x["up"], ("show", s.Name)), body, s.Id.ToString("N")[..16], s.Id.ToString("N"), "Series", ep.Season), ct).ConfigureAwait(false);
+                if (res is HttpStatusCode.Gone or HttpStatusCode.Unauthorized)
+                {
+                    DropDevice(user.Id, d.Key);
+                    devices.Remove(d);
+                }
+            }
+
+            _log.LogInformation("Poyraz Push: {User} için yaklaşan bölüm bildirildi", user.Username);
+        }
+    }
+
+    /// <summary>TVmaze'den dizinin sıradaki bölümü (6 saat önbellek; TVmaze sınırı için istekler arası bekleme).</summary>
+    private async Task<NextEp?> NextEpisode(Series s, PushState state, CancellationToken ct)
+    {
+        var sid = s.Id.ToString("N");
+        if (!state.Tvmaze.TryGetValue(sid, out var tv))
+        {
+            tv = 0;
+            string? q = null;
+            if (s.ProviderIds.TryGetValue("Tvdb", out var tvdb) && !string.IsNullOrEmpty(tvdb))
+            {
+                q = "thetvdb=" + Uri.EscapeDataString(tvdb);
+            }
+            else if (s.ProviderIds.TryGetValue("Imdb", out var imdb) && !string.IsNullOrEmpty(imdb))
+            {
+                q = "imdb=" + Uri.EscapeDataString(imdb);
+            }
+
+            if (q != null)
+            {
+                using var doc = await Tvmaze("https://api.tvmaze.com/lookup/shows?" + q, ct).ConfigureAwait(false);
+                if (doc != null && doc.RootElement.TryGetProperty("id", out var id) && id.TryGetInt32(out var v))
+                {
+                    tv = v;
+                }
+                else if (doc == null && !_lookupMiss)
+                {
+                    return null; // ağ hatası: bulunamadı diye kaydetme, sonra yeniden dene
+                }
+            }
+
+            state.Tvmaze[sid] = tv;
+        }
+
+        if (tv == 0)
+        {
+            return null;
+        }
+
+        if (_next.TryGetValue(tv, out var c) && DateTime.UtcNow - c.At < TimeSpan.FromHours(6))
+        {
+            return c.Ep;
+        }
+
+        NextEp? ep = null;
+        using (var doc = await Tvmaze($"https://api.tvmaze.com/shows/{tv}?embed=nextepisode", ct).ConfigureAwait(false))
+        {
+            if (doc == null)
+            {
+                return null;
+            }
+
+            var r = doc.RootElement;
+            string? network = null;
+            if (r.TryGetProperty("webChannel", out var wc) && wc.ValueKind == JsonValueKind.Object && wc.TryGetProperty("name", out var wn))
+            {
+                network = wn.GetString();
+            }
+            else if (r.TryGetProperty("network", out var nw) && nw.ValueKind == JsonValueKind.Object && nw.TryGetProperty("name", out var nn))
+            {
+                network = nn.GetString();
+            }
+
+            if (r.TryGetProperty("_embedded", out var em) && em.TryGetProperty("nextepisode", out var ne)
+                && ne.TryGetProperty("airstamp", out var st) && st.ValueKind == JsonValueKind.String
+                && DateTimeOffset.TryParse(st.GetString(), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var air)
+                && ne.TryGetProperty("id", out var eid) && eid.TryGetInt32(out var epId))
+            {
+                int? Int(string k) => ne.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i) ? i : null;
+                var name = ne.TryGetProperty("name", out var en) && en.ValueKind == JsonValueKind.String ? en.GetString() : null;
+                ep = new NextEp(epId, Int("season"), Int("number"), name, air, network);
+            }
+        }
+
+        _next[tv] = (DateTime.UtcNow, ep);
+        return ep;
+    }
+
+    private bool _lookupMiss;
+
+    /// <summary>TVmaze isteği: 404 → null ve _lookupMiss=true; ağ hatası → null ve _lookupMiss=false.</summary>
+    private async Task<JsonDocument?> Tvmaze(string url, CancellationToken ct)
+    {
+        // TVmaze: 10 saniyede 20 istek; araya pay bırak
+        var wait = TimeSpan.FromMilliseconds(700) - (DateTime.UtcNow - _lastTvmaze);
+        if (wait > TimeSpan.Zero)
+        {
+            await Task.Delay(wait, ct).ConfigureAwait(false);
+        }
+
+        _lastTvmaze = DateTime.UtcNow;
+        _lookupMiss = false;
+        try
+        {
+            var c = _http.CreateClient();
+            c.Timeout = TimeSpan.FromSeconds(15);
+            using var r = await c.GetAsync(url, ct).ConfigureAwait(false);
+            if (r.StatusCode == HttpStatusCode.NotFound)
+            {
+                _lookupMiss = true;
+                return null;
+            }
+
+            if (!r.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            return JsonDocument.Parse(await r.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Favoride ya da en az bir bölümü izlenmiş dizi = takip ediliyor.</summary>
     private bool Followed(Jellyfin.Database.Implementations.Entities.User user, Guid seriesId, Dictionary<Guid, bool> cache)
     {
@@ -452,6 +655,15 @@ public class PushService : BackgroundService
         public DateTime? Since { get; set; }
 
         public Dictionary<string, List<string>> Sent { get; set; } = new();
+
+        /// <summary>Jellyfin dizi kimliği → TVmaze dizi kimliği (0: bulunamadı).</summary>
+        public Dictionary<string, int> Tvmaze { get; set; } = new();
+
+        /// <summary>Kullanıcı başına son yaklaşan bölüm taraması.</summary>
+        public Dictionary<string, DateTime> UpAt { get; set; } = new();
+
+        /// <summary>Bildirilen yaklaşan bölümler: "kullanıcı:tvmazeBölüm".</summary>
+        public List<string> UpSent { get; set; } = new();
     }
 
     private PushState LoadState()

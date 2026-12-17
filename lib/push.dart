@@ -195,7 +195,8 @@ class Push {
     final cred = await _cred(token);
     if (cred == null) return; // geçide ulaşılamadı: bir sonraki açılışta yeniden denenir
     // kimlik.anahtar|gün|dil — dil: bildirimler bu cihaza hangi dilde gelsin (Poyraz Tema okur)
-    final v = '$cred|${DateTime.now().millisecondsSinceEpoch ~/ 86400000}|${L.lang}';
+    // son alan: saat dilimi (dakika) — yaklaşan bölüm bildiriminde saat telefonun saatine göre yazılsın
+    final v = '$cred|${DateTime.now().millisecondsSinceEpoch ~/ 86400000}|${L.lang}|${DateTime.now().timeZoneOffset.inMinutes}';
     await Api.I.setCustomPref(_key, v);
     await Api.I.setCustomPref(_legacyKey, null);
     // girişteki ayar eşitlemesiyle çakışıp silindiyse birkaç saniye sonra yeniden yaz

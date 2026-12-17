@@ -328,7 +328,7 @@ class Api {
   static const _shared = {
     'psub': 's', 'auto': 'b', 'autonext': 'b', 'theme': 'b', 'compat': 'b',
     'subsize': 'd', 'subcolor': 'i', 'subbg': 'i', 'sublift': 'i', 'ach': 'i',
-    'nseen': 's', 'nhide': 's', 'pmov': 'b', 'pep': 'b',
+    'nseen': 's', 'nhide': 's', 'pmov': 'b', 'pep': 'b', 'pup': 'b',
   };
 
   /// Kilit ekranı bildirimleri: hangi türler gelsin (sunucudaki Poyraz Tema eklentisi okur)
@@ -341,6 +341,13 @@ class Api {
   bool get pushEpisodes => prefs.getBool('pep') ?? true;
   set pushEpisodes(bool v) {
     prefs.setBool('pep', v);
+    sharedChanged();
+  }
+
+  /// Takip edilen dizinin sıradaki bölümü 24 saat içinde yayındaysa (TVmaze)
+  bool get pushUpcoming => prefs.getBool('pup') ?? true;
+  set pushUpcoming(bool v) {
+    prefs.setBool('pup', v);
     sharedChanged();
   }
 
