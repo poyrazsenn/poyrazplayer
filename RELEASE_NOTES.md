@@ -4,6 +4,7 @@
 
 - **Altyazılı filmler:** Bazı filmler altyazı yüzünden "Video açılamadı" diyordu. ASS, VTT ve PGS altyazılar artık açılıyor; bir altyazı yüklenemezse video durmaz, yalnızca altyazı kapanır.
 - Hata ekranında sunucu erişim anahtarı artık gizleniyor.
+- **Altyazı zamanlaması:** Artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.
 
 ## Poyraz Player 3.0.5
 

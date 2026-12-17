@@ -86,6 +86,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   bool playing = false, buffering = true;
   Timer? hideT, repT, ageT;
   Duration subDelay = Duration.zero; // + geç, − erken
+  Timer? _repeat; // zamanlama düğmesine basılı tutma
   String? shownCue;
   Offset tapAt = Offset.zero;
   double speed = 1;
@@ -150,6 +151,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    _repeat?.cancel();
     hideT?.cancel();
     repT?.cancel();
     ageT?.cancel();
@@ -753,20 +755,33 @@ class _PlayerScreenState extends State<PlayerScreen> {
           onTap: f,
         );
     Widget val(String t) => Text(t, style: const TextStyle(fontSize: 14, color: Color(0x8CF5F5F7)));
+    // basılı tutunca tekrar eder (büyük kaymaları hızla düzeltmek için)
     Widget step(IconData i, String l, VoidCallback f) => Semantics(
           button: true,
           label: l,
-          child: Pressable(
-            onTap: () {
-              HapticFeedback.selectionClick();
-              f();
+          child: GestureDetector(
+            onLongPressStart: (_) {
+              _repeat?.cancel();
+              var n = 0;
+              _repeat = Timer.periodic(const Duration(milliseconds: 110), (_) {
+                if (n++ % 5 == 0) HapticFeedback.selectionClick();
+                f();
+              });
             },
-            child: Container(
-              width: 28,
-              height: 28,
-              margin: const EdgeInsets.only(left: 6),
-              decoration: BoxDecoration(color: Colors.white.withAlpha(30), shape: BoxShape.circle),
-              child: Icon(i, size: 16, color: const Color(0xFFF5F5F7)),
+            onLongPressEnd: (_) => _repeat?.cancel(),
+            onLongPressCancel: () => _repeat?.cancel(),
+            child: Pressable(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                f();
+              },
+              child: Container(
+                width: 28,
+                height: 28,
+                margin: const EdgeInsets.only(left: 6),
+                decoration: BoxDecoration(color: Colors.white.withAlpha(30), shape: BoxShape.circle),
+                child: Icon(i, size: 16, color: const Color(0xFFF5F5F7)),
+              ),
             ),
           ),
         );
@@ -858,8 +873,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         row(const Text('Zamanlama', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                             right: Row(mainAxisSize: MainAxisSize.min, children: [
                               val(delay),
-                              step(Icons.remove_rounded, 'Altyazıyı erken göster', () => adj(-250)),
-                              step(Icons.add_rounded, 'Altyazıyı geç göster', () => adj(250)),
+                              step(Icons.remove_rounded, 'Altyazıyı erken göster', () => adj(-100)),
+                              step(Icons.add_rounded, 'Altyazıyı geç göster', () => adj(100)),
                             ]),
                             onTap: ms == 0
                                 ? null

@@ -1,4 +1,7 @@
-Bu güncelleme altyazılı filmlerin açılmaması sorununu düzeltiyor.
+Bu güncelleme altyazılarla ilgili sorunları düzeltiyor.
+
+İyileştirmeler
+• Altyazı zamanlaması artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor
 
 Düzeltmeler
 • Bazı altyazılı filmlerin "Video açılamadı" hatası vermesi düzeltildi
