@@ -2,7 +2,12 @@ name: TestFlight'a yükle
 
 # Yeni bir sürüm numarası girildiğinde (lib/version.dart) App Store sürümü imzalanıp TestFlight'a gider.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "TestFlight'a yükle (kapalıysa yalnızca imzalama denemesi)"
+        type: boolean
+        default: true
   push:
     branches: [main, v2]
     paths:
@@ -151,6 +156,7 @@ jobs:
           test -d "$RUNNER_TEMP/Runner.xcarchive"
 
       - name: TestFlight'a yükle
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.upload }}
         run: |
           set -o pipefail
           cat > "$RUNNER_TEMP/export.plist" <<PL
