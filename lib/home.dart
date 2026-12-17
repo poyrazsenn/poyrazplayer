@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 
 import 'api.dart';
+import 'home_widget.dart';
 import 'discover.dart';
 import 'nav.dart';
 import 'notifications.dart';
@@ -93,6 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _slowT?.cancel();
       setState(() {
         res = r[0];
+        HomeWidgetData.I.update(r[0]);
         libs = views;
         fav = r[2];
         feat = r[3].where((x) => ((x['BackdropImageTags'] as List?) ?? const []).isNotEmpty).take(6).toList();

@@ -49,6 +49,15 @@ jobs:
       - name: Paketleri indir
         run: flutter pub get
 
+      - name: Ana ekran widget'ı (imzasız derleme kontrolü)
+        run: |
+          gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
+          V=$(sed -n "s/^const kVersion = '\(.*\)';/\1/p" lib/version.dart)
+          ruby tool/add_widget.rb com.poyrazsenn.poyrazplayer "${V%%-*}" 1 off
+          P=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :PPAppGroup string group.com.poyrazsenn.poyrazplayer" "$P" || true
+          /usr/libexec/PlistBuddy -c "Add :FlutterDeepLinkingEnabled bool true" "$P" || true
+
       - name: Uygulama simgesi
         run: dart run flutter_launcher_icons || echo "simge oluşturulamadı, varsayılan kullanılacak"
 

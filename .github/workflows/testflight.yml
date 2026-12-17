@@ -15,6 +15,8 @@ concurrency:
 
 jobs:
   testflight:
+    # iş akışı dosyası değişince de tetiklenir; yalnızca derleme/ayar değişikliğinde yüklemesin diye
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[yükleme yok]') }}
     runs-on: macos-26
     timeout-minutes: 60
     env:
@@ -115,6 +117,24 @@ jobs:
           # App Store'a dışa aktarırken Xcode bunu "production" yapar
           sed -i '' "s|PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;|PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID; CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;|g" ios/Runner.xcodeproj/project.pbxproj
           grep -c "CODE_SIGN_ENTITLEMENTS" ios/Runner.xcodeproj/project.pbxproj
+
+      - name: Ana ekran widget'ı
+        run: |
+          python3 tool/asc_widget_cap.py
+          gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
+          ruby tool/add_widget.rb "$BUNDLE_ID" "$NUM" "$BUILD" on
+          # uygulama da aynı ortak klasörü (App Group) kullanır
+          /usr/libexec/PlistBuddy -c "Add :com.apple.security.application-groups array" ios/Runner/Runner.entitlements
+          /usr/libexec/PlistBuddy -c "Add :com.apple.security.application-groups:0 string group.$BUNDLE_ID" ios/Runner/Runner.entitlements
+          P=ios/Runner/Info.plist
+          pb() { /usr/libexec/PlistBuddy -c "$1" "$P" || true; }
+          pb "Delete :PPAppGroup"; pb "Add :PPAppGroup string group.$BUNDLE_ID"
+          # widget'a dokununca uygulamada ilgili sayfa (poyrazplayer://open/item/…)
+          pb "Delete :FlutterDeepLinkingEnabled"; pb "Add :FlutterDeepLinkingEnabled bool true"
+          pb "Delete :CFBundleURLTypes"; pb "Add :CFBundleURLTypes array"; pb "Add :CFBundleURLTypes:0 dict"
+          pb "Add :CFBundleURLTypes:0:CFBundleURLName string $BUNDLE_ID"
+          pb "Add :CFBundleURLTypes:0:CFBundleURLSchemes array"; pb "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string poyrazplayer"
+          cat ios/Runner/Runner.entitlements
 
       - name: Flutter derle (App Store sürümü)
         run: flutter build ios --release --no-codesign --dart-define=STORE=true --dart-define=PUSH_GW="${{ vars.PUSH_GATEWAY_URL }}" --build-name="$NUM" --build-number="$BUILD"

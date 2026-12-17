@@ -481,4 +481,6 @@ D = {
 "Hata ekranında sunucu erişim anahtarı artık gizleniyor.": ("The server access key is now hidden on the error screen.", "Der Server-Zugriffsschlüssel wird auf dem Fehlerbildschirm jetzt ausgeblendet."),
 "Yaklaşan bölümler": ("Upcoming episodes", "Kommende Folgen"),
 "Yaklaşan bölümler: takip ettiğin bir dizinin yeni bölümü 24 saat içinde yayınlanacaksa haber verir; saat, yayın platformunun takvimine göre (TVmaze).": ("Upcoming episodes: lets you know when a new episode of a show you follow airs within 24 hours; times follow the network's schedule (TVmaze).", "Kommende Folgen: meldet sich, wenn eine neue Folge einer Serie, der du folgst, in den nächsten 24 Stunden erscheint; Zeiten nach dem Sendeplan (TVmaze)."),
+"S{s}:B{e}": ("S{s}:E{e}", "S{s}:F{e}"),
+"Yarım kalan bir şey yok. Bir film ya da bölüm başlatınca burada görünür.": ("Nothing in progress. Start a movie or an episode and it shows up here.", "Nichts angefangen. Starte einen Film oder eine Folge, dann erscheint sie hier."),
 }

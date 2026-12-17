@@ -1,3 +1,4 @@
+import 'home_widget.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -258,6 +259,7 @@ class Api {
     }
     await saveAccounts(a);
     token = '';
+    HomeWidgetData.I.clear();
   }
 
   // ---------- tercihler ----------

@@ -478,4 +478,6 @@ const Map<String, String> kDe = {
   'Hata ekranında sunucu erişim anahtarı artık gizleniyor.': 'Der Server-Zugriffsschlüssel wird auf dem Fehlerbildschirm jetzt ausgeblendet.',
   'Yaklaşan bölümler': 'Kommende Folgen',
   'Yaklaşan bölümler: takip ettiğin bir dizinin yeni bölümü 24 saat içinde yayınlanacaksa haber verir; saat, yayın platformunun takvimine göre (TVmaze).': 'Kommende Folgen: meldet sich, wenn eine neue Folge einer Serie, der du folgst, in den nächsten 24 Stunden erscheint; Zeiten nach dem Sendeplan (TVmaze).',
+  'S{s}:B{e}': 'S{s}:F{e}',
+  'Yarım kalan bir şey yok. Bir film ya da bölüm başlatınca burada görünür.': 'Nichts angefangen. Starte einen Film oder eine Folge, dann erscheint sie hier.',
 };

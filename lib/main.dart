@@ -26,6 +26,7 @@ import 'update.dart';
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
+import 'home_widget.dart';
 import 'l10n.dart';
 
 Future<void> main() async {
@@ -83,6 +84,21 @@ class JellyPlus extends StatelessWidget {
         child: SplashGate(child: child ?? const SizedBox()),
       ),
       home: start,
+      // ana ekran widget'ından gelen bağlantılar (poyrazplayer://open/item/…)
+      onGenerateRoute: widgetRoute,
+      onUnknownRoute: (s) => PageRouteBuilder(
+          opaque: false,
+          pageBuilder: (c, _, __) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => Navigator.of(c).maybePop());
+            return const SizedBox.shrink();
+          }),
+      // soğuk açılış: bağlantıyı açılış animasyonundan sonra aç (giriş/ana sayfa hazır olsun)
+      onGenerateInitialRoutes: (initial) {
+        if (initial.contains('item')) {
+          Future.delayed(const Duration(milliseconds: 3000), () => navKey.currentState?.pushNamed(initial));
+        }
+        return [CupertinoPageRoute(builder: (_) => start)];
+      },
     );
   }
 }
