@@ -1,5 +1,6 @@
-Bu güncelleme film ve dizi sayfalarındaki ses düğmesini düzeltiyor.
+Bu güncelleme altyazılı filmlerin açılmaması sorununu düzeltiyor.
 
 Düzeltmeler
-• Fragman oynarken iki ses düğmesinin üst üste görünmesi düzeltildi
-• Çeşitli arayüz ve kararlılık sorunları düzeltildi
+• Bazı altyazılı filmlerin "Video açılamadı" hatası vermesi düzeltildi
+• ASS, VTT ve PGS altyazılar artık açılıyor; altyazı yüklenemezse video durmadan oynamaya devam ediyor
+• Hata ekranında sunucu erişim anahtarı artık gizleniyor
