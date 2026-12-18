@@ -20,8 +20,8 @@ concurrency:
 
 jobs:
   testflight:
-    # iş akışı dosyası değişince de tetiklenir; yalnızca derleme/ayar değişikliğinde yüklemesin diye
-    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[yükleme yok]') }}
+    # SideStore sürümleri ve yalnızca derleme/ayar değişiklikleri App Store'a gitmez.
+    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[yükleme yok]')) && !contains(github.event.head_commit.message, '[sidestore]') }}
     runs-on: macos-26
     timeout-minutes: 60
     env:
@@ -94,7 +94,7 @@ jobs:
           pb "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeLeft"
           pb "Add :UISupportedInterfaceOrientations:2 string UIInterfaceOrientationLandscapeRight"
           pb "Delete :ITSAppUsesNonExemptEncryption"; pb "Add :ITSAppUsesNonExemptEncryption bool false"
-          # uygulama dili: App Store'da "Diller" buradan okunur (İngilizce/Almanca gelince LANGS'e eklenecek)
+          # uygulama dili: App Store'da "Diller" buradan okunur
           LANGS="tr en de"
           pb "Delete :CFBundleDevelopmentRegion"; pb "Add :CFBundleDevelopmentRegion string tr"
           pb "Delete :CFBundleLocalizations"; pb "Add :CFBundleLocalizations array"

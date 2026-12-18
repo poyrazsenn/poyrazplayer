@@ -1,0 +1,9 @@
+Bu güncelleme altyazılarla ilgili sorunları düzeltiyor.
+
+İyileştirmeler
+• Altyazı zamanlaması artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor
+
+Düzeltmeler
+• Bazı altyazılı filmlerin "Video açılamadı" hatası vermesi düzeltildi
+• ASS, VTT ve PGS altyazılar artık açılıyor; altyazı yüklenemezse video durmadan oynamaya devam ediyor
+• Hata ekranında sunucu erişim anahtarı artık gizleniyor

@@ -213,6 +213,7 @@ class RemoteConfig {
 bool _requiredShown = false;
 
 Future<bool> checkRequired(BuildContext context) async {
+  if (kStore) return false; // App Store sürümünde başka yere yönlendirme yok
   if (_requiredShown) return true; // sayfa zaten açık
   final cfg = await RemoteConfig.I.fetch();
   final fresh = RemoteConfig.I.live && cfg.isNotEmpty;

@@ -4,6 +4,7 @@
 
 - Bazı filmler altyazı yüzünden açılmıyordu ("Video açılamadı"); düzeltildi. ASS, VTT ve PGS altyazılar artık açılıyor; bir altyazı yüklenemezse video durmaz, yalnızca altyazı kapanır.
 - Hata ekranında sunucu erişim anahtarı artık gizleniyor.
+- Altyazı zamanlaması artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.
 
 ## Poyraz Player 4.0 — beta 5.3
 
@@ -68,6 +69,32 @@
 - **Profil fotoğrafı:** Profil'de yuvarlak resme dokun: fotoğraflarından seç, yeni bir tane çek ya da kaldır. Fotoğraf Jellyfin'e yüklenir; ana sayfada, iPad üst çubuğunda ve Jellyfin web'de de görünür.
 
 **Sonraki betalarda:** yakında çıkacaklar için bildirimler, uzaktan kumanda, birlikte izle. 4.0 hedefi 3 Mart 2027.
+
+## Poyraz Player 3.0.6
+
+**Düzeltmeler**
+
+- **Altyazılı filmler:** Bazı filmler altyazı yüzünden "Video açılamadı" diyordu. ASS, VTT ve PGS altyazılar artık açılıyor; bir altyazı yüklenemezse video durmaz, yalnızca altyazı kapanır.
+- Hata ekranında sunucu erişim anahtarı artık gizleniyor.
+- **Altyazı zamanlaması:** Artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.
+
+## Poyraz Player 3.0.5
+
+**Yenilikler**
+
+- **Tek ses düğmesi:** Film ve dizi sayfasında fragman oynarken iki ses düğmesi üst üste görünüyordu. Artık tek, sade bir düğme var: fragman oynarken fragmanın sesini, oynamıyorken tema müziğini açıp kapatır.
+
+## Poyraz Player 3.0.4
+
+**Yenilikler**
+
+- **Sade ses düğmesi:** Film ve dizi sayfalarında tema müziğini açıp kapatan düğme küçüldü ve sadeleşti.
+
+## Poyraz Player 3.0.2
+
+**Yenilikler**
+
+- **Poyraz Player artık App Store'da:** Bu, SideStore'daki son sürüm. Bundan sonraki güncellemeler (4.0 ve sonrası) sadece App Store'dan gelecek. Bu sürüm bir süre daha çalışmaya devam eder; desteği bittiğinde uygulama seni App Store sayfasına yönlendirir.
 
 ## Poyraz Player 3.0.1
 

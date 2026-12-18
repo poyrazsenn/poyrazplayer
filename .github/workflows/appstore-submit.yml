@@ -1,0 +1,21 @@
+name: App Store incelemesine gönder
+
+# appstore/GONDER dosyası değişince metadata.json'daki sürüm incelemeye gider.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['appstore/GONDER']
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    env:
+      BUNDLE_ID: com.poyrazsenn.poyrazplayer
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - run: python3 tool/asc_submit.py
