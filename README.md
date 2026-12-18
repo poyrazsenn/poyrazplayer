@@ -101,7 +101,7 @@ SideStore ile dağıtım **3.0.2** ile sona erdi; 4.0 ve sonrası yalnızca App 
 [^tema]: Tema müziği ve fragman sunucudaki dosyalardan gelir; eksikleri [Poyraz Tema](#poyraz-tema) eklentisi tamamlar.
 [^segment]: Sunucuda medya segmentleri gerekir (ör. Intro Skipper eklentisi).
 [^trickplay]: Kütüphane ayarlarında trickplay görüntüleri açıksa.
-[^push]: Sunucuda [Poyraz Push](#poyraz-push) servisi gerekir.
+[^push]: Sunucuda [Poyraz Tema](#poyraz-tema) eklentisinin 1.6 ya da üstü sürümü yeter; Apple anahtarı ya da ek servis gerekmez.
 
 ## Sunucu tarafı
 
@@ -109,7 +109,7 @@ Uygulama yalın bir Jellyfin sunucusuyla eksiksiz çalışır. Aşağıdakiler i
 
 ### Poyraz Tema
 
-Detay sayfasındaki tema müziği ve fragmanları tamamlayan Jellyfin eklentisi ([kaynak](server-plugin/Jellyfin.Plugin.PoyrazTema)). Pano → Eklentiler → Depolar'a şu adresi ekle, Katalog'dan **Poyraz Tema**'yı kur ve Jellyfin'i yeniden başlat:
+Detay sayfasındaki tema müziği ve fragmanları tamamlayan, 1.6'dan beri de [kilit ekranı bildirimlerini](#poyraz-push) gönderen Jellyfin eklentisi ([kaynak](server-plugin/Jellyfin.Plugin.PoyrazTema)). Pano → Eklentiler → Depolar'a şu adresi ekle, Katalog'dan **Poyraz Tema**'yı kur ve Jellyfin'i yeniden başlat:
 
 ```
 https://raw.githubusercontent.com/poyrazsenn/poyrazplayer/plugin-repo/manifest.json
@@ -123,9 +123,17 @@ https://raw.githubusercontent.com/poyrazsenn/poyrazplayer/plugin-repo/manifest.j
 
 ### Poyraz Push
 
-Yeni film ya da takip ettiğin dizinin yeni bölümü eklenince kilit ekranı bildirimi gönderen küçük bir Docker servisi. Her dakika Jellyfin'e bakar; her kullanıcı yalnızca erişebildiği kütüphanelerin bildirimini alır. "Takip edilen dizi", favoride olan ya da en az bir bölümü izlenmiş dizidir. Kurulum: [`server-push`](https://github.com/poyrazsenn/poyrazplayer/tree/v2/server-push)
+Kilit ekranı bildirimleri Poyraz Tema eklentisinin (1.6 ve üstü) içinde gelir; ayrıca bir şey kurman gerekmez. Eklenti her dakika yeni eklenenlere bakar ve her kullanıcıya yalnızca erişebildiği kütüphanelerden, yeni filmler ile takip ettiği dizilerin (favoride olan ya da en az bir bölümü izlenmiş) yeni bölümlerini bildirir. Bildirimler, Poyraz Player'ın Apple anahtarını tutan **Poyraz Push geçidinden** geçer:
 
-> APNs anahtarı yalnızca sunucuda durur; depoya ya da bir sohbete koyma.
+```
+Jellyfin + Poyraz Tema ──▶ Poyraz Push geçidi ──▶ Apple ──▶ iPhone
+```
+
+- Telefonun Apple bildirim kimliği Jellyfin'e yazılmaz; sunucu yalnızca o cihaza özel, tek işe yarayan bir anahtar tutar.
+- Geçit bildirim metinlerini saklamaz ve günlüğe yazmaz; cihaz başına saatlik ve günlük sınırı vardır.
+- Bildirimleri kapatınca cihazın kaydı geçitten silinir.
+
+Pano → Eklentiler → Poyraz Tema ayarlarında bildirimleri açıp kapatabilir ve kendine deneme bildirimi gönderebilirsin. Geçidin kaynağı ve güvenlik ayrıntıları: [`server-gateway`](https://github.com/poyrazsenn/poyrazplayer/tree/v2/server-gateway)
 
 ## Yol haritası
 
