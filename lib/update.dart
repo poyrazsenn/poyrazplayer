@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,6 +9,7 @@ import 'util.dart';
 import 'version.dart';
 import 'welcome.dart';
 import 'whats_new.g.dart';
+import 'l10n.dart';
 
 /// "1.2.3-beta.4" → karşılaştırılabilir parçalar. Ön sürüm, aynı numaralı kararlı sürümden eskidir.
 int compareVersions(String a, String b) {
@@ -52,7 +52,7 @@ Future<void> showWhatsNew(BuildContext context, {bool force = false}) async {
   if (major == '3' && (!tourDone || force)) {
     await p.setBool('tour$major', true);
     await Navigator.of(context, rootNavigator: true)
-        .push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const WelcomeTour()));
+        .push(CupertinoPageRoute(fullscreenDialog: true, builder: (_) => const WelcomeTour()));
     return;
   }
   if (kWhatsNew.isEmpty) return;
@@ -66,7 +66,7 @@ String prettyVersion(String v) {
   final t = v.replaceFirst(RegExp(r'^v'), '');
   final core = t.split('-').first.split('.');
   final short = core.length >= 3 && core[2] == '0' ? '${core[0]}.${core[1]}' : core.join('.');
-  final pre = t.contains('-') ? t.substring(t.indexOf('-') + 1).replaceAll('.', ' ').replaceFirst(RegExp(r'^rc'), 'RC') : '';
+  final pre = t.contains('-') ? t.substring(t.indexOf('-') + 1).replaceFirst('.', ' ').replaceFirst(RegExp(r'^rc'), 'RC') : '';
   return pre.isEmpty ? short : '$short $pre';
 }
 
@@ -106,7 +106,7 @@ Future<void> checkUpdate(BuildContext context, {bool manual = false}) async {
   }
   if (!context.mounted) return;
   if (tag == null || compareVersions(tag, kVersion) <= 0) {
-    if (manual) await _say(context, 'Güncelsin', 'Poyraz Player ${prettyVersion(kVersion)} en yeni sürüm.');
+    if (manual) await _say(context, 'Güncelsin', tf('Poyraz Player {v} en yeni sürüm.', {'v': prettyVersion(kVersion)}));
     return;
   }
   if (!manual && p.getString('skipver') == tag) return;
@@ -128,10 +128,10 @@ Future<void> checkUpdate(BuildContext context, {bool manual = false}) async {
   await showCupertinoDialog(
     context: context,
     builder: (c) => CupertinoAlertDialog(
-      title: Text('Poyraz Player ${prettyVersion(t)} hazır'),
+      title: T(tf('Poyraz Player {v} hazır', {'v': prettyVersion(t)})),
       content: Padding(
         padding: const EdgeInsets.only(top: 6),
-        child: Text(
+        child: T(
           'Sende ${prettyVersion(kVersion)} var.'
           '${news.isNotEmpty ? '\n\nYenilikler:\n${news.map((n) => '• $n').join('\n')}' : ''}'
           '\n\nSideStore kullanıyorsan: SideStore → My Apps\'ta güncelle. '
@@ -146,16 +146,16 @@ Future<void> checkUpdate(BuildContext context, {bool manual = false}) async {
             Navigator.pop(c);
             if (dl.isNotEmpty) launchUrl(Uri.parse(dl), mode: LaunchMode.externalApplication);
           },
-          child: const Text('İndir'),
+          child: const T('İndir'),
         ),
-        CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('Sonra')),
+        CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const T('Sonra')),
         CupertinoDialogAction(
           isDestructiveAction: true,
           onPressed: () {
             p.setString('skipver', t);
             Navigator.pop(c);
           },
-          child: const Text('Bu sürümü atla'),
+          child: const T('Bu sürümü atla'),
         ),
       ],
     ),
@@ -165,16 +165,16 @@ Future<void> checkUpdate(BuildContext context, {bool manual = false}) async {
 Future<void> _say(BuildContext context, String title, String msg) => showCupertinoDialog(
       context: context,
       builder: (c) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Text(msg),
-        actions: [CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(c), child: const Text('Tamam'))],
+        title: T(title),
+        content: T(msg),
+        actions: [CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(c), child: const T('Tamam'))],
       ),
     );
 
 // ---------------- Uzaktan ayar ve zorunlu güncelleme ----------------
 /// GitHub'daki küçük ayar dosyası (sidestore dalında, derleme tetiklemez).
 /// {"minVersion": "3.0.0", ...} — ileride Wrapped gibi özelliklerin anahtarları da burada.
-/// App Store sayfası. SideStore sürümü bundan sonra güncellenmiyor; güncelleme gerekince buraya yönlendirir.
+/// App Store sayfası: güncelleme gerekince buraya yönlendirilir.
 const kAppStore = 'https://apps.apple.com/app/id6846407249';
 
 const kRemoteConfig = 'https://raw.githubusercontent.com/$kRepo/sidestore/config.json';
@@ -217,7 +217,8 @@ Future<bool> checkRequired(BuildContext context) async {
   if (_requiredShown) return true; // sayfa zaten açık
   final cfg = await RemoteConfig.I.fetch();
   final fresh = RemoteConfig.I.live && cfg.isNotEmpty;
-  final min = '${cfg['minVersion'] ?? ''}';
+  // App Store sürümü kendi alt sınırına bakar (eski SideStore sürümleri minVersion'a)
+  final min = '${cfg[kStore ? 'minStoreVersion' : 'minVersion'] ?? ''}';
   if (!fresh || min.isEmpty || compareVersions(kVersion, min) >= 0 || !context.mounted || _requiredShown) return false;
   _requiredShown = true;
   await Navigator.of(context, rootNavigator: true).push(PageRouteBuilder(
@@ -235,24 +236,24 @@ class _UpdateRequired extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: Scaffold(
+      child: CupertinoPageScaffold(
         backgroundColor: const Color(0xFF0B0B0D),
-        body: SafeArea(
+        child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Column(children: [
               const Spacer(flex: 3),
               const Icon(CupertinoIcons.arrow_down_circle_fill, size: 72, color: Color(0xFFFFC98F)),
               const SizedBox(height: 24),
-              const Text('Güncelleme gerekli',
+              const T('Güncelleme gerekli',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Color(0xFFF5F5F7), fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -.5)),
               const SizedBox(height: 12),
-              Text(
+              T(
                 note.isNotEmpty
                     ? note
-                    : 'Sende Poyraz Player ${prettyVersion(kVersion)} var. Bu sürüm artık desteklenmiyor. '
-                        'Poyraz Player artık App Store\'da: güncel sürümü oradan ücretsiz indirebilirsin.',
+                    : '${tf('Sende Poyraz Player {v} var. Bu sürüm artık desteklenmiyor.', {'v': prettyVersion(kVersion)})} '
+                        '${kStore ? tx('Devam etmek için App Store\'dan güncelle.') : tx('Poyraz Player artık App Store\'da: güncel sürümü oradan ücretsiz indirebilirsin.')}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Color(0x99F5F5F7), fontSize: 16, height: 1.45),
               ),
@@ -267,12 +268,13 @@ class _UpdateRequired extends StatelessWidget {
                     final u = '${RemoteConfig.I.data['storeUrl'] ?? ''}';
                     launchUrl(Uri.parse(u.startsWith('https://') ? u : kAppStore), mode: LaunchMode.externalApplication);
                   },
-                  child: const Text("App Store'dan indir",
-                      style: TextStyle(color: Color(0xFF0B0B0D), fontSize: 17, fontWeight: FontWeight.w600)),
+                  child: T(kStore ? "App Store'da güncelle" : "App Store'dan indir",
+                      style: const TextStyle(color: Color(0xFF0B0B0D), fontSize: 17, fontWeight: FontWeight.w600)),
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
+              if (!kStore)
+                const T(
                 'App Store sürümü ayrı bir uygulama olarak kurulur. Giriş yapınca ayarların Jellyfin hesabından geri gelir; '
                 'indirdiğin bölümleri yeniden indirmen gerekir. Kurduktan sonra bu uygulamayı silebilirsin.',
                 textAlign: TextAlign.center,

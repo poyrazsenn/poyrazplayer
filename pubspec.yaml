@@ -1,7 +1,7 @@
 name: jellyplus
 description: Poyraz Player — Jellyfin için iOS istemcisi
 publish_to: 'none'
-version: 3.0.6+61
+version: 4.0.0+67
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -23,6 +23,11 @@ dependencies:
   background_downloader: ^9.2.0
   connectivity_plus: ^6.1.0
   screen_brightness: ^1.0.1
+  image_picker: ^1.1.2 # profil fotoğrafı
+  poyraz_push: # kilit ekranı bildirimleri (APNs)
+    path: packages/poyraz_push
+  poyraz_widget: # ana ekran widget'ı (App Group köprüsü)
+    path: packages/poyraz_widget
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.1

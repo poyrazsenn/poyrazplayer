@@ -4,13 +4,13 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
 import 'nav.dart';
 import 'preview.dart';
 import 'util.dart';
+import 'l10n.dart';
 
 Widget netImg(String? url,
     {BoxFit fit = BoxFit.cover, Alignment align = Alignment.center, Widget? error}) {
@@ -80,7 +80,7 @@ class Logo extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         PMark(size: size * 1.25),
         SizedBox(width: size * .3),
-        Text('Poyraz', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.5, color: Colors.white)),
+        T('Poyraz', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.5, color: Color(0xFFFFFFFF))),
       ]);
 }
 
@@ -101,7 +101,7 @@ class Glass extends StatelessWidget {
         decoration: BoxDecoration(
           color: color.withAlpha(0xD9),
           borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: Colors.white.withAlpha(30)),
+          border: Border.all(color: Color(0xFFFFFFFF).withAlpha(30)),
         ),
         child: child,
       );
@@ -115,7 +115,7 @@ class Glass extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: Colors.white.withAlpha(30)),
+              border: Border.all(color: Color(0xFFFFFFFF).withAlpha(30)),
             ),
             child: child,
           ),
@@ -173,12 +173,38 @@ class GlassIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: tooltip,
+        label: tooltip == null ? null : tx(tooltip!),
         child: Pressable(
           onTap: onTap,
           child: Glass(
             radius: size / 2,
-            child: SizedBox(width: size, height: size, child: Icon(icon, size: size * .45, color: Colors.white)),
+            child: SizedBox(width: size, height: size, child: Icon(icon, size: size * .45, color: Color(0xFFFFFFFF))),
+          ),
+        ),
+      );
+}
+
+/// Sade ses düğmesi (tema müziği / fragman): kenarlıksız, yarı saydam koyu daire, ince hoparlör simgesi.
+class MuteButton extends StatelessWidget {
+  final bool on;
+  final VoidCallback onTap;
+  final double size;
+  /// Ses yerine başka bir simge (örn. fragmanı yeniden oynat)
+  final IconData? icon;
+  final String? label;
+  const MuteButton({super.key, required this.on, required this.onTap, this.size = 32, this.icon, this.label});
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: tx(label ?? (on ? 'Sesi kapat' : 'Sesi aç')),
+        child: Pressable(
+          onTap: onTap,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: const BoxDecoration(color: Color(0x59000000), shape: BoxShape.circle),
+            child: Icon(icon ?? (on ? CupertinoIcons.speaker_2_fill : CupertinoIcons.speaker_slash_fill),
+                size: size * .44, color: const Color(0xE6FFFFFF)),
           ),
         ),
       );
@@ -233,7 +259,7 @@ class PillButton extends StatelessWidget {
             if (icon != null && !busy) ...[Icon(icon, color: kInk, size: 24), const SizedBox(width: 6)],
             if (!busy)
             Flexible(
-              child: Text(label,
+              child: T(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: kInk, fontWeight: FontWeight.w700, fontSize: 16)),
@@ -257,16 +283,16 @@ class AgeBadge extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.black45,
-        border: Border.all(color: Colors.white, width: size * .09),
+        color: Color(0x73000000),
+        border: Border.all(color: Color(0xFFFFFFFF), width: size * .09),
       ),
       child: k == 'all'
-          ? Icon(Icons.family_restroom, size: size * .6, color: Colors.white)
+          ? Icon(CupertinoIcons.person_2_fill, size: size * .6, color: Color(0xFFFFFFFF))
           : Padding(
               padding: EdgeInsets.all(size * .13),
               child: FittedBox(
-                child: Text('$k+',
-                    style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white, height: 1)),
+                child: T('$k+',
+                    style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFFFFFFF), height: 1)),
               ),
             ),
     );
@@ -282,7 +308,7 @@ class DescIcon extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-            shape: BoxShape.circle, border: Border.all(color: Colors.white70, width: 1)),
+            shape: BoxShape.circle, border: Border.all(color: Color(0xB3FFFFFF), width: 1)),
         child: ClipOval(child: Image.asset('assets/desc_$k.png', fit: BoxFit.cover)),
       );
 }
@@ -305,7 +331,7 @@ class WideCard extends StatelessWidget {
     final showT = !text && (ep || season || (!w.art && lg == null));
     final p = ((item['UserData']?['PlayedPercentage']) as num?)?.toDouble() ?? 0;
     final r = width > 180 ? 14.0 : 12.0;
-    Widget title() => Text(name,
+    Widget title() => T(name,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, shadows: [Shadow(blurRadius: 8)]));
@@ -354,7 +380,7 @@ class WideCard extends StatelessWidget {
                 height: 4,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(value: p / 100, color: kBlue, backgroundColor: const Color(0x40FFFFFF)),
+                  child: LinearBar(value: p / 100, color: kBlue, backgroundColor: const Color(0x40FFFFFF)),
                 ),
               ),
           ]),
@@ -379,16 +405,16 @@ class ResumeCard extends StatelessWidget {
     final title = ep ? '${item['SeriesName'] ?? item['Name'] ?? ''}' : '${item['Name'] ?? ''}';
     final sub = [
       if (ep && s != null && e != null) 'S$s · B$e' else if (!ep) 'Film',
-      if (l.isNotEmpty) '$l kaldı',
+      if (l.isNotEmpty) tf('{t} kaldı', {'t': l}),
     ].join(' · ');
     return SizedBox(
       width: width,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         WideCard(item, width: width, text: true, onTap: () => openPlayer(context, item)),
         const SizedBox(height: 8),
-        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        T(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
-        Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
+        T(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
       ]),
     );
   }
@@ -414,8 +440,8 @@ class Shelf extends StatelessWidget {
         child: Pressable(
           onTap: more,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-            if (more != null) const Icon(Icons.chevron_right_rounded, size: 24, color: Color(0x99F5F5F7)),
+            T(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+            if (more != null) const Icon(CupertinoIcons.chevron_right, size: 24, color: Color(0x99F5F5F7)),
           ]),
         ),
       ),
@@ -451,7 +477,7 @@ class BrandTile extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) Padding(padding: const EdgeInsets.only(right: 8), child: Icon(icon, size: 20)),
         Flexible(
-          child: Text(title.toUpperCase(),
+          child: T(title.toUpperCase(),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -466,12 +492,12 @@ class BrandTile extends StatelessWidget {
         height: width * 9 / 16,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withAlpha(26), width: 2),
+          border: Border.all(color: Color(0xFFFFFFFF).withAlpha(26), width: 2),
           gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [Color(0xFF30323E), Color(0xFF1E1F2A)]),
-          boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 8))],
+          boxShadow: const [BoxShadow(color: Color(0xDD000000), blurRadius: 14, offset: Offset(0, 8))],
         ),
         alignment: Alignment.center,
         child: image == null
@@ -612,15 +638,15 @@ class _HeroCarouselState extends State<HeroCarousel> {
                             : _heroTitle(it, wide),
                       ),
                       const SizedBox(height: 10),
-                      Text(meta, style: const TextStyle(fontSize: 13, color: Color(0xB8F5F5F7))),
+                      T(meta, style: const TextStyle(fontSize: 13, color: Color(0xB8F5F5F7))),
                       const SizedBox(height: 14),
                       Row(children: [
                         PillButton(it['Type'] == 'Series' ? 'Göz at' : 'Oynat',
-                            icon: it['Type'] == 'Series' ? null : Icons.play_arrow_rounded,
+                            icon: it['Type'] == 'Series' ? null : CupertinoIcons.play_fill,
                             height: 46,
                             onTap: () => it['Type'] == 'Series' ? openItem(c, it) : openPlayer(c, it)),
                         const SizedBox(width: 10),
-                        GlassIcon(isFav ? Icons.check_rounded : Icons.add_rounded,
+                        GlassIcon(isFav ? CupertinoIcons.checkmark : CupertinoIcons.add,
                             size: 46, tooltip: isFav ? 'Listemden çıkar' : 'Listeme ekle', onTap: () => _fav(it)),
                       ]),
                     ]),
@@ -643,7 +669,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
                     width: k == page % n ? 18 : 5,
                     height: 5,
                     decoration: BoxDecoration(
-                        color: k == page % n ? Colors.white : Colors.white38, borderRadius: BorderRadius.circular(3)),
+                        color: k == page % n ? Color(0xFFFFFFFF) : Color(0x61FFFFFF), borderRadius: BorderRadius.circular(3)),
                   ),
               ]),
             ),
@@ -654,7 +680,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
 
   Widget _heroTitle(J it, bool wide) => Align(
         alignment: Alignment.bottomLeft,
-        child: Text('${it['Name'] ?? ''}',
+        child: T('${it['Name'] ?? ''}',
             maxLines: 2,
             style: TextStyle(fontSize: wide ? 52 : 36, height: 1, fontWeight: FontWeight.w800, letterSpacing: -1)),
       );
@@ -664,7 +690,7 @@ class Loading extends StatelessWidget {
   const Loading({super.key});
   @override
   Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator.adaptive());
+      const Center(child: CupertinoActivityIndicator());
 }
 
 class ErrorView extends StatelessWidget {
@@ -676,9 +702,9 @@ class ErrorView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off, size: 42, color: kMuted),
+            const Icon(CupertinoIcons.wifi_slash, size: 42, color: kMuted),
             const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: kMuted)),
+            T(text, textAlign: TextAlign.center, style: const TextStyle(color: kMuted)),
             if (retry != null) ...[
               const SizedBox(height: 16),
               PillButton('Tekrar dene', onTap: retry!, height: 42),
@@ -690,10 +716,10 @@ class ErrorView extends StatelessWidget {
 
 /// iOS büyük başlıklı üst çubuk (sliver)
 Widget iosNav(String title, {String? back = 'Geri', Widget? trailing}) => CupertinoSliverNavigationBar(
-      largeTitle: Text(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
+      largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
       backgroundColor: const Color(0xCC0B0B0D),
       border: null,
-      previousPageTitle: back,
+      previousPageTitle: back == null ? null : tx(back),
       trailing: trailing,
     );
 
@@ -710,7 +736,7 @@ class IosField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CupertinoTextField(
         controller: controller,
-        placeholder: placeholder,
+        placeholder: tx(placeholder),
         obscureText: obscure,
         keyboardType: keyboardType,
         textInputAction: action,
@@ -721,9 +747,9 @@ class IosField extends StatelessWidget {
         style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 16),
         placeholderStyle: const TextStyle(color: Color(0x73F5F5F7), fontSize: 16),
         decoration: BoxDecoration(
-          color: Colors.white.withAlpha(22),
+          color: Color(0xFFFFFFFF).withAlpha(22),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withAlpha(20)),
+          border: Border.all(color: Color(0xFFFFFFFF).withAlpha(20)),
         ),
       );
 }
@@ -733,12 +759,10 @@ OverlayEntry? _toastEntry;
 
 /// iOS gibi üstten kayarak inen cam kapsül; birkaç saniye sonra kendiliğinden çekilir,
 /// yukarı itince kapanır. Eski SnackBar çağrıları da buraya yönlenir.
-void iosToast(BuildContext context, SnackBar s) {
-  final c = s.content;
-  final text = c is Text ? (c.data ?? '') : '';
-  final a = s.action;
-  showIosToast(context, text, duration: s.duration, actionLabel: a?.label, onAction: a?.onPressed);
-}
+void iosToast(BuildContext context, String text,
+        {Duration duration = const Duration(milliseconds: 2800), String? action, VoidCallback? onAction}) =>
+    // metin Türkçe kalır (simge seçimi buna bakar), ekrana çizilirken çevrilir
+    showIosToast(context, text, duration: duration, actionLabel: action, onAction: onAction);
 
 void showIosToast(BuildContext context, String text,
     {Duration duration = const Duration(milliseconds: 2800), String? actionLabel, VoidCallback? onAction}) {
@@ -747,8 +771,8 @@ void showIosToast(BuildContext context, String text,
   _toastEntry?.remove();
   _toastEntry = null;
   final low = text.toLowerCase();
-  final bad = RegExp(r'amadı|emedi|amadı|hata|başarısız').hasMatch(low);
-  final info = !bad && RegExp(r'zaten|henüz|bekle').hasMatch(low);
+  final bad = RegExp(r'amadı|emedi|hata|başarısız|couldn|failed|error|fehl|nicht erreichbar|konnte nicht').hasMatch(low);
+  final info = !bad && RegExp(r'zaten|henüz|bekle|already|not yet|bereits|noch nicht').hasMatch(low);
   final icon = bad
       ? CupertinoIcons.exclamationmark_circle_fill
       : info
@@ -841,8 +865,8 @@ class _IosToastState extends State<_IosToast> with SingleTickerProviderStateMixi
                 setState(() => drag = 0);
               }
             },
-            child: Material(
-              type: MaterialType.transparency,
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(decoration: TextDecoration.none),
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: min(w - 24, 520)),
                 child: Glass(
@@ -853,7 +877,7 @@ class _IosToastState extends State<_IosToast> with SingleTickerProviderStateMixi
                     Icon(widget.icon, size: 22, color: widget.color),
                     const SizedBox(width: 10),
                     Flexible(
-                      child: Text(
+                      child: T(
                         widget.text,
                         style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 14.5, fontWeight: FontWeight.w500, height: 1.3, letterSpacing: -.1),
                       ),
@@ -869,7 +893,7 @@ class _IosToastState extends State<_IosToast> with SingleTickerProviderStateMixi
                           widget.onAction?.call();
                           _close();
                         },
-                        child: Text(widget.actionLabel!, style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 13.5, fontWeight: FontWeight.w600)),
+                        child: T(widget.actionLabel!, style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 13.5, fontWeight: FontWeight.w600)),
                       ),
                     ],
                   ]),
@@ -881,4 +905,288 @@ class _IosToastState extends State<_IosToast> with SingleTickerProviderStateMixi
       ),
     );
   }
+}
+
+// ---------------- Profil fotoğrafı ----------------
+/// Jellyfin'deki profil fotoğrafı; yoksa adın baş harfi. Fotoğraf değişince kendini yeniler.
+class Avatar extends StatelessWidget {
+  final double size;
+  final double fontSize;
+  const Avatar({super.key, this.size = 38, this.fontSize = 15});
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: Api.I.avatarBus,
+      builder: (_, __, ___) {
+        final api = Api.I;
+        final letter = Center(
+          child: T(api.name.isEmpty ? '?' : api.name[0].toUpperCase(),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: fontSize, color: const Color(0xFFF5F5F7))),
+        );
+        final u = api.avatarUrl(w: (size * 3).round());
+        return SizedBox(
+          width: size,
+          height: size,
+          child: u == null
+              ? letter
+              : ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: u,
+                    httpHeaders: api.headers,
+                    fit: BoxFit.cover,
+                    fadeInDuration: const Duration(milliseconds: 200),
+                    placeholder: (_, __) => letter,
+                    errorWidget: (_, __, ___) => letter,
+                  ),
+                ),
+        );
+      },
+    );
+  }
+}
+
+// ---------------- iOS bileşenleri (Material'ın yerine) ----------------
+
+/// İnce ilerleme çubuğu (LinearProgressIndicator yerine)
+class LinearBar extends StatelessWidget {
+  final double? value;
+  final Color? color;
+  final Color? backgroundColor;
+  final double minHeight;
+  final BorderRadius? borderRadius;
+  const LinearBar({super.key, this.value, this.color, this.backgroundColor, this.minHeight = 4, this.borderRadius});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = borderRadius ?? BorderRadius.circular(minHeight);
+    return ClipRRect(
+      borderRadius: r,
+      child: SizedBox(
+        height: minHeight,
+        child: Stack(fit: StackFit.expand, children: [
+          ColoredBox(color: backgroundColor ?? const Color(0x33FFFFFF)),
+          FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: (value ?? 0).clamp(0.0, 1.0),
+            child: ColoredBox(color: color ?? const Color(0xFFFFFFFF)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Dairesel ilerleme halkası (CircularProgressIndicator yerine); değer yoksa iOS dönen göstergesi
+class RingProgress extends StatelessWidget {
+  final double? value;
+  final double strokeWidth;
+  final Color color;
+  const RingProgress({super.key, this.value, this.strokeWidth = 2, this.color = const Color(0xFFFFFFFF)});
+
+  @override
+  Widget build(BuildContext context) => value == null
+      ? CupertinoActivityIndicator(color: color)
+      : CustomPaint(painter: _RingPainter(value!.clamp(0.0, 1.0), strokeWidth, color), child: const SizedBox.expand());
+}
+
+class _RingPainter extends CustomPainter {
+  final double v, w;
+  final Color c;
+  _RingPainter(this.v, this.w, this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = Rect.fromLTWH(w / 2, w / 2, s.width - w, s.height - w);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(r, 0, 6.2832, false, p..color = c.withAlpha(60));
+    canvas.drawArc(r, -1.5708, 6.2832 * v, false, p..color = c);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter o) => o.v != v || o.c != c || o.w != w;
+}
+
+/// Dokununca hafifçe aydınlanan satır (iOS menüleri gibi; InkWell yerine)
+class HighlightTap extends StatefulWidget {
+  final VoidCallback onTap;
+  final Widget child;
+  final Color color;
+  const HighlightTap({super.key, required this.onTap, required this.child, this.color = const Color(0x1AFFFFFF)});
+  @override
+  State<HighlightTap> createState() => _HighlightTapState();
+}
+
+class _HighlightTapState extends State<HighlightTap> {
+  bool down = false;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => down = true),
+        onTapCancel: () => setState(() => down = false),
+        onTapUp: (_) => setState(() => down = false),
+        onTap: widget.onTap,
+        child: ColoredBox(color: down ? widget.color : const Color(0x00000000), child: widget.child),
+      );
+}
+
+/// İnce ayırıcı çizgi (Divider yerine)
+class Hairline extends StatelessWidget {
+  final double height;
+  final double thickness;
+  final Color color;
+  const Hairline({super.key, this.height = 1, this.thickness = .5, this.color = const Color(0x1FFFFFFF)});
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(height: height, child: Center(child: Container(height: thickness, color: color)));
+}
+
+/// Oynatıcıdaki zaman çubuğu: iOS gibi düğmesiz kapsül; sürüklerken kalınlaşır.
+/// Kenarlardan 12 boşluk bırakır (önizleme küçük resmi bu boşluğa göre hizalanır).
+class SeekBar extends StatefulWidget {
+  final double value, max;
+  final bool active;
+  final ValueChanged<double>? onChangeStart, onChanged, onChangeEnd;
+  const SeekBar(
+      {super.key, required this.value, required this.max, this.active = false, this.onChangeStart, this.onChanged, this.onChangeEnd});
+  @override
+  State<SeekBar> createState() => _SeekBarState();
+}
+
+class _SeekBarState extends State<SeekBar> {
+  double? _v;
+  double _at(Offset p, double w) => ((p.dx - 12) / (w - 24)).clamp(0.0, 1.0) * widget.max;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, cs) {
+        final w = cs.maxWidth;
+        void start(Offset p) {
+          _v = _at(p, w);
+          widget.onChangeStart?.call(_v!);
+        }
+
+        void move(Offset p) {
+          _v = _at(p, w);
+          widget.onChanged?.call(_v!);
+        }
+
+        void end() {
+          if (_v != null) widget.onChangeEnd?.call(_v!);
+          _v = null;
+        }
+
+        final f = widget.max <= 0 ? 0.0 : (widget.value / widget.max).clamp(0.0, 1.0);
+        final h = widget.active ? 8.0 : 4.0;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragStart: (d) => start(d.localPosition),
+          onHorizontalDragUpdate: (d) => move(d.localPosition),
+          onHorizontalDragEnd: (_) => end(),
+          onHorizontalDragCancel: end,
+          onTapDown: (d) => start(d.localPosition),
+          onTapUp: (_) => end(),
+          child: SizedBox(
+            height: 28,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  height: h,
+                  child: LinearBar(value: f, minHeight: h, color: const Color(0xFFFFFFFF), backgroundColor: const Color(0x3DFFFFFF)),
+                ),
+              ),
+            ),
+          ),
+        );
+      });
+}
+
+/// Alttan açılan iOS sayfası (showModalBottomSheet yerine): yuvarlak köşe, tutamaç, aşağı çekince kapanır.
+Future<T?> showIosSheet<T>(BuildContext context,
+    {required WidgetBuilder builder, double maxWidth = 640, double maxHeightFactor = .92}) {
+  HapticFeedback.selectionClick();
+  return showCupertinoModalPopup<T>(
+    context: context,
+    builder: (c) => _IosSheet(maxWidth: maxWidth, maxHeightFactor: maxHeightFactor, child: Builder(builder: builder)),
+  );
+}
+
+class _IosSheet extends StatefulWidget {
+  final Widget child;
+  final double maxWidth, maxHeightFactor;
+  const _IosSheet({required this.child, required this.maxWidth, required this.maxHeightFactor});
+  @override
+  State<_IosSheet> createState() => _IosSheetState();
+}
+
+class _IosSheetState extends State<_IosSheet> {
+  double drag = 0;
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
+        child: Transform.translate(
+          offset: Offset(0, drag),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: widget.maxWidth, maxHeight: mq.size.height * widget.maxHeightFactor),
+            child: Container(
+              width: double.infinity,
+              decoration: const BoxDecoration(color: kSheet, borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+              clipBehavior: Clip.antiAlias,
+              child: DefaultTextStyle(
+                style: CupertinoTheme.of(context).textTheme.textStyle,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  // tutamaç: aşağı çekince kapanır
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onVerticalDragUpdate: (d) => setState(() => drag = (drag + d.delta.dy).clamp(0.0, 600.0)),
+                    onVerticalDragEnd: (d) {
+                      if (drag > 90 || (d.primaryVelocity ?? 0) > 700) {
+                        Navigator.of(context).pop();
+                      } else {
+                        setState(() => drag = 0);
+                      }
+                    },
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 22,
+                      child: Center(
+                        child: Container(
+                          width: 36,
+                          height: 5,
+                          decoration: BoxDecoration(color: const Color(0x3CFFFFFF), borderRadius: BorderRadius.circular(3)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Flexible(child: SafeArea(top: false, child: widget.child)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Yuvarlak profil resmi kabı (CircleAvatar yerine)
+class CircleBox extends StatelessWidget {
+  final double radius;
+  final Color backgroundColor;
+  final Widget? child;
+  const CircleBox({super.key, required this.radius, required this.backgroundColor, this.child});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: radius * 2,
+        height: radius * 2,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
+        child: child,
+      );
 }

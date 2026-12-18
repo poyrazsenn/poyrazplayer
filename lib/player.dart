@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -15,6 +14,7 @@ import 'downloads.dart';
 import 'main.dart' show allowAppOrientations;
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 class _Seg {
   final String type;
@@ -143,7 +143,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           _subFailed();
           return;
         }
-        if (!ready && err.isEmpty) setState(() => err = 'Video açılamadı.\n\n${_redact(e)}\n\n${_info()}');
+        if (!ready && err.isEmpty) setState(() => err = '${tx('Video açılamadı.')}\n\n${_redact(e)}\n\n${_info()}');
       }),
     ]);
     _start(widget.item, restart: widget.restart);
@@ -271,7 +271,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     transcode = burn && loc == null;
     final q = 'MediaSourceId=$msId&DeviceId=${api.deviceId}&ApiKey=${api.token}&PlaySessionId=$sid';
     final url = transcode
-        ? '${api.url}/Videos/$id/master.m3u8?$q&VideoCodec=h264&AudioCodec=aac&TranscodingMaxAudioChannels=2'
+        ? '${api.url}/Videos/$id/master.m3u8?$q&VideoCodec=h264&AudioCodec=aac&TranscodingMaxAudioChannels=${api.audioCh == 1 ? 6 : 2}'
             '&SegmentContainer=ts&MinSegments=1&BreakOnNonKeyFrames=True&MaxStreamingBitrate=20000000'
             '${audioIdx != null ? '&AudioStreamIndex=$audioIdx' : ''}'
             '${subIdx != null ? '&SubtitleStreamIndex=$subIdx&SubtitleMethod=Encode' : ''}'
@@ -281,9 +281,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
     ready = false;
     if (mounted) setState(() => buffering = true);
     try {
+      await (player.platform as dynamic).setProperty('audio-channels', const ['auto-safe', '5.1,stereo,mono', 'stereo'][api.audioCh.clamp(0, 2)]);
+    } catch (_) {}
+    try {
       await player.open(Media(url), play: false);
     } catch (e) {
-      if (mounted && tok == openTok) setState(() => err = 'Video açılamadı.\n\n${_redact('$e')}\n\n${_info()}');
+      if (mounted && tok == openTok) setState(() => err = '${tx('Video açılamadı.')}\n\n${_redact('$e')}\n\n${_info()}');
       return;
     }
     // süre gelene kadar bekle (dosya açıldı demektir)
@@ -294,7 +297,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
     if (!mounted || tok != openTok) return;
     if (player.state.duration <= Duration.zero && err.isEmpty) {
-      setState(() => err = 'Video açılamadı (sunucudan cevap gelmedi).\n\n${_info()}');
+      setState(() => err = '${tx('Video açılamadı (sunucudan cevap gelmedi).')}\n\n${_info()}');
       return;
     }
     // parça listesi gelsin
@@ -341,7 +344,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     player.setSubtitleTrack(SubtitleTrack.no());
     if (!_subWarned) {
       _subWarned = true;
-      showIosToast(context, 'Altyazı yüklenemedi; başka bir altyazı seçebilirsin.', duration: const Duration(seconds: 3));
+      iosToast(context, 'Altyazı yüklenemedi; başka bir altyazı seçebilirsin.', duration: const Duration(seconds: 3));
     }
   }
 
@@ -386,6 +389,53 @@ class _PlayerScreenState extends State<PlayerScreen> {
       await (player.platform as dynamic).setProperty('sub-delay', (subDelay.inMilliseconds / 1000).toStringAsFixed(3));
     } catch (_) {}
   }
+
+  /// Oynatıcıdaki "Dosya bilgisi" satırları
+  List<(String, String)> _infoRows() {
+    final v = _video, m = ms;
+    String up(dynamic x) => '${x ?? ''}'.toUpperCase();
+    String mbps(dynamic b) => b is num && b > 0 ? '${(b / 1e6).toStringAsFixed(b >= 1e7 ? 0 : 1)} Mb/sn' : '';
+    String size(dynamic b) => b is num && b > 0
+        ? (b >= 1e9 ? '${(b / 1e9).toStringAsFixed(1)} GB' : '${(b / 1e6).round()} MB')
+        : '';
+    final ai = audioIdx ?? defAudio;
+    final a = streams.where((x) => x['Type'] == 'Audio' && x['Index'] == ai).firstOrNull ??
+        streams.where((x) => x['Type'] == 'Audio').firstOrNull;
+    final sub = subIdx == null ? null : streams.where((x) => x['Index'] == subIdx).firstOrNull;
+    String ch(dynamic c) => c == 2 ? 'Stereo' : c == 6 ? '5.1' : c == 8 ? '7.1' : c == 1 ? 'Mono' : c != null ? tf('{n} kanal', {'n': c}) : '';
+    final how = loc != null
+        ? '${tx('İndirilen dosya')}${loc!.quality == 'small' ? ' (${tx('küçük kopya')})' : ''}'
+        : transcode
+            ? 'Sunucuda dönüştürülüyor'
+            : 'Doğrudan oynatma';
+    return [
+      ('Oynatma', how),
+      if (m?['Container'] != null) ('Kapsayıcı', up(m?['Container'])),
+      if (v != null)
+        ('Video', [
+          up(v['Codec']),
+          if (v['Width'] != null) '${v['Width']}×${v['Height']}',
+          if (v['VideoRangeType'] != null && '${v['VideoRangeType']}' != 'SDR') '${v['VideoRangeType']}',
+          if (v['BitDepth'] != null) '${v['BitDepth']} bit',
+          mbps(v['BitRate']),
+        ].where((e) => e.isNotEmpty).join(' · ')),
+      if ((player.state.width ?? 0) > 0) ('Ekranda', '${player.state.width}×${player.state.height}'),
+      if (a != null)
+        ('Ses', [
+          up(a['Codec']),
+          ch(a['Channels']),
+          if (a['Language'] != null) '${a['Language']}',
+          mbps(a['BitRate']),
+        ].where((e) => e.isNotEmpty).join(' · ')),
+      ('Altyazı', sub == null ? 'Kapalı' : [up(sub['Codec']), if (sub['Language'] != null) '${sub['Language']}'].join(' · ')),
+      if (hw.isNotEmpty) ('Çözücü', hw == 'no' ? 'Yazılım' : tf('Donanım ({h})', {'h': hw})),
+      if (size(m?['Size']).isNotEmpty) ('Boyut', size(m?['Size'])),
+      if (mbps(m?['Bitrate']).isNotEmpty) ('Bit hızı', mbps(m?['Bitrate'])),
+      ('Ses çıkışı', kAudioChLabel[api.audioCh.clamp(0, 2)]),
+    ];
+  }
+
+  static const kAudioChLabel = ['Orijinal', "5.1'e kadar", 'Stereo'];
 
   String _info() {
     final v = _video, m = ms;
@@ -590,7 +640,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         width: dw + 4,
         height: dh + 4,
         decoration: BoxDecoration(
-            color: Colors.black, border: Border.all(color: Colors.white54), borderRadius: BorderRadius.circular(12)),
+            color: Color(0xFF000000), border: Border.all(color: Color(0x8AFFFFFF)), borderRadius: BorderRadius.circular(12)),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(11),
           child: OverflowBox(
@@ -618,7 +668,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         ),
       ),
       const SizedBox(height: 4),
-      Text(fmt(Duration(milliseconds: (secs * 1000).round())),
+      T(fmt(Duration(milliseconds: (secs * 1000).round())),
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, shadows: [Shadow(blurRadius: 4)])),
     ]);
   }
@@ -713,6 +763,20 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
+  /// Altyazının alttan uzaklığı. "Siyah bant": geniş ekran filmlerde altyazı görüntünün altındaki siyah banda iner.
+  double _subBottom(BuildContext context) {
+    if (ui) return 110;
+    final l = api.subLift.clamp(0, 3);
+    if (l < 3) return 30 + const [0.0, 50.0, 100.0][l];
+    final sz = MediaQuery.sizeOf(context);
+    final w = player.state.width ?? 0, h = player.state.height ?? 0;
+    if (w <= 0 || h <= 0 || sz.width <= 0) return 30;
+    final shown = sz.width * h / w; // görüntünün ekrandaki yüksekliği
+    final bar = (sz.height - shown) / 2; // alttaki siyah bandın yüksekliği
+    if (bar < 8) return 12; // bant yok (görüntü ekranı dolduruyor): en alta yakın
+    return (bar / 2 - 18).clamp(4.0, bar);
+  }
+
   void _setNight(bool v) {
     night = v;
     try {
@@ -728,10 +792,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Widget _tracksPanel() {
     final auds = streams.where((s) => s['Type'] == 'Audio').toList();
     final subs = streams.where((s) => s['Type'] == 'Subtitle').toList();
-    String lbl(J s) => '${s['DisplayTitle'] ?? s['Language'] ?? 'Parça ${s['Index']}'}';
+    String lbl(J s) => '${s['DisplayTitle'] ?? s['Language'] ?? tf('Parça {n}', {'n': s['Index']})}';
     const head = TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1, color: Color(0x80F5F5F7));
-    const div = Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF)));
-    Widget h(String t) => Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), child: Text(t, style: head));
+    const div = Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Hairline(height: 1, thickness: 1, color: Color(0x14FFFFFF)));
+    Widget h(String t) => Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), child: T(t, style: head));
     Widget row(Widget left, {Widget? right, VoidCallback? onTap}) => Pressable(
           onTap: onTap == null
               ? null
@@ -742,19 +806,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
           child: Container(
             constraints: const BoxConstraints(minHeight: 40),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            color: Colors.transparent,
+            color: Color(0x00000000),
             child: Row(children: [Expanded(child: left), if (right != null) right]),
           ),
         );
     Widget opt(String t, bool sel, VoidCallback f, {String? sub}) => row(
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-            if (sub != null) Text(sub, style: const TextStyle(fontSize: 11, color: Color(0x80F5F5F7))),
+            T(t, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+            if (sub != null) T(sub, style: const TextStyle(fontSize: 11, color: Color(0x80F5F5F7))),
           ]),
-          right: sel ? const Icon(Icons.check_rounded, size: 18, color: Color(0xFFF5F5F7)) : null,
+          right: sel ? const Icon(CupertinoIcons.checkmark, size: 18, color: Color(0xFFF5F5F7)) : null,
           onTap: f,
         );
-    Widget val(String t) => Text(t, style: const TextStyle(fontSize: 14, color: Color(0x8CF5F5F7)));
+    Widget val(String t) => T(t, style: const TextStyle(fontSize: 14, color: Color(0x8CF5F5F7)));
     // basılı tutunca tekrar eder (büyük kaymaları hızla düzeltmek için)
     Widget step(IconData i, String l, VoidCallback f) => Semantics(
           button: true,
@@ -786,7 +850,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ),
         );
     final ms = subDelay.inMilliseconds;
-    final delay = ms == 0 ? '0 sn' : '${ms > 0 ? '+' : '−'}${_num((ms.abs() / 1000))} sn';
+    final delay = ms == 0 ? '0 ${tx('sn')}' : '${ms > 0 ? '+' : '−'}${_num((ms.abs() / 1000))} ${tx('sn')}';
     void adj(int d) {
       setState(() => subDelay += Duration(milliseconds: d));
       _applyDelay();
@@ -824,21 +888,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           }),
                         if (auds.isEmpty) row(val('Tek ses parçası')),
                         div,
-                        row(const Text('Hız', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                        row(const T('Hız', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                             right: val('${_num(speed)}×'), onTap: () {
                           final k = _speeds.indexOf(speed);
                           speed = _speeds[(k + 1) % _speeds.length];
                           player.setRate(speed);
                           setState(() {});
                         }),
-                        row(const Text('Gece modu', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                        row(const T('Gece modu', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                             right: SizedBox(
                               height: 28,
                               child: FittedBox(
                                 child: CupertinoSwitch(value: night, activeColor: const Color(0xFF34C759), onChanged: _setNight),
                               ),
                             )),
-                        row(const Text('Giriş/jenerik atla', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                        row(const T('Giriş/jenerik atla', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                             right: SizedBox(
                               height: 28,
                               child: FittedBox(
@@ -870,11 +934,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             _selectSub((x['Index'] as num).toInt());
                           }, sub: x['IsTextSubtitleStream'] == true ? null : 'Resim altyazı'),
                         div,
-                        row(const Text('Zamanlama', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                        row(const T('Zamanlama', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                             right: Row(mainAxisSize: MainAxisSize.min, children: [
                               val(delay),
-                              step(Icons.remove_rounded, 'Altyazıyı erken göster', () => adj(-100)),
-                              step(Icons.add_rounded, 'Altyazıyı geç göster', () => adj(100)),
+                              step(CupertinoIcons.minus, 'Altyazıyı erken göster', () => adj(-100)),
+                              step(CupertinoIcons.add, 'Altyazıyı geç göster', () => adj(100)),
                             ]),
                             onTap: ms == 0
                                 ? null
@@ -884,10 +948,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                   }),
                         row(
                           const Row(children: [
-                            Icon(Icons.search_rounded, size: 17, color: kAccent),
+                            Icon(CupertinoIcons.search, size: 17, color: kAccent),
                             SizedBox(width: 8),
                             Flexible(
-                              child: Text('Altyazı ara ve indir',
+                              child: T('Altyazı ara ve indir',
                                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: kAccent)),
                             ),
                           ]),
@@ -924,11 +988,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     var msg = 'Aranıyor…';
     var started = false;
     String? loadingId;
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: const Color(0xF2202026),
-      constraints: BoxConstraints(maxWidth: 760, maxHeight: MediaQuery.sizeOf(context).height * .92),
+    await showIosSheet(
+      context,
+      maxWidth: 760,
       builder: (c) => StatefulBuilder(builder: (c, set) {
         Future<void> search() async {
           set(() {
@@ -953,7 +1015,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             if (!c.mounted) return;
             set(() => msg = e is ApiError && e.code == 404
                 ? 'Subtitle Downloader eklentisi sunucuda bulunamadı. Eklentiyi kurup sunucuyu yeniden başlat.'
-                : 'Altyazı aranamadı ($e).');
+                : tf('Altyazı aranamadı ({e}).', {'e': e}));
           }
         }
 
@@ -983,14 +1045,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
             final idx = (r['StreamIndex'] as num?)?.toInt();
             if (idx != null) await _selectSub(idx);
             if (mounted) {
-              iosToast(context, 
-                  const SnackBar(content: Text('Altyazı indirildi ve açıldı.'), duration: Duration(seconds: 2)));
+              iosToast(context, 'Altyazı indirildi ve açıldı.', duration: const Duration(seconds: 2));
             }
           } catch (e) {
             if (c.mounted) {
               set(() {
                 loadingId = null;
-                msg = 'İndirilemedi: $e';
+                msg = tf('İndirilemedi: {e}', {'e': e});
               });
             }
           }
@@ -1005,13 +1066,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
           child: Padding(
             padding: EdgeInsets.fromLTRB(20, 4, 20, MediaQuery.viewInsetsOf(c).bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('Altyazı ara', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22, letterSpacing: -.5)),
+              const T('Altyazı ara', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22, letterSpacing: -.5)),
               const SizedBox(height: 12),
               CupertinoSearchTextField(
                 controller: q,
                 placeholder: 'Başlık (boş bırak: otomatik bulur)',
                 style: const TextStyle(color: Color(0xFFF5F5F7)),
-                backgroundColor: Colors.white.withAlpha(26),
+                backgroundColor: Color(0xFFFFFFFF).withAlpha(26),
                 onSubmitted: (_) => search(),
               ),
               const SizedBox(height: 10),
@@ -1031,10 +1092,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: lang == e.key ? kBlue : Colors.white.withAlpha(31),
+                            color: lang == e.key ? kBlue : Color(0xFFFFFFFF).withAlpha(31),
                             borderRadius: BorderRadius.circular(17),
                           ),
-                          child: Text(e.value,
+                          child: T(e.value,
                               style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -1047,12 +1108,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
               if (msg == 'Aranıyor…')
                 const Padding(padding: EdgeInsets.all(24), child: CupertinoActivityIndicator())
               else if (msg.isNotEmpty)
-                Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Text(msg, style: muted)),
+                Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: T(msg, style: muted)),
               Expanded(
                 child: ListView.separated(
                   padding: const EdgeInsets.only(top: 8, bottom: 12),
                   itemCount: res.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0x14FFFFFF)),
+                  separatorBuilder: (_, __) => const Hairline(height: 1, color: Color(0x14FFFFFF)),
                   itemBuilder: (_, i) {
                     final x = res[i];
                     final tags = <String?>[
@@ -1066,17 +1127,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     return Pressable(
                       onTap: loadingId == null ? () => download(x) : null,
                       child: Container(
-                        color: Colors.transparent,
+                        color: Color(0x00000000),
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         child: Row(children: [
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('${x['ReleaseName'] ?? ''}',
+                              T('${x['ReleaseName'] ?? ''}',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                               const SizedBox(height: 3),
-                              Text(tags,
+                              T(tags,
                                   style: x['IsHashMatch'] == true
                                       ? const TextStyle(color: kAccent, fontSize: 12)
                                       : muted),
@@ -1085,7 +1146,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           const SizedBox(width: 10),
                           me
                               ? const CupertinoActivityIndicator()
-                              : const Icon(Icons.arrow_circle_down_rounded, size: 24, color: Color(0xB3F5F5F7)),
+                              : const Icon(CupertinoIcons.arrow_down_circle, size: 24, color: Color(0xB3F5F5F7)),
                         ]),
                       ),
                     );
@@ -1118,9 +1179,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final maxV = max(1.0, dur.inMilliseconds / 1000.0);
     final curV = dragging ? dragV : min(maxV, pos.inMilliseconds / 1000.0);
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: GestureDetector(
+    return CupertinoPageScaffold(
+      backgroundColor: Color(0xFF000000),
+      child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
           if (viewOpen) return setState(() => viewOpen = false);
@@ -1138,7 +1199,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             child: Video(
               controller: vctl,
               controls: NoVideoControls,
-              fill: Colors.black,
+              fill: Color(0xFF000000),
               subtitleViewConfiguration: SubtitleViewConfiguration(visible: false),
             ),
           ),
@@ -1148,10 +1209,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
               duration: const Duration(milliseconds: 200),
               left: 48,
               right: 48,
-              bottom: (ui ? 110 : 30) + const [0.0, 50.0, 100.0][api.subLift.clamp(0, 2)],
+              bottom: _subBottom(context),
               child: Center(child: subtitleText(cue)),
             ),
-          if (buffering && err.isEmpty) const Center(child: CircularProgressIndicator.adaptive()),
+          if (buffering && err.isEmpty) const Center(child: CupertinoActivityIndicator()),
           // yaş kartı
           if (i != null)
             Positioned(
@@ -1190,13 +1251,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                     child: Column(children: [
                       Row(children: [
-                        GlassIcon(Icons.close_rounded, tooltip: 'Kapat', onTap: _close),
+                        GlassIcon(CupertinoIcons.xmark, tooltip: 'Kapat', onTap: _close),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                            T(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                             if (sub.isNotEmpty)
-                              Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xB3F5F5F7), fontSize: 12)),
+                              T(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xB3F5F5F7), fontSize: 12)),
                           ]),
                         ),
                         Glass(
@@ -1205,7 +1266,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           padding: const EdgeInsets.all(4),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             if (epsOpen)
-                              _capBtn(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, playing ? 'Duraklat' : 'Oynat', _togglePlay),
+                              _capBtn(playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, playing ? 'Duraklat' : 'Oynat', _togglePlay),
                             _capBtn('sun', 'Görüntü', _openView, on: viewOpen),
                             _capBtn('cc', 'Ses ve altyazı', _toggleTracks, on: tracksOpen),
                             if (eps.length > 1) _capBtn('eps', 'Bölümler', _toggleEps, on: epsOpen),
@@ -1232,7 +1293,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                         child: SizedBox(
                                           width: 84,
                                           height: 84,
-                                          child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 44, color: Colors.white),
+                                          child: Icon(playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, size: 44, color: Color(0xFFFFFFFF)),
                                         ),
                                       ),
                                     ),
@@ -1273,7 +1334,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 const SizedBox(width: 10),
                 _pill('İzlemeye devam', _cancelCountdown),
                 const SizedBox(width: 10),
-                _pill('Sonraki bölüm  $cd', () => _start(nextEp!, restart: true), primary: true),
+                _pill('${tx('Sonraki bölüm')}  $cd', () => _start(nextEp!, restart: true), primary: true),
               ] else if (showNext) ...[
                 const SizedBox(width: 10),
                 _pill('Sonraki bölüm  ›', () => _start(nextEp!, restart: true), primary: true),
@@ -1282,11 +1343,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ),
           if (err.isNotEmpty)
             Container(
-              color: Colors.black87,
+              color: Color(0xDD000000),
               alignment: Alignment.center,
               padding: const EdgeInsets.all(30),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Flexible(child: SingleChildScrollView(child: SelectableText(err, textAlign: TextAlign.center))),
+                Flexible(child: SingleChildScrollView(child: T(err, textAlign: TextAlign.center))),
                 const SizedBox(height: 18),
                 PillButton('Kapat', onTap: _close),
               ]),
@@ -1305,7 +1366,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: kBlue, borderRadius: BorderRadius.circular(21)),
-                child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: kInk)),
+                child: T(t, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: kInk)),
               )
             : Glass(
               blur: 0,
@@ -1315,7 +1376,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   height: 42,
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   alignment: Alignment.center,
-                  child: Text(t, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Colors.white)),
+                  child: T(t, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFFFFFFFF))),
                 ),
               ),
       );
@@ -1332,10 +1393,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
           child: Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(color: on ? kBlue : Colors.transparent, borderRadius: BorderRadius.circular(19)),
+            decoration: BoxDecoration(color: on ? kBlue : Color(0x00000000), borderRadius: BorderRadius.circular(19)),
             child: i is IconData
-                ? Icon(i, size: 20, color: on ? kInk : Colors.white)
-                : CustomPaint(painter: _CapIcon(i as String, on ? kInk : Colors.white)),
+                ? Icon(i, size: 20, color: on ? kInk : Color(0xFFFFFFFF))
+                : CustomPaint(painter: _CapIcon(i as String, on ? kInk : Color(0xFFFFFFFF))),
           ),
         ),
       );
@@ -1378,7 +1439,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
           child: SizedBox(
             width: 56,
             height: 56,
-            child: Icon(s < 0 ? Icons.replay_10_rounded : Icons.forward_10_rounded, size: 42, color: Colors.white),
+            child: Icon(s < 0 ? CupertinoIcons.gobackward_10 : CupertinoIcons.goforward_10, size: 42, color: Color(0xFFFFFFFF)),
           ),
         ),
       );
@@ -1386,18 +1447,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Widget _scrubber(double maxV, double curV) => LayoutBuilder(
         builder: (context, cs) => Stack(clipBehavior: Clip.none, children: [
           Column(mainAxisSize: MainAxisSize.min, children: [
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: dragging ? 8 : 4,
-                activeTrackColor: Colors.white,
-                inactiveTrackColor: Colors.white24,
-                thumbColor: Colors.white,
-                overlayShape: SliderComponentShape.noOverlay,
-                thumbShape: RoundSliderThumbShape(enabledThumbRadius: dragging ? 9 : 5),
-              ),
-              child: Slider(
+            SeekBar(
                 value: curV.clamp(0, maxV).toDouble(),
                 max: maxV,
+                active: dragging,
                 onChangeStart: (v) {
                   hideT?.cancel();
                   HapticFeedback.selectionClick();
@@ -1412,13 +1465,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   setState(() => dragging = false);
                   _armHide();
                 },
-              ),
             ),
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text(fmt(dragging ? Duration(milliseconds: (dragV * 1000).round()) : pos),
+              T(fmt(dragging ? Duration(milliseconds: (dragV * 1000).round()) : pos),
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xCCF5F5F7))),
-              Text('-${fmt(dur - pos)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xCCF5F5F7))),
+              T('-${fmt(dur - pos)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xCCF5F5F7))),
             ]),
           ]),
           if (dragging && tp != null)
@@ -1459,11 +1511,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: x == s ? kBlue : Colors.white.withAlpha(26),
+                      color: x == s ? kBlue : Color(0xFFFFFFFF).withAlpha(26),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: Text(x == null || x == 0 ? 'Özel' : '$x. Sezon',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: x == s ? kInk : Colors.white)),
+                    child: T(x == null || x == 0 ? 'Özel' : tf('{n}. Sezon', {'n': x}),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: x == s ? kInk : Color(0xFFFFFFFF))),
                   ),
                 ),
               ),
@@ -1502,7 +1554,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       decoration: BoxDecoration(
                         color: kCard,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: now ? Colors.white : Colors.white12, width: now ? 2 : 1),
+                        border: Border.all(color: now ? Color(0xFFFFFFFF) : Color(0x1FFFFFFF), width: now ? 2 : 1),
                       ),
                       child: Stack(fit: StackFit.expand, children: [
                         if (tag != null) netImg(api.image('${e['Id']}', 'Primary', tag: '$tag', w: 360)),
@@ -1513,7 +1565,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(color: kBlue, borderRadius: BorderRadius.circular(10)),
-                              child: const Text('Oynatılıyor', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: kInk)),
+                              child: const T('Oynatılıyor', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: kInk)),
                             ),
                           ),
                         if (seen && !now)
@@ -1524,22 +1576,22 @@ class _PlayerScreenState extends State<PlayerScreen> {
                               width: 22,
                               height: 22,
                               decoration: BoxDecoration(color: const Color(0xBF26262C), borderRadius: BorderRadius.circular(11)),
-                              child: const Icon(Icons.check_rounded, size: 14, color: Colors.white),
+                              child: const Icon(CupertinoIcons.checkmark, size: 14, color: Color(0xFFFFFFFF)),
                             ),
                           ),
                         Align(
                           alignment: Alignment.bottomLeft,
                           child: FractionallySizedBox(
                             widthFactor: frac.clamp(0.0, 1.0).toDouble(),
-                            child: Container(height: 3, color: Colors.white),
+                            child: Container(height: 3, color: Color(0xFFFFFFFF)),
                           ),
                         ),
                       ]),
                     ),
                     const SizedBox(height: 6),
-                    Text('${e['IndexNumber'] ?? ''}. ${e['Name'] ?? ''}',
+                    T('${e['IndexNumber'] ?? ''}. ${e['Name'] ?? ''}',
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                    Text(rt(e['RunTimeTicks']), style: const TextStyle(fontSize: 11, color: Color(0x8CF5F5F7))),
+                    T(rt(e['RunTimeTicks']), style: const TextStyle(fontSize: 11, color: Color(0x8CF5F5F7))),
                   ]),
                 ),
               );
@@ -1603,19 +1655,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
         padding: const EdgeInsets.only(bottom: 6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-            Text(value, style: const TextStyle(fontSize: 13, color: Color(0x99F5F5F7))),
+            T(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            T(value, style: const TextStyle(fontSize: 13, color: Color(0x99F5F5F7))),
           ]),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 6,
-              activeTrackColor: Colors.white,
-              inactiveTrackColor: Colors.white24,
-              thumbColor: Colors.white,
-              overlayShape: SliderComponentShape.noOverlay,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-            ),
-            child: Slider(value: v.clamp(lo, hi), min: lo, max: hi, onChanged: f),
+          SizedBox(
+            width: double.infinity,
+            child: CupertinoSlider(
+                value: v.clamp(lo, hi), min: lo, max: hi, onChanged: f, activeColor: const Color(0xFFFFFFFF), thumbColor: const Color(0xFFFFFFFF)),
           ),
         ]),
       );
@@ -1638,33 +1684,48 @@ class _PlayerScreenState extends State<PlayerScreen> {
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
             child: ListView(padding: EdgeInsets.zero, children: [
               Row(children: [
-                const Expanded(child: Text('Görüntü', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+                const Expanded(child: T('Görüntü', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
                 Pressable(
                   onTap: _resetView,
                   child: Container(
                     height: 30,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: Colors.white.withAlpha(26), borderRadius: BorderRadius.circular(15)),
-                    child: const Text('Sıfırla', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(26), borderRadius: BorderRadius.circular(15)),
+                    child: const T('Sıfırla', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ]),
               const SizedBox(height: 10),
-              const Text('EKRAN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1, color: Color(0x80F5F5F7))),
+              const T('EKRAN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1, color: Color(0x80F5F5F7))),
               const SizedBox(height: 6),
               _viewSlider('Ekran parlaklığı', '%${((bright ?? .5) * 100).round()}', bright ?? .5, 0, 1, (v) {
                 _setBright(v);
                 setState(() {});
               }),
               const SizedBox(height: 4),
-              const Text('VİDEO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1, color: Color(0x80F5F5F7))),
+              const T('VİDEO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1, color: Color(0x80F5F5F7))),
               const SizedBox(height: 6),
               for (final k in eq.keys)
                 _viewSlider(_eqNames[k]!, sign(eq[k]!), eq[k]!, -50, 50, (v) {
                   _eq(k, v);
                   setState(() {});
                 }),
+              const SizedBox(height: 10),
+              const T('DOSYA BİLGİSİ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1, color: Color(0x80F5F5F7))),
+              const SizedBox(height: 6),
+              for (final r in _infoRows())
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SizedBox(
+                      width: 92,
+                      child: T(r.$1, style: const TextStyle(fontSize: 13, color: Color(0x99F5F5F7))),
+                    ),
+                    Expanded(child: T(r.$2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))),
+                  ]),
+                ),
+              const SizedBox(height: 8),
             ]),
           ),
         ),
@@ -1680,7 +1741,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               blur: 0,
       radius: 14,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      child: Text(line, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+      child: T(line, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
     );
   }
 }
@@ -1689,19 +1750,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
 Widget subtitleText(String text, {double scale = 1}) {
   final api = Api.I;
   final bg = api.subBg;
-  final t = Text(
+  final t = T(
     text,
     textAlign: TextAlign.center,
     style: TextStyle(
       fontSize: 21 * api.subSize * scale,
       fontWeight: FontWeight.w600,
-      color: api.subColor == 1 ? const Color(0xFFFFE14D) : Colors.white,
+      color: api.subColor == 1 ? const Color(0xFFFFE14D) : Color(0xFFFFFFFF),
       height: 1.25,
       shadows: bg == 0
           ? const [
-              Shadow(blurRadius: 4, color: Colors.black),
-              Shadow(blurRadius: 2, color: Colors.black, offset: Offset(1, 1)),
-              Shadow(blurRadius: 2, color: Colors.black, offset: Offset(-1, -1)),
+              Shadow(blurRadius: 4, color: Color(0xFF000000)),
+              Shadow(blurRadius: 2, color: Color(0xFF000000), offset: Offset(1, 1)),
+              Shadow(blurRadius: 2, color: Color(0xFF000000), offset: Offset(-1, -1)),
             ]
           : null,
     ),
@@ -1710,7 +1771,7 @@ Widget subtitleText(String text, {double scale = 1}) {
   return Container(
     padding: EdgeInsets.symmetric(horizontal: 10 * scale, vertical: 4 * scale),
     decoration: BoxDecoration(
-      color: bg == 1 ? const Color(0x99000000) : Colors.black,
+      color: bg == 1 ? const Color(0x99000000) : Color(0xFF000000),
       borderRadius: BorderRadius.circular(4),
     ),
     child: t,

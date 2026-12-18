@@ -1,6 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
@@ -9,6 +9,7 @@ import 'downloads_screen.dart';
 import 'nav.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 /// Önizlenebilir mi? (gerçek Jellyfin öğesi: film, dizi, bölüm)
 bool canPreview(J x) =>
@@ -21,12 +22,12 @@ Future<void> showPreview(BuildContext context, J x) {
     context: context,
     useRootNavigator: true,
     barrierDismissible: true,
-    barrierLabel: 'Kapat',
-    barrierColor: Colors.transparent,
+    barrierLabel: tx('Kapat'),
+    barrierColor: Color(0x00000000),
     transitionDuration: const Duration(milliseconds: 260),
     // Diyalogda Material/yazı stili yok: kendimiz veriyoruz (yoksa yazılar kırmızı ve altı çizili çıkar)
-    pageBuilder: (c, _, __) => Material(
-      type: MaterialType.transparency,
+    pageBuilder: (c, _, __) => DefaultTextStyle.merge(
+      style: const TextStyle(decoration: TextDecoration.none),
       child: DefaultTextStyle(
         style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 14, decoration: TextDecoration.none),
         child: _Preview(x, origin: context),
@@ -75,33 +76,33 @@ class _Preview extends StatelessWidget {
       try {
         on ? await api.post('/Users/${api.uid}/$path/${x['Id']}') : await api.delete('/Users/${api.uid}/$path/${x['Id']}');
         refreshBus.value++;
-        if (origin.mounted) iosToast(origin, SnackBar(content: Text(msg)));
+        if (origin.mounted) iosToast(origin, msg);
       } catch (_) {
-        if (origin.mounted) iosToast(origin, const SnackBar(content: Text('Yapılamadı, tekrar dene.')));
+        if (origin.mounted) iosToast(origin, 'Yapılamadı, tekrar dene.');
       }
     }
 
     final actions = <(IconData, String, VoidCallback)>[
       if (playable)
-        (Icons.play_arrow_rounded, pos > 0 && !seen ? 'Devam et' : 'Oynat', () {
+        (CupertinoIcons.play_fill, pos > 0 && !seen ? 'Devam et' : 'Oynat', () {
           close();
           openPlayer(origin, x);
         })
       else
-        (Icons.tv_rounded, 'Diziyi aç', () {
+        (CupertinoIcons.tv, 'Diziyi aç', () {
           close();
           openItem(origin, x);
         }),
-      (fav ? Icons.check_rounded : Icons.add_rounded, fav ? 'Listemden çıkar' : 'Listeme ekle',
+      (fav ? CupertinoIcons.checkmark : CupertinoIcons.add, fav ? 'Listemden çıkar' : 'Listeme ekle',
           () => flag('FavoriteItems', !fav, fav ? 'Listenden çıkarıldı.' : 'Listene eklendi.')),
       if (playable && dl == null)
-        (Icons.download_rounded, 'İndir', () {
+        (CupertinoIcons.arrow_down_to_line, 'İndir', () {
           close();
           askDownload(origin, [x]);
         }),
-      (seen ? Icons.visibility_off_outlined : Icons.visibility_outlined, seen ? 'İzlenmedi olarak işaretle' : 'İzlendi olarak işaretle',
+      (seen ? CupertinoIcons.eye_slash : CupertinoIcons.eye, seen ? 'İzlenmedi olarak işaretle' : 'İzlendi olarak işaretle',
           () => flag('PlayedItems', !seen, seen ? 'İzlenmedi olarak işaretlendi.' : 'İzlendi olarak işaretlendi.')),
-      (Icons.info_outline_rounded, 'Ayrıntılar', () {
+      (CupertinoIcons.info_circle, 'Ayrıntılar', () {
         close();
         openItem(origin, x);
       }),
@@ -145,16 +146,16 @@ class _Preview extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      T(title, maxLines: 1, overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -.3)),
                       if (sub.isNotEmpty) ...[
                         const SizedBox(height: 3),
-                        Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        T(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 13, color: Color(0xB3F5F5F7))),
                       ],
                       if ('${x['Overview'] ?? ''}'.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        Text('${x['Overview']}', maxLines: 3, overflow: TextOverflow.ellipsis,
+                        T('${x['Overview']}', maxLines: 3, overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xD9F5F5F7))),
                       ],
                     ]),
@@ -171,15 +172,11 @@ class _Preview extends StatelessWidget {
                     color: const Color(0xE62A2A30),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       for (var i = 0; i < actions.length; i++) ...[
-                        if (i > 0) const Divider(height: 1, thickness: .5, color: Color(0x26FFFFFF)),
+                        if (i > 0) const Hairline(height: 1, thickness: .5, color: Color(0x26FFFFFF)),
                         Semantics(
                           button: true,
                           label: actions[i].$2,
-                          child: InkResponse(
-                            highlightShape: BoxShape.rectangle,
-                            containedInkWell: true,
-                            splashFactory: NoSplash.splashFactory,
-                            highlightColor: const Color(0x1AFFFFFF),
+                          child: HighlightTap(
                             onTap: () {
                               HapticFeedback.selectionClick();
                               actions[i].$3();
@@ -187,7 +184,7 @@ class _Preview extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                               child: Row(children: [
-                                Expanded(child: Text(actions[i].$2, style: const TextStyle(fontSize: 16))),
+                                Expanded(child: T(actions[i].$2, style: const TextStyle(fontSize: 16))),
                                 Icon(actions[i].$1, size: 20, color: const Color(0xFFF5F5F7)),
                               ]),
                             ),

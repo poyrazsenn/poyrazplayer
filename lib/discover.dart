@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import 'api.dart';
@@ -10,6 +9,7 @@ import 'preview.dart';
 import 'seerr.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 const _muted = Color(0x8CF5F5F7);
 
@@ -397,10 +397,30 @@ class Discover {
       }));
     }
     _boxOf = map;
+    _indexedAt = DateTime.now();
+  }
+
+  DateTime _indexedAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// Verilen filmlerin koleksiyonları: film id → (koleksiyon id, adı). İndirilenleri gruplamak için.
+  Future<Map<String, ({String id, String name})>> boxesFor(Iterable<String> ids) async {
+    await seriesOrder(''); // dizini hazırla / eskiyse tazele
+    final out = <String, ({String id, String name})>{};
+    for (final id in ids) {
+      final bid = _boxOf?[id];
+      if (bid == null) continue;
+      out[id] = (id: bid, name: '${_boxes[bid]?['Name'] ?? 'Koleksiyon'}');
+    }
+    return out;
   }
 
   /// Bu filmin bağlı olduğu koleksiyon ve içindekiler, çıkış sırasına göre.
   Future<({J box, List<J> items})?> seriesOrder(String id) async {
+    // koleksiyonlar sonradan oluşabilir / yeni filmler eklenebilir: 10 dk'dan eskiyse yeniden oku
+    if (_boxOf != null && DateTime.now().difference(_indexedAt) > const Duration(minutes: 10)) {
+      _boxOf = null;
+      _indexing = null;
+    }
     if (_boxOf == null) {
       _indexing ??= _index().catchError((_) {
         _indexing = null;
@@ -444,12 +464,12 @@ class Top10Shelf extends StatelessWidget {
           onTap: note == 'none' ? null : () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const SeerrSettingsScreen())),
           child: Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Colors.white.withAlpha(13), borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(13), borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
-              const Icon(Icons.emoji_events_outlined, color: kAccent),
+              const Icon(CupertinoIcons.rosette, color: kAccent),
               const SizedBox(width: 12),
-              Expanded(child: Text(msg, style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xB8F5F5F7)))),
-              if (note != 'none') const Icon(Icons.chevron_right_rounded, color: _muted),
+              Expanded(child: T(msg, style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xB8F5F5F7)))),
+              if (note != 'none') const Icon(CupertinoIcons.chevron_right, color: _muted),
             ]),
           ),
         ),
@@ -459,11 +479,11 @@ class Top10Shelf extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 0),
-        child: const Text('Bugün Top 10', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+        child: const T('Bugün Top 10', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
       ),
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 2, pad, 0),
-        child: const Text('Dünyada bugün en çok konuşulanlardan arşivinde olanlar', style: TextStyle(fontSize: 12, color: _muted)),
+        child: const T('Dünyada bugün en çok konuşulanlardan arşivinde olanlar', style: TextStyle(fontSize: 12, color: _muted)),
       ),
       SizedBox(
         height: w * 1.5 + 64,
@@ -517,22 +537,22 @@ class _TopCard extends StatelessWidget {
                 boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 8))],
               ),
               child: img == null
-                  ? Center(child: Text('${x['Name'] ?? ''}', textAlign: TextAlign.center))
+                  ? Center(child: T('${x['Name'] ?? ''}', textAlign: TextAlign.center))
                   : netImg(img),
             ),
             const SizedBox(height: 8),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
                 width: n >= 10 ? 34 : 22,
-                child: Text('$n',
+                child: T('$n',
                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1, letterSpacing: -1, color: kAccent)),
               ),
               const SizedBox(width: 4),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${x['Name'] ?? ''}',
+                  T('${x['Name'] ?? ''}',
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: _muted)),
+                  T(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: _muted)),
                 ]),
               ),
             ]),
@@ -555,7 +575,7 @@ String dayLabel(DateTime d, {bool short = false}) {
   if (diff == 0) return 'Bugün';
   if (diff == 1) return 'Yarın';
   if (short && diff < 7) return _days[x.weekday - 1];
-  return '${_days[x.weekday - 1]}, ${x.day} ${_months[x.month - 1]}';
+  return '${tx(_days[x.weekday - 1])}, ${x.day} ${tx(_months[x.month - 1])}';
 }
 
 String _epLine(J e) => [
@@ -580,8 +600,8 @@ class UpcomingShelf extends StatelessWidget {
         child: Pressable(
           onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => UpcomingScreen(initial: items))),
           child: const Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('Yakında', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-            Icon(Icons.chevron_right_rounded, size: 24, color: Color(0x99F5F5F7)),
+            T('Yakında', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+            Icon(CupertinoIcons.chevron_right, size: 24, color: Color(0x99F5F5F7)),
           ]),
         ),
       ),
@@ -607,15 +627,15 @@ class UpcomingShelf extends StatelessWidget {
                     child: Glass(
                       radius: 10,
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      child: Text(dayLabel(d, short: true), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                      child: T(dayLabel(d, short: true), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ]),
                 const SizedBox(height: 8),
-                Text('${e['SeriesName'] ?? e['Name'] ?? ''}',
+                T('${e['SeriesName'] ?? e['Name'] ?? ''}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(_epLine(e), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _muted)),
+                T(_epLine(e), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _muted)),
               ]),
             );
           },
@@ -648,7 +668,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
       final l = await Discover.I.upcoming();
       if (mounted) setState(() => list = l);
     } catch (e) {
-      if (mounted && list == null) setState(() => err = 'Takvim alınamadı.\n$e');
+      if (mounted && list == null) setState(() => err = tf('Takvim alınamadı.\n{e}', {'e': e}));
     }
   }
 
@@ -660,9 +680,9 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
     for (final e in l ?? const <J>[]) {
       (groups[dayLabel(Discover.premiere(e)!)] ??= []).add(e);
     }
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: CustomScrollView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         slivers: [
           iosNav('Yakında', back: 'Ana sayfa'),
@@ -677,7 +697,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(40, 0, 40, 120),
                 child: Center(
-                  child: Text(
+                  child: T(
                       'Yakında çıkacak bölüm yok. Kütüphanendeki devam eden dizilerin yeni bölüm tarihi açıklanınca burada görünür.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: _muted, height: 1.4)),
@@ -689,7 +709,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(pad + 4, 20, pad, 8),
-                  child: Text(g.key.toUpperCase(),
+                  child: T(g.key.toUpperCase(),
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .5, color: _muted)),
                 ),
               ),
@@ -707,10 +727,10 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${e['SeriesName'] ?? ''}',
+                            T('${e['SeriesName'] ?? ''}',
                                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 3),
-                            Text(_epLine(e), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _muted)),
+                            T(_epLine(e), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _muted)),
                           ]),
                         ),
                       ]),
@@ -745,14 +765,14 @@ class SeriesOrderShelf extends StatelessWidget {
         child: Pressable(
           onTap: () => openItem(context, box),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Seri sırası', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-            const Icon(Icons.chevron_right_rounded, size: 24, color: Color(0x99F5F5F7)),
+            const T('Seri sırası', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+            const Icon(CupertinoIcons.chevron_right, size: 24, color: Color(0x99F5F5F7)),
           ]),
         ),
       ),
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 2, pad, 0),
-        child: Text('${box['Name'] ?? ''} · ${items.length} yapım · çıkış sırasıyla',
+        child: T('${box['Name'] ?? ''} · ${items.length} yapım · çıkış sırasıyla',
             style: const TextStyle(fontSize: 12, color: _muted)),
       ),
       SizedBox(
@@ -794,21 +814,21 @@ class SeriesOrderShelf extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                           color: me ? kBlue : const Color(0xB3000000), borderRadius: BorderRadius.circular(12)),
-                      child: Text(me ? '${i + 1} · Bu film' : '${i + 1}',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: me ? kInk : Colors.white)),
+                      child: T(me ? tf('{n} · Bu film', {'n': i + 1}) : '${i + 1}',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: me ? kInk : Color(0xFFFFFFFF))),
                     ),
                   ),
                   if (seen)
                     const Positioned(
                       right: 8,
                       top: 8,
-                      child: Icon(Icons.check_circle_rounded, size: 22, color: Colors.white),
+                      child: Icon(CupertinoIcons.checkmark_circle_fill, size: 22, color: Color(0xFFFFFFFF)),
                     ),
                 ]),
                 const SizedBox(height: 7),
-                Text('${e['Name'] ?? ''}',
+                T('${e['Name'] ?? ''}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                Text('${e['ProductionYear'] ?? ''}', style: const TextStyle(fontSize: 11, color: _muted)),
+                T('${e['ProductionYear'] ?? ''}', style: const TextStyle(fontSize: 11, color: _muted)),
               ]),
             );
           },
@@ -831,28 +851,28 @@ class NextEpisodeRow extends StatelessWidget {
         .difference(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day))
         .inDays;
     final when = dayLabel(d);
-    final left = days >= 2 ? '$days gün sonra' : '';
+    final left = days >= 2 ? tf('{n} gün sonra', {'n': days}) : '';
     return Container(
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: Colors.white.withAlpha(18),
+        color: Color(0xFFFFFFFF).withAlpha(18),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withAlpha(20)),
+        border: Border.all(color: Color(0xFFFFFFFF).withAlpha(20)),
       ),
       child: Row(children: [
         Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(color: kAccent.withAlpha(36), borderRadius: BorderRadius.circular(12)),
-          child: const Icon(Icons.calendar_month_outlined, size: 20, color: kAccent),
+          child: const Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Yeni bölüm · $when', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            T(tf('Yeni bölüm · {w}', {'w': when}), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
-            Text([_epLine(ep), if (left.isNotEmpty) left].where((x) => x.isNotEmpty).join(' · '),
+            T([_epLine(ep), if (left.isNotEmpty) left].where((x) => x.isNotEmpty).join(' · '),
                 maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _muted)),
           ]),
         ),
@@ -892,7 +912,7 @@ class PosterTile extends StatelessWidget {
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Text('${x['Name'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  child: T('${x['Name'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             if (n != null)
@@ -905,11 +925,11 @@ class PosterTile extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: current ? kBlue : const Color(0xB3000000), borderRadius: BorderRadius.circular(11)),
-                  child: Text('$n', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: current ? kInk : Colors.white)),
+                  child: T('$n', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: current ? kInk : Color(0xFFFFFFFF))),
                 ),
               ),
             if (seen)
-              const Positioned(right: 6, top: 6, child: Icon(Icons.check_circle_rounded, size: 20, color: Colors.white)),
+              const Positioned(right: 6, top: 6, child: Icon(CupertinoIcons.checkmark_circle_fill, size: 20, color: Color(0xFFFFFFFF))),
             if (((x['UserData']?['PlayedPercentage'] as num?) ?? 0) > 0 && !seen)
               Positioned(
                 left: 6,
@@ -918,7 +938,7 @@ class PosterTile extends StatelessWidget {
                 height: 3,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
+                  child: LinearBar(
                       value: (x['UserData']['PlayedPercentage'] as num) / 100, color: kBlue, backgroundColor: const Color(0x40FFFFFF)),
                 ),
               ),
@@ -980,7 +1000,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => err = 'Koleksiyon yüklenemedi.\n$e');
+      if (mounted) setState(() => err = tf('Koleksiyon yüklenemedi.\n{e}', {'e': e}));
     }
   }
 
@@ -993,12 +1013,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
     Widget back() => Positioned(
           left: 14,
           top: top + 8,
-          child: GlassIcon(Icons.arrow_back_ios_new_rounded, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
+          child: GlassIcon(CupertinoIcons.chevron_back, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
         );
     if (err.isNotEmpty || b == null || l == null) {
-      return Scaffold(
+      return CupertinoPageScaffold(
         backgroundColor: kBg,
-        body: Stack(children: [
+        child: Stack(children: [
           Positioned.fill(child: err.isNotEmpty ? ErrorView(err, retry: load) : const Loading()),
           back(),
         ]),
@@ -1010,16 +1030,16 @@ class _CollectionScreenState extends State<CollectionScreen> {
     final next = l.firstWhere((v) => pos(v) > 0 && !played(v), orElse: () => l.firstWhere((v) => !played(v), orElse: () => l.first));
     final idx = l.indexOf(next) + 1;
     final label = pos(next) > 0 && !played(next)
-        ? 'Devam et · $idx. ${next['Name'] ?? ''}'
+        ? tf('Devam et · {i}. {n}', {'i': idx, 'n': next['Name'] ?? ''})
         : seen == 0
             ? 'Sırayla izle'
             : seen == l.length
                 ? 'Baştan izle'
-                : 'Sıradaki · $idx. ${next['Name'] ?? ''}';
+                : tf('Sıradaki · {i}. {n}', {'i': idx, 'n': next['Name'] ?? ''});
     final heroH = w > 700 ? w * .42 : w * 9 / 16 + top;
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: Stack(children: [
+      child: Stack(children: [
         CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
           SliverToBoxAdapter(
             child: SizedBox(
@@ -1041,20 +1061,20 @@ class _CollectionScreenState extends State<CollectionScreen> {
           SliverPadding(
             padding: EdgeInsets.fromLTRB(pad, 0, pad, 0),
             sliver: SliverList.list(children: [
-              Text('${b['Name'] ?? ''}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1)),
+              T('${b['Name'] ?? ''}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1)),
               const SizedBox(height: 6),
-              Text('Koleksiyon · ${l.length} yapım · ${seen == 0 ? 'hiçbiri izlenmedi' : '$seen\'i izlendi'}',
+              T('${tf('Koleksiyon · {n} yapım', {'n': l.length})} · ${seen == 0 ? tx('hiçbiri izlenmedi') : tf('{n} tanesi izlendi', {'n': seen})}',
                   style: const TextStyle(fontSize: 13, color: Color(0xB8F5F5F7))),
               if (seen > 0) ...[
                 const SizedBox(height: 10),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
-                      value: seen / l.length, minHeight: 4, color: kBlue, backgroundColor: Colors.white.withAlpha(38)),
+                  child: LinearBar(
+                      value: seen / l.length, minHeight: 4, color: kBlue, backgroundColor: Color(0xFFFFFFFF).withAlpha(38)),
                 ),
               ],
               const SizedBox(height: 16),
-              PillButton(label, icon: Icons.play_arrow_rounded, height: 50, expand: true, onTap: () {
+              PillButton(label, icon: CupertinoIcons.play_fill, height: 50, expand: true, onTap: () {
                 if (next['Type'] == 'Series') {
                   openItem(context, next);
                 } else {
@@ -1063,10 +1083,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
               }),
               if ('${b['Overview'] ?? ''}'.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                Text('${b['Overview']}', style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xD9F5F5F7))),
+                T('${b['Overview']}', style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xD9F5F5F7))),
               ],
               const SizedBox(height: 22),
-              const Text('Çıkış sırasıyla', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+              const T('Çıkış sırasıyla', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
               const SizedBox(height: 12),
             ]),
           ),

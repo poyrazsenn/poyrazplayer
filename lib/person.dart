@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 import 'api.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 const _months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
@@ -14,7 +15,7 @@ DateTime? _date(dynamic v) {
   return d == null || d.year < 1800 ? null : d;
 }
 
-String _trDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+String _trDate(DateTime d) => '${d.day} ${tx(_months[d.month - 1])} ${d.year}';
 
 int _age(DateTime from, DateTime to) {
   var a = to.year - from.year;
@@ -59,7 +60,7 @@ class _PersonScreenState extends State<PersonScreen> {
         works = r[1] as List<J>;
       });
     } catch (e) {
-      if (mounted) setState(() => err = 'Bilgiler alınamadı.\n$e');
+      if (mounted) setState(() => err = tf('Bilgiler alınamadı.\n{e}', {'e': e}));
     }
   }
 
@@ -70,9 +71,9 @@ class _PersonScreenState extends State<PersonScreen> {
     final w = MediaQuery.sizeOf(context).width;
     final cols = w > 1000 ? 4 : (w > 700 ? 3 : 2);
     final nav = iosNav('${x?['Name'] ?? widget.name}');
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: err.isNotEmpty
+      child: err.isNotEmpty
           ? CustomScrollView(slivers: [nav, SliverFillRemaining(hasScrollBody: false, child: ErrorView(err, retry: load))])
           : x == null
               ? CustomScrollView(slivers: [nav, const SliverFillRemaining(hasScrollBody: false, child: Loading())])
@@ -83,7 +84,7 @@ class _PersonScreenState extends State<PersonScreen> {
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(pad, 22, pad, 10),
-                        child: Text('Arşivindekiler (${works!.length})',
+                        child: T(tf('Arşivindekiler ({n})', {'n': works!.length}),
                             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
                       ),
                     ),
@@ -110,8 +111,8 @@ class _PersonScreenState extends State<PersonScreen> {
     final bio = '${x['Overview'] ?? ''}'.trim();
     final facts = <List<String>>[
       if (born != null)
-        ['Doğum', '${_trDate(born)}${died == null ? ' (${_age(born, DateTime.now())} yaşında)' : ''}'],
-      if (died != null) ['Ölüm', '${_trDate(died)}${born != null ? ' (${_age(born, died)} yaşında)' : ''}'],
+        ['Doğum', '${_trDate(born)}${died == null ? ' (${tf('{n} yaşında', {'n': _age(born, DateTime.now())})})' : ''}'],
+      if (died != null) ['Ölüm', '${_trDate(died)}${born != null ? ' (${tf('{n} yaşında', {'n': _age(born, died)})})' : ''}'],
       if (place.isNotEmpty) ['Doğum yeri', place],
     ];
     return Padding(
@@ -124,21 +125,21 @@ class _PersonScreenState extends State<PersonScreen> {
               width: 120,
               height: 170,
               color: kCard,
-              child: img == null ? const Icon(Icons.person_rounded, size: 56, color: kMuted) : netImg(img, fit: BoxFit.cover),
+              child: img == null ? const Icon(CupertinoIcons.person_fill, size: 56, color: kMuted) : netImg(img, fit: BoxFit.cover),
             ),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             if (facts.isEmpty)
-                const Text('Jellyfin\'de doğum bilgisi yok.', style: TextStyle(color: kMuted, fontSize: 13)),
+                const T('Jellyfin\'de doğum bilgisi yok.', style: TextStyle(color: kMuted, fontSize: 13)),
               for (final f in facts)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(f[0], style: const TextStyle(color: kMuted, fontSize: 12)),
+                    T(f[0], style: const TextStyle(color: kMuted, fontSize: 12)),
                     const SizedBox(height: 2),
-                    Text(f[1], style: const TextStyle(fontSize: 14)),
+                    T(f[1], style: const TextStyle(fontSize: 14)),
                   ]),
                 ),
             ]),
@@ -150,12 +151,12 @@ class _PersonScreenState extends State<PersonScreen> {
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => bioOpen = !bioOpen),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(bio,
+              T(bio,
                   maxLines: bioOpen ? null : 5,
                   overflow: bioOpen ? TextOverflow.visible : TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xB8F5F5F7))),
               const SizedBox(height: 4),
-              Text(bioOpen ? 'Daha az' : 'Devamını oku',
+              T(bioOpen ? 'Daha az' : 'Devamını oku',
                   style: const TextStyle(color: kBlue, fontWeight: FontWeight.w600, fontSize: 13)),
             ]),
           ),

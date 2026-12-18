@@ -1,13 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'home_widget.dart';
 import 'discover.dart';
 import 'nav.dart';
+import 'notifications.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,11 +41,13 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => load());
     refreshBus.addListener(_silent);
+    resumeBus.addListener(_silent);
   }
 
   @override
   void dispose() {
     refreshBus.removeListener(_silent);
+    resumeBus.removeListener(_silent);
     scrollY.dispose();
     _slowT?.cancel();
     super.dispose();
@@ -90,6 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _slowT?.cancel();
       setState(() {
         res = r[0];
+        HomeWidgetData.I.update(r[0]);
         libs = views;
         fav = r[2];
         feat = r[3].where((x) => ((x['BackdropImageTags'] as List?) ?? const []).isNotEmpty).take(6).toList();
@@ -105,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         loading = false;
         slow = false;
-        err = 'Ana sayfa yüklenemedi.\n$e';
+        err = tf('Ana sayfa yüklenemedi.\n{e}', {'e': e});
       });
     }
   }
@@ -163,10 +168,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   static IconData _libIcon(Object? t) => t == 'movies'
-      ? Icons.movie_outlined
+      ? CupertinoIcons.film
       : t == 'tvshows'
-          ? Icons.live_tv_outlined
-          : Icons.folder_outlined;
+          ? CupertinoIcons.tv
+          : CupertinoIcons.folder;
 
   Widget _pill(String label, IconData? icon, VoidCallback onTap) => Padding(
         padding: const EdgeInsets.only(right: 8),
@@ -182,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[Icon(icon, size: 17, color: const Color(0xFFF5F5F7)), const SizedBox(width: 7)],
-              Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              T(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ]),
           ),
         ),
@@ -199,9 +204,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const CupertinoActivityIndicator(radius: 14),
                       const SizedBox(height: 18),
-                      const Text('Sunucu yavaş yanıt veriyor', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                      const T('Sunucu yavaş yanıt veriyor', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
-                      const Text('Bekleyebilir, yeniden deneyebilir ya da indirdiklerini izleyebilirsin.',
+                      const T('Bekleyebilir, yeniden deneyebilir ya da indirdiklerini izleyebilirsin.',
                           textAlign: TextAlign.center, style: TextStyle(color: Color(0x99F5F5F7), height: 1.4)),
                       const SizedBox(height: 18),
                       PillButton('Yeniden dene', onTap: () {
@@ -213,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         onTap: () => tabBus.value = 3,
                         child: const Padding(
                           padding: EdgeInsets.all(10),
-                          child: Text('İndirilenlere git', style: TextStyle(fontWeight: FontWeight.w600)),
+                          child: T('İndirilenlere git', style: TextStyle(fontWeight: FontWeight.w600)),
                         ),
                       ),
                     ]),
@@ -259,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     SliverToBoxAdapter(child: Shelf('Listem', fav, more: () => tabBus.value = 2)),
                     for (var i = 0; i < libs.length && i < lat.length; i++)
                       SliverToBoxAdapter(
-                          child: Shelf('Yeni: ${libs[i]['Name']}', lat[i],
+                          child: Shelf(tf('Yeni: {n}', {'n': libs[i]['Name']}), lat[i],
                               more: () => openLibrary(context, '${libs[i]['Name']}', '&ParentId=${libs[i]['Id']}'))),
                     SliverToBoxAdapter(child: Shelf('Koleksiyonlar', cols)),
                     if (studios.isNotEmpty)
@@ -267,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Padding(
                             padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 10),
-                            child: const Text('Stüdyolar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+                            child: const T('Stüdyolar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
                           ),
                           SizedBox(
                             height: 44,
@@ -288,9 +293,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 );
     final safeTop = MediaQuery.paddingOf(context).top;
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Stack(children: [
+    return CupertinoPageScaffold(
+      child: Stack(children: [
         Positioned.fill(child: content),
         // Logo ve profil kayan içeriğin dışında: sayfa kayarken/esnerken de dokunuş kaçmaz.
         if (!wideLayout(context) && !loading && err.isEmpty)
@@ -305,6 +309,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: const IgnorePointer(child: Logo(size: 21)),
               ),
               const Spacer(),
+              const BellButton(size: 38),
+              const SizedBox(width: 8),
               Semantics(
                 button: true,
                 label: 'Profil',
@@ -317,14 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Center(
                       child: Glass(
                         radius: 19,
-                        child: SizedBox(
-                          width: 38,
-                          height: 38,
-                          child: Center(
-                            child: Text(api.name.isEmpty ? '?' : api.name[0].toUpperCase(),
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                          ),
-                        ),
+                        child: const Avatar(size: 38),
                       ),
                     ),
                   ),

@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
@@ -7,6 +6,7 @@ import 'nav.dart';
 import 'seerr.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 const _muted = Color(0x8CF5F5F7);
 const _months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -18,7 +18,7 @@ int _status(J x) => ((x['mediaInfo'] as Map?)?['status'] as num?)?.toInt() ?? 1;
 
 String _dayMonth(String d) {
   final t = DateTime.tryParse(d);
-  return t == null ? '' : '${t.day} ${_months[t.month - 1]}';
+  return t == null ? '' : '${t.day} ${tx(_months[t.month - 1])}';
 }
 
 class _Row {
@@ -94,17 +94,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final w = MediaQuery.sizeOf(context).width;
     final top = MediaQuery.paddingOf(context).top;
     if (!Seerr.I.on) {
-      return Scaffold(
+      return CupertinoPageScaffold(
         backgroundColor: kBg,
-        body: Center(
+        child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.explore_outlined, size: 56, color: kAccent),
+              const Icon(CupertinoIcons.compass, size: 56, color: kAccent),
               const SizedBox(height: 16),
-              const Text('Keşfet için Seerr gerekiyor', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              const T('Keşfet için Seerr gerekiyor', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              const Text('Trendler, popülerler ve yakında çıkacaklar Seerr üzerinden gelir. Bağlayınca buradan istek de yapabilirsin.',
+              const T('Trendler, popülerler ve yakında çıkacaklar Seerr üzerinden gelir. Bağlayınca buradan istek de yapabilirsin.',
                   textAlign: TextAlign.center, style: TextStyle(color: _muted, height: 1.4)),
               const SizedBox(height: 18),
               PillButton('Seerr\'i bağla', onTap: () async {
@@ -119,9 +119,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final heroList = rows[0].items.where((e) => '${e['backdropPath'] ?? ''}'.isNotEmpty).toList();
     final hero = heroList.isEmpty ? null : heroList.first;
     final heroH = w > 700 ? w * .42 : min2(w * 1.05, 520);
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: CustomScrollView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         slivers: [
           CupertinoSliverRefreshControl(onRefresh: reload),
@@ -131,7 +131,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     height: top + 70,
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(pad + 4, top + 14, pad, 0),
-                      child: const Text('Keşfet', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -1)),
+                      child: const T('Keşfet', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -1)),
                     ),
                   )
                 : _Hero(hero, height: heroH, top: top, pad: pad),
@@ -182,26 +182,26 @@ class _Hero extends StatelessWidget {
         Positioned(
           left: pad + 4,
           top: top + 14,
-          child: const Text('Keşfet', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -1)),
+          child: const T('Keşfet', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -1)),
         ),
         Positioned(
           left: pad + 4,
           right: pad + 4,
           bottom: 20,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('BUGÜN EN ÇOK KONUŞULAN',
+            const T('BUGÜN EN ÇOK KONUŞULAN',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: kAccent)),
             const SizedBox(height: 6),
-            Text(_title(x),
+            T(_title(x),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05)),
             const SizedBox(height: 6),
-            Text(meta, style: const TextStyle(fontSize: 14, color: Color(0xCCF5F5F7))),
+            T(meta, style: const TextStyle(fontSize: 14, color: Color(0xCCF5F5F7))),
             const SizedBox(height: 14),
             Row(children: [
               PillButton(st >= 4 ? 'Ayrıntılar' : (st >= 2 ? 'İstendi' : 'Ayrıntılar ve iste'),
-                  icon: st >= 4 ? Icons.check_rounded : Icons.info_outline_rounded,
+                  icon: st >= 4 ? CupertinoIcons.checkmark : CupertinoIcons.info_circle,
                   onTap: () => openSeerr(context, x)),
             ]),
           ]),
@@ -223,7 +223,7 @@ class _RowView extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 0),
-        child: Text(r.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+        child: T(r.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
       ),
       SizedBox(
         height: cw * 1.5 + 58,
@@ -284,7 +284,7 @@ class SeerrPoster extends StatelessWidget {
                   Center(
                     child: Padding(
                       padding: const EdgeInsets.all(8),
-                      child: Text(_title(x), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      child: T(_title(x), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ),
                 if (st >= 2)
@@ -298,14 +298,14 @@ class SeerrPoster extends StatelessWidget {
                         color: st >= 4 ? const Color(0xFF34C759) : const Color(0xE6000000),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(st >= 4 ? Icons.check_rounded : Icons.schedule_rounded, size: 15, color: Colors.white),
+                      child: Icon(st >= 4 ? CupertinoIcons.checkmark : CupertinoIcons.clock, size: 15, color: Color(0xFFFFFFFF)),
                     ),
                   ),
               ]),
             ),
             const SizedBox(height: 7),
-            Text(_title(x), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-            Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: upcoming ? kAccent : _muted)),
+            T(_title(x), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            T(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: upcoming ? kAccent : _muted)),
           ]),
         ),
       ),
@@ -343,7 +343,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       d['mediaType'] = widget.type;
       if (mounted) setState(() => x = d);
     } catch (e) {
-      if (mounted && x == null) setState(() => err = 'Ayrıntılar alınamadı.\n$e');
+      if (mounted && x == null) setState(() => err = tf('Ayrıntılar alınamadı.\n{e}', {'e': e}));
     }
   }
 
@@ -356,10 +356,10 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       await Seerr.I.request(<String, dynamic>{'mediaType': widget.type, 'id': int.tryParse(widget.id) ?? widget.id});
       if (!mounted) return;
       setState(() => v['mediaInfo'] = {...((v['mediaInfo'] as Map?) ?? const {}), 'status': 2});
-      iosToast(context, SnackBar(content: Text('${_title(v)} istendi.')));
+      iosToast(context, tf('{n} istendi.', {'n': _title(v)}));
     } catch (e) {
       if (!mounted) return;
-      iosToast(context, SnackBar(content: Text(e is SeerrError ? e.toString() : 'İstek gönderilemedi.')));
+      iosToast(context, e is SeerrError ? e.toString() : 'İstek gönderilemedi.');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -385,7 +385,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       }
       if (!mounted) return;
       if (it == null) {
-        iosToast(context, const SnackBar(content: Text('Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.')));
+        iosToast(context, 'Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.');
         return;
       }
       await openItem(context, it);
@@ -403,12 +403,12 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     Widget back() => Positioned(
           left: 14,
           top: top + 8,
-          child: GlassIcon(Icons.arrow_back_ios_new_rounded, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
+          child: GlassIcon(CupertinoIcons.chevron_back, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
         );
     if (v == null) {
-      return Scaffold(
+      return CupertinoPageScaffold(
         backgroundColor: kBg,
-        body: Stack(children: [Positioned.fill(child: err.isNotEmpty ? ErrorView(err, retry: load) : const Loading()), back()]),
+        child: Stack(children: [Positioned.fill(child: err.isNotEmpty ? ErrorView(err, retry: load) : const Loading()), back()]),
       );
     }
     final st = Seerr.status(v['mediaInfo'] as Map?);
@@ -419,7 +419,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       widget.type == 'tv' ? 'Dizi' : 'Film',
       if (_year(v).isNotEmpty) _year(v),
       if (widget.type == 'tv' && v['numberOfSeasons'] != null) '${v['numberOfSeasons']} Sezon',
-      if (widget.type != 'tv' && run != null && run > 0) '${run ~/ 60 > 0 ? '${run ~/ 60} sa ' : ''}${run % 60} dk',
+      if (widget.type != 'tv' && run != null && run > 0) '${run ~/ 60 > 0 ? '${run ~/ 60} ${tx('sa')} ' : ''}${run % 60} ${tx('dk')}',
       if (((v['voteAverage'] as num?) ?? 0) > 0) '★ ${(v['voteAverage'] as num).toStringAsFixed(1)}',
     ].join(' · ');
     final when = DateTime.tryParse(_date(v));
@@ -428,25 +428,25 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     final imgH = w > 700 ? w * .45 : w * 9 / 16;
 
     Widget action() {
-      if (code >= 4) return PillButton('Oynat', icon: Icons.play_arrow_rounded, height: 50, expand: true, busy: busy, onTap: play);
+      if (code >= 4) return PillButton('Oynat', icon: CupertinoIcons.play_fill, height: 50, expand: true, busy: busy, onTap: play);
       if (code >= 2) {
         return Container(
           height: 50,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: Colors.white.withAlpha(30), borderRadius: BorderRadius.circular(25)),
+          decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(30), borderRadius: BorderRadius.circular(25)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.schedule_rounded, size: 20),
+            const Icon(CupertinoIcons.clock, size: 20),
             const SizedBox(width: 8),
-            Text('İstendi · ${st.text}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            T('${tx('İstendi')} · ${tx(st.text)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ]),
         );
       }
-      return PillButton('İste', icon: Icons.add_rounded, height: 50, expand: true, busy: busy, onTap: ask);
+      return PillButton('İste', icon: CupertinoIcons.add, height: 50, expand: true, busy: busy, onTap: ask);
     }
 
-    return Scaffold(
+    return CupertinoPageScaffold(
       backgroundColor: kBg,
-      body: Stack(children: [
+      child: Stack(children: [
         CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
           SliverToBoxAdapter(
             child: SizedBox(
@@ -469,16 +469,16 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
           SliverPadding(
             padding: EdgeInsets.fromLTRB(pad, 0, pad, 0),
             sliver: SliverList.list(children: [
-              Text(_title(v), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1)),
+              T(_title(v), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1)),
               const SizedBox(height: 8),
-              Text(meta, style: const TextStyle(fontSize: 14, color: Color(0xD9F5F5F7))),
+              T(meta, style: const TextStyle(fontSize: 14, color: Color(0xD9F5F5F7))),
               if (genres.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                Text(genres.join(', '), style: const TextStyle(fontSize: 13, color: _muted)),
+                T(genres.join(', '), style: const TextStyle(fontSize: 13, color: _muted)),
               ],
               if (future) ...[
                 const SizedBox(height: 10),
-                Text('Çıkış: ${when.day} ${_months[when.month - 1]} ${when.year}',
+                T(tf('Çıkış: {d}', {'d': '${when.day} ${tx(_months[when.month - 1])} ${when.year}'}),
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: kAccent)),
               ],
               const SizedBox(height: 18),
@@ -486,19 +486,19 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
               if (code < 2)
                 const Padding(
                   padding: EdgeInsets.only(top: 8),
-                  child: Text('Sunucunda yok. İstersen Seerr indirir ve hazır olunca kütüphanende görünür.',
+                  child: T('Sunucunda yok. İstersen Seerr indirir ve hazır olunca kütüphanende görünür.',
                       style: TextStyle(fontSize: 12, color: _muted)),
                 ),
               if ('${v['tagline'] ?? ''}'.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Text('"${v['tagline']}"', style: const TextStyle(fontSize: 15, fontStyle: FontStyle.italic, color: Color(0xCCF5F5F7))),
+                T('"${v['tagline']}"', style: const TextStyle(fontSize: 15, fontStyle: FontStyle.italic, color: Color(0xCCF5F5F7))),
               ],
               if ('${v['overview'] ?? ''}'.isNotEmpty)
                 GestureDetector(
                   onTap: () => setState(() => more = !more),
                   child: Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: Text('${v['overview']}',
+                    child: T('${v['overview']}',
                         maxLines: more ? null : 5,
                         overflow: more ? null : TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 15, height: 1.5)),
@@ -506,7 +506,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                 ),
               if (cast.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                const Text('Oyuncular', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+                const T('Oyuncular', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
               ],
             ]),
           ),
@@ -531,11 +531,11 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                             width: 64,
                             height: 64,
                             color: kCard,
-                            child: img.isEmpty ? const Icon(Icons.person_rounded, color: kMuted) : netImg(img),
+                            child: img.isEmpty ? const Icon(CupertinoIcons.person_fill, color: kMuted) : netImg(img),
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text('${p['name'] ?? ''}',
+                        T('${p['name'] ?? ''}',
                             maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, height: 1.3)),
                       ]),
                     );

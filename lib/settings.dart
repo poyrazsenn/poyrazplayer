@@ -1,12 +1,13 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'api.dart';
 import 'downloads.dart';
 import 'main.dart' show LoginScreen, ProfilesScreen;
 import 'nav.dart';
 import 'player.dart' show subtitleText;
+import 'push.dart';
 import 'scan.dart';
 import 'seerr.dart';
 import 'trailer.dart' show kTrailerModes;
@@ -14,6 +15,7 @@ import 'update.dart';
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 const kSubLangs = {
   'off': 'Kapalı',
@@ -39,17 +41,17 @@ Widget _tile(IconData i, Color c) => Container(
       width: 30,
       height: 30,
       decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(8)),
-      child: Icon(i, size: 18, color: Colors.white),
+      child: Icon(i, size: 18, color: Color(0xFFFFFFFF)),
     );
 
 Widget _head(String t) => Padding(
       padding: const EdgeInsets.fromLTRB(32, 22, 32, 7),
-      child: Text(t, style: const TextStyle(fontSize: 13, color: Color(0x8CF5F5F7), letterSpacing: .3)),
+      child: T(t, style: const TextStyle(fontSize: 13, color: Color(0x8CF5F5F7), letterSpacing: .3)),
     );
 
 Widget _foot(String t) => Padding(
       padding: const EdgeInsets.fromLTRB(32, 7, 32, 0),
-      child: Text(t, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Color(0x73F5F5F7))),
+      child: T(t, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Color(0x73F5F5F7))),
     );
 
 /// Yuvarlak köşeli grup; satırların arasına ince çizgi
@@ -59,7 +61,7 @@ Widget _group(List<Widget> rows) => Container(
       clipBehavior: Clip.antiAlias,
       child: Column(children: [
         for (var i = 0; i < rows.length; i++) ...[
-          if (i > 0) const Padding(padding: EdgeInsets.only(left: 58), child: Divider(height: .5, thickness: .5, color: _sep)),
+          if (i > 0) const Padding(padding: EdgeInsets.only(left: 58), child: Hairline(height: .5, thickness: .5, color: _sep)),
           rows[i],
         ],
       ]),
@@ -96,17 +98,17 @@ class _RowState extends State<_Row> {
             },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 90),
-        color: down ? const Color(0x14FFFFFF) : Colors.transparent,
+        color: down ? const Color(0x14FFFFFF) : Color(0x00000000),
         constraints: const BoxConstraints(minHeight: _rowH),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(children: [
           if (widget.lead != null) ...[widget.lead!, const SizedBox(width: 14)],
           Expanded(
-            child: Text(widget.label, style: TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7))),
+            child: T(widget.label, style: TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7))),
           ),
           if (widget.value != null)
             Flexible(
-              child: Text(widget.value!,
+              child: T(widget.value!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
@@ -116,7 +118,7 @@ class _RowState extends State<_Row> {
           if (widget.chevron && tap != null && widget.trailing == null)
             const Padding(
               padding: EdgeInsets.only(left: 6),
-              child: Icon(Icons.chevron_right_rounded, size: 17, color: Color(0x59F5F5F7)),
+              child: Icon(CupertinoIcons.chevron_right, size: 17, color: Color(0x59F5F5F7)),
             ),
         ]),
       ),
@@ -142,11 +144,11 @@ class _IosPage extends StatelessWidget {
   final bool back;
   const _IosPage({required this.title, required this.children, this.trailing, this.back = true});
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => CupertinoPageScaffold(
         backgroundColor: kBg,
-        body: CustomScrollView(slivers: [
+        child: CustomScrollView(slivers: [
           CupertinoSliverNavigationBar(
-            largeTitle: Text(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
+            largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
             backgroundColor: const Color(0xCC0B0B0D),
             border: null,
             automaticallyImplyLeading: back,
@@ -169,7 +171,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final api = Api.I;
 
   void toRoot(Widget w) => Navigator.of(context, rootNavigator: true)
-      .pushAndRemoveUntil(MaterialPageRoute(builder: (_) => w), (_) => false);
+      .pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => w), (_) => false);
 
   Future<void> push(Widget w) async {
     await Navigator.of(context).push(CupertinoPageRoute(builder: (_) => w));
@@ -182,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return _IosPage(
       title: 'Profil',
       back: false,
-      trailing: GlassIcon(Icons.close_rounded, size: 32, tooltip: 'Kapat', onTap: () => tabBus.value = 0),
+      trailing: GlassIcon(CupertinoIcons.xmark, size: 32, tooltip: 'Kapat', onTap: () => tabBus.value = 0),
       children: [
         const SizedBox(height: 6),
         // profil kartı
@@ -191,23 +193,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           decoration: BoxDecoration(color: _groupBg, borderRadius: BorderRadius.circular(16)),
           child: Row(children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34506B), Color(0xFF16222E)]),
-              ),
-              alignment: Alignment.center,
-              child: Text(api.name.isEmpty ? '?' : api.name[0].toUpperCase(),
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+            Pressable(
+              onTap: () => _changePhoto(context),
+              child: Stack(clipBehavior: Clip.none, children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34506B), Color(0xFF16222E)]),
+                  ),
+                  child: const Avatar(size: 52, fontSize: 22),
+                ),
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(color: const Color(0xFF3A3A3F), shape: BoxShape.circle, border: Border.all(color: _groupBg, width: 2)),
+                    child: const Icon(CupertinoIcons.camera_fill, size: 11, color: Color(0xFFF5F5F7)),
+                  ),
+                ),
+              ]),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(api.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                T(api.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text('${api.admin ? 'Yönetici · ' : ''}$host',
+                T('${api.admin ? '${tx('Yönetici')} · ' : ''}$host',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0x8CF5F5F7))),
               ]),
             ),
@@ -218,43 +233,59 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: const Color(0x24FFFFFF), borderRadius: BorderRadius.circular(16)),
-                child: const Text('Profil değiştir', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                child: const T('Profil değiştir', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               ),
             ),
           ]),
         ),
 
+        _head('DİL'),
+        _group([
+          _Row(
+            lead: _tile(CupertinoIcons.globe, const Color(0xFF0A84FF)),
+            label: 'Dil',
+            value: L.choice == 'auto' ? '${tx('Otomatik')} (${L.langs[L.lang]})' : L.langs[L.choice],
+            onTap: () => push(const _LangPage()),
+          ),
+        ]),
+
         _head('OYNATMA'),
         _group([
           _Row(
-            lead: _tile(Icons.subtitles_rounded, const Color(0xFF0A84FF)),
+            lead: _tile(CupertinoIcons.captions_bubble_fill, const Color(0xFF0A84FF)),
             label: 'Altyazı dili',
             value: kSubLangs[api.subLang] ?? api.subLang,
             onTap: () => push(const _SubLangPage()),
           ),
           _Row(
-            lead: _tile(Icons.text_fields_rounded, const Color(0xFF5E5CE6)),
+            lead: _tile(CupertinoIcons.textformat, const Color(0xFF5E5CE6)),
             label: 'Altyazı görünümü',
             onTap: () => push(const _SubStylePage()),
           ),
           _Row(
-            lead: _tile(Icons.movie_filter_rounded, const Color(0xFFFF375F)),
+            lead: _tile(CupertinoIcons.film_fill, const Color(0xFFFF375F)),
             label: 'Fragmanları otomatik oynat',
             value: kTrailerModes[api.trailerMode],
             onTap: () => push(const _TrailerPage()),
           ),
-          _toggle(_tile(Icons.fast_forward_rounded, const Color(0xFFFF9F0A)), 'Giriş ve jeneriği atla', api.autoSkip,
+          _Row(
+            lead: _tile(CupertinoIcons.speaker_3_fill, const Color(0xFF64D2FF)),
+            label: 'Ses kanalları',
+            value: kAudioChs[api.audioCh.clamp(0, 2)],
+            onTap: () => push(const _AudioChPage()),
+          ),
+          _toggle(_tile(CupertinoIcons.forward_fill, const Color(0xFFFF9F0A)), 'Giriş ve jeneriği atla', api.autoSkip,
               (v) => setState(() => api.autoSkip = v)),
-          _toggle(_tile(Icons.skip_next_rounded, const Color(0xFF30B0C7)), 'Sonraki bölümü başlat', api.autoNext,
+          _toggle(_tile(CupertinoIcons.forward_end_fill, const Color(0xFF30B0C7)), 'Sonraki bölümü başlat', api.autoNext,
               (v) => setState(() => api.autoNext = v)),
         ]),
         _foot('Sonraki bölüm, jenerik başlayınca 10 saniyelik geri sayımla kendiliğinden başlar.'),
 
         _head('İNDİRMELER'),
         _group([
-          _toggle(_tile(Icons.cloud_download_rounded, const Color(0xFF34C759)), 'Arka planda indir', Downloads.I.bgOn,
+          _toggle(_tile(CupertinoIcons.cloud_download, const Color(0xFF34C759)), 'Arka planda indir', Downloads.I.bgOn,
               (v) => setState(() => Downloads.I.bgOn = v)),
-          _toggle(_tile(Icons.auto_delete_rounded, const Color(0xFFFF453A)), 'İzleyince sil', Downloads.I.autoDelete,
+          _toggle(_tile(CupertinoIcons.trash, const Color(0xFFFF453A)), 'İzleyince sil', Downloads.I.autoDelete,
               (v) => setState(() => Downloads.I.autoDelete = v)),
         ]),
         _foot('Arka planda indirme telefon kilitliyken de sürer. Sorun olursa kapat; o zaman uygulama açıkken iner.'),
@@ -267,7 +298,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               builder: (context, _) {
                 final p = Scanner.I.progress;
                 return _Row(
-                  lead: _tile(Icons.manage_search_rounded, const Color(0xFF64D2FF)),
+                  lead: _tile(CupertinoIcons.doc_text_search, const Color(0xFF64D2FF)),
                   label: 'Kütüphaneyi tara',
                   value: p != null ? '%${p.round()}' : (Scanner.I.error.isNotEmpty ? 'Hata' : null),
                   chevron: false,
@@ -279,14 +310,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           _Row(
-            lead: _tile(Icons.playlist_add_rounded, const Color(0xFFBF5AF2)),
+            lead: _tile(CupertinoIcons.plus, const Color(0xFFBF5AF2)),
             label: 'Seerr',
             value: Seerr.I.on ? 'Bağlı' : 'Bağlı değil',
             onTap: () => push(const SeerrSettingsScreen()),
           ),
           if (Seerr.I.on)
             _Row(
-              lead: _tile(Icons.playlist_add_check_rounded, const Color(0xFFFF375F)),
+              lead: _tile(CupertinoIcons.checkmark, const Color(0xFFFF375F)),
               label: 'İsteklerim',
               onTap: () => push(const RequestsScreen()),
             ),
@@ -294,14 +325,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
         _head('UYGULAMA'),
         _group([
+          if (Push.I.supported)
+            _Row(
+              lead: _tile(CupertinoIcons.bell_fill, const Color(0xFFFF3B30)),
+              label: 'Bildirimler',
+              onTap: () => push(const _PushPage()),
+            ),
           _Row(
-            lead: _tile(Icons.auto_awesome_rounded, const Color(0xFF8E8E93)),
+            lead: _tile(CupertinoIcons.sparkles, const Color(0xFF8E8E93)),
             label: 'Bu sürümdeki yenilikler',
             onTap: () => showWhatsNew(context, force: true),
           ),
           if (!kStore)
             _Row(
-              lead: _tile(Icons.system_update_rounded, const Color(0xFF0A84FF)),
+              lead: _tile(CupertinoIcons.arrow_down_circle, const Color(0xFF0A84FF)),
               label: 'Güncellemeleri denetle',
               onTap: () => checkUpdate(context, manual: true),
             ),
@@ -311,6 +348,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Center(
           child: Pressable(
             onTap: () async {
+              await Push.I.remove();
               await api.logout();
               toRoot(api.accounts.isNotEmpty ? const ProfilesScreen() : const LoginScreen());
             },
@@ -319,17 +357,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 26),
               alignment: Alignment.center,
               decoration: BoxDecoration(color: const Color(0x24FF453A), borderRadius: BorderRadius.circular(22)),
-              child: const Text('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961))),
+              child: const T('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961))),
             ),
           ),
         ),
         const SizedBox(height: 14),
         const Center(child: PMark(size: 26)),
         const SizedBox(height: 6),
-        const Center(child: Text('Poyraz Player $kVersion', style: TextStyle(color: Color(0x66F5F5F7), fontSize: 12))),
+        const Center(child: T('Poyraz Player $kVersion', style: TextStyle(color: Color(0x66F5F5F7), fontSize: 12))),
         const SizedBox(height: 4),
         const Center(
-          child: Text('Oynatma ve altyazı ayarların Jellyfin hesabına kaydedilir; iPad\'de ve yeni kurulumda aynı gelir.',
+          child: T('Oynatma ve altyazı ayarların Jellyfin hesabına kaydedilir; iPad\'de ve yeni kurulumda aynı gelir.',
               textAlign: TextAlign.center, style: TextStyle(color: Color(0x4DF5F5F7), fontSize: 11)),
         ),
       ],
@@ -355,12 +393,59 @@ class _SubLangPageState extends State<_SubLangPage> {
           _Row(
             label: e.value,
             chevron: false,
-            trailing: e.key == api.subLang ? const Icon(Icons.check_rounded, size: 20, color: kAccent) : null,
+            trailing: e.key == api.subLang ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () => setState(() => api.subLang = e.key),
           ),
       ]),
       _foot('Oynatıcı bu dildeki altyazıyı kendiliğinden açar. Yoksa altyazı kapalı başlar.'),
     ]);
+  }
+}
+
+// ---------------- Bildirimler ----------------
+class _PushPage extends StatefulWidget {
+  const _PushPage();
+  @override
+  State<_PushPage> createState() => _PushPageState();
+}
+
+class _PushPageState extends State<_PushPage> {
+  @override
+  Widget build(BuildContext context) {
+    final api = Api.I;
+    final p = Push.I;
+    return ValueListenableBuilder<String>(
+      valueListenable: p.status,
+      builder: (context, st, _) {
+        final on = p.enabled && st != 'denied';
+        return _IosPage(title: 'Bildirimler', children: [
+          const SizedBox(height: 6),
+          _group([
+            _toggle(_tile(CupertinoIcons.bell_fill, const Color(0xFFFF3B30)), 'Kilit ekranı bildirimleri', on, (v) async {
+              await p.setEnabled(v);
+              if (mounted) setState(() {});
+            }),
+          ]),
+          if (st == 'denied')
+            _foot('iOS bildirim iznini kapatmışsın. Açmak için iPhone Ayarlar → Poyraz → Bildirimler.'),
+          if (on) ...[
+            _head('NELER GELSİN'),
+            _group([
+              _toggle(_tile(CupertinoIcons.film_fill, const Color(0xFF0A84FF)), 'Yeni eklenen filmler', api.pushMovies,
+                  (v) => setState(() => api.pushMovies = v)),
+              _toggle(_tile(CupertinoIcons.tv, const Color(0xFF30D158)), 'Takip ettiğim dizilerin yeni bölümleri', api.pushEpisodes,
+                  (v) => setState(() => api.pushEpisodes = v)),
+              _toggle(_tile(CupertinoIcons.calendar, const Color(0xFFFF9F0A)), 'Yaklaşan bölümler', api.pushUpcoming,
+                  (v) => setState(() => api.pushUpcoming = v)),
+            ]),
+            _foot('Yaklaşan bölümler: takip ettiğin bir dizinin yeni bölümü 24 saat içinde yayınlanacaksa haber verir; '
+                'saat, yayın platformunun takvimine göre (TVmaze).'),
+          ],
+          _foot('Sunucuna yeni film ya da izlediğin, favorilediğin bir dizinin yeni bölümü eklenince kilit ekranına bildirim gelir. '
+              'Bunun için sunucunda Poyraz Tema eklentisinin kurulu olması gerekir. Uygulama içindeki bildirim merkezi her zaman çalışır.'),
+        ]);
+      },
+    );
   }
 }
 
@@ -382,13 +467,75 @@ class _TrailerPageState extends State<_TrailerPage> {
           _Row(
             label: e.value,
             chevron: false,
-            trailing: e.key == api.trailerMode ? const Icon(Icons.check_rounded, size: 20, color: kAccent) : null,
+            trailing: e.key == api.trailerMode ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () => setState(() => api.trailerMode = e.key),
           ),
       ]),
       _foot('Film ya da dizi sayfasını açınca önce 20 saniye tema müziği çalar; sonra müzik yavaşça kısılır ve fragman yumuşak bir geçişle sesli başlar. Sağ alttaki düğmeyle sesini kapatabilirsin. '
           'Fragmanlar sunucudaki Poyraz Tema eklentisiyle indirilir (eklenti ayarlarında "Fragmanları indir"). '
           '"Sadece Wi-Fi" mobil veriyi harcamaz.'),
+    ]);
+  }
+}
+
+// ---------------- Dil ----------------
+class _LangPage extends StatefulWidget {
+  const _LangPage();
+  @override
+  State<_LangPage> createState() => _LangPageState();
+}
+
+class _LangPageState extends State<_LangPage> {
+  @override
+  Widget build(BuildContext context) {
+    return _IosPage(title: 'Dil', children: [
+      const SizedBox(height: 6),
+      _group([
+        for (final e in L.langs.entries)
+          _Row(
+            label: e.key == 'auto' ? '${tx('Otomatik')} · ${tx('Telefonun dili')}' : e.value,
+            chevron: false,
+            trailing: e.key == L.choice ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
+            onTap: () async {
+              await L.set(e.key);
+              Push.I.relang();
+              if (mounted) setState(() {});
+            },
+          ),
+      ]),
+      _foot('Uygulamanın dili. Film ve dizi bilgileri (ad, özet) sunucunun metadata diline göre gelir; onu Jellyfin ayarlarından değiştirebilirsin.'),
+    ]);
+  }
+}
+
+// ---------------- Ses kanalları ----------------
+const kAudioChs = ['Orijinal', "5.1'e kadar", 'Stereo'];
+
+class _AudioChPage extends StatefulWidget {
+  const _AudioChPage();
+  @override
+  State<_AudioChPage> createState() => _AudioChPageState();
+}
+
+class _AudioChPageState extends State<_AudioChPage> {
+  @override
+  Widget build(BuildContext context) {
+    final api = Api.I;
+    return _IosPage(title: 'Ses kanalları', children: [
+      const SizedBox(height: 6),
+      _group([
+        for (var i = 0; i < kAudioChs.length; i++)
+          _Row(
+            label: kAudioChs[i],
+            chevron: false,
+            trailing: i == api.audioCh ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
+            onTap: () => setState(() => api.audioCh = i),
+          ),
+      ]),
+      _foot('Orijinal: dosyadaki ses olduğu gibi, cihaz desteklemezse kendiliğinden indirgenir. '
+          "5.1'e kadar: 7.1 ses 5.1'e indirilir. "
+          'Stereo: çok kanallı ses iki kanala indirilir; kulaklıkta diyaloglar kısık geliyorsa bunu seç. '
+          'Seçim bir sonraki oynatmada geçerli olur.'),
     ]);
   }
 }
@@ -413,7 +560,7 @@ class _SubStylePageState extends State<_SubStylePage> {
               for (var i = 0; i < opts.length; i++)
                 i: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Text(opts[i], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7))),
+                  child: T(opts[i], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7))),
                 ),
             },
             onValueChanged: (v) {
@@ -435,7 +582,7 @@ class _SubStylePageState extends State<_SubStylePage> {
         height: 150,
         margin: const EdgeInsets.symmetric(horizontal: 16),
         clipBehavior: Clip.antiAlias,
-        alignment: Alignment(0, [0.78, 0.3, -0.18][api.subLift.clamp(0, 2)]),
+        alignment: Alignment(0, [0.78, 0.3, -0.18, 0.95][api.subLift.clamp(0, 3)]),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: const LinearGradient(
@@ -451,7 +598,7 @@ class _SubStylePageState extends State<_SubStylePage> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           child: Row(children: [
-            const Text('A', style: TextStyle(fontSize: 13, color: Color(0xB3F5F5F7))),
+            const T('A', style: TextStyle(fontSize: 13, color: Color(0xB3F5F5F7))),
             Expanded(
               child: CupertinoSlider(
                 value: api.subSize.clamp(.7, 1.8),
@@ -462,7 +609,7 @@ class _SubStylePageState extends State<_SubStylePage> {
                 onChanged: (v) => setState(() => api.subSize = v),
               ),
             ),
-            const Text('A', style: TextStyle(fontSize: 22, color: Color(0xB3F5F5F7))),
+            const T('A', style: TextStyle(fontSize: 22, color: Color(0xB3F5F5F7))),
           ]),
         ),
       ]),
@@ -471,8 +618,52 @@ class _SubStylePageState extends State<_SubStylePage> {
       _head('ARKA PLAN'),
       _group([_seg(const ['Gölge', 'Yarı saydam', 'Siyah kutu'], api.subBg, (v) => api.subBg = v)]),
       _head('KONUM'),
-      _group([_seg(const ['Alt', 'Biraz yukarı', 'Yukarı'], api.subLift, (v) => api.subLift = v)]),
-      _foot('Ayarlar bir sonraki oynatmada değil, hemen geçerli olur.'),
+      _group([_seg(const ['Alt', 'Biraz yukarı', 'Yukarı', 'Siyah bant'], api.subLift, (v) => api.subLift = v)]),
+      _foot('"Siyah bant": geniş ekran filmlerde altyazı görüntünün üstünde değil, alttaki siyah bantta durur. '
+          'Görüntü ekranı dolduruyorsa en alta yakın görünür. Ayarlar hemen geçerli olur.'),
     ]);
+  }
+}
+
+// ---------------- Profil fotoğrafı ----------------
+/// Fotoğraf seç / çek / kaldır; Jellyfin'e yüklenir, web'de ve diğer uygulamalarda da görünür.
+Future<void> _changePhoto(BuildContext context) async {
+  final api = Api.I;
+  final pick = await showCupertinoModalPopup<String>(
+    context: context,
+    builder: (c) => CupertinoActionSheet(
+      title: const T('Profil fotoğrafı'),
+      message: const T('Fotoğrafın Jellyfin\'de de görünür.'),
+      actions: [
+        CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'gallery'), child: const T('Fotoğraflardan seç')),
+        CupertinoActionSheetAction(onPressed: () => Navigator.pop(c, 'camera'), child: const T('Fotoğraf çek')),
+        if (api.avatarTag.isNotEmpty)
+          CupertinoActionSheetAction(isDestructiveAction: true, onPressed: () => Navigator.pop(c, 'remove'), child: const T('Fotoğrafı kaldır')),
+      ],
+      cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const T('Vazgeç')),
+    ),
+  );
+  if (pick == null || !context.mounted) return;
+  try {
+    if (pick == 'remove') {
+      await api.removeAvatar();
+      if (context.mounted) showIosToast(context, 'Profil fotoğrafı kaldırıldı.');
+      return;
+    }
+    final f = await ImagePicker().pickImage(
+      source: pick == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      preferredCameraDevice: CameraDevice.front,
+      maxWidth: 600,
+      maxHeight: 600,
+      imageQuality: 85,
+    );
+    if (f == null) return;
+    final bytes = await f.readAsBytes();
+    final mime = f.name.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+    if (context.mounted) showIosToast(context, 'Fotoğraf yükleniyor…', duration: const Duration(seconds: 2));
+    await api.uploadAvatar(bytes, mime);
+    if (context.mounted) showIosToast(context, 'Profil fotoğrafı güncellendi.');
+  } catch (_) {
+    if (context.mounted) showIosToast(context, 'Fotoğraf yüklenemedi. Sunucuya ulaşılamadı.');
   }
 }

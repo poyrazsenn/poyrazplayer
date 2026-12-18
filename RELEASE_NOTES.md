@@ -1,3 +1,75 @@
+## Poyraz Player 4.0 — beta 5.4
+
+**Düzeltmeler**
+
+- Bazı filmler altyazı yüzünden açılmıyordu ("Video açılamadı"); düzeltildi. ASS, VTT ve PGS altyazılar artık açılıyor; bir altyazı yüklenemezse video durmaz, yalnızca altyazı kapanır.
+- Hata ekranında sunucu erişim anahtarı artık gizleniyor.
+- Altyazı zamanlaması artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.
+
+## Poyraz Player 4.0 — beta 5.3
+
+**Düzeltmeler**
+
+- Kilit ekranı bildirimleri bazı cihazlarda gelmiyordu; düzeltildi. Uygulama artık her açılışta bildirim kaydını kontrol eder, bozulduysa kendiliğinden yeniler.
+
+## Poyraz Player 4.0 — beta 5.2
+
+**Yenilikler**
+
+- **Herkes için bildirimler:** Kilit ekranı bildirimleri artık her Jellyfin sunucusunda çalışır; sunucuda Poyraz Tema eklentisinin (1.6 ve üstü) kurulu olması yeter, Apple anahtarı ya da ek servis gerekmez. Bildirimleri yeniden açman gerekmez, kendiliğinden geçer.
+- **Daha güvenli bildirimler:** Telefonunun bildirim kimliği artık Jellyfin sunucusuna yazılmaz; sunucu yalnızca bu cihaza özel, tek işe yarayan bir anahtar tutar. Bildirimleri kapatınca anahtar da silinir.
+
+## Poyraz Player 4.0 — beta 5.1
+
+**Yenilikler**
+
+- **Tamamen iOS tasarımı:** Uygulamanın her köşesi artık iOS düzeninde: sayfa geçişleri, simgeler, alttan açılan sayfalar, arama kutusu, kaydırıcılar ve ilerleme göstergeleri iPhone'un kendi tarzında. Alttan açılan sayfaları tutamaçtan aşağı çekerek kapatabilirsin.
+- **Yeni zaman çubuğu:** Oynatıcıdaki zaman çubuğu Apple TV'deki gibi düğmesiz, sade bir çubuk oldu; sürüklerken kalınlaşır, dokunduğun yere atlar.
+
+**Düzeltmeler**
+
+- Bazı bildirim baloncukları boş görünüyordu; düzeltildi.
+- Yenilikler ekranı iOS tarzında yeniden tasarlandı.
+
+**Beta 5'te gelenler**
+
+- **Dil desteği:** Uygulama artık İngilizce ve Almanca da konuşuyor. Dil telefonunun diline göre seçilir; Ayarlar → Dil'den değiştirebilirsin. Kilit ekranı bildirimleri de seçtiğin dilde gelir.
+- **Ses kanalları:** Ayarlar → Oynatma → Ses kanalları: Orijinal, 5.1'e kadar ya da Stereo. Kulaklıkta diyaloglar kısık geliyorsa Stereo'yu seç.
+- **Dosya bilgisi:** Oynatıcıda Görüntü menüsünün altında oynayan dosyanın bilgileri var: kodek, çözünürlük, HDR, ses, doğrudan oynatma mı dönüştürme mi.
+- **Altyazı siyah bantta:** Altyazı görünümü → Konum → Siyah bant: geniş ekran filmlerde altyazı görüntünün üstünde değil, altındaki siyah bantta durur.
+- **Toplu yeniden deneme:** İndirilenler'de başarısız indirmeleri tek dokunuşla yeniden dene. Dizi sayfasında sezon sezon da yapabilirsin.
+- **İndirilenlerde koleksiyonlar:** Aynı seriden indirdiğin filmler bir koleksiyonda toplanır ve internetsiz de çıkış sırasıyla açılır.
+
+**Düzeltmeler**
+
+- Koleksiyonlar sonradan eklenen filmlerde de birkaç dakika içinde görünüyor; uygulamayı yeniden başlatmak gerekmiyor.
+
+**Beta 4.1'de gelenler**
+
+- **Tek ses düğmesi:** Film ve dizi sayfasında fragman oynarken iki ses düğmesi üst üste biniyordu. Artık tek, sade bir düğme var: fragman oynarken fragmanın sesini, oynamıyorken tema müziğini açıp kapatır.
+
+**Beta 4'te gelenler**
+
+- **Açılış animasyonu düzeltmesi:** Animasyonu dokunarak geçince uygulama donuyor, hiçbir yere basılamıyordu. Düzeltildi; animasyon her durumda en geç birkaç saniyede kapanır.
+
+**Beta 3'te gelenler**
+
+- **Kilit ekranı bildirimleri:** Sunucuna yeni film ya da takip ettiğin (favorilediğin veya izlemeye başladığın) bir dizinin yeni bölümü eklenince bildirim kilit ekranına gelir; dokununca sayfası açılır. Aynı diziden birden çok bölüm tek bildirimde toplanır. Sadece App Store ve TestFlight sürümünde; sunucuda Poyraz Push servisinin kurulu olması gerekir.
+- **Bildirim ayarları:** Ayarlar → Bildirimler'den kilit ekranı bildirimlerini kapatabilir, yeni filmleri ve dizi bölümlerini ayrı ayrı seçebilirsin. Seçimler hesabında saklanır.
+
+**Beta 2'de gelenler**
+
+- **Bildirim merkezi:** Ana sayfanın sağ üstünde zil. Sunucuna yeni film ya da bölüm eklenince turuncu sayıyla haber verir. Bildirimler "Bugün, Dün, Bu hafta" diye gruplanır; aynı gün eklenen bölümler tek satırda ("Reacher: 3 yeni bölüm"). Dokununca sayfası açılır, sola kaydırınca silinir. Okundu bilgisi Jellyfin'de saklanır: iPhone'da okuduğun iPad'de de okunmuş olur.
+- **Yeni kütüphane düzeni:** Filmler, Diziler ve Listem artık büyük başlıklı, dikey afişli bir ızgara. Başlığa dokununca kütüphaneler arasında geçersin. Afişlerde 4K/HD/SD rozeti, izlediklerinde yeşil tik, yarım kalanlarda ilerleme çubuğu var.
+- **Filtreler ve sıralama:** "Filtreler" düğmesiyle içerik (film/dizi), kalite (4K/HD), izlemediklerim, yıl ve tür seçebilirsin; sıralama kapsülüyle ad, eklenme, yıl ya da puana göre sıralarsın.
+
+**Beta 1'de gelenler**
+
+- **Açılış animasyonu:** Uygulama açılırken P'nin gövdesi çizilir, kavisi kayarak gelir, oynat üçgeni sıcak ışıkla ve hafif titreşimle yerine oturur, sonra kamera üçgenin içine dalar. Beklemek istemezsen ekrana dokun, hemen geçer.
+- **Profil fotoğrafı:** Profil'de yuvarlak resme dokun: fotoğraflarından seç, yeni bir tane çek ya da kaldır. Fotoğraf Jellyfin'e yüklenir; ana sayfada, iPad üst çubuğunda ve Jellyfin web'de de görünür.
+
+**Sonraki betalarda:** yakında çıkacaklar için bildirimler, uzaktan kumanda, birlikte izle. 4.0 hedefi 3 Mart 2027.
+
 ## Poyraz Player 3.0.6
 
 **Düzeltmeler**

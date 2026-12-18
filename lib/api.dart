@@ -1,3 +1,4 @@
+import 'home_widget.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -9,18 +10,23 @@ import 'package:http/io_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'version.dart';
+import 'l10n.dart';
 
 typedef J = Map<String, dynamic>;
 
 /// Oynatıcı kapanınca ana sayfa / detay sayfası kendini yenilesin diye.
 final refreshBus = ValueNotifier<int>(0);
 
+/// Uygulamaya geri dönülünce: yalnızca izleme ilerlemesi gösteren ekranlar (ana sayfa, açık detay sayfası)
+/// sessizce yenilensin; başka cihazda ya da Jellyfin web'de izlenenler hemen görünsün.
+final resumeBus = ValueNotifier<int>(0);
+
 class ApiError implements Exception {
   final int code;
   ApiError(this.code);
   @override
   String toString() =>
-      code == 401 ? 'Kullanıcı adı veya şifre hatalı (401)' : 'Sunucu hatası ($code)';
+      code == 401 ? tx('Kullanıcı adı veya şifre hatalı (401)') : tf('Sunucu hatası ({c})', {'c': code});
 }
 
 class Account {
@@ -209,9 +215,35 @@ class Api {
     await upsertCurrent();
   }
 
+  /// Profil fotoğrafı (Jellyfin kullanıcı görseli); değişince [avatarBus] artar
+  String avatarTag = '';
+  final avatarBus = ValueNotifier<int>(0);
+  String? avatarUrl({int w = 160}) =>
+      avatarTag.isEmpty ? null : '$url/Users/$uid/Images/Primary?tag=$avatarTag&maxWidth=$w&quality=90';
+
+  /// Fotoğrafı Jellyfin'e yükler (gövde base64, Jellyfin'in istediği gibi)
+  Future<void> uploadAvatar(List<int> bytes, String mime) async {
+    final r = await _c
+        .post(Uri.parse('$url/Users/$uid/Images/Primary'),
+            headers: {...headers, 'Content-Type': mime}, body: base64Encode(bytes))
+        .timeout(const Duration(seconds: 60));
+    if (r.statusCode >= 400) throw ApiError(r.statusCode);
+    await loadMe();
+  }
+
+  Future<void> removeAvatar() async {
+    await delete('/Users/$uid/Images/Primary');
+    await loadMe();
+  }
+
   Future<void> loadMe() async {
     final me = await get('/Users/$uid');
     name = '${me['Name'] ?? name}';
+    final tag = '${me['PrimaryImageTag'] ?? ''}';
+    if (tag != avatarTag) {
+      avatarTag = tag;
+      avatarBus.value++;
+    }
     admin = me['Policy']?['IsAdministrator'] == true;
     await upsertCurrent();
     unawaited(pullShared());
@@ -227,6 +259,7 @@ class Api {
     }
     await saveAccounts(a);
     token = '';
+    HomeWidgetData.I.clear();
   }
 
   // ---------- tercihler ----------
@@ -273,7 +306,14 @@ class Api {
     prefs.setInt('subbg', v);
     sharedChanged();
   }
-  /// 0 alt, 1 biraz yukarı, 2 yukarı
+  /// Ses kanalları: 0 orijinal, 1 en fazla 5.1, 2 stereo
+  int get audioCh => prefs.getInt('ach') ?? 0;
+  set audioCh(int v) {
+    prefs.setInt('ach', v);
+    sharedChanged();
+  }
+
+  /// 0 alt, 1 biraz yukarı, 2 yukarı, 3 siyah bant
   int get subLift => prefs.getInt('sublift') ?? 0;
   set subLift(int v) {
     prefs.setInt('sublift', v);
@@ -289,8 +329,51 @@ class Api {
   /// Telefonda, iPad'de ve yeni kurulumda aynı gelsin diye Jellyfin'in DisplayPreferences'ına yazılır.
   static const _shared = {
     'psub': 's', 'auto': 'b', 'autonext': 'b', 'theme': 'b', 'compat': 'b',
-    'subsize': 'd', 'subcolor': 'i', 'subbg': 'i', 'sublift': 'i',
+    'subsize': 'd', 'subcolor': 'i', 'subbg': 'i', 'sublift': 'i', 'ach': 'i',
+    'nseen': 's', 'nhide': 's', 'pmov': 'b', 'pep': 'b', 'pup': 'b',
   };
+
+  /// Kilit ekranı bildirimleri: hangi türler gelsin (sunucudaki Poyraz Tema eklentisi okur)
+  bool get pushMovies => prefs.getBool('pmov') ?? true;
+  set pushMovies(bool v) {
+    prefs.setBool('pmov', v);
+    sharedChanged();
+  }
+
+  bool get pushEpisodes => prefs.getBool('pep') ?? true;
+  set pushEpisodes(bool v) {
+    prefs.setBool('pep', v);
+    sharedChanged();
+  }
+
+  /// Takip edilen dizinin sıradaki bölümü 24 saat içinde yayındaysa (TVmaze)
+  bool get pushUpcoming => prefs.getBool('pup') ?? true;
+  set pushUpcoming(bool v) {
+    prefs.setBool('pup', v);
+    sharedChanged();
+  }
+
+  /// Bildirimler: en son ne zaman okundu ve kaydırılıp silinenler (cihazlar arası ortak)
+  DateTime? get notesSeen => DateTime.tryParse(prefs.getString('nseen') ?? '');
+  set notesSeen(DateTime? v) {
+    if (v == null) return;
+    prefs.setString('nseen', v.toIso8601String());
+    sharedChanged();
+  }
+
+  Set<String> get notesHidden {
+    try {
+      return ((jsonDecode(prefs.getString('nhide') ?? '[]') as List).map((e) => '$e')).toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  set notesHidden(Set<String> v) {
+    final l = v.toList();
+    prefs.setString('nhide', jsonEncode(l.length > 300 ? l.sublist(l.length - 300) : l));
+    sharedChanged();
+  }
   static const _dpPath = '/DisplayPreferences/poyraz?client=poyraz';
   Timer? _pushT;
   bool _pulling = false;
@@ -311,6 +394,27 @@ class Api {
         if (v != null) cp['p_$k'] = '$v';
       }
       cp['p_at'] = '${DateTime.now().millisecondsSinceEpoch}';
+      m
+        ..['CustomPrefs'] = cp
+        ..['Id'] = m['Id'] ?? 'poyraz'
+        ..['Client'] = 'poyraz';
+      await post('$_dpPath&userId=$uid', m);
+    } catch (_) {}
+  }
+
+  /// Hesaptaki tek bir özel değeri yaz (null → sil). Diğer ayarlara dokunmaz.
+  Future<void> setCustomPref(String key, String? value) async {
+    try {
+      final d = await get('$_dpPath&userId=$uid');
+      final m = d is Map ? Map<String, dynamic>.from(d) : <String, dynamic>{};
+      final cp = Map<String, dynamic>.from((m['CustomPrefs'] as Map?) ?? const {});
+      if (value == null) {
+        if (!cp.containsKey(key)) return;
+        cp.remove(key);
+      } else {
+        if (cp[key] == value) return;
+        cp[key] = value;
+      }
       m
         ..['CustomPrefs'] = cp
         ..['Id'] = m['Id'] ?? 'poyraz'

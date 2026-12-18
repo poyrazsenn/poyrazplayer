@@ -32,7 +32,10 @@ plug.update({
 md5 = hashlib.md5(open(zp, 'rb').read()).hexdigest()
 entry = {
     'version': ver,
-    'changelog': f'Poyraz Tema {ver}',
+    'changelog': f'Poyraz Tema {ver}' + {
+        '1.5': ': sahipsiz fragman ve tema müziklerini temizleme görevi',
+        '1.6': ': Poyraz Player için kilit ekranı bildirimleri (Apple anahtarı ya da ek kurulum gerekmez)',
+    }.get(ver[:3], '') + ('; bildirimlerin gönderilememesi düzeltildi' if ver.startswith('1.6.1') else ''),
     'targetAbi': abi,
     'sourceUrl': f'https://github.com/{repo}/releases/download/tema-v{ver}/poyraz-tema_{ver}.zip',
     'checksum': md5,
