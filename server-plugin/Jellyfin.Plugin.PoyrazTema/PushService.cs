@@ -393,7 +393,10 @@ public class PushService : BackgroundService
     }
 
     // ---------------- yaklaşan bölümler (TVmaze) ----------------
-    private sealed record NextEp(int Id, int? Season, int? Number, string? Name, DateTimeOffset Air, string? Network);
+    private sealed record NextEp(int Id, int? Season, int? Number, string? Name, DateTimeOffset Air, string? Network, int Show, string? ShowName);
+
+    /// <summary>Yaklaşan bölümü aranacak dizi: kütüphaneden (JfId dolu) ya da Seerr isteğinden.</summary>
+    private sealed record Cand(string Key, string? Name, string? Tvdb, string? Imdb, Guid? JfId);
 
     private readonly Dictionary<int, (DateTime At, NextEp? Ep)> _next = new();
     private DateTime _lastTvmaze = DateTime.MinValue;
@@ -414,24 +417,36 @@ public class PushService : BackgroundService
             return;
         }
 
+        // adaylar: kütüphanede takip edilen diziler + kullanıcının Seerr'den istediği diziler (sunucuda olmasa da)
+        var cands = new List<Cand>();
         var series = _library.GetItemList(new InternalItemsQuery(user)
         {
             IncludeItemTypes = new[] { BaseItemKind.Series },
             Recursive = true,
         }).OfType<Series>().Where(s => s.Status != MediaBrowser.Model.Entities.SeriesStatus.Ended).ToList();
-
         var cache = new Dictionary<Guid, bool>();
-        var now = DateTimeOffset.UtcNow;
         foreach (var s in series)
         {
-            ct.ThrowIfCancellationRequested();
-            if (!Followed(user, s.Id, cache))
+            if (Followed(user, s.Id, cache))
             {
-                continue;
+                s.ProviderIds.TryGetValue("Tvdb", out var tvdb);
+                s.ProviderIds.TryGetValue("Imdb", out var imdb);
+                cands.Add(new Cand(s.Id.ToString("N"), s.Name, tvdb, imdb, s.Id));
             }
+        }
 
-            var ep = await NextEpisode(s, state, ct).ConfigureAwait(false);
-            if (ep == null || ep.Air <= now || ep.Air > now.AddHours(24))
+        foreach (var r in await SeerrShows(user.Id, state, ct).ConfigureAwait(false))
+        {
+            cands.Add(r);
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        var seen = new HashSet<int>();
+        foreach (var c in cands)
+        {
+            ct.ThrowIfCancellationRequested();
+            var ep = await NextEpisode(c.Key, c.Tvdb, c.Imdb, state, ct).ConfigureAwait(false);
+            if (ep == null || !seen.Add(ep.Show) || ep.Air <= now || ep.Air > now.AddHours(24))
             {
                 continue;
             }
@@ -463,7 +478,11 @@ public class PushService : BackgroundService
                 var code = ep.Season is int sn && ep.Number is int en ? F(x["code"], ("s", sn), ("e", en)) : null;
                 var tail = string.Join(" · ", new[] { code, ep.Name }.Where(v => !string.IsNullOrWhiteSpace(v)));
                 var body = string.Join(" · ", parts) + (tail.Length > 0 ? " — " + tail : string.Empty);
-                var res = await Send(d.Cred, new Note(F(x["up"], ("show", s.Name)), body, s.Id.ToString("N")[..16], s.Id.ToString("N"), "Series", ep.Season), ct).ConfigureAwait(false);
+                var name = !string.IsNullOrWhiteSpace(c.Name) ? c.Name : ep.ShowName ?? x["show"];
+                var note = c.JfId is Guid jf
+                    ? new Note(F(x["up"], ("show", name)), body, jf.ToString("N")[..16], jf.ToString("N"), "Series", ep.Season)
+                    : new Note(F(x["up"], ("show", name)), body, "tvmaze" + ep.Show);
+                var res = await Send(d.Cred, note, ct).ConfigureAwait(false);
                 if (res is HttpStatusCode.Gone or HttpStatusCode.Unauthorized)
                 {
                     DropDevice(user.Id, d.Key);
@@ -476,18 +495,17 @@ public class PushService : BackgroundService
     }
 
     /// <summary>TVmaze'den dizinin sıradaki bölümü (6 saat önbellek; TVmaze sınırı için istekler arası bekleme).</summary>
-    private async Task<NextEp?> NextEpisode(Series s, PushState state, CancellationToken ct)
+    private async Task<NextEp?> NextEpisode(string sid, string? tvdb, string? imdb, PushState state, CancellationToken ct)
     {
-        var sid = s.Id.ToString("N");
         if (!state.Tvmaze.TryGetValue(sid, out var tv))
         {
             tv = 0;
             string? q = null;
-            if (s.ProviderIds.TryGetValue("Tvdb", out var tvdb) && !string.IsNullOrEmpty(tvdb))
+            if (!string.IsNullOrEmpty(tvdb))
             {
                 q = "thetvdb=" + Uri.EscapeDataString(tvdb);
             }
-            else if (s.ProviderIds.TryGetValue("Imdb", out var imdb) && !string.IsNullOrEmpty(imdb))
+            else if (!string.IsNullOrEmpty(imdb))
             {
                 q = "imdb=" + Uri.EscapeDataString(imdb);
             }
@@ -544,12 +562,123 @@ public class PushService : BackgroundService
             {
                 int? Int(string k) => ne.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i) ? i : null;
                 var name = ne.TryGetProperty("name", out var en) && en.ValueKind == JsonValueKind.String ? en.GetString() : null;
-                ep = new NextEp(epId, Int("season"), Int("number"), name, air, network);
+                var showName = r.TryGetProperty("name", out var sn) && sn.ValueKind == JsonValueKind.String ? sn.GetString() : null;
+                ep = new NextEp(epId, Int("season"), Int("number"), name, air, network, tv, showName);
             }
         }
 
         _next[tv] = (DateTime.UtcNow, ep);
         return ep;
+    }
+
+    // ---------------- Seerr: kullanıcının istediği diziler ----------------
+    private Dictionary<string, int>? _seerrUsers;
+    private DateTime _seerrUsersAt = DateTime.MinValue;
+
+    private static string SeerrUrl => (Plugin.Instance?.Configuration.SeerrUrl ?? string.Empty).Trim().TrimEnd('/');
+
+    private static string SeerrKey => (Plugin.Instance?.Configuration.SeerrApiKey ?? string.Empty).Trim();
+
+    private async Task<JsonDocument?> Seerr(string path, CancellationToken ct)
+    {
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, SeerrUrl + path);
+            req.Headers.Add("X-Api-Key", SeerrKey);
+            var c = _http.CreateClient();
+            c.Timeout = TimeSpan.FromSeconds(15);
+            using var r = await c.SendAsync(req, ct).ConfigureAwait(false);
+            if (!r.IsSuccessStatusCode)
+            {
+                _log.LogWarning("Poyraz Push: Seerr {Code} döndü ({Path})", (int)r.StatusCode, path.Split('?')[0]);
+                return null;
+            }
+
+            return JsonDocument.Parse(await r.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException or UriFormatException or InvalidOperationException)
+        {
+            _log.LogWarning("Poyraz Push: Seerr'e ulaşılamadı: {Msg}", e.Message);
+            return null;
+        }
+    }
+
+    /// <summary>Bu Jellyfin kullanıcısının Seerr'den istediği (reddedilmemiş) diziler.</summary>
+    private async Task<List<Cand>> SeerrShows(Guid jfUser, PushState state, CancellationToken ct)
+    {
+        var outp = new List<Cand>();
+        if (!SeerrUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || SeerrKey.Length == 0)
+        {
+            return outp;
+        }
+
+        // Jellyfin kullanıcısı → Seerr kullanıcısı (saatte bir)
+        if (_seerrUsers == null || DateTime.UtcNow - _seerrUsersAt > TimeSpan.FromHours(1))
+        {
+            using var doc = await Seerr("/api/v1/user?take=1000", ct).ConfigureAwait(false);
+            if (doc != null && doc.RootElement.TryGetProperty("results", out var res))
+            {
+                var map = new Dictionary<string, int>();
+                foreach (var u in res.EnumerateArray())
+                {
+                    if (u.TryGetProperty("jellyfinUserId", out var j) && j.ValueKind == JsonValueKind.String
+                        && u.TryGetProperty("id", out var id) && id.TryGetInt32(out var sid))
+                    {
+                        map[(j.GetString() ?? string.Empty).Replace("-", string.Empty, StringComparison.Ordinal).ToLowerInvariant()] = sid;
+                    }
+                }
+
+                _seerrUsers = map;
+                _seerrUsersAt = DateTime.UtcNow;
+            }
+        }
+
+        if (_seerrUsers == null || !_seerrUsers.TryGetValue(jfUser.ToString("N"), out var seerrId))
+        {
+            return outp;
+        }
+
+        using var reqs = await Seerr($"/api/v1/request?take=200&skip=0&filter=all&sort=added&requestedBy={seerrId}", ct).ConfigureAwait(false);
+        if (reqs == null || !reqs.RootElement.TryGetProperty("results", out var list))
+        {
+            return outp;
+        }
+
+        foreach (var r in list.EnumerateArray())
+        {
+            if (!r.TryGetProperty("type", out var t) || t.GetString() != "tv")
+            {
+                continue;
+            }
+
+            if (r.TryGetProperty("status", out var st) && st.TryGetInt32(out var sv) && sv == 3)
+            {
+                continue; // reddedilmiş istek
+            }
+
+            if (!r.TryGetProperty("media", out var m) || !m.TryGetProperty("tmdbId", out var tm) || !tm.TryGetInt32(out var tmdb))
+            {
+                continue;
+            }
+
+            string? tvdb = m.TryGetProperty("tvdbId", out var tv) && tv.ValueKind == JsonValueKind.Number ? tv.GetInt32().ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+            string? imdb = m.TryGetProperty("imdbId", out var im) && im.ValueKind == JsonValueKind.String ? im.GetString() : null;
+            var key = "tmdb" + tmdb;
+            if (tvdb == null && imdb == null && !state.Tvmaze.ContainsKey(key))
+            {
+                // istekte TVDB yoksa dizinin kendi sayfasından al
+                using var d = await Seerr($"/api/v1/tv/{tmdb}", ct).ConfigureAwait(false);
+                if (d != null && d.RootElement.TryGetProperty("externalIds", out var ex))
+                {
+                    tvdb = ex.TryGetProperty("tvdbId", out var a) && a.ValueKind == JsonValueKind.Number ? a.GetInt32().ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+                    imdb = ex.TryGetProperty("imdbId", out var b) && b.ValueKind == JsonValueKind.String ? b.GetString() : null;
+                }
+            }
+
+            outp.Add(new Cand(key, null, tvdb, imdb, null));
+        }
+
+        return outp;
     }
 
     private bool _lookupMiss;

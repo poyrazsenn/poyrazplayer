@@ -40,4 +40,10 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Kendi geçidini çalıştıranlar için; boşsa eklentiyle gelen adres kullanılır.</summary>
     public string PushGateway { get; set; } = string.Empty;
+
+    /// <summary>Seerr adresi: kullanıcıların Seerr'den istediği dizilerin yaklaşan bölümleri de bildirilsin.</summary>
+    public string SeerrUrl { get; set; } = string.Empty;
+
+    /// <summary>Seerr API anahtarı (Seerr → Ayarlar → Genel).</summary>
+    public string SeerrApiKey { get; set; } = string.Empty;
 }

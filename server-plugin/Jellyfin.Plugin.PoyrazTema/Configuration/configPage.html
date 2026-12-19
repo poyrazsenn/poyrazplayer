@@ -84,6 +84,16 @@
                     <input id="ppGw" type="url" is="emby-input" placeholder="Boş bırak: varsayılan geçit" />
                     <div class="fieldDescription">Yalnızca kendi geçidini çalıştırıyorsan doldur.</div>
                 </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="ppSeerrUrl">Seerr adresi (isteğe bağlı)</label>
+                    <input id="ppSeerrUrl" type="url" is="emby-input" placeholder="http://seerr:5055" />
+                    <div class="fieldDescription">Doldurursan, kullanıcıların Seerr'den istediği dizilerin yaklaşan bölümleri de bildirilir; dizi sunucuda olmasa bile.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="ppSeerrKey">Seerr API anahtarı</label>
+                    <input id="ppSeerrKey" type="password" is="emby-input" autocomplete="off" />
+                    <div class="fieldDescription">Seerr → Ayarlar → Genel → API Anahtarı. Yalnızca bu sunucuda saklanır.</div>
+                </div>
                 <div id="ppStatus" style="opacity:.8;margin:.4em 0 .8em"></div>
                 <button is="emby-button" type="button" id="ppTest" class="emby-button" style="margin-bottom:1.2em"><span>Bana deneme bildirimi gönder</span></button>
                 <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Kaydet</span></button>
@@ -257,6 +267,8 @@
                     page.querySelector('#ptTH').value = String(c.TrailerHeight || 720);
                     page.querySelector('#ppPush').checked = c.Push !== false;
                     page.querySelector('#ppGw').value = c.PushGateway || '';
+                    page.querySelector('#ppSeerrUrl').value = c.SeerrUrl || '';
+                    page.querySelector('#ppSeerrKey').value = c.SeerrApiKey || '';
                     Dashboard.hideLoadingMsg();
                 });
                 panels.forEach(function (p) { p.load(); p.loadMissing(); });
@@ -304,6 +316,8 @@
                     c.TrailerHeight = parseInt(page.querySelector('#ptTH').value, 10) || 720;
                     c.Push = page.querySelector('#ppPush').checked;
                     c.PushGateway = page.querySelector('#ppGw').value.trim();
+                    c.SeerrUrl = page.querySelector('#ppSeerrUrl').value.trim();
+                    c.SeerrApiKey = page.querySelector('#ppSeerrKey').value.trim();
                     ApiClient.updatePluginConfiguration(id, c).then(Dashboard.processPluginConfigurationUpdateResult);
                 });
                 return false;
