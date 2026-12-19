@@ -480,4 +480,11 @@ const Map<String, String> kDe = {
   'Yaklaşan bölümler: takip ettiğin bir dizinin yeni bölümü 24 saat içinde yayınlanacaksa haber verir; saat, yayın platformunun takvimine göre (TVmaze).': 'Kommende Folgen: meldet sich, wenn eine neue Folge einer Serie, der du folgst, in den nächsten 24 Stunden erscheint; Zeiten nach dem Sendeplan (TVmaze).',
   'S{s}:B{e}': 'S{s}:F{e}',
   'Yarım kalan bir şey yok. Bir film ya da bölüm başlatınca burada görünür.': 'Nichts angefangen. Starte einen Film oder eine Folge, dann erscheint sie hier.',
+  'Ana ekran widget\'ı': 'Home-Bildschirm-Widget',
+  'Ana ekranına "İzlemeye devam et" widget\'ını ekle; yarım kalan film ve bölümlerine tek dokunuşla dön. Küçük, orta ve büyük boy.': 'Füge das Widget „Weiterschauen“ zu deinem Home-Bildschirm hinzu und kehre mit einem Tippen zu angefangenen Filmen und Folgen zurück. Klein, mittel und groß.',
+  'Takip ettiğin dizinin yeni bölümü 24 saat içinde yayınlanacaksa kilit ekranına haber gelir; saat, telefonunun saatine göre. Sunucuda Poyraz Tema 1.7 gerekir; Ayarlar → Bildirimler\'den kapatabilirsin.': 'Erscheint eine neue Folge einer Serie, der du folgst, in den nächsten 24 Stunden, bekommst du eine Mitteilung im Sperrbildschirm, nach der Uhrzeit deines Telefons. Benötigt Poyraz Tema 1.7 auf dem Server; abschalten unter Einstellungen → Mitteilungen.',
+  'Kaldığın yer hep güncel': 'Immer da, wo du aufgehört hast',
+  'Jellyfin web\'de ya da başka bir cihazda izlediğin, uygulamaya dönünce ana sayfada ve açık sayfada hemen görünür.': 'Was du in Jellyfin im Web oder auf einem anderen Gerät geschaut hast, erscheint sofort auf der Startseite und der offenen Seite, sobald du zur App zurückkehrst.',
+  'Altyazı zamanlaması': 'Untertitel-Timing',
+  'Artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.': 'Jetzt in 0,1-Sekunden-Schritten einstellbar; Taste gedrückt halten für schnelles Verstellen.',
 };

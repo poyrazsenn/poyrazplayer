@@ -1,10 +1,21 @@
+## Poyraz Player 4.0 — beta 6
+
+**Yenilikler**
+
+- **Ana ekran widget'ı:** Ana ekranına "İzlemeye devam et" widget'ını ekle; yarım kalan film ve bölümlerine tek dokunuşla dön. Küçük, orta ve büyük boy.
+- **Yaklaşan bölümler:** Takip ettiğin dizinin yeni bölümü 24 saat içinde yayınlanacaksa kilit ekranına haber gelir; saat, telefonunun saatine göre. Sunucuda Poyraz Tema 1.7 gerekir; Ayarlar → Bildirimler'den kapatabilirsin.
+- **Kaldığın yer hep güncel:** Jellyfin web'de ya da başka bir cihazda izlediğin, uygulamaya dönünce ana sayfada ve açık sayfada hemen görünür.
+
+**İyileştirmeler**
+
+- **Altyazı zamanlaması:** Artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.
+
 ## Poyraz Player 4.0 — beta 5.4
 
 **Düzeltmeler**
 
 - Bazı filmler altyazı yüzünden açılmıyordu ("Video açılamadı"); düzeltildi. ASS, VTT ve PGS altyazılar artık açılıyor; bir altyazı yüklenemezse video durmaz, yalnızca altyazı kapanır.
 - Hata ekranında sunucu erişim anahtarı artık gizleniyor.
-- Altyazı zamanlaması artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.
 
 ## Poyraz Player 4.0 — beta 5.3
 

@@ -843,7 +843,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 width: 28,
                 height: 28,
                 margin: const EdgeInsets.only(left: 6),
-                decoration: BoxDecoration(color: Colors.white.withAlpha(30), shape: BoxShape.circle),
+                decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(30), shape: BoxShape.circle),
                 child: Icon(i, size: 16, color: const Color(0xFFF5F5F7)),
               ),
             ),

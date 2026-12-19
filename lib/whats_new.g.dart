@@ -3,6 +3,7 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['bell', 'Herkes için bildirimler', 'Kilit ekranı bildirimleri artık her Jellyfin sunucusunda çalışır; sunucuda Poyraz Tema eklentisinin (1.6 ve üstü) kurulu olması yeter, Apple anahtarı ya da ek servis gerekmez. Bildirimleri yeniden açman gerekmez, kendiliğinden geçer.'],
-  ['bell', 'Daha güvenli bildirimler', 'Telefonunun bildirim kimliği artık Jellyfin sunucusuna yazılmaz; sunucu yalnızca bu cihaza özel, tek işe yarayan bir anahtar tutar. Bildirimleri kapatınca anahtar da silinir.'],
+  ['grid', 'Ana ekran widget\'ı', 'Ana ekranına "İzlemeye devam et" widget\'ını ekle; yarım kalan film ve bölümlerine tek dokunuşla dön. Küçük, orta ve büyük boy.'],
+  ['calendar', 'Yaklaşan bölümler', 'Takip ettiğin dizinin yeni bölümü 24 saat içinde yayınlanacaksa kilit ekranına haber gelir; saat, telefonunun saatine göre. Sunucuda Poyraz Tema 1.7 gerekir; Ayarlar → Bildirimler\'den kapatabilirsin.'],
+  ['sync', 'Kaldığın yer hep güncel', 'Jellyfin web\'de ya da başka bir cihazda izlediğin, uygulamaya dönünce ana sayfada ve açık sayfada hemen görünür.'],
 ];
