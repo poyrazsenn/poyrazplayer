@@ -262,6 +262,13 @@ public class PushService : BackgroundService
                         var (cul, fmt) = DateFmt[d.Lang];
                         n = new Note(F(x["ann"], ("d", date.Value.ToString(fmt, new System.Globalization.CultureInfo(cul)))), body, "ann" + a.Id[..8]);
                     }
+                    else if (a.DateChanged && localNow.Date < date.Value)
+                    {
+                        // tarih değişti: ertelendi ya da öne alındı
+                        var (cul, fmt) = DateFmt[d.Lang];
+                        var later = !DateTime.TryParse(a.PrevDate, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var prev) || date.Value > prev;
+                        n = new Note(F(x[later ? "annlater" : "annsooner"], ("d", date.Value.ToString(fmt, new System.Globalization.CultureInfo(cul)))), body, "ann" + a.Id[..8]);
+                    }
                     else if (!daySent.Contains(uid) && localNow.Date == date.Value && localNow.Hour >= 9)
                     {
                         n = new Note(x["annday"], body, "ann" + a.Id[..8]);
@@ -297,6 +304,7 @@ public class PushService : BackgroundService
                 l.Where(x => x.Id == a.Id).ToList().ForEach(x =>
                 {
                     x.Announced = announced;
+                    x.DateChanged = false;
                     x.DaySent = daySent.ToList();
                 });
                 return true;
@@ -400,6 +408,7 @@ public class PushService : BackgroundService
             ["test"] = "Poyraz Push çalışıyor", ["testb"] = "Yeni film ve bölümler artık kilit ekranına gelecek.",
             ["up"] = "{show} · Yakında", ["today"] = "Bugün {t}", ["tomorrow"] = "Yarın {t}",
             ["ann"] = "{d} günü yayında", ["annday"] = "Bugün yayında",
+            ["annlater"] = "{d} tarihine ertelendi", ["annsooner"] = "{d} tarihine öne alındı",
         },
         ["en"] = new()
         {
@@ -409,6 +418,7 @@ public class PushService : BackgroundService
             ["test"] = "Poyraz Push is working", ["testb"] = "New movies and episodes will now appear on your lock screen.",
             ["up"] = "{show} · Coming up", ["today"] = "Today {t}", ["tomorrow"] = "Tomorrow {t}",
             ["ann"] = "Coming {d}", ["annday"] = "Out today",
+            ["annlater"] = "Postponed to {d}", ["annsooner"] = "Moved up to {d}",
         },
         ["de"] = new()
         {
@@ -418,6 +428,7 @@ public class PushService : BackgroundService
             ["test"] = "Poyraz Push funktioniert", ["testb"] = "Neue Filme und Folgen erscheinen jetzt im Sperrbildschirm.",
             ["up"] = "{show} · Demnächst", ["today"] = "Heute {t}", ["tomorrow"] = "Morgen {t}",
             ["ann"] = "Ab {d}", ["annday"] = "Ab heute",
+            ["annlater"] = "Verschoben auf {d}", ["annsooner"] = "Vorgezogen auf {d}",
         },
     };
 

@@ -145,6 +145,52 @@ public class AnnounceController : ControllerBase
         return Ok(a);
     }
 
+    public sealed class DateBody
+    {
+        public string? Date { get; set; }
+    }
+
+    /// <summary>Yönetici: duyurunun tarihini değiştir (erteleme ya da öne alma). Duyuru zaten gittiyse
+    /// kullanıcılara "… tarihine ertelendi / öne alındı" bildirimi gider; "Bugün yayında" yeni tarihte gider,
+    /// kilit de yeni tarihe kadar sürer.</summary>
+    [HttpPost("{id}/Date")]
+    [Authorize(Policy = "RequiresElevation")]
+    public ActionResult ChangeDate([FromRoute] string id, [FromBody] DateBody b)
+    {
+        if (!DateTime.TryParseExact(b.Date ?? string.Empty, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
+        {
+            return BadRequest("Tarih geçersiz.");
+        }
+
+        if (d < DateTime.Now.Date)
+        {
+            return BadRequest("Tarih geçmişte.");
+        }
+
+        var found = false;
+        AnnouncementStore.Update(l =>
+        {
+            foreach (var x in l.Where(x => x.Id == id && !x.Done))
+            {
+                found = true;
+                var nd = d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                if (x.Date == nd)
+                {
+                    continue;
+                }
+
+                x.PrevDate = x.Date;
+                x.Date = nd;
+                x.DateChanged = x.Announced;
+                x.DaySent = new List<string>();
+            }
+
+            return 0;
+        });
+        AnnounceLock.Kick();
+        return found ? Ok(new { Changed = true }) : NotFound();
+    }
+
     [HttpDelete("{id}")]
     [Authorize(Policy = "RequiresElevation")]
     public ActionResult Delete([FromRoute] string id)
@@ -168,7 +214,7 @@ public class AnnounceController : ControllerBase
         var list = AnnouncementStore.All()
             .Where(a => !a.Done && a.VisibleTo(uid))
             .OrderBy(a => a.Date)
-            .Select(a => new { a.Id, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Overview, a.Date, a.Note, a.TrailerUrl, a.HasTrailer });
+            .Select(a => new { a.Id, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Overview, a.Date, a.PrevDate, a.Note, a.TrailerUrl, a.HasTrailer });
         return Ok(list);
     }
 

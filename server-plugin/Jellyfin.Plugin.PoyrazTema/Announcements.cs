@@ -54,6 +54,11 @@ public sealed class Announcement
 
     public bool Announced { get; set; }
 
+    /// <summary>Tarih değiştiyse önceki tarih (uygulama "Ertelendi" gösterebilsin) ve gönderilecek değişiklik bildirimi.</summary>
+    public string PrevDate { get; set; } = string.Empty;
+
+    public bool DateChanged { get; set; }
+
     /// <summary>O gün sabah hatırlatması gönderilen kullanıcılar.</summary>
     public List<string> DaySent { get; set; } = new();
 
