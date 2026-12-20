@@ -33,6 +33,8 @@ class Announce {
       if ('${a['BackdropPath'] ?? ''}'.isNotEmpty) 'backdropPath': a['BackdropPath'],
       'overview': a['Overview'],
       tv ? 'firstAirDate' : 'releaseDate': a['Date'],
+      '_ann': true,
+      if ('${a['TrailerUrl'] ?? ''}'.isNotEmpty) '_trailer': a['TrailerUrl'],
     };
   }
 
@@ -40,7 +42,7 @@ class Announce {
 
   /// Bildirimden: yalnızca TMDB kimliği ve tür gelir
   static Future<void> openTmdb(BuildContext c, int tmdb, String mt) => Navigator.of(c).push(CupertinoPageRoute(
-      builder: (_) => SeerrDetailScreen(type: mt == 'tv' ? 'tv' : 'movie', id: '$tmdb', seed: {'mediaType': mt, 'id': tmdb})));
+      builder: (_) => SeerrDetailScreen(type: mt == 'tv' ? 'tv' : 'movie', id: '$tmdb', seed: {'mediaType': mt, 'id': tmdb, '_ann': true})));
 }
 
 /// Ana sayfadaki "Yakında sunucunda" satırı

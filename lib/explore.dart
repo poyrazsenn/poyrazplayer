@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'nav.dart';
@@ -427,7 +428,30 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     final cast = (((v['credits'] as Map?)?['cast'] as List?) ?? const []).cast<Map>().take(15).toList();
     final imgH = w > 700 ? w * .45 : w * 9 / 16;
 
+    // duyurudan açıldıysa: yönetici ekleyecek, İste gerekmez
+    final ann = widget.seed?['_ann'] == true;
+    // fragman: duyurudaki (Seerr'den alınmış) ya da Seerr ayrıntılarındaki ilk YouTube fragmanı
+    String? trailer = '${widget.seed?['_trailer'] ?? ''}'.startsWith('https://www.youtube.com/watch?v=') ? '${widget.seed!['_trailer']}' : null;
+    for (final r in ((v['relatedVideos'] as List?) ?? const []).whereType<Map>()) {
+      if (trailer != null) break;
+      final u = '${r['url'] ?? ''}';
+      if (r['type'] == 'Trailer' && u.startsWith('https://www.youtube.com/watch?v=')) trailer = u;
+    }
+
     Widget action() {
+      if (ann && code < 4) {
+        return Container(
+          height: 50,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: kAccent.withAlpha(36), borderRadius: BorderRadius.circular(25)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
+            const SizedBox(width: 8),
+            T(when != null ? tf('Sunucuna geliyor · {d}', {'d': '${when.day} ${tx(_months[when.month - 1])}'}) : tx('Sunucuna geliyor'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: kAccent)),
+          ]),
+        );
+      }
       if (code >= 4) return PillButton('Oynat', icon: CupertinoIcons.play_fill, height: 50, expand: true, busy: busy, onTap: play);
       if (code >= 2) {
         return Container(
@@ -483,7 +507,26 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
               ],
               const SizedBox(height: 18),
               ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: action()),
-              if (code < 2)
+              if (trailer != null) ...[
+                const SizedBox(height: 10),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Pressable(
+                    onTap: () => launchUrl(Uri.parse(trailer!), mode: LaunchMode.externalApplication),
+                    child: Container(
+                      height: 50,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: const Color(0x1EFFFFFF), borderRadius: BorderRadius.circular(25)),
+                      child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(CupertinoIcons.film, size: 20),
+                        SizedBox(width: 8),
+                        T('Fragmanı izle', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      ]),
+                    ),
+                  ),
+                ),
+              ],
+              if (code < 2 && !ann)
                 const Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: T('Sunucunda yok. İstersen Seerr indirir ve hazır olunca kütüphanende görünür.',

@@ -30,6 +30,9 @@ public sealed class Announcement
 
     public string Note { get; set; } = string.Empty;
 
+    /// <summary>YouTube fragmanı (eklenirken Seerr'den; yoksa boş)</summary>
+    public string TrailerUrl { get; set; } = string.Empty;
+
     /// <summary>Hedef kullanıcılar (Jellyfin kimliği, "N"); boş: herkes.</summary>
     public List<string> Users { get; set; } = new();
 

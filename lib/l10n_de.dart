@@ -491,4 +491,7 @@ const Map<String, String> kDe = {
   'Sunucu yöneticisi, eklenecek bir film ya da diziyi önceden duyurabilir: "21 Aralık günü yayında" bildirimi afişiyle gelir, o gün sabah "Bugün yayında" hatırlatması düşer ve ana sayfada yeni "Yakında sunucunda" satırında görünür. Dokununca yapımın tanıtım sayfası açılır. Sunucuda Poyraz Tema 1.9 gerekir.': 'Der Server-Admin kann einen Film oder eine Serie vorab ankündigen: Eine Mitteilung „Ab 21. Dezember“ kommt mit Poster, am Tag selbst die Erinnerung „Ab heute“, und auf der Startseite erscheint sie in der neuen Reihe „Bald auf deinem Server“. Tippen öffnet ihre Seite. Benötigt Poyraz Tema 1.9 auf dem Server.',
   'Bildirimlerde afiş': 'Poster in Mitteilungen',
   'Duyuru bildirimlerinde yapımın afişi de görünür.': 'Ankündigungen zeigen das Poster des Titels.',
+  'Sunucuna geliyor · {d}': 'Kommt auf deinen Server · {d}',
+  'Sunucuna geliyor': 'Kommt auf deinen Server',
+  'Fragmanı izle': 'Trailer ansehen',
 };

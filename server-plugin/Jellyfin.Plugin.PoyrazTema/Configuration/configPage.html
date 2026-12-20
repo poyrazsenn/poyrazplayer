@@ -100,7 +100,7 @@
             </form>
 
             <h2 class="sectionTitle" style="margin-top:2em">Yakında (duyurular)</h2>
-            <div class="fieldDescription" style="margin-bottom:1em">Sunucuya ekleyeceğin bir film ya da diziyi önceden duyur: seçtiğin kullanıcılara hemen "21 Aralık günü yayında" bildirimi gider, o gün sabah 9'da "Bugün yayında" hatırlatması gelir ve Poyraz Player'da ana sayfadaki <b>Yakında sunucunda</b> satırında görünür. Yapım sunucuya eklenince duyuru kendiliğinden kapanır.</div>
+            <div class="fieldDescription" style="margin-bottom:1em">Sunucuya ekleyeceğin bir film ya da diziyi önceden duyur: seçtiğin kullanıcılara hemen "21 Aralık günü yayında" bildirimi gider, o gün sabah 9'da "Bugün yayında" hatırlatması gelir ve Poyraz Player'da ana sayfadaki <b>Yakında sunucunda</b> satırında görünür. Yapım sunucuya eklenince duyuru kendiliğinden kapanır. Seerr bağlıysa yapımın fragmanı da eklenir ve uygulamada <b>Fragmanı izle</b> düğmesi çıkar. Bir duyuruyu silersen uygulamadan ve "Bugün yayında" hatırlatmasından kalkar; telefonlara gitmiş bildirim geri alınamaz.</div>
             <div style="display:flex;gap:.6em;flex-wrap:wrap;align-items:flex-end;max-width:640px">
                 <div class="inputContainer" style="flex:1 1 260px;margin-bottom:0">
                     <label class="inputLabel inputLabelUnfocused" for="anQ">Film ya da dizi</label>
@@ -121,7 +121,7 @@
                 </div>
                 <div class="inputContainer">
                     <label class="inputLabel inputLabelUnfocused" for="anNote">Not (isteğe bağlı)</label>
-                    <input id="anNote" type="text" is="emby-input" maxlength="120" placeholder="ör. Fragmanı izleyin." />
+                    <input id="anNote" type="text" is="emby-input" maxlength="120" placeholder="ör. Sinemalardan sonra ilk kez burada" />
                 </div>
                 <div class="checkboxContainer">
                     <label class="emby-checkbox-label">
@@ -376,7 +376,7 @@
                         var t = el('div', 'flex:1');
                         t.appendChild(el('div', 'font-weight:600', a.Title + (a.Year ? ' (' + a.Year + ')' : '')));
                         t.appendChild(el('div', 'opacity:.7;font-size:.9em', a.Date + (a.Note ? ' · ' + a.Note : '') + ' · ' + (a.Users.length ? a.Users.length + ' kullanıcı' : 'herkes') +
-                            (a.Done ? ' · kapandı' : a.Announced ? ' · duyuruldu' : ' · duyurulacak')));
+                            (a.TrailerUrl ? ' · fragman var' : '') + (a.Done ? ' · kapandı' : a.Announced ? ' · duyuruldu' : ' · duyurulacak')));
                         row.appendChild(t);
                         var del = el('button', '', 'Sil'); del.className = 'emby-button'; del.setAttribute('is', 'emby-button'); del.type = 'button';
                         del.addEventListener('click', function () { anGet('/' + a.Id, 'DELETE').then(anLoad); });

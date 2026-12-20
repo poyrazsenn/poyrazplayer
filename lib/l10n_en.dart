@@ -494,4 +494,7 @@ const Map<String, String> kEn = {
   'Sunucu yöneticisi, eklenecek bir film ya da diziyi önceden duyurabilir: "21 Aralık günü yayında" bildirimi afişiyle gelir, o gün sabah "Bugün yayında" hatırlatması düşer ve ana sayfada yeni "Yakında sunucunda" satırında görünür. Dokununca yapımın tanıtım sayfası açılır. Sunucuda Poyraz Tema 1.9 gerekir.': 'Your server admin can announce a movie or show before it\'s added: a "Coming December 21" notification arrives with its poster, an "Out today" reminder on the day, and it shows up in the new "Coming to your server" row on Home. Tap to open its page. Needs Poyraz Tema 1.9 on the server.',
   'Bildirimlerde afiş': 'Posters in notifications',
   'Duyuru bildirimlerinde yapımın afişi de görünür.': 'Announcement notifications show the title\'s poster.',
+  'Sunucuna geliyor · {d}': 'Coming to your server · {d}',
+  'Sunucuna geliyor': 'Coming to your server',
+  'Fragmanı izle': 'Watch trailer',
 };
