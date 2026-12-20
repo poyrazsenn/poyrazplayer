@@ -211,7 +211,102 @@ public class PushService : BackgroundService
             _log.LogInformation("Poyraz Push: {User} için {N} yeni öğe işlendi", user.Username, fresh.Count);
         }
 
+        await Announce(ct).ConfigureAwait(false);
         state.Since = now;
+    }
+
+    // ---------------- duyurular ("21 Aralık günü yayında") ----------------
+    private static readonly Dictionary<string, (string Culture, string Fmt)> DateFmt = new()
+    {
+        ["tr"] = ("tr-TR", "d MMMM"),
+        ["en"] = ("en-US", "MMMM d"),
+        ["de"] = ("de-DE", "d. MMMM"),
+    };
+
+    private async Task Announce(CancellationToken ct)
+    {
+        var list = AnnouncementStore.All().Where(a => !a.Done).ToList();
+        if (list.Count == 0)
+        {
+            return;
+        }
+
+        var users = _users.GetUsers().Where(u => !u.HasPermission(PermissionKind.IsDisabled)).ToList();
+        var nowUtc = DateTimeOffset.UtcNow;
+        foreach (var a in list)
+        {
+            ct.ThrowIfCancellationRequested();
+            var date = a.DateValue;
+
+            // sunucuya eklendiyse ya da süresi geçtiyse kapat (eklenince zaten "yeni film" bildirimi gider)
+            var key = a.Kind == "tv" ? BaseItemKind.Series : BaseItemKind.Movie;
+            var have = _library.GetItemList(new InternalItemsQuery
+            {
+                IncludeItemTypes = new[] { key },
+                HasAnyProviderId = new Dictionary<string, string> { ["Tmdb"] = a.TmdbId.ToString(System.Globalization.CultureInfo.InvariantCulture) },
+                Recursive = true,
+                Limit = 1,
+            }).Count > 0;
+            if (have || date == null || date.Value.AddDays(30) < DateTime.UtcNow.Date)
+            {
+                AnnouncementStore.Update(l => l.Where(x => x.Id == a.Id).ToList().ForEach(x => x.Done = true));
+                continue;
+            }
+
+            var announced = a.Announced;
+            var daySent = new HashSet<string>(a.DaySent);
+            foreach (var u in users.Where(u => a.VisibleTo(u.Id)))
+            {
+                var uid = u.Id.ToString("N");
+                var dayHit = false;
+                foreach (var d in Devices(u.Id))
+                {
+                    var x = Texts[d.Lang];
+                    var localNow = nowUtc.ToOffset(TimeSpan.FromMinutes(d.Tz));
+                    Note? n = null;
+                    var body = a.Title + (a.Year is int y ? $" ({y})" : string.Empty) + (a.Note.Length > 0 ? " — " + a.Note : string.Empty);
+                    if (!a.Announced && localNow.Date < date.Value)
+                    {
+                        var (cul, fmt) = DateFmt[d.Lang];
+                        n = new Note(F(x["ann"], ("d", date.Value.ToString(fmt, new System.Globalization.CultureInfo(cul)))), body, "ann" + a.Id[..8]);
+                    }
+                    else if (!daySent.Contains(uid) && localNow.Date == date.Value && localNow.Hour >= 9)
+                    {
+                        n = new Note(x["annday"], body, "ann" + a.Id[..8]);
+                    }
+
+                    if (n == null)
+                    {
+                        continue;
+                    }
+
+                    if (localNow.Date == date.Value)
+                    {
+                        dayHit = true;
+                    }
+
+                    n = n with { Image = AnnouncementStore.Image(a, "w500"), Tmdb = a.TmdbId, Mt = a.Kind };
+                    var res = await Send(d.Cred, n, ct).ConfigureAwait(false);
+                    if (res is HttpStatusCode.Gone or HttpStatusCode.Unauthorized)
+                    {
+                        DropDevice(u.Id, d.Key);
+                    }
+                }
+
+                if (dayHit)
+                {
+                    daySent.Add(uid);
+                }
+            }
+
+            announced = true;
+            AnnouncementStore.Update(l => l.Where(x => x.Id == a.Id).ToList().ForEach(x =>
+            {
+                x.Announced = announced;
+                x.DaySent = daySent.ToList();
+            }));
+        }
+
     }
 
     // ---------------- cihazlar ----------------
@@ -254,7 +349,8 @@ public class PushService : BackgroundService
     }
 
     // ---------------- geçit ----------------
-    public sealed record Note(string Title, string Body, string Thread, string? Item = null, string? Type = null, int? Season = null);
+    public sealed record Note(string Title, string Body, string Thread, string? Item = null, string? Type = null, int? Season = null,
+        string? Image = null, int? Tmdb = null, string? Mt = null);
 
     public async Task<HttpStatusCode> Send(string cred, Note n, CancellationToken ct)
     {
@@ -269,6 +365,9 @@ public class PushService : BackgroundService
             ["item"] = n.Item,
             ["type"] = n.Type,
             ["season"] = n.Season,
+            ["image"] = n.Image,
+            ["tmdb"] = n.Tmdb,
+            ["mt"] = n.Mt,
         });
         req.Content = new StringContent(json, Encoding.UTF8, "application/json");
         try
@@ -304,6 +403,7 @@ public class PushService : BackgroundService
             ["eps"] = "{n} yeni bölüm eklendi", ["code"] = "S{s}:B{e}", ["show"] = "Dizi", ["newmovie"] = "Yeni film",
             ["test"] = "Poyraz Push çalışıyor", ["testb"] = "Yeni film ve bölümler artık kilit ekranına gelecek.",
             ["up"] = "{show} · Yakında", ["today"] = "Bugün {t}", ["tomorrow"] = "Yarın {t}",
+            ["ann"] = "{d} günü yayında", ["annday"] = "Bugün yayında",
         },
         ["en"] = new()
         {
@@ -312,6 +412,7 @@ public class PushService : BackgroundService
             ["eps"] = "{n} new episodes added", ["code"] = "S{s}:E{e}", ["show"] = "Show", ["newmovie"] = "New movie",
             ["test"] = "Poyraz Push is working", ["testb"] = "New movies and episodes will now appear on your lock screen.",
             ["up"] = "{show} · Coming up", ["today"] = "Today {t}", ["tomorrow"] = "Tomorrow {t}",
+            ["ann"] = "Coming {d}", ["annday"] = "Out today",
         },
         ["de"] = new()
         {
@@ -320,6 +421,7 @@ public class PushService : BackgroundService
             ["eps"] = "{n} neue Folgen hinzugefügt", ["code"] = "S{s}:F{e}", ["show"] = "Serie", ["newmovie"] = "Neuer Film",
             ["test"] = "Poyraz Push funktioniert", ["testb"] = "Neue Filme und Folgen erscheinen jetzt im Sperrbildschirm.",
             ["up"] = "{show} · Demnächst", ["today"] = "Heute {t}", ["tomorrow"] = "Morgen {t}",
+            ["ann"] = "Ab {d}", ["annday"] = "Ab heute",
         },
     };
 

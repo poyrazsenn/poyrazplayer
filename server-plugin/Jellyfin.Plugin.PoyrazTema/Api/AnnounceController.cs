@@ -1,0 +1,154 @@
+using System.Globalization;
+using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Controller.Entities.TV;
+using MediaBrowser.Controller.Providers;
+using MediaBrowser.Model.Providers;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Jellyfin.Plugin.PoyrazTema.Api;
+
+/// <summary>Duyurular: yönetici ekler/siler; uygulama kendi kullanıcısına görünenleri okur.</summary>
+[ApiController]
+[Route("PoyrazTema/Announce")]
+public class AnnounceController : ControllerBase
+{
+    private readonly IProviderManager _providers;
+
+    public AnnounceController(IProviderManager providers)
+    {
+        _providers = providers;
+    }
+
+    public sealed class AnnounceBody
+    {
+        public int TmdbId { get; set; }
+
+        public string? Kind { get; set; }
+
+        public string? Title { get; set; }
+
+        public int? Year { get; set; }
+
+        public string? PosterPath { get; set; }
+
+        public string? BackdropPath { get; set; }
+
+        public string? Overview { get; set; }
+
+        public string? Date { get; set; }
+
+        public string? Note { get; set; }
+
+        public List<string>? Users { get; set; }
+    }
+
+    /// <summary>TMDB'de ara (Jellyfin'in kendi TMDB sağlayıcısıyla).</summary>
+    [HttpGet("Search")]
+    [Authorize(Policy = "RequiresElevation")]
+    public async Task<ActionResult> Search([FromQuery] string q, [FromQuery] string kind = "movie", CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(q) || q.Length > 100)
+        {
+            return Ok(Array.Empty<object>());
+        }
+
+        IEnumerable<RemoteSearchResult> res;
+        if (kind == "tv")
+        {
+            res = await _providers.GetRemoteSearchResults<Series, SeriesInfo>(
+                new RemoteSearchQuery<SeriesInfo> { SearchInfo = new SeriesInfo { Name = q }, SearchProviderName = "TheMovieDb" }, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            res = await _providers.GetRemoteSearchResults<Movie, MovieInfo>(
+                new RemoteSearchQuery<MovieInfo> { SearchInfo = new MovieInfo { Name = q }, SearchProviderName = "TheMovieDb" }, ct).ConfigureAwait(false);
+        }
+
+        var outp = res
+            .Where(r => r.ProviderIds.ContainsKey("Tmdb"))
+            .Take(12)
+            .Select(r => new
+            {
+                TmdbId = int.TryParse(r.ProviderIds["Tmdb"], out var t) ? t : 0,
+                Kind = kind == "tv" ? "tv" : "movie",
+                Title = r.Name,
+                Year = r.ProductionYear,
+                Date = r.PremiereDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                PosterPath = AnnouncementStore.PathFromUrl(r.ImageUrl),
+                Overview = r.Overview,
+            })
+            .Where(r => r.TmdbId > 0);
+        return Ok(outp);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = "RequiresElevation")]
+    public ActionResult List() => Ok(AnnouncementStore.All().OrderBy(a => a.Done).ThenBy(a => a.Date));
+
+    [HttpPost]
+    [Authorize(Policy = "RequiresElevation")]
+    public ActionResult Add([FromBody] AnnounceBody b)
+    {
+        var a = new Announcement
+        {
+            TmdbId = b.TmdbId,
+            Kind = b.Kind == "tv" ? "tv" : "movie",
+            Title = (b.Title ?? string.Empty).Trim(),
+            Year = b.Year,
+            PosterPath = AnnouncementStore.CleanPath(b.PosterPath),
+            BackdropPath = AnnouncementStore.CleanPath(b.BackdropPath),
+            Overview = (b.Overview ?? string.Empty).Trim(),
+            Date = (b.Date ?? string.Empty).Trim(),
+            Note = (b.Note ?? string.Empty).Trim(),
+            Users = (b.Users ?? new()).Where(u => Guid.TryParse(u, out _)).Select(u => Guid.Parse(u).ToString("N")).Distinct().ToList(),
+        };
+        if (a.TmdbId <= 0 || a.Title.Length is 0 or > 200 || a.DateValue == null || a.Note.Length > 120 || a.Overview.Length > 2000)
+        {
+            return BadRequest("Yapım, tarih ya da not geçersiz.");
+        }
+
+        if (a.DateValue < DateTime.UtcNow.Date.AddDays(-1))
+        {
+            return BadRequest("Tarih geçmişte.");
+        }
+
+        AnnouncementStore.Update(l =>
+        {
+            if (l.Count(x => !x.Done) >= 50)
+            {
+                return false;
+            }
+
+            l.RemoveAll(x => x.Done && x.Created < DateTime.UtcNow.AddDays(-60));
+            l.Add(a);
+            return true;
+        });
+        return Ok(a);
+    }
+
+    [HttpDelete("{id}")]
+    [Authorize(Policy = "RequiresElevation")]
+    public ActionResult Delete([FromRoute] string id)
+    {
+        var n = AnnouncementStore.Update(l => l.RemoveAll(x => x.Id == id));
+        return n > 0 ? NoContent() : NotFound();
+    }
+
+    /// <summary>Uygulama: bu kullanıcıya görünen, henüz gelmemiş duyurular (ana sayfadaki "Yakında sunucunda").</summary>
+    [HttpGet("Upcoming")]
+    [Authorize]
+    public ActionResult Upcoming()
+    {
+        if (!Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid))
+        {
+            return Ok(Array.Empty<object>());
+        }
+
+        var list = AnnouncementStore.All()
+            .Where(a => !a.Done && a.VisibleTo(uid))
+            .OrderBy(a => a.Date)
+            .Select(a => new { a.Id, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Overview, a.Date, a.Note });
+        return Ok(list);
+    }
+}
