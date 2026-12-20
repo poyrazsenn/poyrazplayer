@@ -1,3 +1,9 @@
+## Poyraz Player 4.0 — beta 6.5
+
+**Düzeltmeler**
+
+- Duyurulan yapım sunucuya önceden eklenip duyuru gününe kadar kilitlendiğinde, sayfasında izleme düğmesi yerine "Sunucuna geliyor" görünüyor (Poyraz Tema 1.10).
+
 ## Poyraz Player 4.0 — beta 6.4
 
 **Düzeltmeler**
