@@ -498,4 +498,7 @@ const Map<String, String> kDe = {
   'Duyurulan yapımın fragmanı varsa tanıtım sayfasında "Fragmanı izle" düğmesi çıkar. Sunucuda Poyraz Tema 1.9.1 ve Seerr bağlantısı gerekir.': 'Hat ein angekündigter Titel einen Trailer, zeigt seine Seite die Schaltfläche „Trailer ansehen“. Benötigt Poyraz Tema 1.9.1 und eine Seerr-Verbindung auf dem Server.',
   'Duyuru sayfası': 'Ankündigungsseite',
   'Duyurulan yapımda "İste" düğmesi yerine "Sunucuna geliyor" ve çıkış tarihi görünür.': 'Angekündigte Titel zeigen „Kommt auf deinen Server“ mit Datum statt einer Anfragen-Schaltfläche.',
+  'Fragmanlar uygulamanın içinde': 'Trailer in der App',
+  'Fragman sunucunda varsa Poyraz Player\'ın kendi oynatıcısında açılır; yoksa YouTube fragmanı uygulamadan çıkmadan, tam ekran bir sayfada oynar.': 'Liegt der Trailer auf deinem Server, öffnet er im eigenen Player von Poyraz Player; sonst läuft der YouTube-Trailer im Vollbild, ohne die App zu verlassen.',
+  'Duyurulan yapımların fragmanı da sunucuya indirilir ve "Fragmanı izle" ile kendi oynatıcımızda oynar. Sunucuda Poyraz Tema 1.9.2 gerekir.': 'Trailer angekündigter Titel werden ebenfalls auf den Server geladen und laufen über „Trailer ansehen“ im eigenen Player. Benötigt Poyraz Tema 1.9.2 auf dem Server.',
 };

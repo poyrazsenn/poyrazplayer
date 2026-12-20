@@ -3,6 +3,6 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['trailer', 'Duyurularda fragman', 'Duyurulan yapımın fragmanı varsa tanıtım sayfasında "Fragmanı izle" düğmesi çıkar. Sunucuda Poyraz Tema 1.9.1 ve Seerr bağlantısı gerekir.'],
-  ['calendar', 'Duyuru sayfası', 'Duyurulan yapımda "İste" düğmesi yerine "Sunucuna geliyor" ve çıkış tarihi görünür.'],
+  ['trailer', 'Fragmanlar uygulamanın içinde', 'Fragman sunucunda varsa Poyraz Player\'ın kendi oynatıcısında açılır; yoksa YouTube fragmanı uygulamadan çıkmadan, tam ekran bir sayfada oynar.'],
+  ['trailer', 'Duyurularda fragman', 'Duyurulan yapımların fragmanı da sunucuya indirilir ve "Fragmanı izle" ile kendi oynatıcımızda oynar. Sunucuda Poyraz Tema 1.9.2 gerekir.'],
 ];

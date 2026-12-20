@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 6.3
+
+**Yenilikler**
+
+- **Fragmanlar uygulamanın içinde:** Fragman sunucunda varsa Poyraz Player'ın kendi oynatıcısında açılır; yoksa YouTube fragmanı uygulamadan çıkmadan, tam ekran bir sayfada oynar.
+- **Duyurularda fragman:** Duyurulan yapımların fragmanı da sunucuya indirilir ve "Fragmanı izle" ile kendi oynatıcımızda oynar. Sunucuda Poyraz Tema 1.9.2 gerekir.
+
 ## Poyraz Player 4.0 — beta 6.2
 
 **Yenilikler**
