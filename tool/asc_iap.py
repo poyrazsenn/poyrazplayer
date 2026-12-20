@@ -124,11 +124,12 @@ if os.path.exists(SHOT):
             "type": "inAppPurchaseAppStoreReviewScreenshots", "id": r["id"],
             "attributes": {"uploaded": True, "sourceFileChecksum": md5}}})
         print("inceleme görüntüsü yüklendi")
-    time.sleep(8)
+    time.sleep(25)
 
 st = call("GET", f"/v2/inAppPurchases/{IID}")["data"]["attributes"].get("state")
 sc = call("GET", f"/v2/inAppPurchases/{IID}/appStoreReviewScreenshot", soft=True)
-print("görüntü durumu:", json.dumps(((sc or {}).get("data") or {}).get("attributes", {}).get("assetDeliveryState")))
+_a = ((sc or {}).get("data") or {}).get("attributes", {})
+print("görüntü durumu:", _a.get("fileSize"), _a.get("imageAsset", {}) and (_a["imageAsset"] or {}).get("width"), (_a.get("imageAsset") or {}).get("height"), json.dumps(_a.get("assetDeliveryState")))
 for l in all_pages(f"/v2/inAppPurchases/{IID}/inAppPurchaseLocalizations"):
     print("dil durumu:", l["attributes"]["locale"], l["attributes"].get("state"))
 ps = call("GET", f"/v2/inAppPurchases/{IID}/iapPriceSchedule?include=manualPrices,baseTerritory", soft=True)
