@@ -1,3 +1,9 @@
+## Poyraz Player 4.0 — beta 6.4
+
+**Düzeltmeler**
+
+- Duyurulan yapımın sayfasında tarih olarak filmin ilk vizyon tarihi görünüyordu; artık sunucuya geleceği gün görünüyor.
+
 ## Poyraz Player 4.0 — beta 6.3
 
 **Yenilikler**
