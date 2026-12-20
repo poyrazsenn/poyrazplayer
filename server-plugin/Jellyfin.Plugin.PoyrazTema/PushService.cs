@@ -256,7 +256,7 @@ public class PushService : BackgroundService
                     var x = Texts[d.Lang];
                     var localNow = nowUtc.ToOffset(TimeSpan.FromMinutes(d.Tz));
                     Note? n = null;
-                    var body = a.Title + (a.Year is int y ? $" ({y})" : string.Empty) + (a.Note.Length > 0 ? " — " + a.Note : string.Empty);
+                    var body = a.Title + (a.Note.Length > 0 ? " — " + a.Note : string.Empty);
                     if (!a.Announced && localNow.Date < date.Value)
                     {
                         var (cul, fmt) = DateFmt[d.Lang];
