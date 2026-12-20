@@ -3,6 +3,14 @@
     "guid": "5eacc010-65b0-4df5-b3de-6958a110efcb",
     "versions": [
       {
+        "version": "1.9.3.0",
+        "changelog": "Poyraz Tema 1.9.3.0: duyurular (Yakında): yapımı önceden duyur, afişli bildirim ve o gün hatırlatma; YouTube indirmeyi engellerse fragman uygulamada YouTube'dan oynar, sebebi panoda yazar",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.9.3.0/poyraz-tema_1.9.3.0.zip",
+        "checksum": "c4f8e21df8be188badb6403709201f01",
+        "timestamp": "2026-12-20T10:27:44Z"
+      },
+      {
         "version": "1.9.2.0",
         "changelog": "Poyraz Tema 1.9.2.0: duyurular (Yakında): yapımı önceden duyur, afişli bildirim ve o gün hatırlatma; duyuruların fragmanı sunucuya indirilir, Poyraz Player kendi oynatıcısında oynatır",
         "targetAbi": "12.0.0.0",
@@ -33,14 +41,6 @@
         "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.8.0.0/poyraz-tema_1.8.0.0.zip",
         "checksum": "5fac86d61331082765473cbbbd10e5f1",
         "timestamp": "2026-12-20T07:49:55Z"
-      },
-      {
-        "version": "1.7.0.0",
-        "changelog": "Poyraz Tema 1.7.0.0: yaklaşan bölüm bildirimleri (takip edilen dizinin yeni bölümü 24 saat içinde yayındaysa)",
-        "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.7.0.0/poyraz-tema_1.7.0.0.zip",
-        "checksum": "89493edecf781156e3fa858f950c17eb",
-        "timestamp": "2026-12-19T21:27:09Z"
       }
     ],
     "name": "Poyraz Tema",
