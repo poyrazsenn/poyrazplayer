@@ -376,7 +376,7 @@
                         var t = el('div', 'flex:1');
                         t.appendChild(el('div', 'font-weight:600', a.Title + (a.Year ? ' (' + a.Year + ')' : '')));
                         t.appendChild(el('div', 'opacity:.7;font-size:.9em', a.Date + (a.Note ? ' · ' + a.Note : '') + ' · ' + (a.Users.length ? a.Users.length + ' kullanıcı' : 'herkes') +
-                            (a.Done ? '' : a.HasTrailer ? ' · fragman indirildi' : a.TrailerTries >= 3 ? ' · fragman bulunamadı' : ' · fragman indiriliyor') + (a.Done ? ' · kapandı' : a.Announced ? ' · duyuruldu' : ' · duyurulacak')));
+                            (a.Done ? '' : a.HasTrailer ? ' · fragman indirildi' : a.TrailerTries >= 3 ? ' · fragman bulunamadı' + (a.TrailerError ? ' (' + a.TrailerError + ')' : '') : a.TrailerError ? ' · fragman yeniden denenecek (' + a.TrailerError + ')' : ' · fragman indiriliyor') + (a.Done ? ' · kapandı' : a.Announced ? ' · duyuruldu' : ' · duyurulacak')));
                         row.appendChild(t);
                         var del = el('button', '', 'Sil'); del.className = 'emby-button'; del.setAttribute('is', 'emby-button'); del.type = 'button';
                         del.addEventListener('click', function () { anGet('/' + a.Id, 'DELETE').then(anLoad); });

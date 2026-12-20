@@ -102,7 +102,7 @@ public sealed class AnnounceTrailers : BackgroundService
                     }
                 }
             }
-            catch (Exception e) when (e is InvalidOperationException or IOException or HttpRequestException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+            catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
             {
                 error = e.Message;
                 _log.LogInformation("Poyraz Tema: duyuru fragmanı indirilemedi ({Title}): {Msg}", a.Title, e.Message);
