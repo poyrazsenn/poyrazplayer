@@ -442,7 +442,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     }
 
     Widget action() {
-      if (ann && code < 4) {
+      if (ann && (code < 4 || future)) {
         return Container(
           height: 50,
           alignment: Alignment.center,
