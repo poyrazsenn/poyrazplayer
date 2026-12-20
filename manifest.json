@@ -3,6 +3,14 @@
     "guid": "5eacc010-65b0-4df5-b3de-6958a110efcb",
     "versions": [
       {
+        "version": "1.8.0.0",
+        "changelog": "Poyraz Tema 1.8.0.0: Seerr'den istenen dizilerin yaklaşan bölümleri de bildiriliyor (sunucuda olmasa da)",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.8.0.0/poyraz-tema_1.8.0.0.zip",
+        "checksum": "5fac86d61331082765473cbbbd10e5f1",
+        "timestamp": "2026-12-20T07:49:55Z"
+      },
+      {
         "version": "1.7.0.0",
         "changelog": "Poyraz Tema 1.7.0.0: yaklaşan bölüm bildirimleri (takip edilen dizinin yeni bölümü 24 saat içinde yayındaysa)",
         "targetAbi": "12.0.0.0",
@@ -33,14 +41,6 @@
         "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.5.0.0/poyraz-tema_1.5.0.0.zip",
         "checksum": "019203f40365fd24d9bca2aef3a5da0c",
         "timestamp": "2026-12-14T10:34:34Z"
-      },
-      {
-        "version": "1.4.0.0",
-        "changelog": "Poyraz Tema 1.4.0.0",
-        "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.4.0.0/poyraz-tema_1.4.0.0.zip",
-        "checksum": "dd4cfb20134407f549dea81367f8fcc5",
-        "timestamp": "2026-12-01T07:44:23Z"
       }
     ],
     "name": "Poyraz Tema",
