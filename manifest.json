@@ -3,6 +3,14 @@
     "guid": "5eacc010-65b0-4df5-b3de-6958a110efcb",
     "versions": [
       {
+        "version": "1.9.0.0",
+        "changelog": "Poyraz Tema 1.9.0.0: duyurular (Yakında): yapımı önceden duyur, afişli bildirim ve o gün hatırlatma",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.9.0.0/poyraz-tema_1.9.0.0.zip",
+        "checksum": "7c481bd80638aa73f333a39f7f788a80",
+        "timestamp": "2026-12-20T08:16:30Z"
+      },
+      {
         "version": "1.8.0.0",
         "changelog": "Poyraz Tema 1.8.0.0: Seerr'den istenen dizilerin yaklaşan bölümleri de bildiriliyor (sunucuda olmasa da)",
         "targetAbi": "12.0.0.0",
@@ -33,14 +41,6 @@
         "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.6.0.0/poyraz-tema_1.6.0.0.zip",
         "checksum": "28f18b8a25ab3332d2b2a297541cb394",
         "timestamp": "2026-12-16T19:05:59Z"
-      },
-      {
-        "version": "1.5.0.0",
-        "changelog": "Poyraz Tema 1.5.0.0: sahipsiz fragman ve tema müziklerini temizleme görevi",
-        "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.5.0.0/poyraz-tema_1.5.0.0.zip",
-        "checksum": "019203f40365fd24d9bca2aef3a5da0c",
-        "timestamp": "2026-12-14T10:34:34Z"
       }
     ],
     "name": "Poyraz Tema",
