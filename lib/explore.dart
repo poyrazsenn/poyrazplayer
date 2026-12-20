@@ -423,7 +423,9 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       if (widget.type != 'tv' && run != null && run > 0) '${run ~/ 60 > 0 ? '${run ~/ 60} ${tx('sa')} ' : ''}${run % 60} ${tx('dk')}',
       if (((v['voteAverage'] as num?) ?? 0) > 0) '★ ${(v['voteAverage'] as num).toStringAsFixed(1)}',
     ].join(' · ');
-    final when = DateTime.tryParse(_date(v));
+    // duyurudan açıldıysa yöneticinin verdiği sunucuya geliş tarihi; değilse TMDB'deki çıkış tarihi
+    final annDate = DateTime.tryParse('${widget.seed?['_annDate'] ?? ''}');
+    final when = annDate ?? DateTime.tryParse(_date(v));
     final future = when != null && when.isAfter(DateTime.now());
     final cast = (((v['credits'] as Map?)?['cast'] as List?) ?? const []).cast<Map>().take(15).toList();
     final imgH = w > 700 ? w * .45 : w * 9 / 16;

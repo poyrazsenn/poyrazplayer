@@ -34,6 +34,8 @@ class Announce {
       'overview': a['Overview'],
       tv ? 'firstAirDate' : 'releaseDate': a['Date'],
       '_ann': true,
+      // duyurudaki sunucuya geliş tarihi (TMDB'deki vizyon tarihi değil)
+      '_annDate': a['Date'],
       if ('${a['TrailerUrl'] ?? ''}'.isNotEmpty) '_trailer': a['TrailerUrl'],
       // fragman sunucuya indirildiyse bizim oynatıcıda oynar
       if (a['HasTrailer'] == true) '_local': a['Id'],
