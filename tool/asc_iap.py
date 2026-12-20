@@ -98,5 +98,33 @@ call("POST", "/v1/inAppPurchaseAvailabilities", {"data": {
                       "availableTerritories": {"data": terr}}}}, soft=True)
 print("satış:", len(terr), "ülke")
 
+# 5) inceleme ekran görüntüsü (appstore/iap_review.png): Apple'ın satın almayı incelemesi için
+import hashlib
+SHOT = "appstore/iap_review.png"
+if os.path.exists(SHOT):
+    cur = call("GET", f"/v2/inAppPurchases/{IID}/appStoreReviewScreenshot", soft=True)
+    data = open(SHOT, "rb").read()
+    md5 = hashlib.md5(data).hexdigest()
+    old = (cur or {}).get("data")
+    if old and old["attributes"].get("sourceFileChecksum") == md5 and (old["attributes"].get("assetDeliveryState") or {}).get("state") == "COMPLETE":
+        print("inceleme görüntüsü zaten güncel")
+    else:
+        if old:
+            call("DELETE", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{old['id']}", soft=True)
+        r = call("POST", "/v1/inAppPurchaseAppStoreReviewScreenshots", {"data": {
+            "type": "inAppPurchaseAppStoreReviewScreenshots",
+            "attributes": {"fileName": "iap_review.png", "fileSize": len(data)},
+            "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": IID}}}}})["data"]
+        for op in r["attributes"]["uploadOperations"]:
+            chunk = data[op["offset"]:op["offset"] + op["length"]]
+            req = urllib.request.Request(op["url"], method=op["method"], data=chunk,
+                                         headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+            urllib.request.urlopen(req).read()
+        call("PATCH", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{r['id']}", {"data": {
+            "type": "inAppPurchaseAppStoreReviewScreenshots", "id": r["id"],
+            "attributes": {"uploaded": True, "sourceFileChecksum": md5}}})
+        print("inceleme görüntüsü yüklendi")
+    time.sleep(8)
+
 st = call("GET", f"/v2/inAppPurchases/{IID}")["data"]["attributes"].get("state")
 print("\nDurum:", st, "(inceleme ekran görüntüsü uygulamadaki ekran hazır olunca eklenecek)")

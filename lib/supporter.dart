@@ -243,7 +243,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 12,
-                  childAspectRatio: 1.05,
+                  childAspectRatio: 1.2,
                   children: [
                     for (final i in Supporter.icons)
                       Pressable(
