@@ -503,7 +503,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                 const SizedBox(height: 4),
                 T(genres.join(', '), style: const TextStyle(fontSize: 13, color: _muted)),
               ],
-              if (future) ...[
+              if (future && !ann) ...[
                 const SizedBox(height: 10),
                 T(tf('Çıkış: {d}', {'d': '${when.day} ${tx(_months[when.month - 1])} ${when.year}'}),
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: kAccent)),
