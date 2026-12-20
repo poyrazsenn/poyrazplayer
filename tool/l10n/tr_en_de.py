@@ -491,4 +491,7 @@ D = {
 "Altyazı zamanlaması": ("Subtitle timing", "Untertitel-Timing"),
 "Artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.": ("Now adjusts in 0.1-second steps; hold the button to move quickly.", "Jetzt in 0,1-Sekunden-Schritten einstellbar; Taste gedrückt halten für schnelles Verstellen."),
 "Yakında sunucunda": ("Coming to your server", "Bald auf deinem Server"),
+"Sunucu yöneticisi, eklenecek bir film ya da diziyi önceden duyurabilir: \"21 Aralık günü yayında\" bildirimi afişiyle gelir, o gün sabah \"Bugün yayında\" hatırlatması düşer ve ana sayfada yeni \"Yakında sunucunda\" satırında görünür. Dokununca yapımın tanıtım sayfası açılır. Sunucuda Poyraz Tema 1.9 gerekir.": ("Your server admin can announce a movie or show before it's added: a \"Coming December 21\" notification arrives with its poster, an \"Out today\" reminder on the day, and it shows up in the new \"Coming to your server\" row on Home. Tap to open its page. Needs Poyraz Tema 1.9 on the server.", "Der Server-Admin kann einen Film oder eine Serie vorab ankündigen: Eine Mitteilung „Ab 21. Dezember“ kommt mit Poster, am Tag selbst die Erinnerung „Ab heute“, und auf der Startseite erscheint sie in der neuen Reihe „Bald auf deinem Server“. Tippen öffnet ihre Seite. Benötigt Poyraz Tema 1.9 auf dem Server."),
+"Bildirimlerde afiş": ("Posters in notifications", "Poster in Mitteilungen"),
+"Duyuru bildirimlerinde yapımın afişi de görünür.": ("Announcement notifications show the title's poster.", "Ankündigungen zeigen das Poster des Titels."),
 }

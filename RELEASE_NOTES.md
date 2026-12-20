@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 6.1
+
+**Yenilikler**
+
+- **Yakında sunucunda:** Sunucu yöneticisi, eklenecek bir film ya da diziyi önceden duyurabilir: "21 Aralık günü yayında" bildirimi afişiyle gelir, o gün sabah "Bugün yayında" hatırlatması düşer ve ana sayfada yeni "Yakında sunucunda" satırında görünür. Dokununca yapımın tanıtım sayfası açılır. Sunucuda Poyraz Tema 1.9 gerekir.
+- **Bildirimlerde afiş:** Duyuru bildirimlerinde yapımın afişi de görünür.
+
 ## Poyraz Player 4.0 — beta 6
 
 **Yenilikler**

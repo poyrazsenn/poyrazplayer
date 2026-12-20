@@ -15,6 +15,8 @@ notes = (root / 'RELEASE_NOTES.md').read_text(encoding='utf-8').splitlines()
 
 # anahtar kelime → Material simgesi (ilk eşleşen kazanır)
 ICONS = [
+    (r'yakında sunucunda', 'calendar'),
+    (r'afiş', 'bell'),
     (r'widget', 'grid'),
     (r'yaklaşan bölüm', 'calendar'),
     (r'kaldığın yer', 'sync'),
