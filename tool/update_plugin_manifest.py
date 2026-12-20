@@ -36,6 +36,7 @@ entry = {
         '1.5': ': sahipsiz fragman ve tema müziklerini temizleme görevi',
         '1.6': ': Poyraz Player için kilit ekranı bildirimleri (Apple anahtarı ya da ek kurulum gerekmez)',
         '1.7': ': yaklaşan bölüm bildirimleri (takip edilen dizinin yeni bölümü 24 saat içinde yayındaysa)',
+        '1.8': ': Seerr\'den istenen dizilerin yaklaşan bölümleri de bildiriliyor (sunucuda olmasa da)',
     }.get(ver[:3], '') + ('; bildirimlerin gönderilememesi düzeltildi' if ver.startswith('1.6.1') else ''),
     'targetAbi': abi,
     'sourceUrl': f'https://github.com/{repo}/releases/download/tema-v{ver}/poyraz-tema_{ver}.zip',
