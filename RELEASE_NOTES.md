@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 6.6
+
+**Düzeltmeler**
+
+- Uygulama silinip yeniden kurulunca eski bildirim kaydı da silinir; bildirimler iki kez gelmez.
+- Duyurulan yapımın sayfası nereden açılırsa açılsın (Keşfet, arama) yapım tarihine kadar "Sunucuna geliyor" görünür.
+
 ## Poyraz Player 4.0 — beta 6.5
 
 **Düzeltmeler**
