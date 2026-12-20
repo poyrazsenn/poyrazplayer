@@ -497,4 +497,8 @@ const Map<String, String> kEn = {
   'Sunucuna geliyor · {d}': 'Coming to your server · {d}',
   'Sunucuna geliyor': 'Coming to your server',
   'Fragmanı izle': 'Watch trailer',
+  'Duyurularda fragman': 'Trailers in announcements',
+  'Duyurulan yapımın fragmanı varsa tanıtım sayfasında "Fragmanı izle" düğmesi çıkar. Sunucuda Poyraz Tema 1.9.1 ve Seerr bağlantısı gerekir.': 'If an announced title has a trailer, its page shows a "Watch trailer" button. Needs Poyraz Tema 1.9.1 and a Seerr connection on the server.',
+  'Duyuru sayfası': 'Announcement page',
+  'Duyurulan yapımda "İste" düğmesi yerine "Sunucuna geliyor" ve çıkış tarihi görünür.': 'Announced titles show "Coming to your server" and the date instead of a Request button.',
 };

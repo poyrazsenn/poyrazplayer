@@ -17,6 +17,8 @@ notes = (root / 'RELEASE_NOTES.md').read_text(encoding='utf-8').splitlines()
 ICONS = [
     (r'yakında sunucunda', 'calendar'),
     (r'afiş', 'bell'),
+    (r'fragman', 'trailer'),
+    (r'duyuru sayfası', 'calendar'),
     (r'widget', 'grid'),
     (r'yaklaşan bölüm', 'calendar'),
     (r'kaldığın yer', 'sync'),

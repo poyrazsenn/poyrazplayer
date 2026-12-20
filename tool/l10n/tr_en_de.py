@@ -497,4 +497,8 @@ D = {
 "Sunucuna geliyor · {d}": ("Coming to your server · {d}", "Kommt auf deinen Server · {d}"),
 "Sunucuna geliyor": ("Coming to your server", "Kommt auf deinen Server"),
 "Fragmanı izle": ("Watch trailer", "Trailer ansehen"),
+"Duyurularda fragman": ("Trailers in announcements", "Trailer in Ankündigungen"),
+"Duyurulan yapımın fragmanı varsa tanıtım sayfasında \"Fragmanı izle\" düğmesi çıkar. Sunucuda Poyraz Tema 1.9.1 ve Seerr bağlantısı gerekir.": ("If an announced title has a trailer, its page shows a \"Watch trailer\" button. Needs Poyraz Tema 1.9.1 and a Seerr connection on the server.", "Hat ein angekündigter Titel einen Trailer, zeigt seine Seite die Schaltfläche „Trailer ansehen“. Benötigt Poyraz Tema 1.9.1 und eine Seerr-Verbindung auf dem Server."),
+"Duyuru sayfası": ("Announcement page", "Ankündigungsseite"),
+"Duyurulan yapımda \"İste\" düğmesi yerine \"Sunucuna geliyor\" ve çıkış tarihi görünür.": ("Announced titles show \"Coming to your server\" and the date instead of a Request button.", "Angekündigte Titel zeigen „Kommt auf deinen Server“ mit Datum statt einer Anfragen-Schaltfläche."),
 }

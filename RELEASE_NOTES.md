@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 6.2
+
+**Yenilikler**
+
+- **Duyurularda fragman:** Duyurulan yapımın fragmanı varsa tanıtım sayfasında "Fragmanı izle" düğmesi çıkar. Sunucuda Poyraz Tema 1.9.1 ve Seerr bağlantısı gerekir.
+- **Duyuru sayfası:** Duyurulan yapımda "İste" düğmesi yerine "Sunucuna geliyor" ve çıkış tarihi görünür.
+
 ## Poyraz Player 4.0 — beta 6.1
 
 **Yenilikler**

@@ -494,4 +494,8 @@ const Map<String, String> kDe = {
   'Sunucuna geliyor · {d}': 'Kommt auf deinen Server · {d}',
   'Sunucuna geliyor': 'Kommt auf deinen Server',
   'Fragmanı izle': 'Trailer ansehen',
+  'Duyurularda fragman': 'Trailer in Ankündigungen',
+  'Duyurulan yapımın fragmanı varsa tanıtım sayfasında "Fragmanı izle" düğmesi çıkar. Sunucuda Poyraz Tema 1.9.1 ve Seerr bağlantısı gerekir.': 'Hat ein angekündigter Titel einen Trailer, zeigt seine Seite die Schaltfläche „Trailer ansehen“. Benötigt Poyraz Tema 1.9.1 und eine Seerr-Verbindung auf dem Server.',
+  'Duyuru sayfası': 'Ankündigungsseite',
+  'Duyurulan yapımda "İste" düğmesi yerine "Sunucuna geliyor" ve çıkış tarihi görünür.': 'Angekündigte Titel zeigen „Kommt auf deinen Server“ mit Datum statt einer Anfragen-Schaltfläche.',
 };

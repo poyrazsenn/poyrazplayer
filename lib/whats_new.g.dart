@@ -3,6 +3,6 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['calendar', 'Yakında sunucunda', 'Sunucu yöneticisi, eklenecek bir film ya da diziyi önceden duyurabilir: "21 Aralık günü yayında" bildirimi afişiyle gelir, o gün sabah "Bugün yayında" hatırlatması düşer ve ana sayfada yeni "Yakında sunucunda" satırında görünür. Dokununca yapımın tanıtım sayfası açılır. Sunucuda Poyraz Tema 1.9 gerekir.'],
-  ['bell', 'Bildirimlerde afiş', 'Duyuru bildirimlerinde yapımın afişi de görünür.'],
+  ['trailer', 'Duyurularda fragman', 'Duyurulan yapımın fragmanı varsa tanıtım sayfasında "Fragmanı izle" düğmesi çıkar. Sunucuda Poyraz Tema 1.9.1 ve Seerr bağlantısı gerekir.'],
+  ['calendar', 'Duyuru sayfası', 'Duyurulan yapımda "İste" düğmesi yerine "Sunucuna geliyor" ve çıkış tarihi görünür.'],
 ];
