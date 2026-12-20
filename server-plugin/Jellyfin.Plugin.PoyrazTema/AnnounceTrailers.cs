@@ -93,18 +93,23 @@ public sealed class AnnounceTrailers : BackgroundService
                 }
                 else
                 {
-                    var dir = Path.Combine(Root, a.Id);
-                    await _finder.DownloadTrailerAsync(url, dir, Plugin.Instance!.Configuration.TrailerHeight, ct).ConfigureAwait(false);
-                    _log.LogInformation("Poyraz Tema: duyuru fragmanı indirildi: {Title}", a.Title);
+                    // bulunan bağlantı indirme başarısız olsa da kalsın: uygulama YouTube'dan oynatır
                     if (string.IsNullOrEmpty(a.TrailerUrl))
                     {
                         a.TrailerUrl = url;
                     }
+
+                    var dir = Path.Combine(Root, a.Id);
+                    await _finder.DownloadTrailerAsync(url, dir, Plugin.Instance!.Configuration.TrailerHeight, ct).ConfigureAwait(false);
+                    _log.LogInformation("Poyraz Tema: duyuru fragmanı indirildi: {Title}", a.Title);
                 }
             }
             catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
             {
-                error = e.Message;
+                // YouTube, veri merkezi IP'lerinden indirmeyi "bot değilim" doğrulamasıyla durdurabiliyor
+                error = e.Message.Contains("not a bot", StringComparison.OrdinalIgnoreCase)
+                    ? "YouTube bu sunucudan indirmeyi engelledi; uygulama fragmanı YouTube'dan oynatır"
+                    : e.Message;
                 _log.LogInformation("Poyraz Tema: duyuru fragmanı indirilemedi ({Title}): {Msg}", a.Title, e.Message);
             }
 
