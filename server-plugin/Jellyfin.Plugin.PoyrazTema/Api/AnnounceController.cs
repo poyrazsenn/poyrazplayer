@@ -177,6 +177,7 @@ public class AnnounceController : ControllerBase
         }
 
         AnnounceTrailers.Kick();
+        AnnounceLock.Kick();
         return Ok(a);
     }
 
@@ -185,6 +186,7 @@ public class AnnounceController : ControllerBase
     public ActionResult Delete([FromRoute] string id)
     {
         var n = AnnouncementStore.Update(l => l.RemoveAll(x => x.Id == id));
+        AnnounceLock.Kick();
         AnnounceTrailers.Cleanup(AnnouncementStore.All().Where(x => !x.Done).Select(x => x.Id).ToHashSet());
         return n > 0 ? NoContent() : NotFound();
     }

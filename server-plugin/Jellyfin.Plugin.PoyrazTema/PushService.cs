@@ -178,7 +178,8 @@ public class PushService : BackgroundService
 
             state.Sent.TryGetValue(user.Id.ToString("N"), out var doneList);
             var done = new HashSet<string>(doneList ?? new List<string>());
-            var fresh = items.Where(i => !done.Contains(i.Id.ToString("N"))).OrderBy(i => i.DateCreated).ToList();
+            // duyuru gününe kadar kilitli yapım: kilit oturmadan önceki birkaç saniyede bile "eklendi" denmesin
+            var fresh = items.Where(i => !done.Contains(i.Id.ToString("N")) && !AnnounceLock.IsHeld(i)).OrderBy(i => i.DateCreated).ToList();
             await Upcoming(user, devices, state, ct).ConfigureAwait(false);
             if (fresh.Count == 0)
             {
@@ -238,22 +239,9 @@ public class PushService : BackgroundService
             ct.ThrowIfCancellationRequested();
             var date = a.DateValue;
 
-            // sunucuya eklendiyse ya da süresi geçtiyse kapat (eklenince zaten "yeni film" bildirimi gider)
-            var key = a.Kind == "tv" ? BaseItemKind.Series : BaseItemKind.Movie;
-            var have = _library.GetItemList(new InternalItemsQuery
+            // kapatma (yapım geldi / süresi geçti) ve kilit: AnnounceLock
+            if (date == null)
             {
-                IncludeItemTypes = new[] { key },
-                HasAnyProviderId = new Dictionary<string, string> { ["Tmdb"] = a.TmdbId.ToString(System.Globalization.CultureInfo.InvariantCulture) },
-                Recursive = true,
-                Limit = 1,
-            }).Count > 0;
-            if (have || date == null || date.Value.AddDays(30) < DateTime.UtcNow.Date)
-            {
-                AnnouncementStore.Update(l =>
-                {
-                    l.Where(x => x.Id == a.Id).ToList().ForEach(x => x.Done = true);
-                    return true;
-                });
                 continue;
             }
 
