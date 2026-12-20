@@ -5,6 +5,7 @@ import 'discover.dart';
 import 'explore.dart';
 import 'l10n.dart';
 import 'seerr.dart';
+import 'util.dart';
 import 'widgets.dart';
 
 /// Yönetici duyuruları ("21 Aralık günü yayında"): Poyraz Tema eklentisi (1.9+) tutar.
