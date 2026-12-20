@@ -29,6 +29,10 @@ ver = next(v for v in call("GET", f"/v1/apps/{app}/appStoreVersions?filter[platf
 print("sürüm", M["version"], ver["attributes"].get("appStoreState"))
 if ver["attributes"].get("appStoreState") in ("WAITING_FOR_REVIEW", "IN_REVIEW", "READY_FOR_SALE", "PENDING_DEVELOPER_RELEASE"):
     print("zaten gönderilmiş"); sys.exit(0)
+b = (call("GET", f"/v1/appStoreVersions/{ver['id']}/build").get("data") or {}).get("attributes", {})
+print("derleme:", b.get("version"), b.get("processingState"))
+if not b.get("version"):
+    sys.exit("Bu sürüme derleme eklenmemiş")
 # açık (gönderilmemiş) bir inceleme paketi varsa onu kullan
 subs = call("GET", f"/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5")["data"]
 sub = subs[0] if subs else call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",
