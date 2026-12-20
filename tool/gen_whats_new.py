@@ -18,6 +18,7 @@ ICONS = [
     (r'yakında sunucunda', 'calendar'),
     (r'afiş', 'bell'),
     (r'fragman', 'trailer'),
+    (r'destekçi', 'heart'),
     (r'duyuru sayfası', 'calendar'),
     (r'widget', 'grid'),
     (r'yaklaşan bölüm', 'calendar'),

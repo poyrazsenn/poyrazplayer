@@ -3,6 +3,5 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['trailer', 'Fragmanlar uygulamanın içinde', 'Fragman sunucunda varsa Poyraz Player\'ın kendi oynatıcısında açılır; yoksa YouTube fragmanı uygulamadan çıkmadan, tam ekran bir sayfada oynar.'],
-  ['trailer', 'Duyurularda fragman', 'Duyurulan yapımların fragmanı da sunucuya indirilir ve "Fragmanı izle" ile kendi oynatıcımızda oynar. Sunucuda Poyraz Tema 1.9.2 gerekir.'],
+  ['heart', 'Destekçi paketi', 'Ayarlar → Geliştiriciyi destekle. Tek seferlik ödemeyle alternatif uygulama simgeleri ve renk temaları açılır; açılış animasyonu seçtiğin renkte oynar. Uygulamadaki hiçbir özellik kilitlenmez.'],
 ];

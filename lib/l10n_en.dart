@@ -529,4 +529,5 @@ const Map<String, String> kEn = {
   'Satın alma başlatılamadı.': 'Couldn\'t start the purchase.',
   'Satın alma tamamlanamadı.': 'The purchase couldn\'t be completed.',
   'Bu Apple hesabında Destekçi paketi bulunamadı.': 'No Supporter Pack found for this Apple account.',
+  'Ayarlar → Geliştiriciyi destekle. Tek seferlik ödemeyle alternatif uygulama simgeleri ve renk temaları açılır; açılış animasyonu seçtiğin renkte oynar. Uygulamadaki hiçbir özellik kilitlenmez.': 'Settings → Support the developer. A one-time payment unlocks alternate app icons and color themes; the launch animation plays in your color. No app feature is locked.',
 };

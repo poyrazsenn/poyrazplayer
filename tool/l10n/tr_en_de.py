@@ -530,4 +530,5 @@ D = {
 "Satın alma başlatılamadı.": ("Couldn't start the purchase.", "Kauf konnte nicht gestartet werden."),
 "Satın alma tamamlanamadı.": ("The purchase couldn't be completed.", "Der Kauf konnte nicht abgeschlossen werden."),
 "Bu Apple hesabında Destekçi paketi bulunamadı.": ("No Supporter Pack found for this Apple account.", "Für diesen Apple-Account wurde kein Unterstützerpaket gefunden."),
+"Ayarlar → Geliştiriciyi destekle. Tek seferlik ödemeyle alternatif uygulama simgeleri ve renk temaları açılır; açılış animasyonu seçtiğin renkte oynar. Uygulamadaki hiçbir özellik kilitlenmez.": ("Settings → Support the developer. A one-time payment unlocks alternate app icons and color themes; the launch animation plays in your color. No app feature is locked.", "Einstellungen → Entwickler unterstützen. Eine einmalige Zahlung schaltet alternative App-Symbole und Farbthemen frei; die Startanimation läuft in deiner Farbe. Keine Funktion der App wird gesperrt."),
 }

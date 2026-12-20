@@ -1,3 +1,9 @@
+## Poyraz Player 4.0 — beta 6.7
+
+**Yenilikler**
+
+- **Destekçi paketi:** Ayarlar → Geliştiriciyi destekle. Tek seferlik ödemeyle alternatif uygulama simgeleri ve renk temaları açılır; açılış animasyonu seçtiğin renkte oynar. Uygulamadaki hiçbir özellik kilitlenmez.
+
 ## Poyraz Player 4.0 — beta 6.6
 
 **Düzeltmeler**

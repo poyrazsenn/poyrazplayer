@@ -526,4 +526,5 @@ const Map<String, String> kDe = {
   'Satın alma başlatılamadı.': 'Kauf konnte nicht gestartet werden.',
   'Satın alma tamamlanamadı.': 'Der Kauf konnte nicht abgeschlossen werden.',
   'Bu Apple hesabında Destekçi paketi bulunamadı.': 'Für diesen Apple-Account wurde kein Unterstützerpaket gefunden.',
+  'Ayarlar → Geliştiriciyi destekle. Tek seferlik ödemeyle alternatif uygulama simgeleri ve renk temaları açılır; açılış animasyonu seçtiğin renkte oynar. Uygulamadaki hiçbir özellik kilitlenmez.': 'Einstellungen → Entwickler unterstützen. Eine einmalige Zahlung schaltet alternative App-Symbole und Farbthemen frei; die Startanimation läuft in deiner Farbe. Keine Funktion der App wird gesperrt.',
 };
