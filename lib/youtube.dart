@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
+import 'api.dart';
 import 'l10n.dart';
 import 'nav.dart';
 import 'theme_music.dart';
@@ -47,6 +48,19 @@ Future<void> openTrailer(BuildContext c, String url, {String title = ''}) async 
     },
   ));
   playerOpen.value = false;
+}
+
+/// Duyurunun sunucuya indirilmiş fragmanı: Poyraz Player'ın kendi oynatıcısında.
+Future<void> openAnnounceTrailer(BuildContext c, String id, {String title = ''}) {
+  final api = Api.I;
+  return openPlayer(c, {
+    'Id': 'announce-$id',
+    'Name': title,
+    '_url': '${api.url}/PoyrazTema/Announce/$id/Trailer?ApiKey=${api.token}',
+    'MediaSources': [
+      {'Id': 'announce', 'MediaStreams': <Map>[]}
+    ],
+  });
 }
 
 class YoutubeTrailerScreen extends StatefulWidget {

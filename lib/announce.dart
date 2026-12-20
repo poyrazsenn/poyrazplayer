@@ -35,14 +35,24 @@ class Announce {
       tv ? 'firstAirDate' : 'releaseDate': a['Date'],
       '_ann': true,
       if ('${a['TrailerUrl'] ?? ''}'.isNotEmpty) '_trailer': a['TrailerUrl'],
+      // fragman sunucuya indirildiyse bizim oynatıcıda oynar
+      if (a['HasTrailer'] == true) '_local': a['Id'],
     };
   }
 
   static Future<void> open(BuildContext c, J a) => openSeerr(c, seed(a));
 
   /// Bildirimden: yalnızca TMDB kimliği ve tür gelir
-  static Future<void> openTmdb(BuildContext c, int tmdb, String mt) => Navigator.of(c).push(CupertinoPageRoute(
-      builder: (_) => SeerrDetailScreen(type: mt == 'tv' ? 'tv' : 'movie', id: '$tmdb', seed: {'mediaType': mt, 'id': tmdb, '_ann': true})));
+  static Future<void> openTmdb(BuildContext c, int tmdb, String mt) async {
+    // duyuru hâlâ duruyorsa onun bilgileriyle (fragman dahil) aç
+    final a = (await upcoming().timeout(const Duration(seconds: 4), onTimeout: () => <J>[]))
+        .where((x) => x['TmdbId'] == tmdb)
+        .firstOrNull;
+    if (!c.mounted) return;
+    await Navigator.of(c).push(CupertinoPageRoute(
+        builder: (_) => SeerrDetailScreen(
+            type: mt == 'tv' ? 'tv' : 'movie', id: '$tmdb', seed: a != null ? seed(a) : {'mediaType': mt, 'id': tmdb, '_ann': true})));
+  }
 }
 
 /// Ana sayfadaki "Yakında sunucunda" satırı

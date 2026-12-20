@@ -11,5 +11,6 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<ThemeFinder>();
         serviceCollection.AddSingleton<PushService>();
         serviceCollection.AddHostedService(sp => sp.GetRequiredService<PushService>());
+        serviceCollection.AddHostedService<AnnounceTrailers>();
     }
 }

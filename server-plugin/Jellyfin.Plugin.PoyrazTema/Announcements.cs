@@ -33,6 +33,14 @@ public sealed class Announcement
     /// <summary>YouTube fragmanı (eklenirken Seerr'den; yoksa boş)</summary>
     public string TrailerUrl { get; set; } = string.Empty;
 
+    /// <summary>Fragman indirme denemeleri (3'te vazgeçer) ve son hata</summary>
+    public int TrailerTries { get; set; }
+
+    public string TrailerError { get; set; } = string.Empty;
+
+    /// <summary>Fragman sunucuya indirildi (uygulama kendi oynatıcısında oynatır).</summary>
+    public bool HasTrailer => AnnounceTrailers.FileFor(Id) != null;
+
     /// <summary>Hedef kullanıcılar (Jellyfin kimliği, "N"); boş: herkes.</summary>
     public List<string> Users { get; set; } = new();
 

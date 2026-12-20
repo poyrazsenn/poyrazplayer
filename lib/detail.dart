@@ -343,7 +343,10 @@ class _DetailScreenState extends State<DetailScreen> {
     final actionsW = Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         _act(fav ? CupertinoIcons.checkmark : CupertinoIcons.add, 'Listem', () => flag('fav', !fav)),
         _act(seen ? CupertinoIcons.eye_fill : CupertinoIcons.eye, seen ? 'İzlendi' : 'İzlenmedi', () => flag('seen', !seen)),
-        if (tr != null) _act(CupertinoIcons.film, 'Fragman', () => openTrailer(context, tr, title: '${x['Name'] ?? ''}')),
+        if (trailerId != null || tr != null)
+          _act(CupertinoIcons.film, 'Fragman', () => trailerId != null
+              ? openPlayer(context, {'Id': trailerId, 'Name': '${x['Name'] ?? ''}'})
+              : openTrailer(context, tr!, title: '${x['Name'] ?? ''}')),
         if (res) _act(CupertinoIcons.arrow_counterclockwise, 'Baştan', () => openPlayer(context, p, restart: true)),
         if (isSeries && season != null)
           _act(CupertinoIcons.arrow_down_circle, season == 0 ? 'Özeller' : tf('Sezon {n}', {'n': season}), () {

@@ -1,0 +1,188 @@
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace Jellyfin.Plugin.PoyrazTema;
+
+/// <summary>
+/// Duyurulan yapımların fragmanını sunucuya indirir (kütüphanedeki fragmanlarla aynı yol: yt-dlp, trailer.mp4).
+/// Dosyalar eklenti veri klasöründe announce-trailers/&lt;duyuru&gt;/trailers/trailer.mp4; uygulama
+/// PoyrazTema/Announce/{id}/Trailer'dan kendi oynatıcısında oynatır. Duyuru silinince ya da yapım
+/// kütüphaneye eklenince dosya da silinir (kütüphanedeki yapımın fragmanını Fragmanları bul görevi indirir).
+/// </summary>
+public sealed class AnnounceTrailers : BackgroundService
+{
+    private static readonly SemaphoreSlim Wake = new(0, 1);
+    private readonly ThemeFinder _finder;
+    private readonly ILogger<AnnounceTrailers> _log;
+
+    public AnnounceTrailers(ThemeFinder finder, ILogger<AnnounceTrailers> log)
+    {
+        _finder = finder;
+        _log = log;
+    }
+
+    public static string Root => Path.Combine(Plugin.Instance!.DataFolderPath, "announce-trailers");
+
+    /// <summary>Duyurunun indirilmiş fragmanı; yoksa null.</summary>
+    public static string? FileFor(string id)
+    {
+        if (string.IsNullOrEmpty(id) || id.Any(c => !char.IsAsciiLetterOrDigit(c)))
+        {
+            return null;
+        }
+
+        var f = Path.Combine(Root, id, "trailers", "trailer.mp4");
+        return File.Exists(f) ? f : null;
+    }
+
+    /// <summary>Yeni duyuru eklendi: beklemeden bak.</summary>
+    public static void Kick()
+    {
+        try
+        {
+            Wake.Release();
+        }
+        catch (SemaphoreFullException)
+        {
+        }
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(30), ct).ConfigureAwait(false);
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                await Run(ct).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                _log.LogWarning(e, "Poyraz Tema: duyuru fragmanları");
+            }
+
+            await Wake.WaitAsync(TimeSpan.FromMinutes(10), ct).ConfigureAwait(false);
+        }
+    }
+
+    private async Task Run(CancellationToken ct)
+    {
+        var all = AnnouncementStore.All();
+        Cleanup(all.Where(a => !a.Done).Select(a => a.Id).ToHashSet());
+        if (Plugin.Instance?.Configuration.AnnounceTrailers == false)
+        {
+            return;
+        }
+
+        foreach (var a in all.Where(a => !a.Done && FileFor(a.Id) == null && a.TrailerTries < 3))
+        {
+            ct.ThrowIfCancellationRequested();
+            var error = string.Empty;
+            try
+            {
+                await _finder.EnsureToolAsync(ct).ConfigureAwait(false);
+                var url = a.TrailerUrl;
+                if (string.IsNullOrEmpty(url))
+                {
+                    url = await Pick(a, ct).ConfigureAwait(false) ?? string.Empty;
+                }
+
+                if (string.IsNullOrEmpty(url))
+                {
+                    error = "Fragman bulunamadı";
+                }
+                else
+                {
+                    var dir = Path.Combine(Root, a.Id);
+                    await _finder.DownloadTrailerAsync(url, dir, Plugin.Instance!.Configuration.TrailerHeight, ct).ConfigureAwait(false);
+                    _log.LogInformation("Poyraz Tema: duyuru fragmanı indirildi: {Title}", a.Title);
+                    if (string.IsNullOrEmpty(a.TrailerUrl))
+                    {
+                        a.TrailerUrl = url;
+                    }
+                }
+            }
+            catch (Exception e) when (e is InvalidOperationException or IOException or HttpRequestException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+            {
+                error = e.Message;
+                _log.LogInformation("Poyraz Tema: duyuru fragmanı indirilemedi ({Title}): {Msg}", a.Title, e.Message);
+            }
+
+            // silinmiş olabilir: yalnızca hâlâ duruyorsa güncelle
+            AnnouncementStore.Update(l =>
+            {
+                foreach (var x in l.Where(x => x.Id == a.Id))
+                {
+                    x.TrailerTries = error.Length == 0 ? x.TrailerTries : x.TrailerTries + 1;
+                    x.TrailerError = error.Length > 160 ? error[..160] : error;
+                    if (string.IsNullOrEmpty(x.TrailerUrl))
+                    {
+                        x.TrailerUrl = a.TrailerUrl;
+                    }
+                }
+
+                return 0;
+            });
+
+            // duyuru bu arada silindiyse dosyası kalmasın
+            if (!AnnouncementStore.All().Any(x => x.Id == a.Id))
+            {
+                Cleanup(AnnouncementStore.All().Where(x => !x.Done).Select(x => x.Id).ToHashSet());
+            }
+        }
+    }
+
+    /// <summary>YouTube'da "Ad Yıl official trailer" araması; kütüphane fragmanlarıyla aynı puanlama.</summary>
+    private async Task<string?> Pick(Announcement a, CancellationToken ct)
+    {
+        var names = new List<string> { a.Title };
+        Candidate? best = null;
+        double bestScore = 0;
+        foreach (var q in new[] { $"{a.Title} {a.Year} official trailer", $"{a.Title} {(a.Kind == "tv" ? "dizi" : "film")} fragman" })
+        {
+            foreach (var c in await _finder.SearchAsync(q, 6, ct).ConfigureAwait(false))
+            {
+                var s = ThemeFinder.ScoreTrailer(c, names, a.Year);
+                if (s > bestScore)
+                {
+                    bestScore = s;
+                    best = c;
+                }
+            }
+
+            if (bestScore >= 75)
+            {
+                break;
+            }
+        }
+
+        return bestScore >= 60 && best != null ? best.Url : null;
+    }
+
+    /// <summary>Etkin bir duyuruya ait olmayan fragman klasörlerini siler.</summary>
+    public static void Cleanup(HashSet<string> keep)
+    {
+        if (!Directory.Exists(Root))
+        {
+            return;
+        }
+
+        foreach (var d in Directory.EnumerateDirectories(Root))
+        {
+            if (!keep.Contains(Path.GetFileName(d)))
+            {
+                try
+                {
+                    Directory.Delete(d, true);
+                }
+                catch (IOException)
+                {
+                    // oynatılıyor olabilir; sonraki turda
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
+            }
+        }
+    }
+}

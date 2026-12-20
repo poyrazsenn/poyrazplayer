@@ -35,6 +35,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Fragman çözünürlüğü (yükseklik): 480, 720 ya da 1080.</summary>
     public int TrailerHeight { get; set; } = 720;
 
+    /// <summary>Duyurulan yapımların fragmanını sunucuya indir.</summary>
+    public bool AnnounceTrailers { get; set; } = true;
+
     /// <summary>Kilit ekranı bildirimleri (Poyraz Player). Varsayılan açık; cihazı olmayan kullanıcıya bir şey gönderilmez.</summary>
     public bool Push { get; set; } = true;
 

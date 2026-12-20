@@ -431,6 +431,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     // duyurudan açıldıysa: yönetici ekleyecek, İste gerekmez
     final ann = widget.seed?['_ann'] == true;
     // fragman: duyurudaki (Seerr'den alınmış) ya da Seerr ayrıntılarındaki ilk YouTube fragmanı
+    final local = widget.seed?['_local'] is String ? widget.seed!['_local'] as String : null;
     String? trailer = '${widget.seed?['_trailer'] ?? ''}'.startsWith('https://www.youtube.com/watch?v=') ? '${widget.seed!['_trailer']}' : null;
     for (final r in ((v['relatedVideos'] as List?) ?? const []).whereType<Map>()) {
       if (trailer != null) break;
@@ -507,12 +508,14 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
               ],
               const SizedBox(height: 18),
               ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: action()),
-              if (trailer != null) ...[
+              if (trailer != null || local != null) ...[
                 const SizedBox(height: 10),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
                   child: Pressable(
-                    onTap: () => openTrailer(context, trailer!, title: _title(v)),
+                    onTap: () => local != null
+                        ? openAnnounceTrailer(context, local, title: _title(v))
+                        : openTrailer(context, trailer!, title: _title(v)),
                     child: Container(
                       height: 50,
                       alignment: Alignment.center,

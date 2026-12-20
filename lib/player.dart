@@ -92,6 +92,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
   double speed = 1;
   int openTok = 0;
 
+  /// Jellyfin öğesi olmayan doğrudan video (ör. duyurunun sunucuya indirilmiş fragmanı):
+  /// item['_url'] oynatılır; kaldığın yer, atlama noktaları, bölümler ve altyazı arama yok.
+  bool get _ext => widget.item['_url'] != null;
+
   List<J> get streams =>
       ((ms?['MediaStreams'] as List?) ?? const []).map((e) => J.from(e as Map)).toList();
 
@@ -216,8 +220,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
     J full;
     final id0 = '${base['Id']}';
-    loc = Downloads.I.doneFor(id0);
-    if (loc != null) {
+    loc = _ext ? null : Downloads.I.doneFor(id0);
+    if (_ext) {
+      full = base;
+    } else if (loc != null) {
       // indirilmiş dosya: sunucuya hiç gitmeden oynar; internet varsa sadece kaldığın yeri sor
       full = Downloads.I.localItem(loc!);
       try {
@@ -246,8 +252,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     audioIdx = defAudio;
     subIdx = _autoSub();
     final startAt = restart ? Duration.zero : ticks((full['UserData'] as Map?)?['PlaybackPositionTicks'] ?? 0);
-    _setupTrickplay();
+    if (!_ext) _setupTrickplay();
     await _open(startAt);
+    if (_ext) return;
     _loadSegments();
     _loadEpisodes();
     // Netflix/Disney+ tarzı yaş kartı
@@ -275,6 +282,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
             '&SegmentContainer=ts&MinSegments=1&BreakOnNonKeyFrames=True&MaxStreamingBitrate=20000000'
             '${audioIdx != null ? '&AudioStreamIndex=$audioIdx' : ''}'
             '${subIdx != null ? '&SubtitleStreamIndex=$subIdx&SubtitleMethod=Encode' : ''}'
+        : _ext
+            ? '${widget.item['_url']}'
         : loc != null
             ? Downloads.I.path(loc!)
             : '${api.url}/Videos/$id/stream?static=true&$q';
@@ -459,7 +468,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   Future<void> _report(String kind) async {
     final i = it;
-    if (i == null || !ready) return;
+    if (i == null || !ready || _ext) return;
     if (loc != null) Downloads.I.progress('${i['Id']}', player.state.position.inMicroseconds * 10);
     final body = <String, dynamic>{
       'ItemId': i['Id'],
@@ -946,7 +955,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                     setState(() => subDelay = Duration.zero);
                                     _applyDelay();
                                   }),
-                        row(
+                        if (!_ext) row(
                           const Row(children: [
                             Icon(CupertinoIcons.search, size: 17, color: kAccent),
                             SizedBox(width: 8),

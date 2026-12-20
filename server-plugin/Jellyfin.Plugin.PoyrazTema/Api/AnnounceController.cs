@@ -160,7 +160,7 @@ public class AnnounceController : ControllerBase
         }
 
         a.TrailerUrl = await Trailer(a.Kind, a.TmdbId, ct).ConfigureAwait(false);
-        AnnouncementStore.Update(l =>
+        var added = AnnouncementStore.Update(l =>
         {
             if (l.Count(x => !x.Done) >= 50)
             {
@@ -171,6 +171,12 @@ public class AnnounceController : ControllerBase
             l.Add(a);
             return true;
         });
+        if (!added)
+        {
+            return BadRequest("En fazla 50 etkin duyuru olabilir.");
+        }
+
+        AnnounceTrailers.Kick();
         return Ok(a);
     }
 
@@ -179,6 +185,7 @@ public class AnnounceController : ControllerBase
     public ActionResult Delete([FromRoute] string id)
     {
         var n = AnnouncementStore.Update(l => l.RemoveAll(x => x.Id == id));
+        AnnounceTrailers.Cleanup(AnnouncementStore.All().Where(x => !x.Done).Select(x => x.Id).ToHashSet());
         return n > 0 ? NoContent() : NotFound();
     }
 
@@ -195,7 +202,22 @@ public class AnnounceController : ControllerBase
         var list = AnnouncementStore.All()
             .Where(a => !a.Done && a.VisibleTo(uid))
             .OrderBy(a => a.Date)
-            .Select(a => new { a.Id, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Overview, a.Date, a.Note, a.TrailerUrl });
+            .Select(a => new { a.Id, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Overview, a.Date, a.Note, a.TrailerUrl, a.HasTrailer });
         return Ok(list);
+    }
+
+    /// <summary>Uygulama: duyurunun sunucuya indirilmiş fragmanı (mp4, aralıklı okuma).</summary>
+    [HttpGet("{id}/Trailer")]
+    [Authorize]
+    public ActionResult Trailer([FromRoute] string id)
+    {
+        if (!Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid))
+        {
+            return NotFound();
+        }
+
+        var a = AnnouncementStore.All().FirstOrDefault(x => x.Id == id && !x.Done && x.VisibleTo(uid));
+        var f = a == null ? null : AnnounceTrailers.FileFor(a.Id);
+        return f == null ? NotFound() : PhysicalFile(f, "video/mp4", enableRangeProcessing: true);
     }
 }
