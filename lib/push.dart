@@ -176,10 +176,30 @@ class Push {
       await p.setString('pgw_t', token);
       await p.setString('pgw_g', g);
       _verified = true;
+      await _dropPrevious(cred, g);
       return cred;
     } catch (_) {
       return null;
     }
+  }
+
+  /// Yeni kayıt alındı: bu telefonun önceki kaydını (uygulama silinip yeniden kurulduysa yerel ayarlarda
+  /// yoktur, anahtarlıkta durur) geçitten ve Jellyfin'deki cihaz listesinden sil; yenisini anahtarlığa yaz.
+  /// Biçim: kimlik.anahtar \t geçit \t sunucu \t kullanıcı \t cihaz anahtarı
+  Future<void> _dropPrevious(String cred, String g) async {
+    try {
+      final old = await _ch.invokeMethod<String>('kcGet');
+      final o = (old ?? '').split('\t');
+      if (o.length == 5 && o[0] != cred) {
+        try {
+          await http.delete(Uri.parse('${o[1]}/v1/devices'), headers: {'Authorization': 'Bearer ${o[0]}'}).timeout(const Duration(seconds: 10));
+        } catch (_) {}
+        if (o[2] == Api.I.url && o[3] == Api.I.uid && o[4] != _key) {
+          await Api.I.setCustomPref(o[4], null);
+        }
+      }
+      await _ch.invokeMethod('kcSet', [cred, g, Api.I.url, Api.I.uid, _key].join('\t'));
+    } catch (_) {}
   }
 
   String? _token;

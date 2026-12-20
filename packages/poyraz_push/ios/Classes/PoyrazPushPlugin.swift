@@ -48,6 +48,11 @@ public class PoyrazPushPlugin: NSObject, FlutterPlugin, UNUserNotificationCenter
       let it = launchItem
       launchItem = nil
       result(it)
+    case "kcGet":
+      result(Self.kcRead())
+    case "kcSet":
+      Self.kcWrite(call.arguments as? String)
+      result(nil)
     case "clearBadge":
       UIApplication.shared.applicationIconBadgeNumber = 0
       result(nil)
@@ -67,6 +72,33 @@ public class PoyrazPushPlugin: NSObject, FlutterPlugin, UNUserNotificationCenter
   public func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
     pending?(FlutterError(code: "apns", message: error.localizedDescription, details: nil))
     pending = nil
+  }
+
+  // MARK: - Anahtarlık
+  // Geçit kaydı anahtarlıkta da tutulur: uygulama silinip yeniden kurulunca eski kayıt bulunup silinsin
+  // (yoksa eski kayıt da bildirim alır ve bildirim iki kez gelir).
+  private static let kcQuery: [String: Any] = [
+    kSecClass as String: kSecClassGenericPassword,
+    kSecAttrService as String: "poyraz.push",
+    kSecAttrAccount as String: "gateway",
+  ]
+
+  static func kcRead() -> String? {
+    var q = kcQuery
+    q[kSecReturnData as String] = true
+    q[kSecMatchLimit as String] = kSecMatchLimitOne
+    var out: AnyObject?
+    guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
+    return String(data: d, encoding: .utf8)
+  }
+
+  static func kcWrite(_ v: String?) {
+    SecItemDelete(kcQuery as CFDictionary)
+    guard let v = v, let d = v.data(using: .utf8) else { return }
+    var q = kcQuery
+    q[kSecValueData as String] = d
+    q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    SecItemAdd(q as CFDictionary, nil)
   }
 
   // MARK: - Bildirimler

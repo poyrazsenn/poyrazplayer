@@ -96,6 +96,7 @@
                 </div>
                 <div id="ppStatus" style="opacity:.8;margin:.4em 0 .8em"></div>
                 <button is="emby-button" type="button" id="ppTest" class="emby-button" style="margin-bottom:1.2em"><span>Bana deneme bildirimi gönder</span></button>
+                <button is="emby-button" type="button" id="ppReset" class="emby-button" style="margin-bottom:1.2em"><span>Cihaz kayıtlarımı sıfırla</span></button>
                 <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Kaydet</span></button>
             </form>
 
@@ -317,7 +318,7 @@
                         var n = users.reduce(function (a, u) { return a + u.Devices; }, 0);
                         page.querySelector('#ppStatus').textContent = !r.Gateway
                             ? 'Bu eklenti sürümünde geçit adresi yok; bildirimler kapalı.'
-                            : (n ? users.length + ' kullanıcının ' + n + ' cihazı bildirim alıyor.' : 'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Ayarlar → Bildirimler).');
+                            : (n ? users.map(function (u) { return u.User + ': ' + u.Devices + ' cihaz'; }).join(' · ') : 'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Ayarlar → Bildirimler).');
                     })
                     .catch(function () { page.querySelector('#ppStatus').textContent = ''; });
             }
@@ -332,6 +333,16 @@
                         pushStatus();
                     })
                     .catch(function () { Dashboard.alert('Gönderilemedi. Geçit adresini kontrol et.'); });
+            });
+
+            page.querySelector('#ppReset').addEventListener('click', function (e) {
+                e.preventDefault();
+                Dashboard.confirm('Hesabındaki bütün cihaz kayıtları silinir (eski kurulumlardan kalanlar dahil). Bildirim alacak telefonda Poyraz Player\'ı bir kez açman yeterli, kendiliğinden yeniden kaydolur.', 'Cihaz kayıtlarını sıfırla', function (ok) {
+                    if (!ok) return;
+                    ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl('PoyrazTema/Push/Reset'), dataType: 'json' })
+                        .then(function (r) { Dashboard.alert(r.Removed + ' kayıt silindi. Şimdi telefonda Poyraz Player\'ı aç.'); pushStatus(); })
+                        .catch(function () { Dashboard.alert('Sıfırlanamadı.'); });
+                });
             });
 
             page.querySelector('#PoyrazTemaConfigForm').addEventListener('submit', function (e) {

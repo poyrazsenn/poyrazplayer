@@ -869,6 +869,39 @@ public class PushService : BackgroundService
         return (devices.Count, sent);
     }
 
+    /// <summary>
+    /// Bu kullanıcının bütün cihaz kayıtlarını sil (eski kurulumlardan kalanlar bildirimi iki kez getirebilir):
+    /// geçitteki kayıtlar da silinir. Telefon, Poyraz Player bir kez açılınca kendiliğinden yeniden kaydolur.
+    /// </summary>
+    public async Task<int> Reset(Guid userId, CancellationToken ct)
+    {
+        var devices = Devices(userId);
+        foreach (var d in devices)
+        {
+            try
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Delete, GatewayUrl + "/v1/devices");
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", d.Cred);
+                var c = _http.CreateClient();
+                c.Timeout = TimeSpan.FromSeconds(10);
+                using var r = await c.SendAsync(req, ct).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException)
+            {
+            }
+        }
+
+        var cp = _prefs.ListCustomItemDisplayPreferences(userId, PrefsId, Client);
+        foreach (var d in devices)
+        {
+            cp.Remove(d.Key);
+        }
+
+        _prefs.SetCustomItemDisplayPreferences(userId, PrefsId, Client, cp);
+        _log.LogInformation("Poyraz Push: {N} cihaz kaydı sıfırlandı", devices.Count);
+        return devices.Count;
+    }
+
     /// <summary>Kullanıcı başına kayıtlı cihaz sayısı (durum sayfası).</summary>
     public IEnumerable<object> Status()
     {

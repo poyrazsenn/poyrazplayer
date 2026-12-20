@@ -28,6 +28,18 @@ public class PushController : ControllerBase
         });
     }
 
+    /// <summary>Bu sayfayı açan yöneticinin cihaz kayıtlarını sıfırla (bildirim iki kez geliyorsa).</summary>
+    [HttpPost("Reset")]
+    public async Task<ActionResult> Reset(CancellationToken ct)
+    {
+        if (!Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid))
+        {
+            return BadRequest("Kullanıcı bulunamadı.");
+        }
+
+        return Ok(new { Removed = await _push.Reset(uid, ct).ConfigureAwait(false) });
+    }
+
     /// <summary>Bu sayfayı açan yöneticinin bütün cihazlarına deneme bildirimi.</summary>
     [HttpPost("Test")]
     public async Task<ActionResult> Test(CancellationToken ct)
