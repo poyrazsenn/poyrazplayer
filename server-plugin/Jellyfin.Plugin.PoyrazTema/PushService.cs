@@ -445,8 +445,7 @@ public class PushService : BackgroundService
             {
                 foreach (var m in movies)
                 {
-                    var y = m.ProductionYear is int yr ? $" ({yr})" : string.Empty;
-                    outp.Add(new Note((m.Name ?? x["newmovie"]) + y, x["movie"], "movies", m.Id.ToString("N"), "Movie"));
+                    outp.Add(new Note(m.Name ?? x["newmovie"], x["movie"], "movies", m.Id.ToString("N"), "Movie"));
                 }
             }
             else
