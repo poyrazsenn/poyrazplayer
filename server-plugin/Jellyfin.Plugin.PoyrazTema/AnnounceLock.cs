@@ -23,14 +23,17 @@ public sealed class AnnounceLock : BackgroundService
 
     private static readonly SemaphoreSlim Wake = new(0, 1);
     private static volatile HashSet<int> _held = new();
+    private static volatile HashSet<Guid> _heldItems = new();
     private readonly ILibraryManager _library;
     private readonly IUserManager _users;
+    private readonly IHttpClientFactory _http;
     private readonly ILogger<AnnounceLock> _log;
 
-    public AnnounceLock(ILibraryManager library, IUserManager users, ILogger<AnnounceLock> log)
+    public AnnounceLock(ILibraryManager library, IUserManager users, IHttpClientFactory http, ILogger<AnnounceLock> log)
     {
         _library = library;
         _users = users;
+        _http = http;
         _log = log;
     }
 
@@ -38,6 +41,11 @@ public sealed class AnnounceLock : BackgroundService
     public static bool IsHeld(BaseItem item)
     {
         var top = item is MediaBrowser.Controller.Entities.TV.Episode e ? (BaseItem?)e.Series : item;
+        if (_heldItems.Contains(item.Id) || (top != null && _heldItems.Contains(top.Id)))
+        {
+            return true;
+        }
+
         return top != null
             && top.ProviderIds.TryGetValue("Tmdb", out var s)
             && int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
@@ -94,6 +102,32 @@ public sealed class AnnounceLock : BackgroundService
     {
         var today = DateTime.Now.Date;
         var active = AnnouncementStore.All().Where(a => !a.Done).ToList();
+
+        // eski duyurular: özgün ad ve IMDb kimliğini Seerr'den bir kez tamamla
+        foreach (var a in active.Where(a => !a.InfoFetched))
+        {
+            var info = await SeerrInfo.Fetch(_http, a.Kind, a.TmdbId, ct).ConfigureAwait(false);
+            AnnouncementStore.Update(l =>
+            {
+                foreach (var x in l.Where(x => x.Id == a.Id))
+                {
+                    x.InfoFetched = true;
+                    if (info != null)
+                    {
+                        x.OriginalTitle = info.Original;
+                        x.ImdbId = info.Imdb;
+                        if (string.IsNullOrEmpty(x.TrailerUrl))
+                        {
+                            x.TrailerUrl = info.Trailer;
+                        }
+                    }
+                }
+
+                return 0;
+            });
+        }
+
+        active = AnnouncementStore.All().Where(a => !a.Done).ToList();
         _held = active.Where(a => a.DateValue is DateTime d && today < d).Select(a => a.TmdbId).ToHashSet();
 
         var lockIds = new HashSet<Guid>();
@@ -102,12 +136,7 @@ public sealed class AnnounceLock : BackgroundService
         {
             ct.ThrowIfCancellationRequested();
             var date = a.DateValue;
-            var found = _library.GetItemList(new InternalItemsQuery
-            {
-                IncludeItemTypes = new[] { a.Kind == "tv" ? BaseItemKind.Series : BaseItemKind.Movie },
-                HasAnyProviderId = new Dictionary<string, string> { ["Tmdb"] = a.TmdbId.ToString(CultureInfo.InvariantCulture) },
-                Recursive = true,
-            });
+            var found = Find(a);
 
             if (found.Count > 0 && date is DateTime d1 && today < d1)
             {
@@ -138,6 +167,7 @@ public sealed class AnnounceLock : BackgroundService
             });
         }
 
+        _heldItems = lockIds;
         if (lockIds.Count > 0)
         {
             await EnsureBlocked().ConfigureAwait(false);
@@ -173,6 +203,62 @@ public sealed class AnnounceLock : BackgroundService
                 _log.LogInformation("Poyraz Tema: {Name} erişime açıldı", it.Name);
             }
         }
+    }
+
+    /// <summary>
+    /// Duyurunun sunucudaki karşılığı: TMDB kimliği, yoksa IMDb kimliği, yoksa adı (ya da özgün adı) ve yılı tutan,
+    /// başka bir TMDB kimliği taşımayan yapım (dosya TMDB'yle tanımlanmamış olsa da kilitlensin).
+    /// </summary>
+    private List<BaseItem> Find(Announcement a)
+    {
+        var kind = new[] { a.Kind == "tv" ? BaseItemKind.Series : BaseItemKind.Movie };
+        var tmdb = a.TmdbId.ToString(CultureInfo.InvariantCulture);
+        var found = _library.GetItemList(new InternalItemsQuery
+        {
+            IncludeItemTypes = kind,
+            HasAnyProviderId = new Dictionary<string, string> { ["Tmdb"] = tmdb },
+            Recursive = true,
+        }).ToList();
+
+        if (a.ImdbId.Length > 0)
+        {
+            found.AddRange(_library.GetItemList(new InternalItemsQuery
+            {
+                IncludeItemTypes = kind,
+                HasAnyProviderId = new Dictionary<string, string> { ["Imdb"] = a.ImdbId },
+                Recursive = true,
+            }));
+        }
+
+        var names = new[] { a.Title, a.OriginalTitle }.Select(Norm).Where(n => n.Length > 0).Distinct().ToList();
+        foreach (var n in new[] { a.Title, a.OriginalTitle }.Where(t => t.Length > 0).Distinct())
+        {
+            foreach (var it in _library.GetItemList(new InternalItemsQuery
+            {
+                IncludeItemTypes = kind,
+                SearchTerm = n,
+                Recursive = true,
+                Limit = 30,
+            }))
+            {
+                var otherTmdb = it.ProviderIds.TryGetValue("Tmdb", out var t) && !string.IsNullOrEmpty(t) && t != tmdb;
+                var nameHit = names.Contains(Norm(it.Name)) || names.Contains(Norm(it.OriginalTitle ?? string.Empty));
+                var yearOk = a.Year == null || it.ProductionYear == null || Math.Abs(it.ProductionYear.Value - a.Year.Value) <= 1;
+                if (!otherTmdb && nameHit && yearOk)
+                {
+                    found.Add(it);
+                }
+            }
+        }
+
+        return found.DistinctBy(i => i.Id).ToList();
+    }
+
+    /// <summary>Karşılaştırma için ad: küçük harf, aksansız, yalnızca harf ve rakam.</summary>
+    private static string Norm(string s)
+    {
+        var d = (s ?? string.Empty).ToLowerInvariant().Replace('ı', 'i').Normalize(System.Text.NormalizationForm.FormD);
+        return new string(d.Where(char.IsLetterOrDigit).ToArray());
     }
 
     /// <summary>Yönetici olmayan her kullanıcının engellenen etiketlerinde kilit etiketi olsun.</summary>

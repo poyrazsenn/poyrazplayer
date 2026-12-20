@@ -18,6 +18,14 @@ public sealed class Announcement
 
     public int? Year { get; set; }
 
+    /// <summary>Özgün adı ve IMDb kimliği (Seerr'den): sunucudaki dosya TMDB'yle tanımlanmamışsa eşleşme için.</summary>
+    public string OriginalTitle { get; set; } = string.Empty;
+
+    public string ImdbId { get; set; } = string.Empty;
+
+    /// <summary>Seerr'den bilgiler alındı (eski duyurular için kilit servisi bir kez tamamlar).</summary>
+    public bool InfoFetched { get; set; }
+
     /// <summary>TMDB görsel yolu (/abc.jpg)</summary>
     public string PosterPath { get; set; } = string.Empty;
 

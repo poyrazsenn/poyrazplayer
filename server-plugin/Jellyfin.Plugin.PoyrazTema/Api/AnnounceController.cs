@@ -22,50 +22,6 @@ public class AnnounceController : ControllerBase
         _http = http;
     }
 
-    /// <summary>Seerr bağlıysa yapımın YouTube fragmanı (ilk "Trailer"); yoksa boş.</summary>
-    private async Task<string> Trailer(string kind, int tmdb, CancellationToken ct)
-    {
-        var cfg = Plugin.Instance?.Configuration;
-        var url = (cfg?.SeerrUrl ?? string.Empty).Trim().TrimEnd('/');
-        var key = (cfg?.SeerrApiKey ?? string.Empty).Trim();
-        if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase) || key.Length == 0)
-        {
-            return string.Empty;
-        }
-
-        try
-        {
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"{url}/api/v1/{(kind == "tv" ? "tv" : "movie")}/{tmdb}");
-            req.Headers.Add("X-Api-Key", key);
-            var c = _http.CreateClient();
-            c.Timeout = TimeSpan.FromSeconds(10);
-            using var r = await c.SendAsync(req, ct).ConfigureAwait(false);
-            if (!r.IsSuccessStatusCode)
-            {
-                return string.Empty;
-            }
-
-            using var doc = System.Text.Json.JsonDocument.Parse(await r.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
-            if (doc.RootElement.TryGetProperty("relatedVideos", out var vids) && vids.ValueKind == System.Text.Json.JsonValueKind.Array)
-            {
-                foreach (var v in vids.EnumerateArray())
-                {
-                    var u = v.TryGetProperty("url", out var uu) ? uu.GetString() ?? string.Empty : string.Empty;
-                    var t = v.TryGetProperty("type", out var tt) ? tt.GetString() : null;
-                    if (t == "Trailer" && System.Text.RegularExpressions.Regex.IsMatch(u, @"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{6,20}$"))
-                    {
-                        return u;
-                    }
-                }
-            }
-        }
-        catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException or UriFormatException)
-        {
-        }
-
-        return string.Empty;
-    }
-
     public sealed class AnnounceBody
     {
         public int TmdbId { get; set; }
@@ -159,7 +115,15 @@ public class AnnounceController : ControllerBase
             return BadRequest("Tarih geçmişte.");
         }
 
-        a.TrailerUrl = await Trailer(a.Kind, a.TmdbId, ct).ConfigureAwait(false);
+        var info = await SeerrInfo.Fetch(_http, a.Kind, a.TmdbId, ct).ConfigureAwait(false);
+        if (info != null)
+        {
+            a.TrailerUrl = info.Trailer;
+            a.OriginalTitle = info.Original;
+            a.ImdbId = info.Imdb;
+            a.InfoFetched = true;
+        }
+
         var added = AnnouncementStore.Update(l =>
         {
             if (l.Count(x => !x.Done) >= 50)
