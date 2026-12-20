@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
+import 'announce.dart';
 import 'api.dart';
 import 'nav.dart';
 import 'seerr.dart';
@@ -331,11 +332,23 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
   String err = '';
   bool busy = false, more = false;
 
+  /// Bu yapımın duyurusu (Keşfet'ten, aramadan açılsa da): Announce.seed biçiminde
+  J? annSeed;
+
+  J? get _s => widget.seed?['_ann'] == true ? widget.seed : annSeed;
+
   @override
   void initState() {
     super.initState();
     x = widget.seed;
     load();
+    if (widget.seed?['_ann'] != true) _findAnn();
+  }
+
+  Future<void> _findAnn() async {
+    final id = int.tryParse(widget.id);
+    final a = (await Announce.upcoming()).where((e) => e['TmdbId'] == id && (e['Kind'] == 'tv') == (widget.type == 'tv')).firstOrNull;
+    if (a != null && mounted) setState(() => annSeed = Announce.seed(a));
   }
 
   Future<void> load() async {
@@ -424,17 +437,17 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       if (((v['voteAverage'] as num?) ?? 0) > 0) '★ ${(v['voteAverage'] as num).toStringAsFixed(1)}',
     ].join(' · ');
     // duyurudan açıldıysa yöneticinin verdiği sunucuya geliş tarihi; değilse TMDB'deki çıkış tarihi
-    final annDate = DateTime.tryParse('${widget.seed?['_annDate'] ?? ''}');
+    final annDate = DateTime.tryParse('${_s?['_annDate'] ?? ''}');
     final when = annDate ?? DateTime.tryParse(_date(v));
     final future = when != null && when.isAfter(DateTime.now());
     final cast = (((v['credits'] as Map?)?['cast'] as List?) ?? const []).cast<Map>().take(15).toList();
     final imgH = w > 700 ? w * .45 : w * 9 / 16;
 
     // duyurudan açıldıysa: yönetici ekleyecek, İste gerekmez
-    final ann = widget.seed?['_ann'] == true;
+    final ann = _s?['_ann'] == true;
     // fragman: duyurudaki (Seerr'den alınmış) ya da Seerr ayrıntılarındaki ilk YouTube fragmanı
-    final local = widget.seed?['_local'] is String ? widget.seed!['_local'] as String : null;
-    String? trailer = '${widget.seed?['_trailer'] ?? ''}'.startsWith('https://www.youtube.com/watch?v=') ? '${widget.seed!['_trailer']}' : null;
+    final local = _s?['_local'] is String ? _s!['_local'] as String : null;
+    String? trailer = '${_s?['_trailer'] ?? ''}'.startsWith('https://www.youtube.com/watch?v=') ? '${_s!['_trailer']}' : null;
     for (final r in ((v['relatedVideos'] as List?) ?? const []).whereType<Map>()) {
       if (trailer != null) break;
       final u = '${r['url'] ?? ''}';
