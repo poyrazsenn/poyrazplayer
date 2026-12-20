@@ -2,7 +2,6 @@ import 'dart:math' show min;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'discover.dart';
@@ -15,6 +14,7 @@ import 'theme_music.dart';
 import 'trailer.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'youtube.dart';
 import 'l10n.dart';
 
 class DetailScreen extends StatefulWidget {
@@ -343,7 +343,7 @@ class _DetailScreenState extends State<DetailScreen> {
     final actionsW = Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         _act(fav ? CupertinoIcons.checkmark : CupertinoIcons.add, 'Listem', () => flag('fav', !fav)),
         _act(seen ? CupertinoIcons.eye_fill : CupertinoIcons.eye, seen ? 'İzlendi' : 'İzlenmedi', () => flag('seen', !seen)),
-        if (tr != null) _act(CupertinoIcons.film, 'Fragman', () => launchUrl(Uri.parse(tr), mode: LaunchMode.externalApplication)),
+        if (tr != null) _act(CupertinoIcons.film, 'Fragman', () => openTrailer(context, tr, title: '${x['Name'] ?? ''}')),
         if (res) _act(CupertinoIcons.arrow_counterclockwise, 'Baştan', () => openPlayer(context, p, restart: true)),
         if (isSeries && season != null)
           _act(CupertinoIcons.arrow_down_circle, season == 0 ? 'Özeller' : tf('Sezon {n}', {'n': season}), () {

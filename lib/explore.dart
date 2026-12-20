@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'nav.dart';
 import 'seerr.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'youtube.dart';
 import 'l10n.dart';
 
 const _muted = Color(0x8CF5F5F7);
@@ -512,7 +512,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
                   child: Pressable(
-                    onTap: () => launchUrl(Uri.parse(trailer!), mode: LaunchMode.externalApplication),
+                    onTap: () => openTrailer(context, trailer!, title: _title(v)),
                     child: Container(
                       height: 50,
                       alignment: Alignment.center,
