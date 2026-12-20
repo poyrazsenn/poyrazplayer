@@ -54,6 +54,7 @@ jobs:
           gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
           V=$(sed -n "s/^const kVersion = '\(.*\)';/\1/p" lib/version.dart)
           ruby tool/add_widget.rb com.jellyplus.jellyplus "${V%%-*}" 1 off
+          ruby tool/add_alt_icons.rb
           P=ios/Runner/Info.plist
           /usr/libexec/PlistBuddy -c "Add :PPAppGroup string group.com.jellyplus.jellyplus" "$P" || true
           /usr/libexec/PlistBuddy -c "Add :FlutterDeepLinkingEnabled bool true" "$P" || true

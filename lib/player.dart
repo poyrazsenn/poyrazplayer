@@ -956,7 +956,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                     _applyDelay();
                                   }),
                         if (!_ext) row(
-                          const Row(children: [
+                          Row(children: [
                             Icon(CupertinoIcons.search, size: 17, color: kAccent),
                             SizedBox(width: 8),
                             Flexible(
@@ -1148,7 +1148,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                               const SizedBox(height: 3),
                               T(tags,
                                   style: x['IsHashMatch'] == true
-                                      ? const TextStyle(color: kAccent, fontSize: 12)
+                                      ? TextStyle(color: kAccent, fontSize: 12)
                                       : muted),
                             ]),
                           ),

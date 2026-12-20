@@ -102,7 +102,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(CupertinoIcons.compass, size: 56, color: kAccent),
+              Icon(CupertinoIcons.compass, size: 56, color: kAccent),
               const SizedBox(height: 16),
               const T('Keşfet için Seerr gerekiyor', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
@@ -191,7 +191,7 @@ class _Hero extends StatelessWidget {
           right: pad + 4,
           bottom: 20,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const T('BUGÜN EN ÇOK KONUŞULAN',
+            T('BUGÜN EN ÇOK KONUŞULAN',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: kAccent)),
             const SizedBox(height: 6),
             T(_title(x),
@@ -461,10 +461,10 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(color: kAccent.withAlpha(36), borderRadius: BorderRadius.circular(25)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
+            Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
             const SizedBox(width: 8),
             T(when != null ? tf('Sunucuna geliyor · {d}', {'d': '${when.day} ${tx(_months[when.month - 1])}'}) : tx('Sunucuna geliyor'),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: kAccent)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: kAccent)),
           ]),
         );
       }
@@ -519,7 +519,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
               if (future && !ann) ...[
                 const SizedBox(height: 10),
                 T(tf('Çıkış: {d}', {'d': '${when.day} ${tx(_months[when.month - 1])} ${when.year}'}),
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: kAccent)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: kAccent)),
               ],
               const SizedBox(height: 18),
               ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: action()),

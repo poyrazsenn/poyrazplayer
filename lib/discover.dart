@@ -466,7 +466,7 @@ class Top10Shelf extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(13), borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
-              const Icon(CupertinoIcons.rosette, color: kAccent),
+              Icon(CupertinoIcons.rosette, color: kAccent),
               const SizedBox(width: 12),
               Expanded(child: T(msg, style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xB8F5F5F7)))),
               if (note != 'none') const Icon(CupertinoIcons.chevron_right, color: _muted),
@@ -545,7 +545,7 @@ class _TopCard extends StatelessWidget {
               SizedBox(
                 width: n >= 10 ? 34 : 22,
                 child: T('$n',
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1, letterSpacing: -1, color: kAccent)),
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1, letterSpacing: -1, color: kAccent)),
               ),
               const SizedBox(width: 4),
               Expanded(
@@ -865,7 +865,7 @@ class NextEpisodeRow extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(color: kAccent.withAlpha(36), borderRadius: BorderRadius.circular(12)),
-          child: const Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
+          child: Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
         ),
         const SizedBox(width: 12),
         Expanded(

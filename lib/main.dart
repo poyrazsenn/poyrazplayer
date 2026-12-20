@@ -20,6 +20,7 @@ import 'settings.dart';
 import 'notifications.dart';
 import 'push.dart';
 import 'splash.dart';
+import 'supporter.dart';
 import 'seerr.dart';
 import 'theme_music.dart';
 import 'update.dart';
@@ -34,6 +35,7 @@ Future<void> main() async {
   MediaKit.ensureInitialized();
   await Api.I.init();
   await L.init(Api.I.prefs);
+  await Supporter.I.init();
   try {
     await Downloads.I.init();
   } catch (_) {}
@@ -68,7 +70,7 @@ class JellyPlus extends StatelessWidget {
       navigatorKey: navKey,
       title: 'Poyraz Player',
       debugShowCheckedModeBanner: false,
-      theme: const CupertinoThemeData(
+      theme: CupertinoThemeData(
         brightness: Brightness.dark,
         primaryColor: kAccent,
         scaffoldBackgroundColor: kBg,

@@ -139,9 +139,9 @@ Widget _sec(String t, double pad, {String? action, VoidCallback? onAction}) => P
               alignment: Alignment.center,
               decoration: BoxDecoration(color: kAccent.withAlpha(36), borderRadius: BorderRadius.circular(14)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(CupertinoIcons.arrow_clockwise, size: 15, color: kAccent),
+                Icon(CupertinoIcons.arrow_clockwise, size: 15, color: kAccent),
                 const SizedBox(width: 5),
-                T(action, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: kAccent)),
+                T(action, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: kAccent)),
               ]),
             ),
           ),

@@ -238,7 +238,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           genres.clear();
                           decade = '';
                         }),
-                        child: const T('Temizle', style: TextStyle(color: kAccent, fontSize: 15)),
+                        child: T('Temizle', style: TextStyle(color: kAccent, fontSize: 15)),
                       ),
                     CupertinoButton(
                       padding: const EdgeInsets.symmetric(horizontal: 10),

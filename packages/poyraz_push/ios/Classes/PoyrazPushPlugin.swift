@@ -48,6 +48,14 @@ public class PoyrazPushPlugin: NSObject, FlutterPlugin, UNUserNotificationCenter
       let it = launchItem
       launchItem = nil
       result(it)
+    case "icon":
+      result(UIApplication.shared.alternateIconName)
+    case "setIcon":
+      // Destekçi paketi: alternatif uygulama simgesi (nil = varsayılan)
+      guard UIApplication.shared.supportsAlternateIcons else { result(false); return }
+      UIApplication.shared.setAlternateIconName(call.arguments as? String) { err in
+        DispatchQueue.main.async { result(err == nil) }
+      }
     case "kcGet":
       result(Self.kcRead())
     case "kcSet":

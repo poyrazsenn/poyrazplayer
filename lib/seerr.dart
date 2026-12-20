@@ -270,7 +270,7 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
             ),
           )
         else
-          T(s.text, style: const TextStyle(color: kAccent, fontWeight: FontWeight.w600, fontSize: 12)),
+          T(s.text, style: TextStyle(color: kAccent, fontWeight: FontWeight.w600, fontSize: 12)),
       ]),
     );
   }
@@ -394,7 +394,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                                 ].join(' · '),
                                 style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 12)),
                             const SizedBox(height: 6),
-                            T(s.text, style: const TextStyle(color: kAccent, fontWeight: FontWeight.w600, fontSize: 13)),
+                            T(s.text, style: TextStyle(color: kAccent, fontWeight: FontWeight.w600, fontSize: 13)),
                             if (s.frac != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),

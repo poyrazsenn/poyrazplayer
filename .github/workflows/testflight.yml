@@ -128,6 +128,7 @@ jobs:
           python3 tool/asc_widget_cap.py
           gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
           ruby tool/add_widget.rb "$BUNDLE_ID" "$NUM" "$BUILD" on
+          ruby tool/add_alt_icons.rb
           # uygulama da aynı ortak klasörü (App Group) kullanır
           /usr/libexec/PlistBuddy -c "Add :com.apple.security.application-groups array" ios/Runner/Runner.entitlements
           /usr/libexec/PlistBuddy -c "Add :com.apple.security.application-groups:0 string group.$BUNDLE_ID" ios/Runner/Runner.entitlements

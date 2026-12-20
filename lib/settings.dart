@@ -12,6 +12,7 @@ import 'scan.dart';
 import 'seerr.dart';
 import 'trailer.dart' show kTrailerModes;
 import 'update.dart';
+import 'supporter.dart';
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
@@ -332,6 +333,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: () => push(const _PushPage()),
             ),
           _Row(
+            lead: _tile(CupertinoIcons.heart_fill, const Color(0xFFFF375F)),
+            label: 'Geliştiriciyi destekle',
+            onTap: () => push(const SupporterScreen()),
+          ),
+          _Row(
             lead: _tile(CupertinoIcons.sparkles, const Color(0xFF8E8E93)),
             label: 'Bu sürümdeki yenilikler',
             onTap: () => showWhatsNew(context, force: true),
@@ -393,7 +399,7 @@ class _SubLangPageState extends State<_SubLangPage> {
           _Row(
             label: e.value,
             chevron: false,
-            trailing: e.key == api.subLang ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
+            trailing: e.key == api.subLang ? Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () => setState(() => api.subLang = e.key),
           ),
       ]),
@@ -467,7 +473,7 @@ class _TrailerPageState extends State<_TrailerPage> {
           _Row(
             label: e.value,
             chevron: false,
-            trailing: e.key == api.trailerMode ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
+            trailing: e.key == api.trailerMode ? Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () => setState(() => api.trailerMode = e.key),
           ),
       ]),
@@ -495,7 +501,7 @@ class _LangPageState extends State<_LangPage> {
           _Row(
             label: e.key == 'auto' ? '${tx('Otomatik')} · ${tx('Telefonun dili')}' : e.value,
             chevron: false,
-            trailing: e.key == L.choice ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
+            trailing: e.key == L.choice ? Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () async {
               await L.set(e.key);
               Push.I.relang();
@@ -528,7 +534,7 @@ class _AudioChPageState extends State<_AudioChPage> {
           _Row(
             label: kAudioChs[i],
             chevron: false,
-            trailing: i == api.audioCh ? const Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
+            trailing: i == api.audioCh ? Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () => setState(() => api.audioCh = i),
           ),
       ]),

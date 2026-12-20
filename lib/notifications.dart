@@ -273,7 +273,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             SizedBox(
               width: 10,
               child: isNew
-                  ? Container(width: 8, height: 8, decoration: const BoxDecoration(color: kAccent, shape: BoxShape.circle))
+                  ? Container(width: 8, height: 8, decoration: BoxDecoration(color: kAccent, shape: BoxShape.circle))
                   : null,
             ),
             const SizedBox(width: 6),

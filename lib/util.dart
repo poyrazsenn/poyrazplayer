@@ -10,7 +10,20 @@ const kCard = Color(0xFF1C1C21); // kart / görsel yer tutucu
 const kSheet = Color(0xFF1C1C21); // alttan açılan sayfalar
 const kBlue = Color(0xFFF5F5F7); // birincil (beyaz düğmeler, ilerleme)
 const kInk = Color(0xFF0B0B0D); // beyaz zemin üstündeki yazı
-const kAccent = Color(0xFFFFC98F); // sıcak ışık (logo üçgeni, vurgular)
+/// Vurgu rengi (logo üçgeni, düğmeler, seçili satırlar). Varsayılan sıcak ışık; Destekçi paketiyle değişebilir.
+const kAccentDefault = Color(0xFFFFC98F);
+final accentColor = ValueNotifier<Color>(kAccentDefault);
+Color get kAccent => accentColor.value;
+
+/// Renk teması değişti: ekrandaki her şeyi yeniden çiz (sayfalar ve gezinme yerinde kalır).
+void rebuildAll() {
+  void r(Element e) {
+    e.markNeedsBuild();
+    e.visitChildren(r);
+  }
+
+  WidgetsBinding.instance.rootElement?.visitChildren(r);
+}
 const kMuted = Color(0xFF9C9CA6);
 const kGlass = Color(0x9926262C); // buğulu cam dolgusu
 
