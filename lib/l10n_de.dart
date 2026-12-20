@@ -487,4 +487,5 @@ const Map<String, String> kDe = {
   'Jellyfin web\'de ya da başka bir cihazda izlediğin, uygulamaya dönünce ana sayfada ve açık sayfada hemen görünür.': 'Was du in Jellyfin im Web oder auf einem anderen Gerät geschaut hast, erscheint sofort auf der Startseite und der offenen Seite, sobald du zur App zurückkehrst.',
   'Altyazı zamanlaması': 'Untertitel-Timing',
   'Artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.': 'Jetzt in 0,1-Sekunden-Schritten einstellbar; Taste gedrückt halten für schnelles Verstellen.',
+  'Yakında sunucunda': 'Bald auf deinem Server',
 };

@@ -10,7 +10,8 @@ Güvenlik modeli
   * Geçitte anahtarın kendisi değil, SHA-256 özeti saklanır. Veritabanı çalınsa bile kimse gönderim yapamaz.
   * Gönderim: Authorization: Bearer <kimlik>.<anahtar>. Bir sunucu yalnızca kendi kullanıcılarının
     kendisine verdiği cihazlara bildirim yollayabilir; başka cihaz kimliği tahmin edilemez.
-  * İçerik sınırı: sadece başlık + metin + (öğe kimliği, tür, sezon). Uzunluklar kırpılır, kontrol
+  * İçerik sınırı: sadece başlık + metin + (öğe kimliği, tür, sezon, TMDB kimliği) + yalnızca image.tmdb.org'dan
+    bir afiş. Uzunluklar kırpılır, kontrol
     karakterleri silinir; sessiz (arka plan) bildirim, ses ya da rozet değiştirme yoktur.
   * Hız sınırı: cihaz başına saatte 30, günde 200 bildirim; IP başına saatte 30 kayıt.
   * Gizlilik: bildirim metinleri kaydedilmez, günlüğe yazılmaz. Günlükte yalnızca sayılar ve hata kodları olur.
@@ -20,7 +21,7 @@ Uç noktalar
   POST   /v1/devices        {"token": "<APNs jetonu>", "sandbox": false}  → {"id", "key"}
   GET    /v1/devices        (Bearer)                                        → 200 geçerli | 401
   DELETE /v1/devices        (Bearer)                                        → 204
-  POST   /v1/send           (Bearer) {"title","body","thread"?,"item"?,"type"?,"season"?}
+  POST   /v1/send           (Bearer) {"title","body","thread"?,"item"?,"type"?,"season"?,"tmdb"?,"mt"?,"image"?}
                                                   → 200 | 401 | 410 (cihaz yok, unut) | 429
   GET    /v1/health                                                         → 200
 
@@ -75,6 +76,8 @@ TYPES = {"Movie", "Series", "Episode", "Season"}
 TOKEN_RE = re.compile(r"^[0-9a-f]{64,200}$")
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{22}$")
 GUID_RE = re.compile(r"^[0-9a-fA-F-]{32,36}$")
+# bildirimdeki afiş: yalnızca TMDB görseli (başka adres sessizce atılır)
+IMAGE_RE = re.compile(r"^https://image\.tmdb\.org/t/p/w(92|154|185|342|500|780)/[A-Za-z0-9_-]{5,64}\.(jpg|jpeg|png)$")
 
 apns = httpx.Client(http2=True, timeout=15)
 db_lock = threading.Lock()
@@ -291,6 +294,14 @@ class H(BaseHTTPRequestHandler):
             s = b.get("season")
             if isinstance(s, int) and 0 <= s < 1000:
                 payload["season"] = s
+        # duyuru: sunucuda olmayan yapım (uygulama Seerr sayfasını açar)
+        tmdb, mt = b.get("tmdb"), b.get("mt")
+        if isinstance(tmdb, int) and 0 < tmdb < 100_000_000 and mt in ("movie", "tv"):
+            payload["tmdb"], payload["mt"] = tmdb, mt
+        img = b.get("image")
+        if isinstance(img, str) and IMAGE_RE.match(img):
+            payload["image"] = img
+            aps["mutable-content"] = 1  # uygulamadaki bildirim eklentisi afişi indirip ekler
         res = push(token, sandbox, payload)
         log.info("gönderim → %s", res)
         with db_lock:

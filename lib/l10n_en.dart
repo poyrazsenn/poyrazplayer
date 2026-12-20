@@ -490,4 +490,5 @@ const Map<String, String> kEn = {
   'Jellyfin web\'de ya da başka bir cihazda izlediğin, uygulamaya dönünce ana sayfada ve açık sayfada hemen görünür.': 'What you watched on Jellyfin web or another device shows up on the home page and the open page as soon as you come back to the app.',
   'Altyazı zamanlaması': 'Subtitle timing',
   'Artık 0,1 saniyelik adımlarla ayarlanıyor; düğmeye basılı tutunca hızla ilerliyor.': 'Now adjusts in 0.1-second steps; hold the button to move quickly.',
+  'Yakında sunucunda': 'Coming to your server',
 };

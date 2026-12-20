@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import 'announce.dart';
 import 'api.dart';
 import 'l10n.dart';
 import 'nav.dart';
@@ -208,6 +209,12 @@ class Push {
     final id = '${m['item'] ?? ''}';
     final c = navKey.currentContext;
     if (c == null) return;
+    // duyuru: sunucuda henüz olmayan yapım → tanıtım sayfası
+    final tmdb = m['tmdb'] is num ? (m['tmdb'] as num).toInt() : int.tryParse('${m['tmdb'] ?? ''}');
+    if (id.isEmpty && tmdb != null && tmdb > 0) {
+      Announce.openTmdb(c, tmdb, '${m['mt'] ?? 'movie'}');
+      return;
+    }
     if (id.isEmpty) {
       // toplu bildirim (birden çok film) → bildirim merkezi
       navKey.currentState?.push(CupertinoPageRoute(builder: (_) => const NotificationsScreen()));

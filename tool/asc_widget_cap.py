@@ -47,6 +47,7 @@ bid = os.environ["BUNDLE_ID"]
 try:
     app = bundle(bid, "Poyraz Player", False)
     wid = bundle(bid + ".widget", "Poyraz Player Widget", True)
+    bundle(bid + ".notify", "Poyraz Player Notifications", True)  # bildirimde afiş (yetenek gerekmez)
     if app:
         app_groups(app, "uygulama")
     app_groups(wid, "widget")

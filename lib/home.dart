@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 
+import 'announce.dart';
 import 'api.dart';
 import 'home_widget.dart';
 import 'discover.dart';
@@ -30,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String err = '';
   List<J> res = [], fav = [], feat = [], cols = [], libs = [];
   List<List<J>> lat = [];
-  List<J> top = [], soon = [];
+  List<J> top = [], soon = [], ann = [];
   final scrollY = ValueNotifier<double>(0);
   bool slow = false;
   Timer? _slowT;
@@ -158,11 +159,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final r = await Future.wait<List<J>>([
       Discover.I.top10().catchError((_) => <J>[]),
       Discover.I.upcoming().catchError((_) => <J>[]),
+      Announce.upcoming(),
     ]);
     if (mounted) {
       setState(() {
         top = r[0];
         soon = r[1];
+        ann = r[2];
       });
     }
   }
@@ -259,6 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     SliverToBoxAdapter(child: Shelf('İzlemeye devam et', res, resume: true)),
+                    SliverToBoxAdapter(child: AnnounceShelf(ann)),
                     SliverToBoxAdapter(child: Top10Shelf(top)),
                     SliverToBoxAdapter(child: UpcomingShelf(soon)),
                     SliverToBoxAdapter(child: Shelf('Listem', fav, more: () => tabBus.value = 2)),

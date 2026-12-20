@@ -67,6 +67,42 @@ phases.delete(embed)
 thin = phases.index { |p| p.respond_to?(:name) && p.name.to_s =~ /Thin Binary/ } || phases.length
 phases.insert(thin, embed)
 
+# ---------- bildirimde afiş: Notification Service Extension ----------
+nsrc = File.expand_path('../ios_widget/PoyrazNotify', __dir__)
+ndst = 'ios/PoyrazNotify'
+FileUtils.rm_rf(ndst)
+FileUtils.cp_r(nsrc, ndst)
+nse = proj.new_target(:app_extension, 'PoyrazNotify', :ios, '15.0', nil, :swift)
+ngrp = proj.main_group.new_group('PoyrazNotify', 'PoyrazNotify')
+nswift = ngrp.new_reference('NotificationService.swift')
+ngrp.new_reference('Info.plist')
+nse.add_file_references([nswift])
+nse.add_system_frameworks(%w[UserNotifications])
+nse.build_configurations.each do |c|
+  s = c.build_settings
+  s['PRODUCT_NAME'] = 'PoyrazNotify'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = "#{bundle}.notify"
+  s['INFOPLIST_FILE'] = 'PoyrazNotify/Info.plist'
+  s['GENERATE_INFOPLIST_FILE'] = 'NO'
+  s['MARKETING_VERSION'] = version
+  s['CURRENT_PROJECT_VERSION'] = build
+  s['SWIFT_VERSION'] = '5.0'
+  s['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+  s['TARGETED_DEVICE_FAMILY'] = '1,2'
+  s['SKIP_INSTALL'] = 'YES'
+  s['APPLICATION_EXTENSION_API_ONLY'] = 'YES'
+  s['LD_RUNPATH_SEARCH_PATHS'] = ['$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks']
+  if signing == 'on'
+    s['CODE_SIGN_STYLE'] = 'Automatic'
+  else
+    s['CODE_SIGNING_ALLOWED'] = 'NO'
+  end
+end
+app.add_dependency(nse)
+nbf = embed.add_file_reference(nse.product_reference, true)
+nbf.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
+
 proj.save
+puts "PoyrazNotify eklendi: #{bundle}.notify"
 puts "PoyrazWidget eklendi: #{bundle}.widget · #{group} · #{version} (#{build}) · imza #{signing || 'off'}"
 puts app.build_phases.map { |p| p.display_name }.join(' → ')
