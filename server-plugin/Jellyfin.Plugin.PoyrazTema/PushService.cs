@@ -249,7 +249,11 @@ public class PushService : BackgroundService
             }).Count > 0;
             if (have || date == null || date.Value.AddDays(30) < DateTime.UtcNow.Date)
             {
-                AnnouncementStore.Update(l => l.Where(x => x.Id == a.Id).ToList().ForEach(x => x.Done = true));
+                AnnouncementStore.Update(l =>
+                {
+                    l.Where(x => x.Id == a.Id).ToList().ForEach(x => x.Done = true);
+                    return true;
+                });
                 continue;
             }
 
@@ -300,11 +304,15 @@ public class PushService : BackgroundService
             }
 
             announced = true;
-            AnnouncementStore.Update(l => l.Where(x => x.Id == a.Id).ToList().ForEach(x =>
+            AnnouncementStore.Update(l =>
             {
-                x.Announced = announced;
-                x.DaySent = daySent.ToList();
-            }));
+                l.Where(x => x.Id == a.Id).ToList().ForEach(x =>
+                {
+                    x.Announced = announced;
+                    x.DaySent = daySent.ToList();
+                });
+                return true;
+            });
         }
 
     }
