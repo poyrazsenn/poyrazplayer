@@ -181,6 +181,7 @@ public class PushService : BackgroundService
             // duyuru gününe kadar kilitli yapım: kilit oturmadan önceki birkaç saniyede bile "eklendi" denmesin
             var fresh = items.Where(i => !done.Contains(i.Id.ToString("N")) && !AnnounceLock.IsHeld(i)).OrderBy(i => i.DateCreated).ToList();
             await Upcoming(user, devices, state, ct).ConfigureAwait(false);
+            await DownloadRequests(user, devices, state, ct).ConfigureAwait(false);
             if (fresh.Count == 0)
             {
                 continue;
@@ -214,6 +215,68 @@ public class PushService : BackgroundService
 
         await Announce(ct).ConfigureAwait(false);
         state.Since = now;
+    }
+
+    // ---------------- başka cihazdan gönderilen indirmeler ----------------
+
+    /// <summary>
+    /// Uygulama bir öğeyi başka cihaza indirmek için onun dq_&lt;cihaz&gt; sırasına yazar; o cihaza
+    /// "indirme isteği" bildirimi gider. Cihaz uygulama açılınca sırayı alır ve indirir.
+    /// </summary>
+    private async Task DownloadRequests(Jellyfin.Database.Implementations.Entities.User user, List<Device> devices, PushState state, CancellationToken ct)
+    {
+        var cp = _prefs.ListCustomItemDisplayPreferences(user.Id, PrefsId, Client);
+        foreach (var (k, v) in cp)
+        {
+            if (!k.StartsWith("dq_", StringComparison.Ordinal) || string.IsNullOrEmpty(v) || v == "[]")
+            {
+                continue;
+            }
+
+            var dev = k[3..];
+            var d = devices.FirstOrDefault(x => x.Key == "g_" + dev);
+            if (d == null)
+            {
+                continue;
+            }
+
+            List<(string Id, string Name)> q;
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(v);
+                q = doc.RootElement.EnumerateArray()
+                    .Select(e => (e.TryGetProperty("i", out var i) ? i.GetString() ?? string.Empty : string.Empty,
+                                  e.TryGetProperty("n", out var n) ? n.GetString() ?? string.Empty : string.Empty))
+                    .Where(e => e.Item1.Length > 0)
+                    .ToList();
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                continue;
+            }
+
+            var fresh = q.Where(e => !state.DqSent.Contains(dev + ":" + e.Id)).ToList();
+            if (fresh.Count == 0)
+            {
+                continue;
+            }
+
+            var x = Texts[d.Lang];
+            var first = fresh[0].Name.Length > 120 ? fresh[0].Name[..120] : fresh[0].Name;
+            var body = fresh.Count == 1 ? first : F(x["dqmore"], ("n", first), ("c", fresh.Count - 1));
+            var res = await Send(d.Cred, new Note(x["dq"], body + " · " + x["dqopen"], "dq" + dev), ct).ConfigureAwait(false);
+            if (res is HttpStatusCode.Gone or HttpStatusCode.Unauthorized)
+            {
+                DropDevice(user.Id, d.Key);
+                continue;
+            }
+
+            state.DqSent.AddRange(fresh.Select(e => dev + ":" + e.Id));
+            if (state.DqSent.Count > 2000)
+            {
+                state.DqSent.RemoveRange(0, state.DqSent.Count - 2000);
+            }
+        }
     }
 
     // ---------------- duyurular ("21 Aralık günü yayında") ----------------
@@ -409,6 +472,7 @@ public class PushService : BackgroundService
             ["up"] = "{show} · Yakında", ["today"] = "Bugün {t}", ["tomorrow"] = "Yarın {t}",
             ["ann"] = "{d} günü yayında", ["annday"] = "Bugün yayında",
             ["annlater"] = "{d} tarihine ertelendi", ["annsooner"] = "{d} tarihine öne alındı",
+            ["dq"] = "İndirme isteği", ["dqmore"] = "{n} ve {c} içerik daha", ["dqopen"] = "açınca iner",
         },
         ["en"] = new()
         {
@@ -419,6 +483,7 @@ public class PushService : BackgroundService
             ["up"] = "{show} · Coming up", ["today"] = "Today {t}", ["tomorrow"] = "Tomorrow {t}",
             ["ann"] = "Coming {d}", ["annday"] = "Out today",
             ["annlater"] = "Postponed to {d}", ["annsooner"] = "Moved up to {d}",
+            ["dq"] = "Download request", ["dqmore"] = "{n} and {c} more", ["dqopen"] = "downloads when you open the app",
         },
         ["de"] = new()
         {
@@ -429,6 +494,7 @@ public class PushService : BackgroundService
             ["up"] = "{show} · Demnächst", ["today"] = "Heute {t}", ["tomorrow"] = "Morgen {t}",
             ["ann"] = "Ab {d}", ["annday"] = "Ab heute",
             ["annlater"] = "Verschoben auf {d}", ["annsooner"] = "Vorgezogen auf {d}",
+            ["dq"] = "Download-Anfrage", ["dqmore"] = "{n} und {c} weitere", ["dqopen"] = "lädt beim Öffnen der App",
         },
     };
 
@@ -934,6 +1000,9 @@ public class PushService : BackgroundService
 
         /// <summary>Bildirilen yaklaşan bölümler: "kullanıcı:tvmazeBölüm".</summary>
         public List<string> UpSent { get; set; } = new();
+
+        /// <summary>Haber verilmiş başka-cihaza-indirme istekleri (cihaz:öğe)</summary>
+        public List<string> DqSent { get; set; } = new();
     }
 
     private PushState LoadState()

@@ -12,6 +12,7 @@ import 'scan.dart';
 import 'seerr.dart';
 import 'trailer.dart' show kTrailerModes;
 import 'update.dart';
+import 'remote.dart';
 import 'supporter.dart';
 import 'util.dart';
 import 'version.dart';
@@ -322,6 +323,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: 'İsteklerim',
               onTap: () => push(const RequestsScreen()),
             ),
+          _Row(
+            lead: _tile(CupertinoIcons.tv, const Color(0xFF30D158)),
+            label: 'Uzaktan kumanda',
+            onTap: () => push(const RemoteScreen()),
+          ),
         ]),
 
         _head('UYGULAMA'),

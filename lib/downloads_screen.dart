@@ -4,18 +4,50 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
+import 'devices.dart';
 import 'downloads.dart';
 import 'nav.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
 
-/// Kalite seçtirip indirmeyi kuyruğa ekler.
+/// Kalite seçtirip indirmeyi kuyruğa ekler. Hesapta başka Poyraz Player cihazı varsa
+/// "Başka cihaza indir…" ile seçilen cihazların sırasına da gönderilebilir.
 Future<void> askDownload(BuildContext context, List<J> items, {String? title}) async {
   if (items.isEmpty) return;
   final dl = Downloads.I;
+  var others = <({String key, String name, DateTime seen})>[];
+  try {
+    others = await MyDevices.I.others().timeout(const Duration(seconds: 3));
+  } catch (_) {}
+  if (!context.mounted) return;
+  final q = await _quality(context, items, title: title, devices: others.isNotEmpty);
+  if (q == null || !context.mounted) return;
+  if (q == 'devices') {
+    final pick = await _pickDevices(context, others);
+    if (pick == null || !context.mounted) return;
+    final q2 = await _quality(context, items, title: title, devices: false);
+    if (q2 == null || !context.mounted) return;
+    if (pick.self) dl.add(items, q2);
+    await MyDevices.I.sendTo(pick.keys, items, q2);
+    if (context.mounted) {
+      final names = others.where((d) => pick.keys.contains(d.key)).map((d) => d.name).join(', ');
+      iosToast(context, pick.keys.isEmpty ? 'İndirme sıraya eklendi.' : tf('{d} cihazına gönderildi. Orada açılınca iner.', {'d': names}),
+          duration: const Duration(seconds: 3));
+    }
+    return;
+  }
+  dl.add(items, q);
+  if (context.mounted) {
+    iosToast(context, items.length == 1 ? 'İndirme sıraya eklendi.' : tf('{n} bölüm sıraya eklendi.', {'n': items.length}),
+        duration: const Duration(seconds: 2));
+  }
+}
+
+Future<String?> _quality(BuildContext context, List<J> items, {String? title, required bool devices}) {
+  final dl = Downloads.I;
   final orig = dl.sizeOf(items, 'orig'), small = dl.sizeOf(items, 'small');
-  final q = await showCupertinoModalPopup<String>(
+  return showCupertinoModalPopup<String>(
     context: context,
     builder: (c) {
       Widget opt(String k, String t, String sub) => CupertinoActionSheetAction(
@@ -33,17 +65,78 @@ Future<void> askDownload(BuildContext context, List<J> items, {String? title}) a
         actions: [
           opt('orig', 'Orijinal kalite', '${orig > 0 ? '${fmtBytes(orig)} · ' : ''}${tx('Kaldığı yerden devam eder')}'),
           opt('small', 'Küçük (720p)', '${small > 0 ? tf('yaklaşık {s} · ', {'s': fmtBytes(small)}) : ''}${tx('Yer kazandırır')}'),
+          if (devices)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(c, 'devices'),
+              child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(CupertinoIcons.device_phone_portrait, size: 20),
+                SizedBox(width: 8),
+                T('Başka cihaza indir…'),
+              ]),
+            ),
         ],
         cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const T('Vazgeç')),
       );
     },
   );
-  if (q == null) return;
-  dl.add(items, q);
-  if (context.mounted) {
-    iosToast(context, items.length == 1 ? 'İndirme sıraya eklendi.' : tf('{n} bölüm sıraya eklendi.', {'n': items.length}),
-        duration: const Duration(seconds: 2));
-  }
+}
+
+/// Hangi cihazlara inecek: bu cihaz + hesaptaki diğer Poyraz Player cihazları
+Future<({bool self, List<String> keys})?> _pickDevices(BuildContext context, List<({String key, String name, DateTime seen})> others) {
+  var self = true;
+  final sel = <String>{};
+  final me = MediaQuery.sizeOf(context).shortestSide > 600 ? 'iPad' : 'iPhone';
+  return showCupertinoModalPopup<({bool self, List<String> keys})>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, set) {
+        Widget row(String name, String sub, bool on, VoidCallback tap) => CupertinoListTile(
+              title: T(name),
+              subtitle: T(sub),
+              trailing: Icon(on ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.circle,
+                  color: on ? kAccent : const Color(0x66F5F5F7), size: 24),
+              onTap: () => set(tap),
+            );
+        return CupertinoActionSheet(
+          title: const T('Nereye indirilsin?'),
+          message: const T('Diğer cihazlar indirmeyi Poyraz Player açılınca başlatır.'),
+          actions: [
+            Material0(
+              child: Column(children: [
+                row(tf('Bu {d}', {'d': me}), tx('Şimdi iner'), self, () => self = !self),
+                for (final d in others)
+                  row(d.name, tf('Son açılış: {t}', {'t': ago(d.seen)}), sel.contains(d.key),
+                      () => sel.contains(d.key) ? sel.remove(d.key) : sel.add(d.key)),
+              ]),
+            ),
+            CupertinoActionSheetAction(
+              isDefaultAction: true,
+              onPressed: (self || sel.isNotEmpty) ? () => Navigator.pop(c, (self: self, keys: sel.toList())) : () {},
+              child: const T('Devam'),
+            ),
+          ],
+          cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(c), child: const T('Vazgeç')),
+        );
+      },
+    ),
+  );
+}
+
+/// "3 saat önce", "dün", "4 gün önce"
+String ago(DateTime t) {
+  final d = DateTime.now().difference(t);
+  if (d.inMinutes < 60) return tx('az önce');
+  if (d.inHours < 24) return tf('{n} saat önce', {'n': d.inHours});
+  if (d.inDays == 1) return tx('dün');
+  return tf('{n} gün önce', {'n': d.inDays});
+}
+
+/// CupertinoListTile bir eylem sayfasında saydam zeminde dursun
+class Material0 extends StatelessWidget {
+  final Widget child;
+  const Material0({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => Container(color: const Color(0x00000000), padding: const EdgeInsets.symmetric(vertical: 4), child: child);
 }
 
 /// Detay sayfasındaki indirme düğmesinin simgesi / yazısı.

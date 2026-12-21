@@ -18,6 +18,7 @@ import 'scan.dart';
 import 'search.dart';
 import 'settings.dart';
 import 'notifications.dart';
+import 'devices.dart';
 import 'push.dart';
 import 'splash.dart';
 import 'supporter.dart';
@@ -337,9 +338,17 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   static bool _isOff(List<ConnectivityResult> r) => r.isEmpty || r.every((x) => x == ConnectivityResult.none);
 
+  void _incoming() {
+    final n = MyDevices.I.incoming.value;
+    if (n <= 0 || !mounted) return;
+    MyDevices.I.incoming.value = 0;
+    iosToast(context, tf('Başka cihazından {n} indirme sıraya eklendi.', {'n': n}), duration: const Duration(seconds: 3));
+  }
+
   @override
   void initState() {
     super.initState();
+    MyDevices.I.incoming.addListener(_incoming);
     WidgetsBinding.instance.addObserver(this);
     tabBus.addListener(_onTabBus);
     // Netflix gibi: internet kesildiği an İndirilenler'e geç
@@ -357,6 +366,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         Notes.I.start();
         unawaited(Downloads.I.syncBoxes());
         unawaited(Push.I.start());
+        unawaited(MyDevices.I.start());
         if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
         if (!mounted) return;
         await showWhatsNew(context);
