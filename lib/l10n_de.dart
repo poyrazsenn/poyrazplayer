@@ -574,4 +574,9 @@ const Map<String, String> kDe = {
   'Sesi kıs': 'Leiser',
   'Sessiz': 'Stumm',
   'Durdur': 'Stopp',
+  'Ayarlar → Uzaktan kumanda ya da film sayfasındaki "Cihazda oynat": TV\'de veya bilgisayarda açık Jellyfin\'i telefondan yönet. Oynat, duraklat, sar, ses ve altyazı seç, sesi aç ve kıs.': 'Einstellungen → Fernbedienung oder „Auf Gerät abspielen“ auf der Titelseite: steuere Jellyfin auf Fernseher oder Computer vom Handy aus. Abspielen, pausieren, spulen, Audio und Untertitel wählen, Lautstärke ändern.',
+  'İndirirken "Başka cihaza indir…" ile iPad\'ine ya da diğer iPhone\'una da gönder; her cihaz kendi sırasına alır, o cihazda uygulama açılınca iner.': 'Beim Herunterladen mit „Auf anderes Gerät laden…“ auch an dein iPad oder anderes iPhone senden; jedes Gerät reiht es ein und lädt, sobald die App dort geöffnet wird.',
+  'Destekçi paketine Perde, Afiş duvarı ve Sinema ana ekranları geldi; Ayarlar → Geliştiriciyi destekle\'den seç.': 'Das Unterstützerpaket enthält jetzt die Startseiten Vorhang, Posterwand und Kino; wähle sie unter Einstellungen → Entwickler unterstützen.',
+  'Başka cihaza indir': 'Auf anderes Gerät laden',
+  'Ana ekran temaları': 'Startseiten-Themen',
 };

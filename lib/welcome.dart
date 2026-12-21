@@ -211,6 +211,8 @@ const _icons = {
   'fix': CupertinoIcons.wrench_fill,
   'settings': CupertinoIcons.slider_horizontal_3,
   'grid': CupertinoIcons.square_grid_2x2,
+  'tv': CupertinoIcons.tv,
+  'devices': CupertinoIcons.device_phone_portrait,
   'filter': CupertinoIcons.line_horizontal_3_decrease,
   'photo': CupertinoIcons.person_crop_circle,
 };
@@ -308,6 +310,8 @@ const _cupIcons = <String, IconData>{
   'photo': CupertinoIcons.camera_fill,
   'bell': CupertinoIcons.bell_fill,
   'grid': CupertinoIcons.square_grid_2x2_fill,
+  'tv': CupertinoIcons.tv_fill,
+  'devices': CupertinoIcons.device_phone_portrait,
   'filter': CupertinoIcons.line_horizontal_3_decrease_circle_fill,
   'settings': CupertinoIcons.gear_solid,
   'fix': CupertinoIcons.wrench_fill,

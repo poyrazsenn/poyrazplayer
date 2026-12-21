@@ -1,3 +1,15 @@
+## Poyraz Player 4.0 — beta 7
+
+**Yenilikler**
+
+- **Uzaktan kumanda:** Ayarlar → Uzaktan kumanda ya da film sayfasındaki "Cihazda oynat": TV'de veya bilgisayarda açık Jellyfin'i telefondan yönet. Oynat, duraklat, sar, ses ve altyazı seç, sesi aç ve kıs.
+- **Başka cihaza indir:** İndirirken "Başka cihaza indir…" ile iPad'ine ya da diğer iPhone'una da gönder; her cihaz kendi sırasına alır, o cihazda uygulama açılınca iner.
+- **Ana ekran temaları:** Destekçi paketine Perde, Afiş duvarı ve Sinema ana ekranları geldi; Ayarlar → Geliştiriciyi destekle'den seç.
+
+**Düzeltmeler**
+
+- Destekçi paketi ekranında simgeler arasındaki fazla boşluk kaldırıldı.
+
 ## Poyraz Player 4.0 — beta 6.7
 
 **Yenilikler**

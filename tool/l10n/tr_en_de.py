@@ -594,4 +594,9 @@ D = {
 "Sesi aç": ("Volume up", "Lauter"),
 "Sessiz": ("Mute", "Stumm"),
 "Durdur": ("Stop", "Stopp"),
+"Ayarlar → Uzaktan kumanda ya da film sayfasındaki \"Cihazda oynat\": TV'de veya bilgisayarda açık Jellyfin'i telefondan yönet. Oynat, duraklat, sar, ses ve altyazı seç, sesi aç ve kıs.": ("Settings → Remote control, or \"Play on device\" on a title's page: control Jellyfin on your TV or computer from your phone. Play, pause, seek, pick audio and subtitles, change the volume.", "Einstellungen → Fernbedienung oder „Auf Gerät abspielen“ auf der Titelseite: steuere Jellyfin auf Fernseher oder Computer vom Handy aus. Abspielen, pausieren, spulen, Audio und Untertitel wählen, Lautstärke ändern."),
+"İndirirken \"Başka cihaza indir…\" ile iPad'ine ya da diğer iPhone'una da gönder; her cihaz kendi sırasına alır, o cihazda uygulama açılınca iner.": ("When downloading, use \"Download to another device…\" to send it to your iPad or other iPhone too; each device queues it and downloads when the app opens there.", "Beim Herunterladen mit „Auf anderes Gerät laden…“ auch an dein iPad oder anderes iPhone senden; jedes Gerät reiht es ein und lädt, sobald die App dort geöffnet wird."),
+"Destekçi paketine Perde, Afiş duvarı ve Sinema ana ekranları geldi; Ayarlar → Geliştiriciyi destekle'den seç.": ("The Supporter Pack now includes the Curtain, Poster wall and Cinema home screens; pick one in Settings → Support the developer.", "Das Unterstützerpaket enthält jetzt die Startseiten Vorhang, Posterwand und Kino; wähle sie unter Einstellungen → Entwickler unterstützen."),
+"Başka cihaza indir": ("Download to another device", "Auf anderes Gerät laden"),
+"Ana ekran temaları": ("Home screen themes", "Startseiten-Themen"),
 }

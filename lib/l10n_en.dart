@@ -577,4 +577,9 @@ const Map<String, String> kEn = {
   'Sesi kıs': 'Volume down',
   'Sessiz': 'Mute',
   'Durdur': 'Stop',
+  'Ayarlar → Uzaktan kumanda ya da film sayfasındaki "Cihazda oynat": TV\'de veya bilgisayarda açık Jellyfin\'i telefondan yönet. Oynat, duraklat, sar, ses ve altyazı seç, sesi aç ve kıs.': 'Settings → Remote control, or "Play on device" on a title\'s page: control Jellyfin on your TV or computer from your phone. Play, pause, seek, pick audio and subtitles, change the volume.',
+  'İndirirken "Başka cihaza indir…" ile iPad\'ine ya da diğer iPhone\'una da gönder; her cihaz kendi sırasına alır, o cihazda uygulama açılınca iner.': 'When downloading, use "Download to another device…" to send it to your iPad or other iPhone too; each device queues it and downloads when the app opens there.',
+  'Destekçi paketine Perde, Afiş duvarı ve Sinema ana ekranları geldi; Ayarlar → Geliştiriciyi destekle\'den seç.': 'The Supporter Pack now includes the Curtain, Poster wall and Cinema home screens; pick one in Settings → Support the developer.',
+  'Başka cihaza indir': 'Download to another device',
+  'Ana ekran temaları': 'Home screen themes',
 };
