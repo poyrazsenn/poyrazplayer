@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'api.dart';
+import 'home_themes.dart';
 import 'l10n.dart';
 import 'util.dart';
 import 'version.dart';
@@ -40,6 +41,17 @@ class Supporter {
     ('AppIcon-Altin', 'Altın', 'Altin'),
   ];
 
+  /// (anahtar, ad) — Cam bugünkü ana sayfa, herkese açık
+  static const homes = [
+    ('cam', 'Cam'),
+    ('perde', 'Perde'),
+    ('afis', 'Afiş duvarı'),
+    ('sinema', 'Sinema'),
+  ];
+
+  /// Seçili ana ekran teması (paket yoksa her zaman Cam)
+  final home = ValueNotifier<String>('cam');
+
   final unlocked = ValueNotifier<bool>(false);
   final busy = ValueNotifier<bool>(false);
   final error = ValueNotifier<String>('');
@@ -54,6 +66,7 @@ class Supporter {
   Future<void> init() async {
     unlocked.value = !kStore || Api.I.prefs.getBool('sup') == true;
     _applyTheme(unlocked.value ? theme : 'light');
+    home.value = unlocked.value ? (Api.I.prefs.getString('homeTheme') ?? 'cam') : 'cam';
     try {
       icon.value = await _ch.invokeMethod<String>('icon');
     } catch (_) {}
@@ -70,6 +83,12 @@ class Supporter {
     await Api.I.prefs.setString('accent', key);
     _applyTheme(key);
     rebuildAll();
+  }
+
+  Future<void> setHome(String key) async {
+    if (key != 'cam' && !unlocked.value) return;
+    await Api.I.prefs.setString('homeTheme', key);
+    home.value = key;
   }
 
   /// iOS bir onay penceresi gösterir ("Simgesini değiştirdin"); geri dönüş: başarılı mı
@@ -225,7 +244,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
                     const SizedBox(height: 4),
                     T(
                         on
-                            ? 'Simgeler ve renk temaları açık. Poyraz Player\'ı geliştirmeye devam etmemi sağlıyorsun.'
+                            ? 'Simgeler, renk ve ana ekran temaları açık. Poyraz Player\'ı geliştirmeye devam etmemi sağlıyorsun.'
                             : 'Poyraz Player ücretsiz ve öyle kalacak. Bu paket tek seferlik bir teşekkür; uygulamayı kendine göre süslersin.',
                         style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xB3F5F5F7))),
                   ]),
@@ -315,6 +334,50 @@ class _SupporterScreenState extends State<SupporterScreen> {
                     ]),
                   ),
               ]),
+            ),
+            _head(tx('ANA EKRAN')),
+            _card(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+              child: ValueListenableBuilder<String>(
+                valueListenable: s.home,
+                builder: (context, cur, _) => Row(children: [
+                  for (final h in Supporter.homes)
+                    Expanded(
+                      child: Pressable(
+                        onTap: () {
+                          if (h.$1 != 'cam' && !on) {
+                            _locked();
+                            return;
+                          }
+                          HapticFeedback.selectionClick();
+                          s.setHome(h.$1);
+                        },
+                        child: Column(children: [
+                          Stack(clipBehavior: Clip.none, children: [
+                            Container(
+                              width: 56,
+                              height: 76,
+                              decoration: BoxDecoration(
+                                color: const Color(0x14FFFFFF),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: cur == h.$1 ? kAccent : const Color(0x1AFFFFFF), width: cur == h.$1 ? 2 : 1),
+                              ),
+                              child: Icon(homeThemeIcon(h.$1), size: 24, color: cur == h.$1 ? kAccent : const Color(0xB3F5F5F7)),
+                            ),
+                            if (h.$1 != 'cam' && !on) const Positioned(right: -4, bottom: -4, child: _Lock()),
+                          ]),
+                          const SizedBox(height: 6),
+                          T(h.$2,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: cur == h.$1 ? FontWeight.w700 : FontWeight.w500,
+                                  color: cur == h.$1 ? const Color(0xFFF5F5F7) : const Color(0xB3F5F5F7))),
+                        ]),
+                      ),
+                    ),
+                ]),
+              ),
             ),
             const SizedBox(height: 12),
             _card(

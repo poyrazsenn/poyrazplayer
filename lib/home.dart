@@ -4,10 +4,12 @@ import 'package:flutter/cupertino.dart';
 
 import 'announce.dart';
 import 'api.dart';
+import 'home_themes.dart';
 import 'home_widget.dart';
 import 'discover.dart';
 import 'nav.dart';
 import 'notifications.dart';
+import 'supporter.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -43,12 +45,14 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => load());
     refreshBus.addListener(_silent);
     resumeBus.addListener(_silent);
+    Supporter.I.home.addListener(_theme);
   }
 
   @override
   void dispose() {
     refreshBus.removeListener(_silent);
     resumeBus.removeListener(_silent);
+    Supporter.I.home.removeListener(_theme);
     scrollY.dispose();
     _slowT?.cancel();
     super.dispose();
@@ -196,9 +200,14 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
 
+  void _theme() {
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final pad = hPad(context);
+    final theme = Supporter.I.home.value;
     final content = loading
           ? (slow
               ? Center(
@@ -239,13 +248,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                   slivers: [
                     SliverToBoxAdapter(
-                      child: Stack(children: [
-                        HeroCarousel(feat),
-                      ]),
+                      child: switch (theme) {
+                        'perde' => PerdeTop(res: res, feat: feat),
+                        'afis' => AfisTop(libs: libs, res: res),
+                        'sinema' => SinemaHero(feat),
+                        _ => HeroCarousel(feat),
+                      },
                     ),
                     CupertinoSliverRefreshControl(onRefresh: () => load(silent: true)),
                     // kütüphane kısayolları: cam kapsüller
-                    if (libs.isNotEmpty)
+                    if (libs.isNotEmpty && (theme == 'cam' || theme == 'sinema'))
                       SliverToBoxAdapter(
                         child: SizedBox(
                           height: 56,
@@ -261,11 +273,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ),
-                    SliverToBoxAdapter(child: Shelf('İzlemeye devam et', res, resume: true)),
+                    if (theme == 'cam' || theme == 'sinema') SliverToBoxAdapter(child: Shelf('İzlemeye devam et', res, resume: true)),
                     SliverToBoxAdapter(child: AnnounceShelf(ann)),
+                    if (theme == 'afis') SliverToBoxAdapter(child: PosterWall('YENİ EKLENENLER', mixLatest(lat))),
                     SliverToBoxAdapter(child: Top10Shelf(top)),
                     SliverToBoxAdapter(child: UpcomingShelf(soon)),
                     SliverToBoxAdapter(child: Shelf('Listem', fav, more: () => tabBus.value = 2)),
+                    if (theme != 'afis')
                     for (var i = 0; i < libs.length && i < lat.length; i++)
                       SliverToBoxAdapter(
                           child: Shelf(tf('Yeni: {n}', {'n': libs[i]['Name']}), lat[i],
