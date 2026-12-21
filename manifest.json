@@ -3,6 +3,14 @@
     "guid": "5eacc010-65b0-4df5-b3de-6958a110efcb",
     "versions": [
       {
+        "version": "1.11.0.0",
+        "changelog": "Poyraz Tema 1.11.0.0: başka cihaza gönderilen indirmeler için o cihaza bildirim",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.11.0.0/poyraz-tema_1.11.0.0.zip",
+        "checksum": "596186cd74e3ff23bf650bd84976ff20",
+        "timestamp": "2026-12-21T14:51:55Z"
+      },
+      {
         "version": "1.10.3.0",
         "changelog": "Poyraz Tema 1.10.3.0: duyurulan yapım önceden sunucuya eklenirse duyuru gününe kadar kilitli kalır (yalnızca yöneticiler görür), o gün açılır; duyurunun tarihi değiştirilebilir, kullanıcılara ertelendi / öne alındı bildirimi gider",
         "targetAbi": "12.0.0.0",
@@ -33,14 +41,6 @@
         "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.10.0.0/poyraz-tema_1.10.0.0.zip",
         "checksum": "bfe9cbbba27c7a264666e6a761395377",
         "timestamp": "2026-12-20T12:18:45Z"
-      },
-      {
-        "version": "1.9.3.0",
-        "changelog": "Poyraz Tema 1.9.3.0: duyurular (Yakında): yapımı önceden duyur, afişli bildirim ve o gün hatırlatma; YouTube indirmeyi engellerse fragman uygulamada YouTube'dan oynar, sebebi panoda yazar",
-        "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.9.3.0/poyraz-tema_1.9.3.0.zip",
-        "checksum": "c4f8e21df8be188badb6403709201f01",
-        "timestamp": "2026-12-20T10:27:44Z"
       }
     ],
     "name": "Poyraz Tema",
