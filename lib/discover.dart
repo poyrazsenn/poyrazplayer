@@ -36,7 +36,7 @@ class Discover {
   DateTime _libAt = DateTime(2000);
 
   /// Top 10'da seçili sekme: movie | tv (hatırlanır)
-  late final topKind = ValueNotifier<String>(api.prefs.getString('top10kind') == 'tv' ? 'tv' : 'movie')
+  late final ValueNotifier<String> topKind = ValueNotifier<String>(api.prefs.getString('top10kind') == 'tv' ? 'tv' : 'movie')
     ..addListener(() => api.prefs.setString('top10kind', topKind.value));
 
   /// Son durum (ana sayfada açıklama göstermek için): '', seerr, err
