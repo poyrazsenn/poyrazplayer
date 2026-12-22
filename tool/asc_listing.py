@@ -1,7 +1,7 @@
 """App Store sayfası (çok dilli), appstore/listing.json'dan.
   python3 tool/asc_listing.py promo    yayındaki ve yayını bekleyen sürümün yalnızca tanıtım metni
   python3 tool/asc_listing.py taslak   düzenlenebilir sürümün metinleri ve (varsa build/magaza'daki) görselleri
-Uygulama adını değiştirmez, fiyata ve bölgelere dokunmaz, sürüm oluşturmaz, incelemeye göndermez."""
+Uygulama adını yalnızca listing.json'da o dil için "name" varsa değiştirir; fiyata ve bölgelere dokunmaz, sürüm oluşturmaz, incelemeye göndermez."""
 import hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 import jwt
 
@@ -61,8 +61,8 @@ if MODE == "promo":
 
 assert MODE == "taslak", "promo ya da taslak"
 for lang, t in M["locales"].items():
-    for k, n in (("subtitle", 30), ("keywords", 100), ("promotionalText", 170), ("description", 4000)):
-        assert len(t[k]) <= n, f"{lang} {k}: {len(t[k])} > {n}"
+    for k, n in (("name", 30), ("subtitle", 30), ("keywords", 100), ("promotionalText", 170), ("description", 4000)):
+        assert len(t.get(k, "")) <= n, f"{lang} {k}: {len(t[k])} > {n}"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 ver = next((v for v in vers if state(v) in EDITABLE and v["attributes"]["versionString"] == M["version"]), None)
 if not ver:
@@ -72,7 +72,9 @@ vl, il = by_loc(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations"
 name = app["attributes"]["name"]
 for lang, t in M["locales"].items():
     a = {"subtitle": t["subtitle"], "privacyPolicyUrl": PRIVACY}
-    upsert("appInfoLocalizations", il.get(lang), a if lang in il else {"name": name, **a}, "appInfo", info["id"], lang)
+    if "name" in t or lang not in il:
+        a["name"] = t.get("name", name)
+    upsert("appInfoLocalizations", il.get(lang), a, "appInfo", info["id"], lang)
     loc = upsert("appStoreVersionLocalizations", vl.get(lang), {k: t[k] for k in ("description", "keywords", "promotionalText")} | URLS,
                  "appStoreVersion", ver["id"], lang)
     print(lang, "metinler tamam")

@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 9.1
+
+**Düzeltmeler**
+
+- Keşfet, arama ve isteklerdeki film ve dizi adları ile açıklamalar artık uygulamanın dilinde geliyor; önceden hep Türkçeydi.
+- İngilizce ve Almancada Türkçe kalan yazılar çevrildi: Film ve Dizi etiketleri, bölüm numaraları ve yüzdeler.
+
 ## Poyraz Player 4.0 — beta 9
 
 **Yenilikler**
