@@ -268,7 +268,7 @@ void main() {
         await settle(30);
         await save('$dev-home');
         if (dev == 'iphone') {
-          await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -735));
+          await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -600));
           await settle(8);
           await save('$dev-top10');
         }

@@ -60,6 +60,9 @@ if MODE == "promo":
     sys.exit()
 
 assert MODE == "taslak", "promo ya da taslak"
+for lang, t in M["locales"].items():
+    for k, n in (("subtitle", 30), ("keywords", 100), ("promotionalText", 170), ("description", 4000)):
+        assert len(t[k]) <= n, f"{lang} {k}: {len(t[k])} > {n}"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 ver = next((v for v in vers if state(v) in EDITABLE and v["attributes"]["versionString"] == M["version"]), None)
 if not ver:
