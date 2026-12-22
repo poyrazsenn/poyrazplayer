@@ -303,7 +303,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return _Row(
                   lead: _tile(CupertinoIcons.doc_text_search, const Color(0xFF64D2FF)),
                   label: 'Kütüphaneyi tara',
-                  value: p != null ? '%${p.round()}' : (Scanner.I.error.isNotEmpty ? 'Hata' : null),
+                  value: p != null ? pct(p / 100) : (Scanner.I.error.isNotEmpty ? 'Hata' : null),
                   chevron: false,
                   trailing: p != null
                       ? const Padding(padding: EdgeInsets.only(left: 8), child: CupertinoActivityIndicator(radius: 9))

@@ -1295,7 +1295,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         ? '${widget.item['Name'] ?? ''}'
         : (i['Type'] == 'Episode' ? '${i['SeriesName'] ?? ''}' : '${i['Name'] ?? ''}');
     final sub = i != null && i['Type'] == 'Episode'
-        ? 'S${i['ParentIndexNumber'] ?? '?'}:B${i['IndexNumber'] ?? '?'}  ${i['Name'] ?? ''}'
+        ? '${epMark(i)}  ${i['Name'] ?? ''}'
         : '';
     final cue = shownCue;
     final maxV = max(1.0, dur.inMilliseconds / 1000.0);
@@ -1849,7 +1849,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               const SizedBox(height: 10),
               const T('EKRAN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1, color: Color(0x80F5F5F7))),
               const SizedBox(height: 6),
-              _viewSlider('Ekran parlaklığı', '%${((bright ?? .5) * 100).round()}', bright ?? .5, 0, 1, (v) {
+              _viewSlider('Ekran parlaklığı', pct(bright ?? .5), bright ?? .5, 0, 1, (v) {
                 _setBright(v);
                 setState(() {});
               }),

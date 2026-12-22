@@ -96,7 +96,7 @@ class Note {
     if (!isEpisode) return 'Sunucuna eklendi';
     if (episodes.length > 1) return tf('{n} yeni bölüm eklendi', {'n': episodes.length});
     final s = item['ParentIndexNumber'], e = item['IndexNumber'];
-    return '${tx('Yeni bölüm')}${s != null && e != null ? ': S$s:B$e' : ''} · ${item['Name'] ?? ''}';
+    return '${tx('Yeni bölüm')}${s != null && e != null ? ': ${epMark(item)}' : ''} · ${item['Name'] ?? ''}';
   }
 
   String? get image {

@@ -739,7 +739,7 @@ String dayLabel(DateTime d, {bool short = false}) {
 }
 
 String _epLine(J e) => [
-      if (e['ParentIndexNumber'] != null && e['IndexNumber'] != null) 'S${e['ParentIndexNumber']} · B${e['IndexNumber']}',
+      if (e['ParentIndexNumber'] != null && e['IndexNumber'] != null) epMark(e),
       if ('${e['Name'] ?? ''}'.isNotEmpty && !'${e['Name']}'.startsWith('Episode') && !'${e['Name']}'.startsWith('Bölüm'))
         '${e['Name']}',
     ].join(' · ');

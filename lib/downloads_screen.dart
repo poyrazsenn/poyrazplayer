@@ -147,7 +147,7 @@ class Material0 extends StatelessWidget {
     case DlState.done:
       return (icon: CupertinoIcons.checkmark_circle, label: 'İndirildi', frac: null);
     case DlState.running:
-      return (icon: CupertinoIcons.arrow_down_circle, label: '%${(d.frac * 100).round()}', frac: d.frac);
+      return (icon: CupertinoIcons.arrow_down_circle, label: pct(d.frac), frac: d.frac);
     case DlState.queued:
       return (icon: CupertinoIcons.arrow_down_circle, label: 'Sırada', frac: 0);
     case DlState.paused:
@@ -163,7 +163,7 @@ Future<void> dlActions(BuildContext context, Dl d) async {
   final a = await showCupertinoModalPopup<String>(
     context: context,
     builder: (c) => CupertinoActionSheet(
-      title: T(d.isEpisode ? '${d.series} · S${d.season} B${d.index}' : d.name),
+      title: T(d.isEpisode ? '${d.series} · ${epMark({'ParentIndexNumber': d.season, 'IndexNumber': d.index})}' : d.name),
       message: T(_status(d)),
       actions: [
         if (d.state == DlState.done)
@@ -206,7 +206,7 @@ String _status(Dl d) {
       return '${fmtBytes(d.got)} · ${tx(q)}${d.watched ? ' · ${tx('İzlendi')}' : left}';
     case DlState.running:
       return d.total > 0
-          ? '${tx('İndiriliyor')} %${(d.frac * 100).round()} · ${fmtBytes(d.got)} / ${d.quality == 'small' ? '~' : ''}${fmtBytes(d.total)}'
+          ? '${tx('İndiriliyor')} ${pct(d.frac)} · ${fmtBytes(d.got)} / ${d.quality == 'small' ? '~' : ''}${fmtBytes(d.total)}'
           : '${tx('İndiriliyor')} · ${fmtBytes(d.got)}';
     case DlState.queued:
       return '${tx('Sırada')} · ${tx(q)}';
@@ -456,7 +456,7 @@ class _ActiveTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dl = Downloads.I;
-    final title = d.isEpisode ? '${d.series} · B${d.index}' : d.name;
+    final title = d.isEpisode ? '${d.series} · ${epMark({'ParentIndexNumber': d.season, 'IndexNumber': d.index})}' : d.name;
     final run = d.state == DlState.running || d.state == DlState.queued;
     final failed = d.state == DlState.failed;
     return Pressable(

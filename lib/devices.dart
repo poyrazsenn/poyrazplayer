@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'api.dart';
 import 'downloads.dart';
+import 'l10n.dart';
 import 'util.dart';
 
 /// Hesaptaki diğer Poyraz Player cihazları ve onlara gönderilen indirmeler.
@@ -105,7 +106,7 @@ class MyDevices {
   }
 
   static String _short(J it) => it['Type'] == 'Episode'
-      ? '${it['SeriesName'] ?? ''} · S${it['ParentIndexNumber'] ?? '?'} B${it['IndexNumber'] ?? '?'}'
+      ? '${it['SeriesName'] ?? ''} · ${epMark(it)}'
       : '${it['Name'] ?? ''}';
 
   /// Bu cihaza gönderilenleri al, indirmelere ekle, sırayı boşalt

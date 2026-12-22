@@ -69,7 +69,7 @@ class Seerr {
   }
 
   Future<List<J>> search(String q) async {
-    final r = await _req('GET', '/search?query=${Uri.encodeComponent(q)}&page=1&language=tr');
+    final r = await _req('GET', '/search?query=${Uri.encodeComponent(q)}&page=1&language=${L.lang}');
     return (((r as Map?)?['results'] as List?) ?? const [])
         .map((e) => J.from(e as Map))
         .where((e) => e['mediaType'] == 'movie' || e['mediaType'] == 'tv')
@@ -91,7 +91,7 @@ class Seerr {
       final type = m['mediaType'] ?? x['type'];
       if (m['tmdbId'] == null || type == null) return;
       try {
-        final d = await _req('GET', '/$type/${m['tmdbId']}?language=tr') as Map;
+        final d = await _req('GET', '/$type/${m['tmdbId']}?language=${L.lang}') as Map;
         x['_title'] = d['title'] ?? d['name'];
         x['_poster'] = d['posterPath'];
         x['_year'] = '${d['releaseDate'] ?? d['firstAirDate'] ?? ''}'.split('-').first;
@@ -102,19 +102,19 @@ class Seerr {
 
   /// Dizi ayrıntısı (nextEpisodeToAir, status…)
   Future<J?> tv(String tmdbId) async {
-    final r = await _req('GET', '/tv/$tmdbId?language=tr');
+    final r = await _req('GET', '/tv/$tmdbId?language=${L.lang}');
     return r is Map ? J.from(r) : null;
   }
 
   /// Sezonun bölüm listesi ve yayın tarihleri
   Future<List<J>> season(String tmdbId, int n) async {
-    final r = await _req('GET', '/tv/$tmdbId/season/$n?language=tr');
+    final r = await _req('GET', '/tv/$tmdbId/season/$n?language=${L.lang}');
     return (((r as Map?)?['episodes'] as List?) ?? const []).map((e) => J.from(e as Map)).toList();
   }
 
   /// Keşfet sıraları: /discover/trending, /discover/movies, /discover/tv, …/upcoming
   Future<({List<J> items, int pages})> discover(String path, {int page = 1}) async {
-    final r = await _req('GET', '$path?page=$page&language=tr') as Map?;
+    final r = await _req('GET', '$path?page=$page&language=${L.lang}') as Map?;
     final kind = path.contains('/tv') ? 'tv' : path.contains('/movies') ? 'movie' : null;
     final l = ((r?['results'] as List?) ?? const [])
         .map((e) => J.from(e as Map))
@@ -125,13 +125,13 @@ class Seerr {
   }
 
   /// Film ya da dizi ayrıntısı (oyuncular dahil)
-  Future<J> details(String type, String id) async => J.from(await _req('GET', '/$type/$id?language=tr') as Map);
+  Future<J> details(String type, String id) async => J.from(await _req('GET', '/$type/$id?language=${L.lang}') as Map);
 
   /// TMDB önerileri ("bunu izleyenler bunları da izledi") ve benzerleri; önce öneriler.
   Future<List<J>> recommendations(String type, String id) async {
     Future<List<J>> one(String kind, [int page = 1]) async {
       try {
-        final r = await _req('GET', '/$type/$id/$kind?page=$page&language=tr') as Map?;
+        final r = await _req('GET', '/$type/$id/$kind?page=$page&language=${L.lang}') as Map?;
         return ((r?['results'] as List?) ?? const [])
             .map((e) => J.from(e as Map)
               ..putIfAbsent('mediaType', () => type)
@@ -153,7 +153,7 @@ class Seerr {
 
   /// TMDB "bugün popüler" listesi (Seerr üzerinden; ayrı anahtar gerekmez).
   Future<List<J>> trending({int page = 1}) async {
-    final r = await _req('GET', '/discover/trending?page=$page&language=tr');
+    final r = await _req('GET', '/discover/trending?page=$page&language=${L.lang}');
     return (((r as Map?)?['results'] as List?) ?? const [])
         .map((e) => J.from(e as Map))
         .where((e) => e['mediaType'] == 'movie' || e['mediaType'] == 'tv')
@@ -184,7 +184,7 @@ class Seerr {
         return (text: 'Kısmen hazır', color: const Color(0xFF4ADE80), frac: frac);
       case 3:
         return (
-          text: frac != null ? '${tx('İndiriliyor')} %${(frac * 100).round()}' : 'İşleniyor',
+          text: frac != null ? '${tx('İndiriliyor')} ${pct(frac)}' : 'İşleniyor',
           color: kBlue,
           frac: frac
         );
@@ -250,7 +250,7 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
             T('${r['title'] ?? r['name'] ?? ''}',
                 maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
-            T([r['mediaType'] == 'tv' ? 'Dizi' : 'Film', if (year.isNotEmpty) year].join(' · '),
+            T([tx(r['mediaType'] == 'tv' ? 'Dizi' : 'Film'), if (year.isNotEmpty) year].join(' · '),
                 style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 12)),
           ]),
         ),
@@ -362,7 +362,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                   final m = x['media'] as Map?;
                   final s = Seerr.status(m, (x['status'] as num?)?.toInt());
                   final img = Seerr.poster(x['_poster']);
-                  final type = (m?['mediaType'] ?? x['type']) == 'tv' ? 'Dizi' : 'Film';
+                  final type = tx((m?['mediaType'] ?? x['type']) == 'tv' ? 'Dizi' : 'Film');
                   final when = DateTime.tryParse('${x['createdAt'] ?? ''}')?.toLocal();
                   return Pressable(
                     onTap: () => open(x),

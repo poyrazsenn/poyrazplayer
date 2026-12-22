@@ -117,3 +117,12 @@ class T extends StatelessWidget {
 
 /// t() ile aynı; `t` adlı bir yerel değişkenin gölgelediği yerlerde kullanılır.
 String tx(String tr) => t(tr);
+
+/// "S2:B4" / "S2:E4" / "S2:F4"
+String epMark(Map it) => tf('S{s}:B{e}', {'s': it['ParentIndexNumber'] ?? '?', 'e': it['IndexNumber'] ?? '?'});
+
+/// 0–1 → "%64" / "64%" / "64 %"
+String pct(num f) {
+  final n = (f * 100).round();
+  return L.lang == 'tr' ? '%$n' : L.lang == 'de' ? '$n %' : '$n%';
+}

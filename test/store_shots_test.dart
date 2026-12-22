@@ -158,8 +158,8 @@ Object? answer(Uri u) {
   if (p.endsWith('/Views')) {
     return {
       'Items': [
-        {'Id': 'lf', 'Name': 'Filmler', 'CollectionType': 'movies'},
-        {'Id': 'ld', 'Name': 'Diziler', 'CollectionType': 'tvshows'}
+        {'Id': 'lf', 'Name': const ['Movies', 'Filmler', 'Filme'][li], 'CollectionType': 'movies'},
+        {'Id': 'ld', 'Name': const ['Shows', 'Diziler', 'Serien'][li], 'CollectionType': 'tvshows'}
       ]
     };
   }
@@ -254,6 +254,10 @@ void main() {
               scaffoldBackgroundColor: kBg,
               textTheme: CupertinoTextThemeData(
                 textStyle: const TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7)),
+                navTitleTextStyle: const TextStyle(fontFamily: 'Onizleme', fontSize: 17, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7)),
+                navLargeTitleTextStyle:
+                    const TextStyle(fontFamily: 'Onizleme', fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -.8, color: Color(0xFFF5F5F7)),
+                navActionTextStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 17, color: kAccent),
               ),
             ),
             home: const Shell(),

@@ -206,7 +206,7 @@ class _DetailScreenState extends State<DetailScreen> {
     final fav = x['UserData']?['IsFavorite'] == true;
     final seen = x['UserData']?['Played'] == true;
     final top = MediaQuery.paddingOf(context).top;
-    final epOf = isSeries && p['IndexNumber'] != null ? 'S${p['ParentIndexNumber']}:B${p['IndexNumber']}' : '';
+    final epOf = isSeries && p['IndexNumber'] != null ? epMark(p) : '';
     final runT = ((p['RunTimeTicks'] as num?) ?? 0);
     final people = ((x['People'] as List?) ?? const []).cast<Map>();
     final actors = people.where((q) => q['Type'] == 'Actor').take(3).map((q) => '${q['Name']}').toList();
@@ -231,7 +231,7 @@ class _DetailScreenState extends State<DetailScreen> {
       final done = d?.state == DlState.done;
       final what = epOf.isNotEmpty ? ' $epOf' : '';
       final text = b.frac != null
-          ? '${tx('İndiriliyor')}$what${b.frac! > 0 ? ' · %${(b.frac! * 100).round()}' : ''}'
+          ? '${tx('İndiriliyor')}$what${b.frac! > 0 ? ' · ${pct(b.frac!)}' : ''}'
           : done
               ? '${tx('İndirildi')}$what'
               : '${tx('İndir')}$what';

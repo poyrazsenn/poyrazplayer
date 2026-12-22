@@ -202,7 +202,7 @@ class _RemoteScreenState extends State<RemoteScreen> {
 }
 
 String _title(Map it) => it['Type'] == 'Episode'
-    ? '${it['SeriesName'] ?? ''} · S${it['ParentIndexNumber'] ?? '?'} B${it['IndexNumber'] ?? '?'}'
+    ? '${it['SeriesName'] ?? ''} · ${epMark(it)}'
     : '${it['Name'] ?? ''}';
 
 /// Bir cihazın kumandası: ne oynadığı, oynat/duraklat, sarma, ses ve altyazı, ses seviyesi

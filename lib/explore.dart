@@ -163,7 +163,7 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = _status(x);
     final meta = [
-      x['mediaType'] == 'tv' ? 'Dizi' : 'Film',
+      tx(x['mediaType'] == 'tv' ? 'Dizi' : 'Film'),
       if (_year(x).isNotEmpty) _year(x),
       if (((x['voteAverage'] as num?) ?? 0) > 0) '★ ${(x['voteAverage'] as num).toStringAsFixed(1)}',
     ].join(' · ');
@@ -261,7 +261,7 @@ class SeerrPoster extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = _status(x);
     final img = Seerr.poster(x['posterPath'], 342);
-    final sub = upcoming && _dayMonth(_date(x)).isNotEmpty ? _dayMonth(_date(x)) : [x['mediaType'] == 'tv' ? 'Dizi' : 'Film', if (_year(x).isNotEmpty) _year(x)].join(' · ');
+    final sub = upcoming && _dayMonth(_date(x)).isNotEmpty ? _dayMonth(_date(x)) : [tx(x['mediaType'] == 'tv' ? 'Dizi' : 'Film'), if (_year(x).isNotEmpty) _year(x)].join(' · ');
     return Semantics(
       button: true,
       label: '${_title(x)}${st >= 4 ? ', sunucunda var' : st >= 2 ? ', istendi' : ''}',
@@ -435,9 +435,9 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     final run = (v['runtime'] as num?) ?? (((v['episodeRunTime'] as List?) ?? const []).isNotEmpty ? v['episodeRunTime'][0] as num : null);
     final genres = ((v['genres'] as List?) ?? const []).map((g) => '${g['name']}').take(3).toList();
     final meta = [
-      widget.type == 'tv' ? 'Dizi' : 'Film',
+      tx(widget.type == 'tv' ? 'Dizi' : 'Film'),
       if (_year(v).isNotEmpty) _year(v),
-      if (widget.type == 'tv' && v['numberOfSeasons'] != null) '${v['numberOfSeasons']} Sezon',
+      if (widget.type == 'tv' && v['numberOfSeasons'] != null) tf('{n} Sezon', {'n': v['numberOfSeasons']}),
       if (widget.type != 'tv' && run != null && run > 0) '${run ~/ 60 > 0 ? '${run ~/ 60} ${tx('sa')} ' : ''}${run % 60} ${tx('dk')}',
       if (((v['voteAverage'] as num?) ?? 0) > 0) '★ ${(v['voteAverage'] as num).toStringAsFixed(1)}',
     ].join(' · ');

@@ -62,9 +62,9 @@ class _Preview extends StatelessWidget {
     final ep = x['Type'] == 'Episode';
     final title = ep ? '${x['SeriesName'] ?? ''}' : '${x['Name'] ?? ''}';
     final sub = [
-      if (ep) 'S${x['ParentIndexNumber'] ?? '?'} · B${x['IndexNumber'] ?? '?'} · ${x['Name'] ?? ''}',
+      if (ep) '${epMark(x)} · ${x['Name'] ?? ''}',
       if (!ep && x['ProductionYear'] != null) '${x['ProductionYear']}',
-      if (!ep) x['Type'] == 'Series' ? 'Dizi' : 'Film',
+      if (!ep) tx(x['Type'] == 'Series' ? 'Dizi' : 'Film'),
       if (rt(x['RunTimeTicks']).isNotEmpty && !ep) rt(x['RunTimeTicks']),
     ].join(' · ');
     final pr = ((ud['PlayedPercentage'] as num?) ?? 0).toDouble();

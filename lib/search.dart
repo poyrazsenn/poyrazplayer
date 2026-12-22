@@ -104,9 +104,9 @@ class _SearchScreenState extends State<SearchScreen> {
   String _meta(J x) {
     final t = x['Type'];
     if (t == 'Episode') {
-      return '${x['SeriesName'] ?? ''} · S${x['ParentIndexNumber'] ?? '?'} B${x['IndexNumber'] ?? '?'}';
+      return '${x['SeriesName'] ?? ''} · ${epMark(x)}';
     }
-    return [t == 'Series' ? 'Dizi' : 'Film', if (x['ProductionYear'] != null) '${x['ProductionYear']}'].join(' · ');
+    return [tx(t == 'Series' ? 'Dizi' : 'Film'), if (x['ProductionYear'] != null) '${x['ProductionYear']}'].join(' · ');
   }
 
   Widget _found(BuildContext c, J x, double cw) => SizedBox(

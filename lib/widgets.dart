@@ -379,7 +379,7 @@ class ResumeCard extends StatelessWidget {
     final l = left > 0 ? rt(left) : '';
     final title = ep ? '${item['SeriesName'] ?? item['Name'] ?? ''}' : '${item['Name'] ?? ''}';
     final sub = [
-      if (ep && s != null && e != null) 'S$s · B$e' else if (!ep) 'Film',
+      if (ep && s != null && e != null) epMark(it) else if (!ep) tx('Film'),
       if (l.isNotEmpty) tf('{t} kaldı', {'t': l}),
     ].join(' · ');
     return SizedBox(
@@ -572,7 +572,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
               final lg = logoUrl(it, w: 600);
               final isFav = favs['${it['Id']}'] ?? ((it['UserData'] as Map?)?['IsFavorite'] == true);
               final meta = [
-                it['Type'] == 'Series' ? 'Dizi' : 'Film',
+                tx(it['Type'] == 'Series' ? 'Dizi' : 'Film'),
                 ...((it['Genres'] as List?) ?? const []).take(2).map((e) => '$e'),
                 if (it['ProductionYear'] != null) '${it['ProductionYear']}',
               ].join(' · ');
