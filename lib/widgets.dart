@@ -343,12 +343,8 @@ class WideCard extends StatelessWidget {
                 bottom: width * .07,
                 width: width * .6,
                 height: width * .19,
-                child: CachedNetworkImage(
-                  imageUrl: lg,
-                  fit: BoxFit.contain,
-                  alignment: Alignment.bottomLeft,
-                  errorWidget: (_, __, ___) => Align(alignment: Alignment.bottomLeft, child: title()),
-                ),
+                child: netImg(lg,
+                    fit: BoxFit.contain, align: Alignment.bottomLeft, error: Align(alignment: Alignment.bottomLeft, child: title())),
               ),
             if (showT) Positioned(left: 10, right: 10, bottom: (p > 0 && p < 100) ? 20 : 10, child: title()),
             if (p > 0 && p < 100)
@@ -425,7 +421,7 @@ class Shelf extends StatelessWidget {
         ),
       ),
       SizedBox(
-        height: cw * 9 / 16 + (resume ? 66 : 30),
+        height: cw * 9 / 16 + (resume ? 74 : 30),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
@@ -609,11 +605,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
                         height: wide ? 110 : 84,
                         width: wide ? w * .4 : w * .7,
                         child: lg != null
-                            ? CachedNetworkImage(
-                                imageUrl: lg,
-                                fit: BoxFit.contain,
-                                alignment: Alignment.bottomLeft,
-                                errorWidget: (_, __, ___) => _heroTitle(it, wide))
+                            ? netImg(lg, fit: BoxFit.contain, align: Alignment.bottomLeft, error: _heroTitle(it, wide))
                             : _heroTitle(it, wide),
                       ),
                       const SizedBox(height: 10),

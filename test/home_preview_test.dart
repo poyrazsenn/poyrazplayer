@@ -142,6 +142,9 @@ void main() {
   testWidgets('ana ekran düzenleri', (tester) async {
     HttpOverrides.global = null;
     late HttpServer srv;
+    final tmp = Directory.systemTemp.createTempSync('onizleme');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'), (_) async => tmp.path);
     await tester.runAsync(() async {
       srv = await HttpServer.bind('127.0.0.1', 0);
       srv.listen((r) async {
@@ -172,6 +175,7 @@ void main() {
 
     final key = GlobalKey();
     Future<void> shot(String name, String theme, Size size, {double top = 47}) async {
+      debugPrint('· $name');
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = size * 2;
       tester.view.padding = FakeViewPadding(top: top * 2, bottom: 34 * 2);
@@ -223,5 +227,5 @@ void main() {
     await shot('bugun-almanca', 'bugun', const Size(375, 1900));
     await shot('akis-almanca', 'akis', const Size(375, 1900));
     await tester.runAsync(() => srv.close(force: true));
-  });
+  }, timeout: const Timeout(Duration(minutes: 4)));
 }

@@ -766,7 +766,7 @@ class UpcomingShelf extends StatelessWidget {
         ),
       ),
       SizedBox(
-        height: cw * 9 / 16 + 66,
+        height: cw * 9 / 16 + 74,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),

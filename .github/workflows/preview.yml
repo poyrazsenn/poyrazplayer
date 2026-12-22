@@ -7,7 +7,7 @@ on:
     paths: ['test/**', 'tool/preview/**', 'lib/home.dart', 'lib/home_themes.dart', 'lib/discover.dart', '.github/workflows/preview.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   preview:
@@ -26,9 +26,10 @@ jobs:
           curl -sfL -o build/preview_font.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf'
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test test/home_preview_test.dart
+      # görüntüler tek commit'lik "onizleme" dalına yazılır (her seferinde baştan)
       - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: preview
-          path: build/preview
-          retention-days: 3
+        run: |
+          mkdir -p /tmp/out && cp build/preview/*.png /tmp/out/
+          cd /tmp/out && git init -q -b onizleme && git add . 
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "Ana ekran görüntüleri"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" onizleme
