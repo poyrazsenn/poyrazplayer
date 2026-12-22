@@ -1,3 +1,9 @@
+## Poyraz Player 4.0 — beta 8.2
+
+**Düzeltmeler**
+
+- Başka bir hesaba geçince bildirimler artık o hesaba hemen geliyor; önceki hesabın bildirimleri telefona gelmeye devam etmiyor.
+
 ## Poyraz Player 4.0 — beta 8.1
 
 **Düzeltmeler**
