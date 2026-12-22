@@ -3,6 +3,6 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['grid', 'Yeni ana ekranlar', 'Destekçi paketindeki Perde, Afiş duvarı ve Sinema gitti; yerlerine baştan tasarlanan Vitrin, Bugün ve Akış geldi. Eskilerden birini kullanıyorsan en yakın yenisine kendiliğinden geçer.'],
-  ['top', 'Top 10 artık film ve dizi diye ayrı', 'Dünyada bugün en çok konuşulan 10 film ve 10 dizi, arşivinde olmayanlarla birlikte. Arşivindekiler ✓ ile işaretli; olmayana dokununca sayfası açılır, oradan isteyebilirsin.'],
+  ['preview', 'Yeni açılış animasyonları', 'Uygulama artık P\'nin Poyraz Player yazısına dönüştüğü sesli bir animasyonla açılıyor. Ayarlar → Açılış animasyonu\'ndan eskisine dönebilir, sesi kapatabilirsin; Neon, Altın ve Blok Destekçi paketinde. Beklemek istemezsen ekrana dokun.'],
+  ['star', 'Yılbaşı animasyonu', '24 Aralık ile 3 Ocak arasında uygulama karlı, havai fişekli bir yılbaşı animasyonuyla açılır. Ayarlar\'dan kapatabilirsin.'],
 ];

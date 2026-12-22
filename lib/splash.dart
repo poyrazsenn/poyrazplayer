@@ -369,6 +369,9 @@ class _SplashScreenState extends State<SplashScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFF0B0B0D),
                   borderRadius: BorderRadius.circular(16),
+                ),
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: on ? kAccent : const Color(0x24FFFFFF), width: on ? 2.5 : 1),
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -376,6 +379,19 @@ class _SplashScreenState extends State<SplashScreen> {
                     ? const Center(child: PMark(size: 44))
                     : Image.asset('assets/acilis/${s.key}.jpg', fit: BoxFit.cover),
               ),
+              if (sub != null)
+                Positioned(
+                  left: 6,
+                  right: 6,
+                  bottom: 8,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(color: const Color(0xA6000000), borderRadius: BorderRadius.circular(10)),
+                      child: T(sub, maxLines: 1, style: const TextStyle(fontSize: 10, height: 1.3, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                ),
               if (lock)
                 Positioned(
                   right: 7,
@@ -403,7 +419,6 @@ class _SplashScreenState extends State<SplashScreen> {
                   height: 1.2,
                   fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                   color: on ? const Color(0xFFF5F5F7) : const Color(0xB3F5F5F7))),
-          if (sub != null) T(sub, maxLines: 1, style: const TextStyle(fontSize: 11, height: 1.3, color: Color(0x80F5F5F7))),
         ]),
       );
 
@@ -440,7 +455,7 @@ class _SplashScreenState extends State<SplashScreen> {
               maxCrossAxisExtent: 150,
               mainAxisSpacing: 16,
               crossAxisSpacing: 12,
-              childAspectRatio: .54,
+              childAspectRatio: .56,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               children: [

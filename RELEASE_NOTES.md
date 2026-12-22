@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 10
+
+**Yenilikler**
+
+- **Yeni açılış animasyonları:** Uygulama artık P'nin Poyraz Player yazısına dönüştüğü sesli bir animasyonla açılıyor. Ayarlar → Açılış animasyonu'ndan eskisine dönebilir, sesi kapatabilirsin; Neon, Altın ve Blok Destekçi paketinde. Beklemek istemezsen ekrana dokun.
+- **Yılbaşı animasyonu:** 24 Aralık ile 3 Ocak arasında uygulama karlı, havai fişekli bir yılbaşı animasyonuyla açılır. Ayarlar'dan kapatabilirsin.
+
 ## Poyraz Player 4.0 — beta 9.1
 
 **Düzeltmeler**

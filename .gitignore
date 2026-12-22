@@ -1,3 +1,4 @@
 server-plugin/**/bin/
 server-plugin/**/obj/
 __pycache__/
+/build/
