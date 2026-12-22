@@ -905,7 +905,7 @@ class LibraryTiles extends StatelessWidget {
                 left: 14,
                 right: 10,
                 bottom: 12,
-                child: _line('${libs[i]['Name']}', const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+                child: _line(tx('${libs[i]['Name']}'), const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -.4)),
               ),
             ]),
           ),
