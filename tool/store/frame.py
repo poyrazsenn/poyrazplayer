@@ -13,14 +13,14 @@ PAGES = [
         'de': ('Schau, was du hast.\nFrag an, was fehlt.', 'Der Jellyfin-Player mit Seerr an Bord')}),
     ('request', 'orman', {
         'en': ('One tap sends\nthe request', 'Straight to your own Seerr server'),
-        'tr': ('Tek dokunuşla\niste', 'İstek doğrudan kendi Seerr sunucuna gider'),
+        'tr': ('Tek dokunuşla\nisteğin yolda', 'İstek doğrudan kendi Seerr sunucuna gider'),
         'de': ('Ein Tipp, und die\nAnfrage ist raus', 'Direkt an deinen eigenen Seerr-Server')}),
     ('home', 'tuz', {
         'en': ('Your Jellyfin library,\nbeautifully simple', 'Movies, shows and where you left off'),
         'tr': ('Jellyfin arşivin,\nen sade hâliyle', 'Filmler, diziler ve kaldığın yer'),
         'de': ('Deine Mediathek,\nschön einfach', 'Filme, Serien und wo du aufgehört hast')}),
     ('search', 'vagon', {
-        'en': ("Search finds it,\neven if you don't own it", 'Your server and Seerr, side by side'),
+        'en': ("Search finds it,\neven if you don't have it", 'Your server and Seerr, side by side'),
         'tr': ('Aradığın sende\nyoksa da bulur', 'Sunucun ve Seerr aynı aramada'),
         'de': ('Die Suche findet\nauch, was dir fehlt', 'Dein Server und Seerr nebeneinander')}),
     ('status', 'kuzey', {
@@ -64,6 +64,8 @@ def back(k, size):
 
 for dev, (size, sw, top, r, bez, fs, ss, pt) in DEV.items():
     for i, (shot, art, texts) in enumerate(PAGES, 1):
+        if dev == 'ipad' and shot == 'top10':
+            continue  # iPad'de ana sayfa görselinde zaten görünüyor
         bg = back(art, size)
         for lang, (title, sub) in texts.items():
             im = bg.copy()

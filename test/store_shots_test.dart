@@ -267,10 +267,11 @@ void main() {
         ));
         await settle(30);
         await save('$dev-home');
-        final list = find.byType(CustomScrollView).first;
-        await tester.drag(list, Offset(0, dev == 'iphone' ? -560 : -620));
-        await settle(8);
-        await save('$dev-top10');
+        if (dev == 'iphone') {
+          await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -735));
+          await settle(8);
+          await save('$dev-top10');
+        }
 
         tabBus.value = 5;
         await settle(30);

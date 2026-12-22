@@ -47,7 +47,8 @@ class Discover {
   /// Eşleşme Jellyfin'deki TMDB numarasıyla yapılır, Seerr'in kendi kütüphane taramasına güvenilmez.
   Future<TopLists> top10() async {
     final u = api.uid;
-    final old = _topUid == u ? _top : null;
+    final who = '$u|${L.lang}'; // adlar uygulamanın dilinde gelir
+    final old = _topUid == who ? _top : null;
     if (old != null && DateTime.now().difference(_topAt).inMinutes < 30) return old;
     topNote = '';
     if (!Seerr.I.on) {
@@ -112,7 +113,7 @@ class Discover {
     }
     J merge(J r) => full['${mine(r)?['Id']}'] ?? r;
     _top = TopLists(movies.map(merge).toList(), series.map(merge).toList());
-    _topUid = u;
+    _topUid = who;
     _topAt = DateTime.now();
     return _top!;
   }
