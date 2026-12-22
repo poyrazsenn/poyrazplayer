@@ -7,7 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'api.dart';
 import 'nav.dart';
 import 'push.dart' show navKey;
-import 'util.dart';
+import 'l10n.dart';
 
 /// Birlikte izle: Jellyfin SyncPlay. Bir oda açılır, aynı sunucudaki başka kullanıcılar katılır;
 /// oynat, duraklat ve sarma odadaki herkeste aynı anda olur. Komutlar sunucunun WebSocket'inden

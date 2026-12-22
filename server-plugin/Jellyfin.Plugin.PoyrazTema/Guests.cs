@@ -89,7 +89,7 @@ public sealed class GuestService : BackgroundService
 
         var pw = Random(Chars, 4) + "-" + Random(Chars, 4);
         var u = await _users.CreateUserAsync(name).ConfigureAwait(false);
-        await _users.ChangePassword(u, pw).ConfigureAwait(false);
+        await _users.ChangePassword(u.Id, pw).ConfigureAwait(false);
         u.SetPermission(PermissionKind.IsAdministrator, false);
         u.SetPermission(PermissionKind.IsHidden, true);
         u.SetPermission(PermissionKind.EnableContentDeletion, false);

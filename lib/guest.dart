@@ -111,7 +111,7 @@ class _GuestScreenState extends State<GuestScreen> {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
           SizedBox(width: 110, child: T(k, style: const TextStyle(fontSize: 14, color: Color(0x99F5F5F7)))),
-          Expanded(child: SelectableText(v, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+          Expanded(child: Text(v, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
         ]),
       );
 
