@@ -47,6 +47,7 @@ class Push {
   bool get enabled => Api.I.prefs.getBool('push') ?? true;
   final status = ValueNotifier<String>('unknown'); // granted | denied | unknown | off
   bool _started = false;
+  String _who = ''; // bildirim kaydının yazıldığı hesap (sunucu|kullanıcı)
 
   String get _dev => Api.I.deviceId.length > 12 ? Api.I.deviceId.substring(0, 12) : Api.I.deviceId;
   String get _key => 'g_$_dev';
@@ -54,8 +55,18 @@ class Push {
 
   /// Girişten sonra bir kez çağrılır.
   Future<void> start() async {
-    if (!supported || _started) return;
+    if (!supported) return;
+    final who = '${Api.I.url}|${Api.I.uid}';
+    if (_started) {
+      // uygulama kapanmadan başka hesaba geçildi: bu cihazı yeni hesaba da yaz
+      if (who != _who) {
+        _who = who;
+        if (enabled) await register();
+      }
+      return;
+    }
     _started = true;
+    _who = who;
     if (RemoteConfig.I.data.isEmpty) await RemoteConfig.I.fetch();
     _ch.setMethodCallHandler((c) async {
       switch (c.method) {

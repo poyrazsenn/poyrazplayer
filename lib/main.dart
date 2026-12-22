@@ -216,6 +216,10 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
       Navigator.of(context).push(CupertinoPageRoute(builder: (_) => LoginScreen(server: a.url, user: a.name)));
       return;
     }
+    // önceki hesabın bildirimleri bu telefona gelmeye devam etmesin
+    if (api.loggedIn && (a.url != api.url || a.uid != api.uid)) {
+      await Push.I.remove().timeout(const Duration(seconds: 3), onTimeout: () {});
+    }
     api.use(a);
     try {
       await api.loadMe();
