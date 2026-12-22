@@ -1,0 +1,34 @@
+name: App Store ekran görüntüleri
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [v2]
+    paths: ['test/store_shots_test.dart', 'tool/store/art.py', '.github/workflows/store_shots.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: python3 tool/gen_whats_new.py && flutter pub get
+      - name: Yazı tipleri ve görseller
+        run: |
+          pip install --quiet numpy opencv-python-headless pillow
+          sh tool/store/fonts.sh build/fonts
+          python3 tool/store/art.py build/fonts build/storeimg
+      - run: flutter test test/store_shots_test.dart
+      # görüntüler tek commit'lik "onizleme" dalına yazılır (her seferinde baştan)
+      - if: always()
+        run: |
+          cd build/store && git init -q -b onizleme && git add .
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "App Store ekranları"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" onizleme

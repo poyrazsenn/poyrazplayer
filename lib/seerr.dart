@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart' as http;
 
@@ -242,7 +241,7 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
             width: 40,
             height: 60,
             color: kCard,
-            child: img.isEmpty ? const Icon(CupertinoIcons.film, size: 18, color: kMuted) : CachedNetworkImage(imageUrl: img, fit: BoxFit.cover),
+            child: img.isEmpty ? const Icon(CupertinoIcons.film, size: 18, color: kMuted) : netImg(img),
           ),
         ),
         const SizedBox(width: 12),
@@ -377,7 +376,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                             width: 52,
                             height: 78,
                             color: kCard,
-                            child: img.isEmpty ? null : CachedNetworkImage(imageUrl: img, fit: BoxFit.cover),
+                            child: img.isEmpty ? null : netImg(img),
                           ),
                         ),
                         const SizedBox(width: 12),
