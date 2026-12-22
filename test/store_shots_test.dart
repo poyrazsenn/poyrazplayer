@@ -95,6 +95,8 @@ J seerr(String k) {
   };
 }
 
+bool hit(String k, String? q) => name(k).toLowerCase().contains('$q'.toLowerCase());
+
 Object? answer(Uri u) {
   final p = u.path, q = u.queryParameters;
   if (p.startsWith('/api/v1/')) {
@@ -112,7 +114,7 @@ Object? answer(Uri u) {
         },
       };
     }
-    if (s == 'search') return {'results': l(['fener', 'oda', 'gecit'])};
+    if (s == 'search') return {'results': l([for (final k in ['fener', 'kor', 'oda', 'gecit', 'orman']) if (hit(k, q['query'])) k])};
     if (s == 'request') {
       String day(int n) => DateTime.utc(2026, 12, 20 - n).toIso8601String();
       J r(String k, int st, int media, int n, [List<J>? dl]) => {
@@ -166,7 +168,7 @@ Object? answer(Uri u) {
   if (p.endsWith('/Items/Latest')) return [for (final k in q['ParentId'] == 'lf' ? ['vagon', 'tuz', 'tren'] : ['liman', 'kar', 'mavi']) item(k)];
   if (p == '/PoyrazTema/Announce/Upcoming') return [];
   if (p.endsWith('/Items')) {
-    if (q['searchTerm'] != null) return {'Items': [item('liman'), item('tren'), item('vagon')]};
+    if (q['searchTerm'] != null) return {'Items': [for (final k in own) if (hit(k, q['searchTerm'])) item(k)]};
     if (q['SortBy'] == 'Random') return {'Items': [for (final k in ['tuz', 'liman', 'vagon', 'kuzey', 'kar']) item(k)]};
     if (q['Ids'] != null) return {'Items': [for (final k in q['Ids']!.split(',')) if (names.containsKey(k)) item(k)]};
     if ('${q['Fields']}'.contains('OriginalTitle')) return {'Items': [for (final k in own) item(k)]};
@@ -285,7 +287,7 @@ void main() {
 
         tabBus.value = 1;
         await settle(8);
-        await tester.enterText(find.descendant(of: find.byType(SearchScreen), matching: find.byType(EditableText)), 'the');
+        await tester.enterText(find.descendant(of: find.byType(SearchScreen), matching: find.byType(EditableText)), const ['the', 'or', 'de'][li]);
         await settle(24);
         FocusManager.instance.primaryFocus?.unfocus();
         await settle(6);
