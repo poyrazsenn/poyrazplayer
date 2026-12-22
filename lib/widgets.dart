@@ -379,7 +379,7 @@ class ResumeCard extends StatelessWidget {
     final l = left > 0 ? rt(left) : '';
     final title = ep ? '${item['SeriesName'] ?? item['Name'] ?? ''}' : '${item['Name'] ?? ''}';
     final sub = [
-      if (ep && s != null && e != null) epMark(it) else if (!ep) tx('Film'),
+      if (ep && s != null && e != null) epMark(item) else if (!ep) tx('Film'),
       if (l.isNotEmpty) tf('{t} kaldı', {'t': l}),
     ].join(' · ');
     return SizedBox(

@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [v2]
-    paths: ['test/store_shots_test.dart', 'tool/store/art.py', '.github/workflows/store_shots.yml']
+    paths: ['lib/**', 'test/store_shots_test.dart', 'tool/store/art.py', '.github/workflows/store_shots.yml']
 
 permissions:
   contents: write
