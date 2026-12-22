@@ -627,4 +627,8 @@ const Map<String, String> kDe = {
   'Sunucunda hesabı olmayan bir arkadaşın için tek dokunuşla geçici, yalnızca izleyebilen bir hesap aç; süre dolunca kendiliğinden silinir. Sunucuda Poyraz Tema 1.12 gerekir.': 'Erstelle mit einem Tipp ein temporäres Konto nur zum Schauen für einen Freund ohne Konto auf deinem Server; es wird nach Ablauf automatisch gelöscht. Benötigt Poyraz Tema 1.12 auf dem Server.',
   'Tarihi ileri alınan duyurularda afişte "Ertelendi" yazar.': 'Verschobene Ankündigungen zeigen „Verschoben“ auf dem Poster.',
   'Ertelendi etiketi': 'Verschoben-Hinweis',
+  'Odayla bağlantı koptu.': 'Verbindung zum Raum verloren.',
+  'Oynatılacak bölüm bulunamadı.': 'Keine Folge zum Abspielen gefunden.',
+  'Oda açılamadı (hata {c}).': 'Raum konnte nicht erstellt werden (Fehler {c}).',
+  'Oda açılamadı: sunucuyla canlı bağlantı kurulamadı.': 'Raum konnte nicht erstellt werden: keine Live-Verbindung zum Server.',
 };

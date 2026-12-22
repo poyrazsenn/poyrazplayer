@@ -649,4 +649,8 @@ D = {
 "Sunucunda hesabı olmayan bir arkadaşın için tek dokunuşla geçici, yalnızca izleyebilen bir hesap aç; süre dolunca kendiliğinden silinir. Sunucuda Poyraz Tema 1.12 gerekir.": ("Create a temporary, watch-only account with one tap for a friend without an account on your server; it is deleted automatically when time runs out. Needs Poyraz Tema 1.12 on the server.", "Erstelle mit einem Tipp ein temporäres Konto nur zum Schauen für einen Freund ohne Konto auf deinem Server; es wird nach Ablauf automatisch gelöscht. Benötigt Poyraz Tema 1.12 auf dem Server."),
 "Tarihi ileri alınan duyurularda afişte \"Ertelendi\" yazar.": ("Postponed announcements show \"Postponed\" on the poster.", "Verschobene Ankündigungen zeigen „Verschoben“ auf dem Poster."),
 "Ertelendi etiketi": ("Postponed label", "Verschoben-Hinweis"),
+"Odayla bağlantı koptu.": ("Lost connection to the room.", "Verbindung zum Raum verloren."),
+"Oynatılacak bölüm bulunamadı.": ("No episode to play.", "Keine Folge zum Abspielen gefunden."),
+"Oda açılamadı (hata {c}).": ("Couldn't create the room (error {c}).", "Raum konnte nicht erstellt werden (Fehler {c})."),
+"Oda açılamadı: sunucuyla canlı bağlantı kurulamadı.": ("Couldn't create the room: no live connection to the server.", "Raum konnte nicht erstellt werden: keine Live-Verbindung zum Server."),
 }

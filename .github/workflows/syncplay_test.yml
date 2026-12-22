@@ -1,0 +1,30 @@
+name: Birlikte izle denemesi (gerçek Jellyfin)
+
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - 'tool/test_syncplay.py'
+      - '.github/workflows/syncplay_test.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deneme videoları ve sunucu
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install --quiet websocket-client
+          mkdir -p /tmp/media
+          for n in "Deneme Bir (2020)" "Deneme Iki (2021)"; do
+            mkdir -p "/tmp/media/$n"
+            ffmpeg -loglevel error -f lavfi -i testsrc=s=320x180:r=10 -t 120 -pix_fmt yuv420p "/tmp/media/$n/$n.mp4"
+          done
+          docker run -d --name jf -p 8096:8096 -v /tmp/media:/media:ro jellyfin/jellyfin:latest
+      - name: Dene
+        run: python3 -u tool/test_syncplay.py
+      - name: Sunucu günlüğü
+        if: failure()
+        run: docker logs jf 2>&1 | tail -60

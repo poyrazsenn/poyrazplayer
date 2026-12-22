@@ -14,13 +14,29 @@ import 'widgets.dart';
 Future<void> watchTogether(BuildContext context, J it) async {
   HapticFeedback.selectionClick();
   try {
+    // dizi ya da sezonun kendi videosu yok: sıradaki (yoksa ilk) bölüm
+    if (it['Type'] == 'Series' || it['Type'] == 'Season') {
+      final sid = it['Type'] == 'Season' ? it['SeriesId'] : it['Id'];
+      var eps = await Api.I.items('/Shows/NextUp?SeriesId=$sid&UserId=${Api.I.uid}&Limit=1');
+      if (eps.isEmpty) eps = await Api.I.items('/Shows/$sid/Episodes?UserId=${Api.I.uid}&Limit=1');
+      if (eps.isEmpty) {
+        if (context.mounted) iosToast(context, 'Oynatılacak bölüm bulunamadı.');
+        return;
+      }
+      it = eps.first;
+    }
     await SyncPlay.I.create(it);
     if (context.mounted) {
       iosToast(context, 'Oda açıldı. Arkadaşın Ayarlar → Birlikte izle\'den katılabilir.', duration: const Duration(seconds: 4));
     }
   } catch (e) {
     if (context.mounted) {
-      iosToast(context, e is ApiError && e.code == 403 ? 'Bu hesabın birlikte izleme izni yok.' : 'Oda açılamadı.');
+      iosToast(
+          context,
+          e is ApiError
+              ? (e.code == 403 ? 'Bu hesabın birlikte izleme izni yok.' : tf('Oda açılamadı (hata {c}).', {'c': e.code}))
+              : 'Oda açılamadı: sunucuyla canlı bağlantı kurulamadı.',
+          duration: const Duration(seconds: 4));
     }
   }
 }

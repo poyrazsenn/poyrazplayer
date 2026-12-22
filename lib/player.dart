@@ -107,8 +107,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     WakelockPlus.enable();
     if (_sync) {
-      SyncPlay.I.playerOpened();
+      SyncPlay.I.playerOpened(this);
       subs.add(SyncPlay.I.commands.listen(_onSyncCmd));
+      subs.add(SyncPlay.I.loads.listen((x) => _start(x.$1, syncTicks: x.$2)));
       subs.add(SyncPlay.I.info.listen((m) {
         if (!mounted) return;
         setState(() => syncNote = m);
@@ -140,10 +141,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }),
       player.stream.buffering.listen((b) {
         if (mounted) setState(() => buffering = b);
-        if (_sync && ready) {
-          final t = player.state.position.inMicroseconds * 10;
-          b ? SyncPlay.I.buffering(t, player.state.playing) : SyncPlay.I.ready(t, player.state.playing);
-        }
+        _syncBuffer(b);
       }),
       player.stream.completed.listen((c) {
         if (c && ready && !ended) {
@@ -166,7 +164,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         if (!ready && err.isEmpty) setState(() => err = '${tx('Video açılamadı.')}\n\n${_redact(e)}\n\n${_info()}');
       }),
     ]);
-    _start(widget.item, restart: widget.restart);
+    _start(widget.item, restart: widget.restart, syncTicks: (widget.item['_syncTicks'] as num?)?.toInt());
   }
 
   @override
@@ -178,12 +176,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     cdT?.cancel();
     hudT?.cancel();
     _syncT?.cancel();
+    _bufT?.cancel();
     if (brightTouched) ScreenBrightness().resetScreenBrightness().catchError((_) {});
     for (final s in subs) {
       s.cancel();
     }
     if (!closed) _stopCurrent();
-    if (_sync) SyncPlay.I.playerClosed();
+    SyncPlay.I.playerClosed(this);
     player.dispose();
     WakelockPlus.disable();
     Downloads.I.cleanupWatched();
@@ -219,7 +218,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return List.generate(16, (_) => r.nextInt(16).toRadixString(16)).join();
   }
 
-  Future<void> _start(J base, {bool restart = false}) async {
+  /// Bölüm değiştir: birlikte izlerken odadaki herkes geçer
+  void _goTo(J ep, {bool restart = false}) {
+    if (_sync) {
+      final at = restart ? 0 : (ep['UserData']?['PlaybackPositionTicks'] as num?)?.toInt() ?? 0;
+      SyncPlay.I.setItem(ep, at).catchError((_) {});
+    } else {
+      _start(ep, restart: restart);
+    }
+  }
+
+  Future<void> _start(J base, {bool restart = false, int? syncTicks}) async {
     await _stopCurrent();
     if (!mounted) return;
     cdT?.cancel();
@@ -269,7 +278,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
         (aud.isNotEmpty ? (aud.first['Index'] as num).toInt() : null);
     audioIdx = defAudio;
     subIdx = _autoSub();
-    final startAt = restart ? Duration.zero : ticks((full['UserData'] as Map?)?['PlaybackPositionTicks'] ?? 0);
+    final startAt = syncTicks != null
+        ? Duration(microseconds: syncTicks ~/ 10)
+        : restart ? Duration.zero : ticks((full['UserData'] as Map?)?['PlaybackPositionTicks'] ?? 0);
     if (!_ext) _setupTrickplay();
     await _open(startAt);
     if (_ext) return;
@@ -306,6 +317,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ? Downloads.I.path(loc!)
             : '${api.url}/Videos/$id/stream?static=true&$q';
     ready = false;
+    _bufT?.cancel();
+    _bufSent = false;
+    _syncT?.cancel();
     if (mounted) setState(() => buffering = true);
     try {
       await (player.platform as dynamic).setProperty('audio-channels', const ['auto-safe', '5.1,stereo,mono', 'stereo'][api.audioCh.clamp(0, 2)]);
@@ -343,7 +357,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       // birlikte izle: herkes hazır olunca sunucu "oynat" der
       await player.pause();
       ready = true;
-      unawaited(SyncPlay.I.ready(player.state.position.inMicroseconds * 10, false));
+      unawaited(SyncPlay.I.ready(startAt.inMicroseconds * 10, false));
     } else {
       await player.play();
       ready = true;
@@ -729,7 +743,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         t.cancel();
         cdT = null;
         final nx = nextEp;
-        if (nx != null) _start(nx, restart: true);
+        if (nx != null && (!_sync || SyncPlay.I.host)) _goTo(nx, restart: true);
         return;
       }
       setState(() {});
@@ -745,7 +759,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   void _onEnded() {
     if (nextEp != null) {
-      _start(nextEp!, restart: true);
+      // birlikte izlerken geçişi yalnızca odayı açan ister, yoksa herkes ayrı ayrı baştan başlatır
+      if (!_sync || SyncPlay.I.host) _goTo(nextEp!, restart: true);
     } else {
       _close();
     }
@@ -799,37 +814,61 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   bool get _sync => SyncPlay.I.active;
   String? syncNote;
-  Timer? _syncT;
+  Timer? _syncT, _bufT;
+  bool _bufSent = false;
+
+  /// Arabellek durumu odaya: yalnızca gerçekten takılınca (0,7 sn+). Sarma ve duraklatmadaki anlık
+  /// doluşlar bildirilmez, yoksa sunucunun "duraklat" cevabı yeni bir doluş başlatır ve döngüye girer.
+  void _syncBuffer(bool b) {
+    if (!_sync || !ready) return;
+    _bufT?.cancel();
+    int at() => player.state.position.inMicroseconds * 10;
+    if (b) {
+      _bufT = Timer(const Duration(milliseconds: 700), () {
+        if (!mounted || !_sync || !ready) return;
+        _bufSent = true;
+        SyncPlay.I.buffering(at(), player.state.playing);
+      });
+    } else if (_bufSent) {
+      _bufSent = false;
+      SyncPlay.I.ready(at(), player.state.playing);
+    }
+  }
 
   /// Odadan gelen komut: "When" anında uygula
   Future<void> _onSyncCmd(SyncCmd c) async {
     if (!mounted || !ready) return;
     _syncT?.cancel();
     final to = Duration(microseconds: c.positionTicks ~/ 10);
-    final wait = c.when.difference(DateTime.now());
+    Duration off() => (player.state.position - to).abs();
     switch (c.command) {
       case 'Pause':
         void doPause() {
           player.pause();
-          player.seek(to);
+          if (off() > const Duration(milliseconds: 250)) player.seek(to);
         }
+        final wait = c.when.difference(DateTime.now());
         wait > Duration.zero ? _syncT = Timer(wait, doPause) : doPause();
       case 'Unpause':
-        if ((player.state.position - to).abs() > const Duration(milliseconds: 600)) await player.seek(to);
+        if (!player.state.playing && off() > const Duration(milliseconds: 400)) await player.seek(to);
+        final wait = c.when.difference(DateTime.now());
         if (wait > Duration.zero) {
-          _syncT = Timer(wait, () => player.play());
+          _syncT = Timer(wait, player.play);
         } else {
-          // geç kaldık: aradaki farkı atla
-          await player.seek(to - wait);
+          // geç kaldık: fark büyükse olması gereken yere atla
+          final due = to - wait;
+          if ((player.state.position - due).abs() > const Duration(milliseconds: 400)) await player.seek(due);
           await player.play();
         }
       case 'Seek':
+      case 'Requeue':
         await player.pause();
         await player.seek(to);
+        ended = false;
         unawaited(SyncPlay.I.ready(c.positionTicks, false));
       case 'Stop':
         await player.pause();
-        if (mounted) Navigator.of(context).maybePop();
+        if (mounted) unawaited(_close());
     }
   }
 
@@ -1445,10 +1484,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 const SizedBox(width: 10),
                 _pill('İzlemeye devam', _cancelCountdown),
                 const SizedBox(width: 10),
-                _pill('${tx('Sonraki bölüm')}  $cd', () => _start(nextEp!, restart: true), primary: true),
+                _pill('${tx('Sonraki bölüm')}  $cd', () => _goTo(nextEp!, restart: true), primary: true),
               ] else if (showNext) ...[
                 const SizedBox(width: 10),
-                _pill('Sonraki bölüm  ›', () => _start(nextEp!, restart: true), primary: true),
+                _pill('Sonraki bölüm  ›', () => _goTo(nextEp!, restart: true), primary: true),
               ],
             ]),
           ),
@@ -1653,7 +1692,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 onTap: () {
                   if (now) return;
                   setState(() => epsOpen = false);
-                  _start(e, restart: seen);
+                  _goTo(e, restart: seen);
                 },
                 child: SizedBox(
                   width: 176,

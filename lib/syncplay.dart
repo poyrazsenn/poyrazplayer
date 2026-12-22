@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'api.dart';
 import 'nav.dart';
@@ -38,7 +39,18 @@ class SyncPlay {
   WebSocket? _ws;
   Timer? _keep, _clock;
   Duration _offset = Duration.zero; // sunucu - yerel
-  bool _playerOpen = false;
+  Object? _player; // açık oynatıcı ekranı
+  bool _pushing = false; // oynatıcı açılıyor, ekranı daha kaydolmadı
+  int _seq = 0;
+  int _retries = 0;
+
+  /// Odayı bu cihaz mı açtı (bölüm bitince sonrakine geçişi yalnızca o ister)
+  bool host = false;
+
+  final _loads = StreamController<(J, int)>.broadcast();
+
+  /// Oda başka bir yapıma geçti: açık oynatıcı bunu (şu konumdan) yüklesin
+  Stream<(J, int)> get loads => _loads.stream;
   final _info = StreamController<String>.broadcast();
 
   /// "Ayşe katıldı" gibi kısa bilgiler (oynatıcıda şerit olarak)
@@ -51,26 +63,43 @@ class SyncPlay {
   Future<void> _connect() async {
     if (_ws != null) return;
     final base = _a.url.replaceFirst(RegExp(r'^http'), 'ws');
-    final ws = await WebSocket.connect('$base/socket?api_key=${_a.token}&deviceId=${Uri.encodeComponent(_a.deviceId)}')
-        .timeout(const Duration(seconds: 10));
+    // Kimlik diğer isteklerle aynı başlıkla gider ki sunucu ikisini aynı oturum saysın.
+    // (Eski "api_key" sorgu adı yeni Jellyfin'de kapalı; geçerli ad "ApiKey".)
+    final ws = await WebSocket.connect(
+      '$base/socket?ApiKey=${_a.token}&deviceId=${Uri.encodeComponent(_a.deviceId)}',
+      headers: {'Authorization': _a.headers['Authorization']!},
+    ).timeout(const Duration(seconds: 10));
     _ws = ws;
-    ws.listen(_onMsg, onDone: _closed, onError: (_) => _closed(), cancelOnError: true);
+    ws.listen(_onMsg, onDone: () => _closed(ws), onError: (_) => _closed(ws), cancelOnError: true);
     _keep = Timer.periodic(const Duration(seconds: 25), (_) => _send('KeepAlive'));
     await _syncClock();
     _clock = Timer.periodic(const Duration(seconds: 60), (_) => _syncClock());
   }
 
-  void _closed() {
+  void _closed(WebSocket ws) {
+    if (!identical(ws, _ws)) return; // eski bağlantı
     _keep?.cancel();
     _clock?.cancel();
     _ws = null;
-    // odadaysak yeniden bağlan
-    if (active) {
-      Future.delayed(const Duration(seconds: 2), () async {
-        try {
-          await _connect();
-        } catch (_) {}
-      });
+    if (active) _reconnect();
+  }
+
+  /// Odadayken bağlantı koptu: yeniden bağlan ve odaya geri gir
+  Future<void> _reconnect() async {
+    while (active && _ws == null) {
+      if (++_retries > 5) {
+        _info.add(tx('Odayla bağlantı koptu.'));
+        _reset();
+        return;
+      }
+      await Future.delayed(const Duration(seconds: 2));
+      final id = group.value?['GroupId'];
+      if (id == null || _ws != null) return;
+      try {
+        await _connect();
+        await _a.post('/SyncPlay/Join', {'GroupId': id});
+        _retries = 0;
+      } catch (_) {}
     }
   }
 
@@ -90,7 +119,7 @@ class SyncPlay {
       final t2 = DateTime.parse('${r['ResponseTransmissionTime']}').toUtc();
       _offset = Duration(microseconds: ((t1.difference(t0).inMicroseconds + t2.difference(t3).inMicroseconds) / 2).round());
       final ping = t3.difference(t0).inMilliseconds;
-      unawaited(_a.post('/SyncPlay/Ping', {'Ping': ping}).catchError((_) {}));
+      unawaited(_a.post('/SyncPlay/Ping', {'Ping': ping}).catchError((_) => null));
     } catch (_) {}
   }
 
@@ -123,10 +152,7 @@ class SyncPlay {
     final data = d['Data'];
     switch (t) {
       case 'GroupJoined':
-        if (data is Map) {
-          group.value = Map<String, dynamic>.from(data);
-          participants.value = ((data['Participants'] as List?) ?? const []).map((e) => '$e').toList();
-        }
+        if (data is Map) _joined(data);
       case 'UserJoined':
         participants.value = {...participants.value, '$data'}.toList();
         _info.add(tf('{n} katıldı', {'n': '$data'}));
@@ -153,21 +179,36 @@ class SyncPlay {
     final changed = itemId != this.itemId;
     this.itemId = itemId;
     final start = (q['StartPositionTicks'] as num?)?.toInt() ?? 0;
-    if (!_playerOpen || changed) _openPlayer(itemId, start);
+    if (_player != null && !changed) {
+      // aynı yapım, yeni sıra: konuma git ve yeniden hazır de
+      _cmds.add(SyncCmd('Requeue', DateTime.now(), start, playlistItemId));
+    } else if (changed || !_pushing) {
+      unawaited(_show(itemId, start));
+    }
   }
 
-  Future<void> _openPlayer(String id, int startTicks) async {
-    final ctx = navKey.currentContext;
-    if (ctx == null) return;
+  /// Odadaki yapımı oynatıcıda aç; oynatıcı zaten açıksa içinde değiştir
+  Future<void> _show(String id, int startTicks) async {
+    final seq = ++_seq;
     try {
-      final it = await _a.get('/Users/${_a.uid}/Items/$id') as Map;
-      final item = Map<String, dynamic>.from(it);
-      // odadaki konumdan başla
-      item['UserData'] = {...((item['UserData'] as Map?) ?? const {}), 'PlaybackPositionTicks': startTicks};
-      if (_playerOpen) navKey.currentState?.pop();
-      final c = navKey.currentContext;
-      if (c != null && c.mounted) unawaited(openPlayer(c, item));
-    } catch (_) {}
+      final item = await _a.item(id);
+      if (seq != _seq || !active) return;
+      for (var i = 0; i < 30 && _pushing; i++) {
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+      if (seq != _seq || !active) return;
+      if (_player != null) {
+        _loads.add((item, startTicks));
+        return;
+      }
+      final c = navKey.currentState?.overlay?.context;
+      if (c == null || !c.mounted) return;
+      _pushing = true;
+      unawaited(openPlayer(c, {...item, '_syncTicks': startTicks}));
+    } catch (_) {
+      _pushing = false;
+      if (seq == _seq && active && _player == null) await leave();
+    }
   }
 
   void _reset() {
@@ -175,12 +216,17 @@ class SyncPlay {
     participants.value = const [];
     itemId = '';
     playlistItemId = '';
+    host = false;
+    _pushing = false;
+    _retries = 0;
+    _seq++;
     _keep?.cancel();
     _clock?.cancel();
-    try {
-      _ws?.close();
-    } catch (_) {}
+    final ws = _ws;
     _ws = null;
+    try {
+      ws?.close();
+    } catch (_) {}
   }
 
   // ───────── oda işlemleri ─────────
@@ -191,26 +237,45 @@ class SyncPlay {
     return (r is List ? r : const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
   }
 
-  /// Bu yapımla oda aç (kaldığı yerden), oynatıcıyı aç
+  /// Bu yapımla oda aç (kaldığı yerden); oynatıcı odanın sırası gelince açılır
   Future<void> create(J it) async {
-    await _connect();
-    final name = tf('{n} ile izle', {'n': _a.name});
-    await _a.post('/SyncPlay/New', {'GroupName': name});
-    // GroupJoined gelsin
-    for (var i = 0; i < 30 && !active; i++) {
-      await Future.delayed(const Duration(milliseconds: 100));
+    try {
+      await _connect();
+      final g = await _a.post('/SyncPlay/New', {'GroupName': tf('{n} ile izle', {'n': _a.name})});
+      // oda bilgisi hem yanıtta (yeni Jellyfin) hem bağlantıdan (GroupJoined) gelir
+      if (g is Map && !active) _joined(g);
+      for (var i = 0; i < 30 && !active; i++) {
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+      if (!active) throw TimeoutException('GroupJoined');
+      host = true;
+      await setItem(it, (it['UserData']?['PlaybackPositionTicks'] as num?)?.toInt() ?? 0);
+    } catch (_) {
+      await leave();
+      rethrow;
     }
-    final pos = (it['UserData']?['PlaybackPositionTicks'] as num?)?.toInt() ?? 0;
-    await _a.post('/SyncPlay/SetNewQueue', {
-      'PlayingQueue': ['${it['Id']}'],
-      'PlayingItemPosition': 0,
-      'StartPositionTicks': pos,
-    });
   }
 
+  void _joined(Map g) {
+    group.value = Map<String, dynamic>.from(g);
+    participants.value = ((g['Participants'] as List?) ?? const []).map((e) => '$e').toList();
+  }
+
+  /// Odadaki herkes bu yapıma geçsin
+  Future<void> setItem(J it, int startTicks) => _a.post('/SyncPlay/SetNewQueue', {
+        'PlayingQueue': ['${it['Id']}'],
+        'PlayingItemPosition': 0,
+        'StartPositionTicks': startTicks,
+      });
+
   Future<void> join(String groupId) async {
-    await _connect();
-    await _a.post('/SyncPlay/Join', {'GroupId': groupId});
+    try {
+      await _connect();
+      await _a.post('/SyncPlay/Join', {'GroupId': groupId});
+    } catch (_) {
+      _reset();
+      rethrow;
+    }
   }
 
   Future<void> leave() async {
@@ -222,29 +287,33 @@ class SyncPlay {
 
   // ───────── oynatıcıdan ─────────
 
-  void playerOpened() => _playerOpen = true;
+  void playerOpened(Object p) {
+    _player = p;
+    _pushing = false;
+  }
 
   /// Oynatıcı kapandı: odadan çık
-  void playerClosed() {
-    _playerOpen = false;
+  void playerClosed(Object p) {
+    if (!identical(_player, p)) return;
+    _player = null;
     if (active) unawaited(leave());
   }
 
-  Future<void> requestPause() => _a.post('/SyncPlay/Pause').catchError((_) {});
-  Future<void> requestUnpause() => _a.post('/SyncPlay/Unpause').catchError((_) {});
-  Future<void> requestSeek(int ticks) => _a.post('/SyncPlay/Seek', {'PositionTicks': ticks}).catchError((_) {});
+  Future<void> requestPause() => _a.post('/SyncPlay/Pause').catchError((_) => null);
+  Future<void> requestUnpause() => _a.post('/SyncPlay/Unpause').catchError((_) => null);
+  Future<void> requestSeek(int ticks) => _a.post('/SyncPlay/Seek', {'PositionTicks': ticks}).catchError((_) => null);
 
   Future<void> ready(int ticks, bool playing) => _a.post('/SyncPlay/Ready', {
         'When': _iso(serverNow()),
         'PositionTicks': ticks,
         'IsPlaying': playing,
         'PlaylistItemId': playlistItemId,
-      }).catchError((_) {});
+      }).catchError((_) => null);
 
   Future<void> buffering(int ticks, bool playing) => _a.post('/SyncPlay/Buffering', {
         'When': _iso(serverNow()),
         'PositionTicks': ticks,
         'IsPlaying': playing,
         'PlaylistItemId': playlistItemId,
-      }).catchError((_) {});
+      }).catchError((_) => null);
 }
