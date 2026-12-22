@@ -14,6 +14,7 @@ import 'trailer.dart' show kTrailerModes;
 import 'update.dart';
 import 'remote.dart';
 import 'supporter.dart';
+import 'together.dart';
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
@@ -327,6 +328,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             lead: _tile(CupertinoIcons.tv, const Color(0xFF30D158)),
             label: 'Uzaktan kumanda',
             onTap: () => push(const RemoteScreen()),
+          ),
+          _Row(
+            lead: _tile(CupertinoIcons.person_2_fill, const Color(0xFF5E5CE6)),
+            label: 'Birlikte izle',
+            onTap: () => push(const TogetherScreen()),
           ),
         ]),
 

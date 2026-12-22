@@ -13,5 +13,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddHostedService(sp => sp.GetRequiredService<PushService>());
         serviceCollection.AddHostedService<AnnounceTrailers>();
         serviceCollection.AddHostedService<AnnounceLock>();
+        serviceCollection.AddSingleton<GuestService>();
+        serviceCollection.AddHostedService(sp => sp.GetRequiredService<GuestService>());
     }
 }

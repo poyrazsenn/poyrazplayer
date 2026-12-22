@@ -15,6 +15,7 @@ import 'trailer.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'remote.dart';
+import 'together.dart';
 import 'youtube.dart';
 import 'l10n.dart';
 
@@ -350,6 +351,7 @@ class _DetailScreenState extends State<DetailScreen> {
               : openTrailer(context, tr!, title: '${x['Name'] ?? ''}')),
         if (res) _act(CupertinoIcons.arrow_counterclockwise, 'Baştan', () => openPlayer(context, p, restart: true)),
         _act(CupertinoIcons.tv, 'Cihazda oynat', () => playOnDevice(context, p)),
+        _act(CupertinoIcons.person_2, 'Birlikte izle', () => watchTogether(context, p)),
         if (isSeries && season != null)
           _act(CupertinoIcons.arrow_down_circle, season == 0 ? 'Özeller' : tf('Sezon {n}', {'n': season}), () {
             final todo = eps.where((e) => e['ParentIndexNumber'] == season && Downloads.I.of('${e['Id']}') == null).toList();

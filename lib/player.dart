@@ -12,6 +12,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'api.dart';
 import 'downloads.dart';
 import 'main.dart' show allowAppOrientations;
+import 'syncplay.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -105,6 +106,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
     SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     WakelockPlus.enable();
+    if (_sync) {
+      SyncPlay.I.playerOpened();
+      subs.add(SyncPlay.I.commands.listen(_onSyncCmd));
+      subs.add(SyncPlay.I.info.listen((m) {
+        if (!mounted) return;
+        setState(() => syncNote = m);
+        Future.delayed(const Duration(seconds: 3), () {
+          if (mounted && syncNote == m) setState(() => syncNote = null);
+        });
+      }));
+    }
     subs.addAll([
       player.stream.position.listen((p) {
         pos = p;
@@ -128,6 +140,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }),
       player.stream.buffering.listen((b) {
         if (mounted) setState(() => buffering = b);
+        if (_sync && ready) {
+          final t = player.state.position.inMicroseconds * 10;
+          b ? SyncPlay.I.buffering(t, player.state.playing) : SyncPlay.I.ready(t, player.state.playing);
+        }
       }),
       player.stream.completed.listen((c) {
         if (c && ready && !ended) {
@@ -161,11 +177,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     ageT?.cancel();
     cdT?.cancel();
     hudT?.cancel();
+    _syncT?.cancel();
     if (brightTouched) ScreenBrightness().resetScreenBrightness().catchError((_) {});
     for (final s in subs) {
       s.cancel();
     }
     if (!closed) _stopCurrent();
+    if (_sync) SyncPlay.I.playerClosed();
     player.dispose();
     WakelockPlus.disable();
     Downloads.I.cleanupWatched();
@@ -321,8 +339,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
     await _applySub();
     await _applyDelay();
     await player.setRate(speed);
-    await player.play();
-    ready = true;
+    if (_sync) {
+      // birlikte izle: herkes hazır olunca sunucu "oynat" der
+      await player.pause();
+      ready = true;
+      unawaited(SyncPlay.I.ready(player.state.position.inMicroseconds * 10, false));
+    } else {
+      await player.play();
+      ready = true;
+    }
     _report('');
     repT?.cancel();
     repT = Timer.periodic(const Duration(seconds: 10), (_) => _report('/Progress'));
@@ -747,7 +772,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _togglePlay() {
-    player.playOrPause();
+    if (_sync) {
+      player.state.playing ? SyncPlay.I.requestPause() : SyncPlay.I.requestUnpause();
+    } else {
+      player.playOrPause();
+    }
     _showUI();
   }
 
@@ -755,8 +784,53 @@ class _PlayerScreenState extends State<PlayerScreen> {
     var t = player.state.position + Duration(seconds: s);
     if (t < Duration.zero) t = Duration.zero;
     if (dur > Duration.zero && t > dur) t = dur;
-    player.seek(t);
+    _seekTo(t);
     _showUI();
+  }
+
+  /// Sarma: birlikte izlerken odaya sorulur, herkes birlikte sarar
+  void _seekTo(Duration t) {
+    if (_sync) {
+      SyncPlay.I.requestSeek(t.inMicroseconds * 10);
+    } else {
+      player.seek(t);
+    }
+  }
+
+  bool get _sync => SyncPlay.I.active;
+  String? syncNote;
+  Timer? _syncT;
+
+  /// Odadan gelen komut: "When" anında uygula
+  Future<void> _onSyncCmd(SyncCmd c) async {
+    if (!mounted || !ready) return;
+    _syncT?.cancel();
+    final to = Duration(microseconds: c.positionTicks ~/ 10);
+    final wait = c.when.difference(DateTime.now());
+    switch (c.command) {
+      case 'Pause':
+        void doPause() {
+          player.pause();
+          player.seek(to);
+        }
+        wait > Duration.zero ? _syncT = Timer(wait, doPause) : doPause();
+      case 'Unpause':
+        if ((player.state.position - to).abs() > const Duration(milliseconds: 600)) await player.seek(to);
+        if (wait > Duration.zero) {
+          _syncT = Timer(wait, () => player.play());
+        } else {
+          // geç kaldık: aradaki farkı atla
+          await player.seek(to - wait);
+          await player.play();
+        }
+      case 'Seek':
+        await player.pause();
+        await player.seek(to);
+        unawaited(SyncPlay.I.ready(c.positionTicks, false));
+      case 'Stop':
+        await player.pause();
+        if (mounted) Navigator.of(context).maybePop();
+    }
   }
 
   void _toggleTracks() {
@@ -1212,6 +1286,34 @@ class _PlayerScreenState extends State<PlayerScreen> {
               subtitleViewConfiguration: SubtitleViewConfiguration(visible: false),
             ),
           ),
+          // birlikte izle: kaç kişi, kim katıldı
+          if (_sync)
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 14,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: Center(
+                  child: AnimatedOpacity(
+                    opacity: ui || syncNote != null ? 1 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: ValueListenableBuilder<List<String>>(
+                      valueListenable: SyncPlay.I.participants,
+                      builder: (_, ps, __) => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(color: const Color(0xB31C1C1E), borderRadius: BorderRadius.circular(16)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(CupertinoIcons.person_2_fill, size: 15, color: kAccent),
+                          const SizedBox(width: 6),
+                          Text(syncNote ?? tf('Birlikte izleniyor · {n} kişi', {'n': ps.length}),
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           // altyazı
           if (cue != null)
             AnimatedPositioned(
@@ -1338,7 +1440,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             bottom: ui ? 96 : 34,
             child: Row(children: [
               if (seg != null && !(showNext && seg.type == 'Outro'))
-                _pill(seg.type == 'Intro' ? 'Girişi atla' : 'Jeneriği atla', () => player.seek(seg.b)),
+                _pill(seg.type == 'Intro' ? 'Girişi atla' : 'Jeneriği atla', () => _seekTo(seg.b)),
               if (showNext && cdT != null) ...[
                 const SizedBox(width: 10),
                 _pill('İzlemeye devam', _cancelCountdown),
@@ -1470,7 +1572,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 },
                 onChanged: (v) => setState(() => dragV = v),
                 onChangeEnd: (v) {
-                  player.seek(Duration(milliseconds: (v * 1000).round()));
+                  _seekTo(Duration(milliseconds: (v * 1000).round()));
                   setState(() => dragging = false);
                   _armHide();
                 },
