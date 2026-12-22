@@ -10,6 +10,7 @@ import 'api.dart';
 import 'l10n.dart';
 import 'nav.dart';
 import 'notifications.dart';
+import 'splash.dart';
 import 'update.dart';
 import 'version.dart';
 
@@ -83,7 +84,7 @@ class Push {
       final launch = await _ch.invokeMethod('listen');
       if (launch != null) {
         // açılış animasyonu ve ana ekran otursun
-        Future.delayed(const Duration(milliseconds: 2800), () => _open(launch));
+        Splash.done.then((_) => _open(launch));
       }
     } catch (_) {}
     if (enabled) {

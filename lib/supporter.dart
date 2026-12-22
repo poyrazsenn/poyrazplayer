@@ -7,12 +7,13 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'api.dart';
 import 'home_themes.dart';
 import 'l10n.dart';
+import 'splash.dart';
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
 
 /// Destekçi paketi: tek seferlik satın alma; karşılığında yalnızca kozmetik ekstralar
-/// (alternatif uygulama simgeleri, renk temaları, temalı açılış animasyonu). Hiçbir özellik kilitlenmez.
+/// (alternatif uygulama simgeleri, renk ve ana ekran temaları, ek açılış animasyonları). Hiçbir özellik kilitlenmez.
 /// SideStore sürümünde App Store ödemesi olmadığı için ekstralar açık gelir.
 class Supporter {
   Supporter._();
@@ -248,7 +249,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
                     const SizedBox(height: 4),
                     T(
                         on
-                            ? 'Simgeler, renk ve ana ekran temaları açık. Poyraz Player\'ı geliştirmeye devam etmemi sağlıyorsun.'
+                            ? 'Simgeler, renk ve ana ekran temaları, açılış animasyonları açık. Poyraz Player\'ı geliştirmeye devam etmemi sağlıyorsun.'
                             : 'Poyraz Player ücretsiz ve öyle kalacak. Bu paket tek seferlik bir teşekkür; uygulamayı kendine göre süslersin.',
                         style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xB3F5F5F7))),
                   ]),
@@ -384,24 +385,29 @@ class _SupporterScreenState extends State<SupporterScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            _card(
-              child: Row(children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: const Color(0xFF000000), borderRadius: BorderRadius.circular(10)),
-                  alignment: Alignment.center,
-                  child: const PMark(size: 24),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    T('Açılış animasyonu', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    SizedBox(height: 2),
-                    T('Seçtiğin renk temasıyla oynar', style: TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
-                  ]),
-                ),
-              ]),
+            Pressable(
+              onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const SplashScreen())),
+              child: _card(
+                child: Row(children: [
+                  for (final k in const ['neon', 'altin', 'blok'])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(7),
+                        child: Image.asset('assets/acilis/$k.jpg', width: 30, height: 46, fit: BoxFit.cover),
+                      ),
+                    ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      T('Açılış animasyonu', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                      SizedBox(height: 2),
+                      T('Neon, Altın ve Blok; dokunup izle', style: TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
+                    ]),
+                  ),
+                  const Icon(CupertinoIcons.chevron_right, size: 17, color: Color(0x59F5F5F7)),
+                ]),
+              ),
             ),
 
             const SizedBox(height: 26),

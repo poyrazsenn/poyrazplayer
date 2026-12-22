@@ -98,7 +98,7 @@ class JellyPlus extends StatelessWidget {
       // soğuk açılış: bağlantıyı açılış animasyonundan sonra aç (giriş/ana sayfa hazır olsun)
       onGenerateInitialRoutes: (initial) {
         if (initial.contains('item')) {
-          Future.delayed(const Duration(milliseconds: 3000), () => navKey.currentState?.pushNamed(initial));
+          Splash.done.then((_) => navKey.currentState?.pushNamed(initial));
         }
         return [CupertinoPageRoute(builder: (_) => start)];
       },
@@ -372,6 +372,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         unawaited(Push.I.start());
         unawaited(MyDevices.I.start());
         if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
+        await Splash.done; // yenilikler penceresi animasyonun altında açılmasın
         if (!mounted) return;
         await showWhatsNew(context);
         if (mounted) await checkUpdate(context);

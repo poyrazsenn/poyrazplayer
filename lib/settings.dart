@@ -13,6 +13,7 @@ import 'seerr.dart';
 import 'trailer.dart' show kTrailerModes;
 import 'update.dart';
 import 'remote.dart';
+import 'splash.dart';
 import 'supporter.dart';
 import 'together.dart';
 import 'util.dart';
@@ -348,6 +349,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             lead: _tile(CupertinoIcons.heart_fill, const Color(0xFFFF375F)),
             label: 'Geliştiriciyi destekle',
             onTap: () => push(const SupporterScreen()),
+          ),
+          _Row(
+            lead: _tile(CupertinoIcons.play_rectangle_fill, const Color(0xFFFF9F0A)),
+            label: 'Açılış animasyonu',
+            value: Splash.selected.name,
+            onTap: () => push(const SplashScreen()),
           ),
           _Row(
             lead: _tile(CupertinoIcons.sparkles, const Color(0xFF8E8E93)),

@@ -42,6 +42,13 @@ flutter:
   assets:
     - assets/
     - assets/alt_icons/
+    - assets/acilis/
+  shaders: # açılış animasyonları
+    - shaders/acilis_parlama.frag
+    - shaders/acilis_neon.frag
+    - shaders/acilis_altin.frag
+    - shaders/acilis_blok.frag
+    - shaders/acilis_yilbasi.frag
 
 flutter_launcher_icons:
   ios: true

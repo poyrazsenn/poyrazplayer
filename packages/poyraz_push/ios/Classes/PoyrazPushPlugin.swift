@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 import UserNotifications
@@ -8,11 +9,15 @@ public class PoyrazPushPlugin: NSObject, FlutterPlugin, UNUserNotificationCenter
   private var pending: FlutterResult?
   private var launchItem: [String: Any]?
   private var listening = false
+  private var assetPath: ((String) -> String)?
+  private var splash: AVAudioPlayer?
+  private var oldSession: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let ch = FlutterMethodChannel(name: "poyraz_push", binaryMessenger: registrar.messenger())
     let inst = PoyrazPushPlugin()
     inst.channel = ch
+    inst.assetPath = { registrar.lookupKey(forAsset: $0) }
     registrar.addMethodCallDelegate(inst, channel: ch)
     registrar.addApplicationDelegate(inst)
     UNUserNotificationCenter.current().delegate = inst
@@ -61,12 +66,49 @@ public class PoyrazPushPlugin: NSObject, FlutterPlugin, UNUserNotificationCenter
     case "kcSet":
       Self.kcWrite(call.arguments as? String)
       result(nil)
+    case "splashPrep":
+      result(splashPrep(call.arguments as? String ?? ""))
+    case "splashPlay":
+      splash?.play()
+      result(nil)
+    case "splashStop":
+      if let p = splash {
+        p.setVolume(0, fadeDuration: 0.25)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { if self.splash === p { self.splashEnd() } }
+      }
+      result(nil)
     case "clearBadge":
       UIApplication.shared.applicationIconBadgeNumber = 0
       result(nil)
     default:
       result(FlutterMethodNotImplemented)
     }
+  }
+
+  // MARK: - Açılış animasyonunun sesi
+  // "ambient": telefon sessizdeyken çalmaz, başka uygulamanın sesini kesmez. Oynatıcı kendi ses ayarını
+  // kendisi kurar; bittiğinde önceki ayar geri gelir.
+  private func splashPrep(_ asset: String) -> Bool {
+    let s = AVAudioSession.sharedInstance()
+    splashEnd()
+    if s.secondaryAudioShouldBeSilencedHint || s.isOtherAudioPlaying { return false }
+    guard let key = assetPath?(asset), let path = Bundle.main.path(forResource: key, ofType: nil),
+          let p = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: path)) else { return false }
+    oldSession = (s.category, s.mode, s.categoryOptions)
+    do { try s.setCategory(.ambient, mode: .default, options: []) } catch { oldSession = nil; return false }
+    p.delegate = self
+    p.volume = 0.8
+    splash = p
+    return p.prepareToPlay()
+  }
+
+  private func splashEnd() {
+    guard let p = splash else { return }
+    p.stop()
+    splash = nil
+    let s = AVAudioSession.sharedInstance()
+    if let o = oldSession, s.category == .ambient { try? s.setCategory(o.0, mode: o.1, options: o.2) }
+    oldSession = nil
   }
 
   // MARK: - APNs
@@ -133,5 +175,11 @@ public class PoyrazPushPlugin: NSObject, FlutterPlugin, UNUserNotificationCenter
       launchItem = it
     }
     completionHandler()
+  }
+}
+
+extension PoyrazPushPlugin: AVAudioPlayerDelegate {
+  public func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+    if player === splash { splashEnd() }
   }
 }
