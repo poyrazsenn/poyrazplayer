@@ -27,7 +27,7 @@ def retry(f, n=60):
     sys.exit(f"olmadı: {v}")
 
 
-info = retry(lambda: req("GET", "/System/Info/Public"))
+info = retry(lambda: (lambda i: i if i.get("Version") else None)(req("GET", "/System/Info/Public")))
 print("Jellyfin", info["Version"])
 if not info.get("StartupWizardCompleted"):
     retry(lambda: req("GET", "/Startup/User"))
