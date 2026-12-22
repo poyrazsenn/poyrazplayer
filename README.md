@@ -85,7 +85,7 @@ Sunucu senin değilse adresi ve hesabını sunucuyu kuran kişiden alırsın. Se
 - Türkçe, İngilizce ve Almanca[^yeni]
 
 ### Destekçi paketi
-Poyraz Player ücretsiz ve öyle kalacak. İsteyen, Ayarlar → Geliştiriciyi destekle'den tek seferlik küçük bir ödemeyle projeye destek olabilir; karşılığında alternatif uygulama simgeleri, renk temaları ve ana ekran temaları (Perde, Afiş duvarı, Sinema) açılır. Uygulamadaki hiçbir özellik ücretli değildir.[^yeni]
+Poyraz Player ücretsiz ve öyle kalacak. İsteyen, Ayarlar → Geliştiriciyi destekle'den tek seferlik küçük bir ödemeyle projeye destek olabilir; karşılığında alternatif uygulama simgeleri, renk temaları ve ana ekran temaları (Vitrin, Bugün, Akış) açılır. Uygulamadaki hiçbir özellik ücretli değildir.[^yeni]
 
 [^yeni]: 4.0 ile gelir. Şu an [TestFlight betasında](#sık-sorulanlar).
 [^seerr]: Sunucuda Seerr varsa.
