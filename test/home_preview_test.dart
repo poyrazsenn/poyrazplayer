@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyplus/api.dart';
 import 'package:jellyplus/discover.dart';
 import 'package:jellyplus/home.dart';
+import 'package:jellyplus/home_themes.dart';
 import 'package:jellyplus/l10n.dart';
 import 'package:jellyplus/supporter.dart';
 import 'package:jellyplus/util.dart';
@@ -223,9 +224,35 @@ void main() {
     expect(top.movies.every((x) => topMine(x) || x['mediaType'] == 'movie'), isTrue);
 
     Discover.I.topKind.value = 'tv';
-    await tester.runAsync(() => L.set('de'));
+    L.lang = 'de';
     await shot('bugun-almanca', 'bugun', const Size(375, 1900));
     await shot('akis-almanca', 'akis', const Size(375, 1900));
+    // Ayarlar'daki küçük şemalar
+    tester.view.physicalSize = const Size(600, 200);
+    await tester.pumpWidget(RepaintBoundary(
+      key: key,
+      child: ColoredBox(
+        color: kCard,
+        child: Row(textDirection: TextDirection.ltr, mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          for (final h in Supporter.homes)
+            Container(
+              width: 56,
+              height: 76,
+              decoration: BoxDecoration(
+                color: const Color(0x14FFFFFF),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: h.$1 == 'bugun' ? kAccent : const Color(0x1AFFFFFF)),
+              ),
+              child: HomeThemePreview(h.$1, on: h.$1 == 'bugun'),
+            ),
+        ]),
+      ),
+    ));
+    await tester.runAsync(() async {
+      final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 4);
+      final b = await img.toByteData(format: ui.ImageByteFormat.png);
+      File('build/preview/semalar.png').writeAsBytesSync(b!.buffer.asUint8List());
+    });
     await tester.runAsync(() => srv.close(force: true));
   }, timeout: const Timeout(Duration(minutes: 4)));
 }

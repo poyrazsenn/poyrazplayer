@@ -205,9 +205,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openLatest() => openLibrary(context, 'Yeni eklenenler', '', sort: 'DateCreated|Descending');
 
   /// Kütüphane kısayolları: cam kapsüller
-  Widget _libPills() {
+  Widget _libPills([double? inset]) {
     if (libs.isEmpty) return const SizedBox.shrink();
-    final pad = hPad(context);
+    final pad = inset ?? hPad(context);
     return SizedBox(
       height: 56,
       child: ListView(
@@ -269,15 +269,18 @@ class _HomeScreenState extends State<HomeScreen> {
       AnnounceRow(ann),
       PosterRow('Listem', fav, width: wide ? 150 : 122, more: () => tabBus.value = 2),
       const SizedBox(height: 22),
-      _libPills(),
+      _libPills(hPad(context) + 4),
     ];
   }
 
-  List<Widget> _bugun() => [
-        TodayFeed(res: res, ann: ann, lat: lat, top: top),
-        const SizedBox(height: 16),
-        _libPills(),
-      ];
+  List<Widget> _bugun() {
+    final side = wideLayout(context) ? (MediaQuery.sizeOf(context).width - TodayFeed.width) / 2 : 0.0;
+    return [
+      TodayFeed(res: res, ann: ann, lat: lat, top: top),
+      const SizedBox(height: 16),
+      _libPills(hPad(context) + 4 + (side > 0 ? side : 0)),
+    ];
+  }
 
   List<Widget> _akis() {
     final wide = wideLayout(context);
@@ -345,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     SliverToBoxAdapter(
                       child: switch (theme) {
                         'vitrin' => VitrinHero(feat),
-                        'bugun' => const BigTitle('Bugün'),
+                        'bugun' => const BigTitle('Bugün', maxWidth: TodayFeed.width),
                         'akis' => const BigTitle('Ana Sayfa'),
                         _ => HeroCarousel(feat),
                       },

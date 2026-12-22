@@ -408,12 +408,15 @@ class AnnounceRow extends StatelessWidget {
 /// Bugün ve Akış'ın büyük başlığı; sağdaki zil ve profil ana sayfanın sabit düğmeleridir
 class BigTitle extends StatelessWidget {
   final String title;
-  const BigTitle(this.title, {super.key});
+  final double? maxWidth; // iPad'de kart sütunuyla hizalı
+  const BigTitle(this.title, {super.key, this.maxWidth});
   @override
   Widget build(BuildContext context) {
-    final pad = hPad(context) + 4;
+    final wide = wideLayout(context);
+    var pad = hPad(context) + 4;
+    if (wide && maxWidth != null) pad += max(0, (MediaQuery.sizeOf(context).width - maxWidth!) / 2);
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad, MediaQuery.paddingOf(context).top + 7, wideLayout(context) ? pad : 130, 14),
+      padding: EdgeInsets.fromLTRB(pad, MediaQuery.paddingOf(context).top + 7, wide ? pad : 130, 14),
       child: SizedBox(
         height: 44,
         child: Align(
@@ -586,6 +589,7 @@ class TodayFeed extends StatelessWidget {
   final List<J> res, ann;
   final List<List<J>> lat;
   final TopLists top;
+  static const width = 760.0; // iPad'de kart sütunu
   const TodayFeed({super.key, required this.res, required this.ann, required this.lat, required this.top});
 
   @override
@@ -602,7 +606,7 @@ class TodayFeed extends StatelessWidget {
     ];
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
+        constraints: BoxConstraints(maxWidth: wide ? width : double.infinity),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: hPad(context) + 4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -880,7 +884,7 @@ class LibraryTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     if (libs.isEmpty) return const SizedBox.shrink();
     final pad = hPad(context) + 4;
-    final cols = wideLayout(context) ? 4 : 2;
+    final cols = wideLayout(context) ? libs.length.clamp(2, 4) : 2;
     final w = (MediaQuery.sizeOf(context).width - 2 * pad - 12 * (cols - 1)) / cols;
     String img(int i) {
       final x = i < lat.length
