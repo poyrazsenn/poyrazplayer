@@ -95,8 +95,7 @@
                     <div class="fieldDescription">Seerr → Ayarlar → Genel → API Anahtarı. Yalnızca bu sunucuda saklanır.</div>
                 </div>
                 <div id="ppStatus" style="opacity:.8;margin:.4em 0 .8em"></div>
-                <button is="emby-button" type="button" id="ppTest" class="emby-button" style="margin-bottom:1.2em"><span>Bana deneme bildirimi gönder</span></button>
-                <button is="emby-button" type="button" id="ppReset" class="emby-button" style="margin-bottom:1.2em"><span>Cihaz kayıtlarımı sıfırla</span></button>
+                <div id="ppUsers" style="margin-bottom:1.4em"></div>
                 <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Kaydet</span></button>
             </form>
 
@@ -111,7 +110,7 @@
                     <option value="movie">Film</option>
                     <option value="tv">Dizi</option>
                 </select>
-                <button is="emby-button" type="button" id="anSearch" class="emby-button"><span>Ara</span></button>
+                <button is="emby-button" type="button" id="anSearch" class="raised emby-button"><span>Ara</span></button>
             </div>
             <div id="anResults" style="display:flex;gap:.8em;flex-wrap:wrap;margin:1em 0"></div>
             <div id="anForm" style="display:none;max-width:640px;padding:1em;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:1em">
@@ -207,7 +206,7 @@
                             + '<div style="display:flex;gap:.5em;flex-wrap:wrap;align-items:center">'
                             + '<input is="emby-input" type="url" placeholder="YouTube bağlantısı yapıştır" data-url="' + r.ItemId + '" style="flex:1;min-width:220px" />'
                             + '<button is="emby-button" class="raised emby-button" data-set="' + r.ItemId + '"><span>Bunu kullan</span></button>'
-                            + '<button is="emby-button" class="emby-button" data-retry="' + r.ItemId + '"><span>Yeniden ara</span></button>'
+                            + '<button is="emby-button" class="raised emby-button" data-retry="' + r.ItemId + '"><span>Yeniden ara</span></button>'
                             + '</div></div>';
                     }).join('');
                 }
@@ -311,39 +310,56 @@
                 pushStatus();
             });
 
+            // Bildirim alan her hesap bir satır: deneme ve sıfırlama o hesaba yapılır
             function pushStatus() {
+                var box = page.querySelector('#ppUsers');
+                var st = page.querySelector('#ppStatus');
                 ApiClient.fetch({ type: 'GET', url: ApiClient.getUrl('PoyrazTema/Push/Status'), dataType: 'json' })
                     .then(function (r) {
                         var users = r.Users || [];
-                        var n = users.reduce(function (a, u) { return a + u.Devices; }, 0);
-                        page.querySelector('#ppStatus').textContent = !r.Gateway
+                        st.textContent = !r.Gateway
                             ? 'Bu eklenti sürümünde geçit adresi yok; bildirimler kapalı.'
-                            : (n ? users.map(function (u) { return u.User + ': ' + u.Devices + ' cihaz'; }).join(' · ') : 'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Ayarlar → Bildirimler).');
+                            : (users.length ? 'Bildirim alan hesaplar:' : 'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Ayarlar → Bildirimler).');
+                        box.textContent = '';
+                        users.forEach(function (u) {
+                            var row = document.createElement('div');
+                            row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:.4em;padding:.5em 0;border-top:1px solid rgba(128,128,128,.3)';
+                            var name = document.createElement('div');
+                            name.style.cssText = 'flex:1 1 9em';
+                            name.textContent = u.User + ' · ' + u.Devices + ' cihaz';
+                            row.appendChild(name);
+                            [['Deneme gönder', pushTest], ['Sıfırla', pushReset]].forEach(function (b) {
+                                var x = document.createElement('button');
+                                x.type = 'button';
+                                x.className = 'raised emby-button';
+                                x.style.margin = '0';
+                                x.textContent = b[0];
+                                x.addEventListener('click', function () { b[1](u); });
+                                row.appendChild(x);
+                            });
+                            box.appendChild(row);
+                        });
                     })
-                    .catch(function () { page.querySelector('#ppStatus').textContent = ''; });
+                    .catch(function () { st.textContent = ''; box.textContent = ''; });
             }
 
-            page.querySelector('#ppTest').addEventListener('click', function (e) {
-                e.preventDefault();
-                ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl('PoyrazTema/Push/Test'), dataType: 'json' })
+            function pushTest(u) {
+                ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl('PoyrazTema/Push/Test', { userId: u.UserId }), dataType: 'json' })
                     .then(function (r) {
-                        Dashboard.alert(!r.Devices
-                            ? 'Hesabında bildirim açık bir cihaz yok. Poyraz Player\'da bu hesapla giriş yapıp bildirimlere izin ver.'
-                            : r.Sent + ' / ' + r.Devices + ' cihaza gönderildi.');
+                        Dashboard.alert(u.User + ': ' + r.Sent + ' / ' + r.Devices + ' cihaza gönderildi.');
                         pushStatus();
                     })
                     .catch(function () { Dashboard.alert('Gönderilemedi. Geçit adresini kontrol et.'); });
-            });
+            }
 
-            page.querySelector('#ppReset').addEventListener('click', function (e) {
-                e.preventDefault();
-                Dashboard.confirm('Hesabındaki bütün cihaz kayıtları silinir (eski kurulumlardan kalanlar dahil). Bildirim alacak telefonda Poyraz Player\'ı bir kez açman yeterli, kendiliğinden yeniden kaydolur.', 'Cihaz kayıtlarını sıfırla', function (ok) {
+            function pushReset(u) {
+                Dashboard.confirm(u.User + ' hesabının bütün cihaz kayıtları silinir (eski kurulumlardan kalanlar dahil). Bildirim alacak telefonda Poyraz Player\'ı bu hesapla bir kez açmak yeterli, kendiliğinden yeniden kaydolur.', 'Cihaz kayıtlarını sıfırla', function (ok) {
                     if (!ok) return;
-                    ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl('PoyrazTema/Push/Reset'), dataType: 'json' })
+                    ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl('PoyrazTema/Push/Reset', { userId: u.UserId }), dataType: 'json' })
                         .then(function (r) { Dashboard.alert(r.Removed + ' kayıt silindi. Şimdi telefonda Poyraz Player\'ı aç.'); pushStatus(); })
                         .catch(function () { Dashboard.alert('Sıfırlanamadı.'); });
                 });
-            });
+            }
 
             page.querySelector('#PoyrazTemaConfigForm').addEventListener('submit', function (e) {
                 e.preventDefault();
@@ -400,7 +416,7 @@
                             });
                             row.appendChild(dt);
                         }
-                        var del = el('button', '', 'Sil'); del.className = 'emby-button'; del.setAttribute('is', 'emby-button'); del.type = 'button';
+                        var del = el('button', '', 'Sil'); del.className = 'raised emby-button'; del.setAttribute('is', 'emby-button'); del.type = 'button';
                         del.addEventListener('click', function () { anGet('/' + a.Id, 'DELETE').then(anLoad); });
                         row.appendChild(del);
                         box.appendChild(row);

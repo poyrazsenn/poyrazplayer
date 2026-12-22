@@ -28,11 +28,23 @@ public class PushController : ControllerBase
         });
     }
 
-    /// <summary>Bu sayfayı açan yöneticinin cihaz kayıtlarını sıfırla (bildirim iki kez geliyorsa).</summary>
-    [HttpPost("Reset")]
-    public async Task<ActionResult> Reset(CancellationToken ct)
+    /// <summary>İstenen kullanıcı; verilmediyse bu sayfayı açan yönetici.</summary>
+    private bool Target(Guid? userId, out Guid uid)
     {
-        if (!Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid))
+        if (userId is Guid g && g != Guid.Empty)
+        {
+            uid = g;
+            return true;
+        }
+
+        return Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out uid);
+    }
+
+    /// <summary>Kullanıcının cihaz kayıtlarını sıfırla (bildirim iki kez geliyorsa).</summary>
+    [HttpPost("Reset")]
+    public async Task<ActionResult> Reset([FromQuery] Guid? userId, CancellationToken ct)
+    {
+        if (!Target(userId, out var uid))
         {
             return BadRequest("Kullanıcı bulunamadı.");
         }
@@ -40,12 +52,11 @@ public class PushController : ControllerBase
         return Ok(new { Removed = await _push.Reset(uid, ct).ConfigureAwait(false) });
     }
 
-    /// <summary>Bu sayfayı açan yöneticinin bütün cihazlarına deneme bildirimi.</summary>
+    /// <summary>Kullanıcının bütün cihazlarına deneme bildirimi.</summary>
     [HttpPost("Test")]
-    public async Task<ActionResult> Test(CancellationToken ct)
+    public async Task<ActionResult> Test([FromQuery] Guid? userId, CancellationToken ct)
     {
-        var claim = User.FindFirst("Jellyfin-UserId")?.Value;
-        if (!Guid.TryParse(claim, out var uid))
+        if (!Target(userId, out var uid))
         {
             return BadRequest("Kullanıcı bulunamadı.");
         }

@@ -982,7 +982,7 @@ public class PushService : BackgroundService
     /// <summary>Kullanıcı başına kayıtlı cihaz sayısı (durum sayfası).</summary>
     public IEnumerable<object> Status()
     {
-        return _users.GetUsers().Select(u => new { User = u.Username, Devices = Devices(u.Id).Count }).Where(s => s.Devices > 0).ToList();
+        return _users.GetUsers().Select(u => new { UserId = u.Id, User = u.Username, Devices = Devices(u.Id).Count }).Where(s => s.Devices > 0).ToList();
     }
 
     // ---------------- durum ----------------
