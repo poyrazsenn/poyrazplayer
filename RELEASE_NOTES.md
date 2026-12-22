@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 8.1
+
+**Düzeltmeler**
+
+- Birlikte izle: "Oda açılamadı" hatası düzeltildi.
+- Birlikte izlerken bölüm değişince odadaki herkes birlikte geçiyor; bağlantı koparsa uygulama odaya kendiliğinden geri giriyor.
+
 ## Poyraz Player 4.0 — beta 8
 
 **Yenilikler**
