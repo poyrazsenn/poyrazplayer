@@ -531,7 +531,7 @@ const Map<String, String> kDe = {
   'Yılbaşı': 'Neujahr',
   'Yılbaşı animasyonu': 'Neujahrsanimation',
   'Animasyon sesi': 'Ton der Animation',
-  '24 Aralık – 3 Ocak': '24. Dez. – 3. Jan.',
+  '24 Ara – 3 Oca': '24.12. – 3.1.',
   'Mutlu yıllar': 'Frohes neues Jahr',
   'Dokununca seçilir ve oynar. Oynarken bir daha dokunursan geçilir.': 'Tippen zum Auswählen und Abspielen. Nochmals tippen zum Überspringen.',
   'Telefon sessizdeyken ya da başka bir uygulamada müzik çalarken ses çıkmaz. Klasik animasyonun sesi yoktur. Yılbaşı animasyonu 24 Aralık ile 3 Ocak arasında seçtiğinin yerine kendiliğinden oynar.': 'Kein Ton, wenn das iPhone stummgeschaltet ist oder eine andere App Musik abspielt. Klassisch hat keinen Ton. Vom 24. Dezember bis 3. Januar läuft statt deiner Auswahl die Neujahrsanimation.',

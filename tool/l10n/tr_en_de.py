@@ -533,7 +533,7 @@ D = {
 "Yılbaşı": ("New Year", "Neujahr"),
 "Yılbaşı animasyonu": ("New Year animation", "Neujahrsanimation"),
 "Animasyon sesi": ("Animation sound", "Ton der Animation"),
-"24 Aralık – 3 Ocak": ("Dec 24 – Jan 3", "24. Dez. – 3. Jan."),
+"24 Ara – 3 Oca": ("Dec 24 – Jan 3", "24.12. – 3.1."),
 "Mutlu yıllar": ("Happy New Year", "Frohes neues Jahr"),
 "Dokununca seçilir ve oynar. Oynarken bir daha dokunursan geçilir.": ("Tap to select and play. Tap again while it plays to skip.", "Tippen zum Auswählen und Abspielen. Nochmals tippen zum Überspringen."),
 "Telefon sessizdeyken ya da başka bir uygulamada müzik çalarken ses çıkmaz. Klasik animasyonun sesi yoktur. Yılbaşı animasyonu 24 Aralık ile 3 Ocak arasında seçtiğinin yerine kendiliğinden oynar.": ("No sound when your phone is on silent or another app is playing music. Classic has no sound. From December 24 to January 3, the New Year animation plays instead of the one you picked.", "Kein Ton, wenn das iPhone stummgeschaltet ist oder eine andere App Musik abspielt. Klassisch hat keinen Ton. Vom 24. Dezember bis 3. Januar läuft statt deiner Auswahl die Neujahrsanimation."),

@@ -388,7 +388,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(color: const Color(0xA6000000), borderRadius: BorderRadius.circular(10)),
-                      child: T(sub, maxLines: 1, style: const TextStyle(fontSize: 10, height: 1.3, fontWeight: FontWeight.w600)),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: T(sub, maxLines: 1, style: const TextStyle(fontSize: 10, height: 1.3, fontWeight: FontWeight.w600))),
                     ),
                   ),
                 ),
@@ -460,7 +460,7 @@ class _SplashScreenState extends State<SplashScreen> {
               physics: const NeverScrollableScrollPhysics(),
               children: [
                 for (final s in kSplashes) _card(s, on: s.key == cur, lock: !s.free && !open),
-                _card(kNewYearSplash, on: false, lock: false, sub: '24 Aralık – 3 Ocak'),
+                _card(kNewYearSplash, on: false, lock: false, sub: '24 Ara – 3 Oca'),
               ],
             ),
             const SizedBox(height: 10),

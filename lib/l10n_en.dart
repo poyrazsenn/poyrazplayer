@@ -531,7 +531,7 @@ const Map<String, String> kEn = {
   'Yılbaşı': 'New Year',
   'Yılbaşı animasyonu': 'New Year animation',
   'Animasyon sesi': 'Animation sound',
-  '24 Aralık – 3 Ocak': 'Dec 24 – Jan 3',
+  '24 Ara – 3 Oca': 'Dec 24 – Jan 3',
   'Mutlu yıllar': 'Happy New Year',
   'Dokununca seçilir ve oynar. Oynarken bir daha dokunursan geçilir.': 'Tap to select and play. Tap again while it plays to skip.',
   'Telefon sessizdeyken ya da başka bir uygulamada müzik çalarken ses çıkmaz. Klasik animasyonun sesi yoktur. Yılbaşı animasyonu 24 Aralık ile 3 Ocak arasında seçtiğinin yerine kendiliğinden oynar.': 'No sound when your phone is on silent or another app is playing music. Classic has no sound. From December 24 to January 3, the New Year animation plays instead of the one you picked.',
