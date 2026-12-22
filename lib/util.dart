@@ -157,6 +157,7 @@ String backdrop(J it, {int w = 1600}) {
 
 const kFields = 'Overview,Genres,OfficialRating,Tags';
 
+const kTrDays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 const kTrMonths = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 /// "2025-03-07T00:00:00Z" → "7 Mart 2025" (saat dilimi kaymasın diye sadece tarih kısmı)

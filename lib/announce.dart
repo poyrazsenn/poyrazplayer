@@ -7,6 +7,7 @@ import 'l10n.dart';
 import 'seerr.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'youtube.dart';
 
 /// Yönetici duyuruları ("21 Aralık günü yayında"): Poyraz Tema eklentisi (1.9+) tutar.
 /// Eklenti yoksa ya da eskiyse liste boş gelir, satır görünmez.
@@ -44,6 +45,21 @@ class Announce {
   }
 
   static Future<void> open(BuildContext c, J a) => openSeerr(c, seed(a));
+
+  static bool hasTrailer(J a) => a['HasTrailer'] == true || youtubeId('${a['TrailerUrl'] ?? ''}') != null;
+
+  /// Fragman: sunucuya indirildiyse bizim oynatıcıda, değilse gömülü YouTube ekranında
+  static Future<void> trailer(BuildContext c, J a) => a['HasTrailer'] == true
+      ? openAnnounceTrailer(c, '${a['Id']}', title: '${a['Title'] ?? ''}')
+      : openTrailer(c, '${a['TrailerUrl']}', title: '${a['Title'] ?? ''}');
+
+  static DateTime? date(J a) => DateTime.tryParse('${a['Date'] ?? ''}');
+
+  /// Tarihi ileri alındı mı (Poyraz Tema 1.10.3+)
+  static bool late(J a) {
+    final d = date(a), prev = DateTime.tryParse('${a['PrevDate'] ?? ''}');
+    return d != null && prev != null && d.isAfter(prev);
+  }
 
   /// Bildirimden: yalnızca TMDB kimliği ve tür gelir
   static Future<void> openTmdb(BuildContext c, int tmdb, String mt) async {

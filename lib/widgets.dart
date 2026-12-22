@@ -12,9 +12,14 @@ import 'preview.dart';
 import 'util.dart';
 import 'l10n.dart';
 
+/// Yalnızca ekran görüntüsü testi doldurur (test/home_preview_test.dart): ağ yerine yerel görseller
+ImageProvider? Function(String url)? debugNetImage;
+
 Widget netImg(String? url,
     {BoxFit fit = BoxFit.cover, Alignment align = Alignment.center, Widget? error}) {
   if (url == null || url.isEmpty) return error ?? const SizedBox.shrink();
+  final dbg = debugNetImage?.call(url);
+  if (dbg != null) return Image(image: dbg, fit: fit, alignment: align);
   return CachedNetworkImage(
     imageUrl: url,
     fit: fit,

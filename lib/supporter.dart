@@ -44,9 +44,9 @@ class Supporter {
   /// (anahtar, ad) — Cam bugünkü ana sayfa, herkese açık
   static const homes = [
     ('cam', 'Cam'),
-    ('perde', 'Perde'),
-    ('afis', 'Afiş duvarı'),
-    ('sinema', 'Sinema'),
+    ('vitrin', 'Vitrin'),
+    ('bugun', 'Bugün'),
+    ('akis', 'Akış'),
   ];
 
   /// Seçili ana ekran teması (paket yoksa her zaman Cam)
@@ -66,7 +66,11 @@ class Supporter {
   Future<void> init() async {
     unlocked.value = !kStore || Api.I.prefs.getBool('sup') == true;
     _applyTheme(unlocked.value ? theme : 'light');
-    home.value = unlocked.value ? (Api.I.prefs.getString('homeTheme') ?? 'cam') : 'cam';
+    // beta 7–8'deki eski ekranlar → en yakın yenisi
+    final h = Api.I.prefs.getString('homeTheme') ?? 'cam';
+    final hh = const {'sinema': 'vitrin', 'perde': 'bugun', 'afis': 'akis'}[h] ?? h;
+    if (hh != h) await Api.I.prefs.setString('homeTheme', hh);
+    home.value = unlocked.value && homes.any((x) => x.$1 == hh) ? hh : 'cam';
     try {
       icon.value = await _ch.invokeMethod<String>('icon');
     } catch (_) {}
@@ -362,7 +366,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: cur == h.$1 ? kAccent : const Color(0x1AFFFFFF), width: cur == h.$1 ? 2 : 1),
                               ),
-                              child: Icon(homeThemeIcon(h.$1), size: 24, color: cur == h.$1 ? kAccent : const Color(0xB3F5F5F7)),
+                              child: HomeThemePreview(h.$1, on: cur == h.$1),
                             ),
                             if (h.$1 != 'cam' && !on) const Positioned(right: -4, bottom: -4, child: _Lock()),
                           ]),

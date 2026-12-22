@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 9
+
+**Yenilikler**
+
+- **Yeni ana ekranlar:** Destekçi paketindeki Perde, Afiş duvarı ve Sinema gitti; yerlerine baştan tasarlanan Vitrin, Bugün ve Akış geldi. Eskilerden birini kullanıyorsan en yakın yenisine kendiliğinden geçer.
+- **Top 10 artık film ve dizi diye ayrı:** Dünyada bugün en çok konuşulan 10 film ve 10 dizi, arşivinde olmayanlarla birlikte. Arşivindekiler ✓ ile işaretli; olmayana dokununca sayfası açılır, oradan isteyebilirsin.
+
 ## Poyraz Player 4.0 — beta 8.2
 
 **Düzeltmeler**

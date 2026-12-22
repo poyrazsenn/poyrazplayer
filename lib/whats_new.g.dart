@@ -3,7 +3,6 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['people', 'Birlikte izle', 'Film ya da dizi sayfasında "Birlikte izle" ile oda aç; arkadaşın Ayarlar → Birlikte izle\'den katılır. Oynat, duraklat ve sarma herkeste aynı anda olur.'],
-  ['guest', 'Misafir hesabı', 'Sunucunda hesabı olmayan bir arkadaşın için tek dokunuşla geçici, yalnızca izleyebilen bir hesap aç; süre dolunca kendiliğinden silinir. Sunucuda Poyraz Tema 1.12 gerekir.'],
-  ['calendar', 'Ertelendi etiketi', 'Tarihi ileri alınan duyurularda afişte "Ertelendi" yazar.'],
+  ['grid', 'Yeni ana ekranlar', 'Destekçi paketindeki Perde, Afiş duvarı ve Sinema gitti; yerlerine baştan tasarlanan Vitrin, Bugün ve Akış geldi. Eskilerden birini kullanıyorsan en yakın yenisine kendiliğinden geçer.'],
+  ['top', 'Top 10 artık film ve dizi diye ayrı', 'Dünyada bugün en çok konuşulan 10 film ve 10 dizi, arşivinde olmayanlarla birlikte. Arşivindekiler ✓ ile işaretli; olmayana dokununca sayfası açılır, oradan isteyebilirsin.'],
 ];

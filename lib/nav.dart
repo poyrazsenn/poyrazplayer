@@ -23,8 +23,8 @@ Future<void> openItem(BuildContext c, J it) async {
   await Navigator.of(c).push(CupertinoPageRoute(builder: (_) => DetailScreen(id: '${it['Id']}')));
 }
 
-Future<void> openLibrary(BuildContext c, String title, String extra) =>
-    Navigator.of(c).push(CupertinoPageRoute(builder: (_) => LibraryScreen(title: title, extra: extra)));
+Future<void> openLibrary(BuildContext c, String title, String extra, {String? sort}) =>
+    Navigator.of(c).push(CupertinoPageRoute(builder: (_) => LibraryScreen(title: title, extra: extra, sort: sort)));
 
 /// Oynatıcı açıkken arka plandaki ekranlar (vitrin vb.) kendini durdurur.
 final playerOpen = ValueNotifier<bool>(false);

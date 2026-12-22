@@ -15,7 +15,8 @@ class LibraryScreen extends StatefulWidget {
   final String title;
   final String extra; // ör. &ParentId=..., &StudioIds=..., &IsFavorite=true
   final bool root; // sekme kökü (geri düğmesi yok)
-  const LibraryScreen({super.key, required this.title, required this.extra, this.root = false});
+  final String? sort; // açılıştaki sıralama
+  const LibraryScreen({super.key, required this.title, required this.extra, this.root = false, this.sort});
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
@@ -51,6 +52,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void initState() {
     super.initState();
     if (widget.extra.contains('IsFavorite')) sort = 'DateCreated|Descending';
+    if (widget.sort != null) sort = widget.sort!;
     WidgetsBinding.instance.addPostFrameCallback((_) => load(true));
     sc.addListener(() {
       if (sc.position.pixels > sc.position.maxScrollExtent - 600) load(false);

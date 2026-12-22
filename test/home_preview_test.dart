@@ -1,0 +1,227 @@
+// Ana ekran düzenlerini sahte bir Jellyfin + Seerr sunucusuyla çizer, ekran görüntüsü alır.
+// Yapımlar ve görseller uydurmadır. Çıktı: build/preview/*.png (.github/workflows/preview.yml)
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jellyplus/api.dart';
+import 'package:jellyplus/discover.dart';
+import 'package:jellyplus/home.dart';
+import 'package:jellyplus/l10n.dart';
+import 'package:jellyplus/supporter.dart';
+import 'package:jellyplus/util.dart';
+import 'package:jellyplus/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const names = {
+  'kuzey': 'Kuzey Hattı',
+  'tuz': 'Tuz ve Taş',
+  'liman': 'Sessiz Liman',
+  'tren': 'Gece Treni',
+  'mavi': 'Mavi Saat',
+  'vagon': 'Son Vagon',
+  'kar': 'Kar Yolu',
+  'fener': 'Eski Fener',
+};
+const series = {'kuzey', 'liman', 'kar'};
+const logos = {'kuzey', 'liman'};
+
+J item(String k, {int days = 3, double pct = 0}) => {
+      'Id': k,
+      'Name': names[k],
+      'Type': series.contains(k) ? 'Series' : 'Movie',
+      'ProductionYear': 2026,
+      'Genres': [series.contains(k) ? 'Gizem' : 'Gerilim'],
+      'RunTimeTicks': series.contains(k) ? null : 111 * 60 * 10000000,
+      'ProviderIds': {'Tmdb': '${1000 + names.keys.toList().indexOf(k)}'},
+      'ImageTags': {'Primary': 'a', if (logos.contains(k)) 'Logo': 'a'},
+      'BackdropImageTags': ['a'],
+      'DateCreated': DateTime.now().subtract(Duration(days: days)).toUtc().toIso8601String(),
+      'UserData': {'PlayedPercentage': pct, 'PlaybackPositionTicks': (111 * 60 * 10000000 * pct / 100).round(), 'IsFavorite': k == 'tuz'},
+    };
+
+J episode(String k, int s, int e, String name, double pct) => {
+      'Id': '$k-ep',
+      'Type': 'Episode',
+      'Name': name,
+      'SeriesName': names[k],
+      'SeriesId': k,
+      'SeriesPrimaryImageTag': 'a',
+      'ParentIndexNumber': s,
+      'IndexNumber': e,
+      'RunTimeTicks': 46 * 60 * 10000000,
+      'ImageTags': <String, String>{},
+      'ParentBackdropItemId': k,
+      'ParentBackdropImageTags': ['a'],
+      if (logos.contains(k)) 'ParentLogoItemId': k,
+      if (logos.contains(k)) 'ParentLogoImageTag': 'a',
+      'UserData': {'PlayedPercentage': pct, 'PlaybackPositionTicks': (46 * 60 * 10000000 * pct / 100).round()},
+    };
+
+/// Günün listesi: 7 dizi, 5 film; eksikler popülerlerden tamamlanmalı
+J seerr(String kind, int i) {
+  final k = names.keys.elementAt(i % names.length);
+  final own = i < names.length && series.contains(k) == (kind == 'tv');
+  final d = '2026-0${1 + i % 9}-10';
+  return {
+    'mediaType': kind,
+    'id': own ? 1000 + i : (kind == 'tv' ? 5000 : 7000) + i,
+    kind == 'tv' ? 'name' : 'title': own ? names[k] : '${names[k]} ${i + 2}',
+    kind == 'tv' ? 'firstAirDate' : 'releaseDate': d,
+    'posterPath': '/$k-p.jpg',
+    'backdropPath': '/$k-l.jpg',
+    if (i == 4) 'mediaInfo': {'status': 3},
+  };
+}
+
+Object? answer(Uri u) {
+  final p = u.path, q = u.queryParameters;
+  if (p.startsWith('/api/v1/discover/')) {
+    final page = int.parse(q['page'] ?? '1');
+    if (p.endsWith('trending')) {
+      return {
+        'results': page > 1
+            ? []
+            : [
+                for (var i = 0; i < 7; i++) ...[seerr('tv', i), if (i < 5) seerr('movie', i)],
+                {'mediaType': 'person', 'id': 1}
+              ]
+      };
+    }
+    final tv = p.endsWith('/tv');
+    return {
+      'totalPages': 1,
+      'results': [for (var i = 0; i < 20; i++) seerr(tv ? 'tv' : 'movie', i)..remove('mediaType')]
+    };
+  }
+  if (p.endsWith('/Items/Resume')) return {'Items': [episode('kuzey', 2, 4, 'Tipi', 52), item('tren', pct: 64), episode('kar', 1, 1, 'Yola çıkış', 6)]};
+  if (p.endsWith('/Views')) {
+    return {
+      'Items': [
+        {'Id': 'lf', 'Name': 'Filmler', 'CollectionType': 'movies'},
+        {'Id': 'ld', 'Name': 'Diziler', 'CollectionType': 'tvshows'}
+      ]
+    };
+  }
+  if (p.endsWith('/Items/Latest')) return q['ParentId'] == 'lf' ? [item('vagon', days: 0), item('tuz'), item('mavi'), item('tren')] : [item('liman', days: 1), item('kar')];
+  if (p == '/PoyrazTema/Announce/Upcoming') {
+    String day(int n) => DateTime.now().add(Duration(days: n)).toIso8601String().split('T').first;
+    return [
+      {'Id': 'a1', 'Title': 'Eski Fener', 'Kind': 'movie', 'TmdbId': 9, 'Date': day(3), 'BackdropPath': '/fener-l.jpg', 'PosterPath': '/fener-p.jpg', 'HasTrailer': true},
+      {'Id': 'a2', 'Title': 'Kar Yolu', 'Kind': 'tv', 'TmdbId': 8, 'Date': day(11), 'PrevDate': day(4), 'BackdropPath': '/kar-l.jpg', 'PosterPath': '/kar-p.jpg'},
+    ];
+  }
+  if (p.endsWith('/Items')) {
+    if (q['Filters'] == 'IsFavorite') return {'Items': [item('tuz'), item('liman'), item('kuzey'), item('kar')]};
+    if (q['SortBy'] == 'Random') return {'Items': [for (final k in ['liman', 'tuz', 'vagon', 'mavi', 'kar']) item(k)]};
+    if (q['Ids'] != null) return {'Items': [for (final k in q['Ids']!.split(',')) if (names.containsKey(k)) item(k)]};
+    if ('${q['Fields']}'.contains('OriginalTitle')) return {'Items': [for (final k in names.keys) item(k)]};
+  }
+  return {'Items': []};
+}
+
+ImageProvider? fakeImage(String url) {
+  final u = Uri.parse(url);
+  String f;
+  if (u.host == 'image.tmdb.org') {
+    f = u.pathSegments.last;
+  } else {
+    final s = u.pathSegments; // Items/<id>/Images/<tür>
+    if (s.length < 4 || s[0] != 'Items') return null;
+    f = '${s[1].split('-').first}-${s[3] == 'Logo' ? 'logo.png' : s[3] == 'Primary' ? 'p.jpg' : 'l.jpg'}';
+  }
+  final file = File('tool/preview/img/$f');
+  return file.existsSync() ? FileImage(file) : null;
+}
+
+void main() {
+  testWidgets('ana ekran düzenleri', (tester) async {
+    HttpOverrides.global = null;
+    late HttpServer srv;
+    await tester.runAsync(() async {
+      srv = await HttpServer.bind('127.0.0.1', 0);
+      srv.listen((r) async {
+        await r.drain<void>();
+        r.response.headers.contentType = ContentType.json;
+        r.response.write(jsonEncode(answer(r.uri)));
+        await r.response.close();
+      });
+      final text = File('build/preview_font.ttf');
+      if (text.existsSync()) {
+        final b = ByteData.sublistView(text.readAsBytesSync());
+        await (FontLoader('Onizleme')..addFont(Future.value(b))).load();
+      }
+      await (FontLoader('packages/cupertino_icons/CupertinoIcons')
+            ..addFont(rootBundle.load('packages/cupertino_icons/assets/CupertinoIcons.ttf')))
+          .load();
+      final url = 'http://127.0.0.1:${srv.port}';
+      SharedPreferences.setMockInitialValues({'seerr': url, 'seerrkey': 'x', 'lang': 'tr', 'homeTheme': 'sinema'});
+      final api = Api.I;
+      await api.init();
+      await L.init(api.prefs);
+      api.use(Account(url: url, uid: 'u', name: 'Deneme', token: 't'));
+      await Supporter.I.init();
+    });
+    expect(Supporter.I.home.value, 'vitrin', reason: 'eski Sinema seçimi Vitrin olmalı');
+    debugNetImage = fakeImage;
+    Directory('build/preview').createSync(recursive: true);
+
+    final key = GlobalKey();
+    Future<void> shot(String name, String theme, Size size, {double top = 47}) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = size * 2;
+      tester.view.padding = FakeViewPadding(top: top * 2, bottom: 34 * 2);
+      await tester.runAsync(() => Supporter.I.setHome(theme));
+      await tester.pumpWidget(RepaintBoundary(
+        key: key,
+        child: CupertinoApp(
+          key: ValueKey(name),
+          debugShowCheckedModeBanner: false,
+          theme: CupertinoThemeData(
+            brightness: Brightness.dark,
+            primaryColor: kAccent,
+            scaffoldBackgroundColor: kBg,
+            textTheme: CupertinoTextThemeData(
+              textStyle: const TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7)),
+            ),
+          ),
+          home: const HomeScreen(),
+        ),
+      ));
+      for (var i = 0; i < 30; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      await tester.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+        final b = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('build/preview/$name.png').writeAsBytesSync(b!.buffer.asUint8List());
+      });
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 25));
+    }
+
+    for (final t in ['cam', 'vitrin', 'bugun', 'akis']) {
+      await shot('$t-uzun', t, const Size(390, 1900));
+      await shot('$t-telefon', t, const Size(375, 667), top: 20);
+      await shot('$t-ipad', t, const Size(1024, 1366), top: 24);
+    }
+
+    final top = await tester.runAsync(() => Discover.I.top10());
+    expect(top!.movies.length, 10);
+    expect(top.series.length, 10);
+    expect(top.series.first['Id'], 'kuzey', reason: 'sunucuda olan Jellyfin öğesi olmalı');
+    expect(top.series.where((x) => !topMine(x)).length, 7);
+    expect(top.movies.every((x) => topMine(x) || x['mediaType'] == 'movie'), isTrue);
+
+    Discover.I.topKind.value = 'tv';
+    await tester.runAsync(() => L.set('de'));
+    await shot('bugun-almanca', 'bugun', const Size(375, 1900));
+    await shot('akis-almanca', 'akis', const Size(375, 1900));
+    await tester.runAsync(() => srv.close(force: true));
+  });
+}

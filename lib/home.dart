@@ -33,7 +33,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String err = '';
   List<J> res = [], fav = [], feat = [], cols = [], libs = [];
   List<List<J>> lat = [];
-  List<J> top = [], soon = [], ann = [];
+  TopLists top = const TopLists();
+  List<J> soon = [], ann = [];
   final scrollY = ValueNotifier<double>(0);
   bool slow = false;
   Timer? _slowT;
@@ -123,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// 2) Sonra yavaş olabilenler: yeni eklenenler, koleksiyonlar, stüdyolar. Ana sayfayı bekletmez.
   Future<void> _rest(List<J> views) async {
     final u = api.uid;
-    final latF = Future.wait(views.map((v) => safe(api.items('/Users/$u/Items/Latest?ParentId=${v['Id']}&Limit=16&Fields=$kFields'))));
+    final latF = Future.wait(views.map((v) => safe(api.items('/Users/$u/Items/Latest?ParentId=${v['Id']}&Limit=16&Fields=$kFields,DateCreated,DateLastMediaAdded'))));
     final colsF = safe(api.items('/Users/$u/Items?IncludeItemTypes=BoxSet&Recursive=true&SortBy=SortName&Limit=30&Fields=$kFields'));
     final stF = safe(api.items('/Users/$u/Items?IncludeItemTypes=Movie,Series&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Limit=300&Fields=Studios'));
     final latest = await latF;
@@ -160,18 +161,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Keşif sıraları ana sayfayı bekletmeden ayrıca gelir.
   Future<void> _discover() async {
+    final topF = Discover.I.top10().catchError((_) => const TopLists());
     final r = await Future.wait<List<J>>([
-      Discover.I.top10().catchError((_) => <J>[]),
       Discover.I.upcoming().catchError((_) => <J>[]),
       Announce.upcoming(),
     ]);
     if (mounted) {
       setState(() {
-        top = r[0];
-        soon = r[1];
-        ann = r[2];
+        soon = r[0];
+        ann = r[1];
       });
     }
+    final tops = await topF;
+    if (mounted) setState(() => top = tops);
   }
 
   static IconData _libIcon(Object? t) => t == 'movies'
@@ -199,6 +201,99 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       );
+
+  void _openLatest() => openLibrary(context, 'Yeni eklenenler', '', sort: 'DateCreated|Descending');
+
+  /// Kütüphane kısayolları: cam kapsüller
+  Widget _libPills() {
+    if (libs.isEmpty) return const SizedBox.shrink();
+    final pad = hPad(context);
+    return SizedBox(
+      height: 56,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(pad, 6, pad, 6),
+        children: [
+          for (final v in libs)
+            _pill('${v['Name']}', _libIcon(v['CollectionType']), () => openLibrary(context, '${v['Name']}', '&ParentId=${v['Id']}')),
+        ],
+      ),
+    );
+  }
+
+  Widget _studioRow() {
+    if (studios.isEmpty) return const SizedBox.shrink();
+    final pad = hPad(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 10),
+        child: const T('Stüdyolar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+      ),
+      SizedBox(
+        height: 44,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.symmetric(horizontal: pad),
+          children: [
+            for (final st in studios)
+              _pill(st.name, null, () => openLibrary(context, st.name, '&StudioIds=${st.id}')),
+          ],
+        ),
+      ),
+    ]);
+  }
+
+  /// Cam: herkese açık varsayılan düzen
+  List<Widget> _cam() => [
+        _libPills(),
+        Shelf('İzlemeye devam et', res, resume: true),
+        AnnounceShelf(ann),
+        Top10Shelf(top),
+        UpcomingShelf(soon),
+        Shelf('Listem', fav, more: () => tabBus.value = 2),
+        for (var i = 0; i < libs.length && i < lat.length; i++)
+          Shelf(tf('Yeni: {n}', {'n': libs[i]['Name']}), lat[i],
+              more: () => openLibrary(context, '${libs[i]['Name']}', '&ParentId=${libs[i]['Id']}')),
+        Shelf('Koleksiyonlar', cols),
+        _studioRow(),
+      ];
+
+  List<Widget> _vitrin() {
+    final wide = wideLayout(context);
+    return [
+      ContinueRow('Sıradaki', res, width: wide ? 300 : 248),
+      PosterRow('Yeni eklenenler', mixLatest(lat), width: wide ? 150 : 122, more: _openLatest),
+      TopWideRow(top),
+      AnnounceRow(ann),
+      PosterRow('Listem', fav, width: wide ? 150 : 122, more: () => tabBus.value = 2),
+      const SizedBox(height: 22),
+      _libPills(),
+    ];
+  }
+
+  List<Widget> _bugun() => [
+        TodayFeed(res: res, ann: ann, lat: lat, top: top),
+        const SizedBox(height: 16),
+        _libPills(),
+      ];
+
+  List<Widget> _akis() {
+    final wide = wideLayout(context);
+    final pw = wide ? 140.0 : 112.0;
+    return [
+      ContinueRow('', res, width: wide ? 380 : 316),
+      PosterRow('Yeni eklenenler', mixLatest(lat, limit: 24), width: pw, more: _openLatest),
+      LibraryTiles(libs, lat),
+      AnnounceRow(ann),
+      TopWideRow(top),
+      PosterRow('Listem', fav, width: pw, more: () => tabBus.value = 2),
+      UpcomingShelf(soon),
+      Shelf('Koleksiyonlar', cols),
+      _studioRow(),
+    ];
+  }
 
   void _theme() {
     if (mounted) setState(() {});
@@ -249,63 +344,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   slivers: [
                     SliverToBoxAdapter(
                       child: switch (theme) {
-                        'perde' => PerdeTop(res: res, feat: feat),
-                        'afis' => AfisTop(libs: libs, res: res),
-                        'sinema' => SinemaHero(feat),
+                        'vitrin' => VitrinHero(feat),
+                        'bugun' => const BigTitle('Bugün'),
+                        'akis' => const BigTitle('Ana Sayfa'),
                         _ => HeroCarousel(feat),
                       },
                     ),
                     CupertinoSliverRefreshControl(onRefresh: () => load(silent: true)),
-                    // kütüphane kısayolları: cam kapsüller
-                    if (libs.isNotEmpty && (theme == 'cam' || theme == 'sinema'))
-                      SliverToBoxAdapter(
-                        child: SizedBox(
-                          height: 56,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            physics: const BouncingScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(pad, 6, pad, 6),
-                            children: [
-                              for (final v in libs)
-                                _pill('${v['Name']}', _libIcon(v['CollectionType']),
-                                    () => openLibrary(context, '${v['Name']}', '&ParentId=${v['Id']}')),
-                            ],
-                          ),
-                        ),
-                      ),
-                    if (theme == 'cam' || theme == 'sinema') SliverToBoxAdapter(child: Shelf('İzlemeye devam et', res, resume: true)),
-                    SliverToBoxAdapter(child: AnnounceShelf(ann)),
-                    if (theme == 'afis') SliverToBoxAdapter(child: PosterWall('YENİ EKLENENLER', mixLatest(lat))),
-                    SliverToBoxAdapter(child: Top10Shelf(top)),
-                    SliverToBoxAdapter(child: UpcomingShelf(soon)),
-                    SliverToBoxAdapter(child: Shelf('Listem', fav, more: () => tabBus.value = 2)),
-                    if (theme != 'afis')
-                    for (var i = 0; i < libs.length && i < lat.length; i++)
-                      SliverToBoxAdapter(
-                          child: Shelf(tf('Yeni: {n}', {'n': libs[i]['Name']}), lat[i],
-                              more: () => openLibrary(context, '${libs[i]['Name']}', '&ParentId=${libs[i]['Id']}'))),
-                    SliverToBoxAdapter(child: Shelf('Koleksiyonlar', cols)),
-                    if (studios.isNotEmpty)
-                      SliverToBoxAdapter(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 10),
-                            child: const T('Stüdyolar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-                          ),
-                          SizedBox(
-                            height: 44,
-                            child: ListView(
-                              scrollDirection: Axis.horizontal,
-                              physics: const BouncingScrollPhysics(),
-                              padding: EdgeInsets.symmetric(horizontal: pad),
-                              children: [
-                                for (final st in studios)
-                                  _pill(st.name, null, () => openLibrary(context, st.name, '&StudioIds=${st.id}')),
-                              ],
-                            ),
-                          ),
-                        ]),
-                      ),
+                    for (final w in switch (theme) {
+                      'vitrin' => _vitrin(),
+                      'bugun' => _bugun(),
+                      'akis' => _akis(),
+                      _ => _cam(),
+                    })
+                      SliverToBoxAdapter(child: w),
                     const SliverToBoxAdapter(child: SizedBox(height: 120)),
                   ],
                 ),
@@ -324,7 +376,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ValueListenableBuilder<double>(
                 valueListenable: scrollY,
                 builder: (_, y, child) => Opacity(opacity: (1 - y / 140).clamp(0, 1).toDouble(), child: child),
-                child: const IgnorePointer(child: Logo(size: 21)),
+                child: theme == 'bugun' || theme == 'akis' ? const SizedBox.shrink() : const IgnorePointer(child: Logo(size: 21)),
               ),
               const Spacer(),
               const BellButton(size: 38),

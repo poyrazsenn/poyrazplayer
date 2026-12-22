@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart' as http;
 
 import 'api.dart';
+import 'explore.dart' show openSeerr;
 import 'nav.dart';
 import 'preview.dart';
 import 'seerr.dart';
@@ -13,79 +14,115 @@ import 'l10n.dart';
 
 const _muted = Color(0x8CF5F5F7);
 
+/// Top 10 listeleri: filmler ve diziler ayrı
+class TopLists {
+  final List<J> movies, series;
+  const TopLists([this.movies = const [], this.series = const []]);
+  bool get isEmpty => movies.isEmpty && series.isEmpty;
+  List<J> of(String kind) => kind == 'tv' ? series : movies;
+}
+
 /// 3.0 keşif: Top 10, Yakında, Seri sırası
 class Discover {
   Discover._();
   static final Discover I = Discover._();
   Api get api => Api.I;
 
-  List<J>? _top;
-  List<J>? _lib;
-  DateTime _libAt = DateTime(2000);
+  TopLists? _top;
+  String _topUid = '';
   DateTime _topAt = DateTime(2000);
+  List<J>? _lib;
+  String _libUid = '';
+  DateTime _libAt = DateTime(2000);
 
-  /// Son durum (ana sayfada açıklama göstermek için): '', seerr, err, none
+  /// Top 10'da seçili sekme: movie | tv (hatırlanır)
+  late final topKind = ValueNotifier<String>(api.prefs.getString('top10kind') == 'tv' ? 'tv' : 'movie')
+    ..addListener(() => api.prefs.setString('top10kind', topKind.value));
+
+  /// Son durum (ana sayfada açıklama göstermek için): '', seerr, err
   String topNote = '';
 
-  /// Bugün popüler olanlardan sunucunda bulunan ilk 10.
-  /// Popüler listesi Seerr'den gelir; eşleşme Jellyfin'deki TMDB numarasıyla yapılır,
-  /// Seerr'in kendi kütüphane taramasına güvenilmez.
-  Future<List<J>> top10() async {
-    if (_top != null && _top!.isNotEmpty && DateTime.now().difference(_topAt).inMinutes < 30) return _top!;
+  /// Dünyada bugün en çok konuşulan 10 film ve 10 dizi (TMDB, Seerr üzerinden).
+  /// Sunucunda olanlar Jellyfin öğesi olarak gelir, olmayanlar Seerr bilgisiyle ('mediaType' dolu).
+  /// Eşleşme Jellyfin'deki TMDB numarasıyla yapılır, Seerr'in kendi kütüphane taramasına güvenilmez.
+  Future<TopLists> top10() async {
+    final u = api.uid;
+    final old = _topUid == u ? _top : null;
+    if (old != null && DateTime.now().difference(_topAt).inMinutes < 30) return old;
     topNote = '';
     if (!Seerr.I.on) {
       topNote = 'seerr';
-      return const [];
+      return const TopLists();
     }
-    final u = api.uid;
-    List<List<J>> pages;
-    try {
-      pages = await Future.wait([1, 2, 3, 4, 5].map((p) => Seerr.I.trending(page: p)));
-    } catch (e) {
+    Future<List<J>?> tryGet(Future<List<J>> f) => f.then<List<J>?>((l) => l).catchError((_) => null);
+    final pages = await Future.wait([for (var p = 1; p <= 4; p++) tryGet(Seerr.I.trending(page: p))]);
+    if (pages.every((p) => p == null)) {
       topNote = 'err';
-      return const [];
+      return old ?? const TopLists();
     }
-    final lib = await _library();
+    final all = pages.whereType<List<J>>().expand((l) => l).toList();
+    Future<List<J>> pick(String kind) async {
+      final seen = <String>{};
+      final out = all.where((r) => r['mediaType'] == kind && seen.add('${r['id']}')).take(10).toList();
+      if (out.length < 10) {
+        // günün listesinde bir türden az varsa popülerlerle tamamla
+        final more = await tryGet(Seerr.I.discover(kind == 'tv' ? '/discover/tv' : '/discover/movies').then((r) => r.items));
+        out.addAll((more ?? const <J>[]).where((r) => seen.add('${r['id']}')).take(10 - out.length));
+      }
+      return out;
+    }
+
+    final movies = await pick('movie'), series = await pick('tv');
+    List<J> lib;
+    try {
+      lib = await _library();
+    } catch (_) {
+      lib = const [];
+    }
     final byTmdb = <String, J>{};
     final byName = <String, J>{};
     for (final x in lib) {
       final t = (x['ProviderIds'] as Map?)?['Tmdb'];
       final kind = x['Type'] == 'Series' ? 'tv' : 'movie';
       if (t != null && '$t'.isNotEmpty) byTmdb['$kind$t'] = x;
-      byName['$kind|${_norm('${x['Name'] ?? ''}')}|${x['ProductionYear'] ?? ''}'] = x;
-      byName.putIfAbsent('$kind|${_norm('${x['OriginalTitle'] ?? ''}')}|${x['ProductionYear'] ?? ''}', () => x);
-    }
-    final out = <J>[];
-    final ids = <String>{};
-    for (final r in pages.expand((l) => l)) {
-      final kind = '${r['mediaType']}';
-      final year = '${r['releaseDate'] ?? r['firstAirDate'] ?? ''}'.split('-').first;
-      J? j = byTmdb['$kind${r['id']}'];
-      j ??= byName['$kind|${_norm('${r['title'] ?? r['name'] ?? ''}')}|$year'];
-      j ??= byName['$kind|${_norm('${r['originalTitle'] ?? r['originalName'] ?? ''}')}|$year'];
-      if (j == null || !ids.add('${j['Id']}')) continue;
-      out.add(j);
-      if (out.length == 10) break;
-    }
-    if (out.isEmpty) topNote = 'none';
-    if (out.isNotEmpty) {
-      // ayrıntı ve görseller sadece bu 10 yapım için
-      final full = await api.items('/Users/$u/Items?Ids=${out.map((j) => j['Id']).join(',')}&Fields=$kFields');
-      final byId = {for (final j in full) '${j['Id']}': j};
-      for (var i = 0; i < out.length; i++) {
-        out[i] = byId['${out[i]['Id']}'] ?? out[i];
+      // kimliği olmayanlar için ad + yıl (yılı bilinmeyen eşleşmez)
+      if (x['ProductionYear'] == null) continue;
+      byName['$kind|${_norm('${x['Name'] ?? ''}')}|${x['ProductionYear']}'] = x;
+      if ('${x['OriginalTitle'] ?? ''}'.isNotEmpty) {
+        byName.putIfAbsent('$kind|${_norm('${x['OriginalTitle']}')}|${x['ProductionYear']}', () => x);
       }
     }
-    _top = out;
+    J? mine(J r) {
+      final kind = '${r['mediaType']}';
+      final year = '${r['releaseDate'] ?? r['firstAirDate'] ?? ''}'.split('-').first;
+      return byTmdb['$kind${r['id']}'] ??
+          byName['$kind|${_norm('${r['title'] ?? r['name'] ?? ''}')}|$year'] ??
+          byName['$kind|${_norm('${r['originalTitle'] ?? r['originalName'] ?? ''}')}|$year'];
+    }
+
+    // ayrıntı ve görseller sadece listeye giren yapımlar için
+    final ids = [...movies, ...series].map(mine).whereType<J>().map((j) => '${j['Id']}').toSet();
+    final full = <String, J>{};
+    if (ids.isNotEmpty) {
+      try {
+        for (final j in await api.items('/Users/$u/Items?Ids=${ids.join(',')}&Fields=$kFields')) {
+          full['${j['Id']}'] = j;
+        }
+      } catch (_) {}
+    }
+    J merge(J r) => full['${mine(r)?['Id']}'] ?? r;
+    _top = TopLists(movies.map(merge).toList(), series.map(merge).toList());
+    _topUid = u;
     _topAt = DateTime.now();
-    return out;
+    return _top!;
   }
 
-  /// Sunucudaki tüm film ve diziler, sadece kimliklerle (hafif; 6 saat saklanır)
+  /// Sunucudaki tüm film ve diziler, sadece kimliklerle (hafif; 1 saat saklanır)
   Future<List<J>> _library() async {
-    if (_lib == null || DateTime.now().difference(_libAt).inHours >= 6) {
+    if (_lib == null || _libUid != api.uid || DateTime.now().difference(_libAt).inMinutes >= 60) {
       _lib = await api.items('/Users/${api.uid}/Items?IncludeItemTypes=Movie,Series&Recursive=true'
           '&Fields=ProviderIds,OriginalTitle&EnableImages=false&EnableUserData=false');
+      _libUid = api.uid;
       _libAt = DateTime.now();
     }
     return _lib!;
@@ -443,58 +480,176 @@ class Discover {
 }
 
 // =================== Top 10 ===================
-class Top10Shelf extends StatelessWidget {
-  final List<J> items;
-  const Top10Shelf(this.items, {super.key});
+/// Listedeki öğe sunucuda mı? Olmayanlar Seerr bilgisidir.
+bool topMine(J x) => x['mediaType'] == null;
+String topTitle(J x) => '${x['Name'] ?? x['title'] ?? x['name'] ?? ''}';
+
+/// "Polisiye · 2026"
+String topMeta(J x) => [
+      ...((x['Genres'] as List?) ?? const []).take(1).map((g) => '$g'),
+      '${x['ProductionYear'] ?? '${x['releaseDate'] ?? x['firstAirDate'] ?? ''}'.split('-').first}',
+    ].where((s) => s.isNotEmpty).join(' · ');
+
+/// Yatay görsel (16:9)
+String topWide(J x) {
+  if (topMine(x)) return wideImg(x).url;
+  final b = Seerr.poster(x['backdropPath'], 780);
+  return b.isNotEmpty ? b : Seerr.poster(x['posterPath'], 500);
+}
+
+/// Sunucundaysa kendi sayfası, değilse Seerr sayfası (oradan istenir)
+void openTop(BuildContext c, J x) => topMine(x) ? openItem(c, x) : openSeerr(c, x);
+
+/// Sunucunda olanlarda ✓, istenmişlerde saat; Keşfet'teki işaretlerin aynısı
+class TopBadge extends StatelessWidget {
+  final J x;
+  final double size;
+  const TopBadge(this.x, {super.key, this.size = 24});
 
   @override
   Widget build(BuildContext context) {
-    final pad = hPad(context);
-    if (items.isEmpty) {
-      final note = Discover.I.topNote;
-      if (note.isEmpty) return const SizedBox.shrink();
-      final msg = note == 'seerr'
-          ? 'Top 10 listesi Seerr üzerinden gelir. Profil → Seerr\'den bağlayınca burada görünür.'
-          : note == 'err'
-              ? 'Top 10 için Seerr\'e ulaşılamadı. Profil → Seerr\'den bağlantıyı dene.'
-              : 'Bugünün popüler yapımlarından hiçbiri arşivinde yok.';
-      return Padding(
-        padding: EdgeInsets.fromLTRB(pad, 22, pad, 0),
-        child: Pressable(
-          onTap: note == 'none' ? null : () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const SeerrSettingsScreen())),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Color(0xFFFFFFFF).withAlpha(13), borderRadius: BorderRadius.circular(16)),
-            child: Row(children: [
-              Icon(CupertinoIcons.rosette, color: kAccent),
-              const SizedBox(width: 12),
-              Expanded(child: T(msg, style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xB8F5F5F7)))),
-              if (note != 'none') const Icon(CupertinoIcons.chevron_right, color: _muted),
-            ]),
+    final mine = topMine(x);
+    final st = ((x['mediaInfo'] as Map?)?['status'] as num?)?.toInt() ?? 1;
+    if (!mine && st != 2 && st != 3) return const SizedBox.shrink();
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: mine ? const Color(0xFF34C759) : const Color(0xE6000000), shape: BoxShape.circle),
+      child: Icon(mine ? CupertinoIcons.checkmark : CupertinoIcons.clock, size: size * .62, color: const Color(0xFFFFFFFF)),
+    );
+  }
+}
+
+/// Filmler | Diziler
+class TopTabs extends StatelessWidget {
+  final TopLists top;
+  const TopTabs(this.top, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (top.movies.isEmpty || top.series.isEmpty) return const SizedBox.shrink();
+    final kind = Discover.I.topKind;
+    Widget tab(String k, String label, bool on) => Semantics(
+          button: true,
+          selected: on,
+          child: Pressable(
+            haptic: true,
+            onTap: () => kind.value = k,
+            child: SizedBox(
+              height: 44,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  height: 32,
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: on ? const Color(0x2EFFFFFF) : const Color(0x00FFFFFF),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: T(label,
+                      maxLines: 1,
+                      style: TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600, color: on ? const Color(0xFFF5F5F7) : const Color(0x99F5F5F7))),
+                ),
+              ),
+            ),
           ),
-        ),
+        );
+    return ValueListenableBuilder<String>(
+      valueListenable: kind,
+      builder: (_, k, __) => Row(mainAxisSize: MainAxisSize.min, children: [
+        tab('movie', 'Filmler', k == 'movie'),
+        tab('tv', 'Diziler', k == 'tv'),
+      ]),
+    );
+  }
+}
+
+/// Seçili sekmenin listesi; biri boşsa öbürü
+class TopPick extends StatelessWidget {
+  final TopLists top;
+  final Widget Function(BuildContext, String kind, List<J>) builder;
+  const TopPick(this.top, {super.key, required this.builder});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+        valueListenable: Discover.I.topKind,
+        builder: (c, k, _) {
+          final kk = top.of(k).isNotEmpty ? k : (k == 'tv' ? 'movie' : 'tv');
+          return builder(c, kk, top.of(kk));
+        },
       );
-    }
+}
+
+/// Seerr bağlı değilse ya da ulaşılamıyorsa kısa not
+class TopNote extends StatelessWidget {
+  const TopNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final note = Discover.I.topNote;
+    if (note.isEmpty) return const SizedBox.shrink();
+    final pad = hPad(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(pad, 22, pad, 0),
+      child: Pressable(
+        onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const SeerrSettingsScreen())),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: const Color(0x0DFFFFFF), borderRadius: BorderRadius.circular(16)),
+          child: Row(children: [
+            Icon(CupertinoIcons.rosette, color: kAccent),
+            const SizedBox(width: 12),
+            Expanded(
+              child: T(
+                  note == 'seerr'
+                      ? 'Top 10 listesi Seerr üzerinden gelir. Profil → Seerr\'den bağlayınca burada görünür.'
+                      : 'Top 10 için Seerr\'e ulaşılamadı. Profil → Seerr\'den bağlantıyı dene.',
+                  style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xB8F5F5F7))),
+            ),
+            const Icon(CupertinoIcons.chevron_right, color: _muted),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class Top10Shelf extends StatelessWidget {
+  final TopLists top;
+  const Top10Shelf(this.top, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (top.isEmpty) return const TopNote();
+    final pad = hPad(context);
     final w = MediaQuery.sizeOf(context).width > 700 ? 150.0 : 122.0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
-        padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 0),
-        child: const T('Bugün Top 10', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-      ),
-      Padding(
-        padding: EdgeInsets.fromLTRB(pad + 4, 2, pad, 0),
-        child: const T('Dünyada bugün en çok konuşulanlardan arşivinde olanlar', style: TextStyle(fontSize: 12, color: _muted)),
+        padding: EdgeInsets.fromLTRB(pad + 4, 14, pad - 4, 0),
+        child: Row(children: [
+          const Expanded(
+            child: T('Bugün Top 10',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+          ),
+          TopTabs(top),
+        ]),
       ),
       SizedBox(
-        height: w * 1.5 + 64,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(pad, 12, pad, 8),
-          itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 14),
-          itemBuilder: (c, i) => _TopCard(items[i], i + 1, w),
-        ),
+        height: w * 1.5 + 60,
+        child: TopPick(top,
+            builder: (_, k, l) => ListView.separated(
+                  key: PageStorageKey('top-$k'),
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(pad, 8, pad, 8),
+                  itemCount: l.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 14),
+                  itemBuilder: (c, i) => _TopCard(l[i], i + 1, w),
+                )),
       ),
     ]);
   }
@@ -516,14 +671,15 @@ class _TopCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final img = posterUrl(x);
-    final meta = [x['Type'] == 'Series' ? 'Dizi' : 'Film', ...((x['Genres'] as List?) ?? const []).take(1).map((g) => '$g')].join(' · ');
+    final mine = topMine(x);
+    final img = mine ? posterUrl(x) : Seerr.poster(x['posterPath'], 342);
+    final meta = topMeta(x);
     return Semantics(
       button: true,
-      label: '$n. ${x['Name'] ?? ''}',
+      label: '$n. ${topTitle(x)}${mine ? ', ${tx('sunucunda var')}' : ''}',
       child: Pressable(
-        onTap: () => openItem(context, x),
-        onLongPress: () => showPreview(context, x),
+        onTap: () => openTop(context, x),
+        onLongPress: mine ? () => showPreview(context, x) : null,
         child: SizedBox(
           width: w,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -536,9 +692,13 @@ class _TopCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 8))],
               ),
-              child: img == null
-                  ? Center(child: T('${x['Name'] ?? ''}', textAlign: TextAlign.center))
-                  : netImg(img),
+              child: Stack(fit: StackFit.expand, children: [
+                if (img == null || img.isEmpty)
+                  Center(child: Padding(padding: const EdgeInsets.all(8), child: Text(topTitle(x), textAlign: TextAlign.center)))
+                else
+                  netImg(img),
+                Positioned(right: 6, top: 6, child: TopBadge(x)),
+              ]),
             ),
             const SizedBox(height: 8),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -550,7 +710,7 @@ class _TopCard extends StatelessWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  T('${x['Name'] ?? ''}',
+                  Text(topTitle(x),
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   T(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: _muted)),
                 ]),
