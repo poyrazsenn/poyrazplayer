@@ -337,6 +337,11 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
 
   J? get _s => widget.seed?['_ann'] == true ? widget.seed : annSeed;
 
+  bool get _postponed {
+    final d = DateTime.tryParse('${_s?['_annDate'] ?? ''}'), p = DateTime.tryParse('${_s?['_annPrev'] ?? ''}');
+    return d != null && p != null && d.isAfter(p);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -463,7 +468,9 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
             const SizedBox(width: 8),
-            T(when != null ? tf('Sunucuna geliyor · {d}', {'d': '${when.day} ${tx(_months[when.month - 1])}'}) : tx('Sunucuna geliyor'),
+            T(when != null
+                    ? tf(_postponed ? 'Ertelendi · {d}' : 'Sunucuna geliyor · {d}', {'d': '${when.day} ${tx(_months[when.month - 1])}'})
+                    : tx('Sunucuna geliyor'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: kAccent)),
           ]),
         );

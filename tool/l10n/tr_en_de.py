@@ -643,4 +643,6 @@ D = {
 "Şifre bir daha gösterilmez; şimdi kopyala.": ("The password won't be shown again; copy it now.", "Das Passwort wird nicht erneut angezeigt; kopiere es jetzt."),
 "Yeni misafir hesabı": ("New guest account", "Neues Gastkonto"),
 "AÇIK MİSAFİR HESAPLARI": ("ACTIVE GUEST ACCOUNTS", "AKTIVE GASTKONTEN"),
+"Ertelendi": ("Postponed", "Verschoben"),
+"Ertelendi · {d}": ("Postponed · {d}", "Verschoben · {d}"),
 }

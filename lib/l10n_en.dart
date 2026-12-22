@@ -624,4 +624,6 @@ const Map<String, String> kEn = {
   'Şifre bir daha gösterilmez; şimdi kopyala.': 'The password won\'t be shown again; copy it now.',
   'Yeni misafir hesabı': 'New guest account',
   'AÇIK MİSAFİR HESAPLARI': 'ACTIVE GUEST ACCOUNTS',
+  'Ertelendi': 'Postponed',
+  'Ertelendi · {d}': 'Postponed · {d}',
 };

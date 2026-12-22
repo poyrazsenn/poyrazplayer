@@ -621,4 +621,6 @@ const Map<String, String> kDe = {
   'Şifre bir daha gösterilmez; şimdi kopyala.': 'Das Passwort wird nicht erneut angezeigt; kopiere es jetzt.',
   'Yeni misafir hesabı': 'Neues Gastkonto',
   'AÇIK MİSAFİR HESAPLARI': 'AKTIVE GASTKONTEN',
+  'Ertelendi': 'Verschoben',
+  'Ertelendi · {d}': 'Verschoben · {d}',
 };

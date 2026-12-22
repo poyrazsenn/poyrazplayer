@@ -36,6 +36,7 @@ class Announce {
       '_ann': true,
       // duyurudaki sunucuya geliş tarihi (TMDB'deki vizyon tarihi değil)
       '_annDate': a['Date'],
+      if ('${a['PrevDate'] ?? ''}'.isNotEmpty) '_annPrev': a['PrevDate'],
       if ('${a['TrailerUrl'] ?? ''}'.isNotEmpty) '_trailer': a['TrailerUrl'],
       // fragman sunucuya indirildiyse bizim oynatıcıda oynar
       if (a['HasTrailer'] == true) '_local': a['Id'],
@@ -84,6 +85,9 @@ class AnnounceShelf extends StatelessWidget {
           itemBuilder: (c, i) {
             final a = items[i];
             final d = DateTime.tryParse('${a['Date'] ?? ''}');
+            // tarihi ileri alındıysa (Poyraz Tema 1.10.3+): "Ertelendi"
+            final prev = DateTime.tryParse('${a['PrevDate'] ?? ''}');
+            final late = d != null && prev != null && d.isAfter(prev);
             final img = Seerr.poster(a['PosterPath'], 342);
             return Pressable(
               onTap: () => Announce.open(c, a),
@@ -109,6 +113,16 @@ class AnnounceShelf extends StatelessWidget {
                           radius: 9,
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           child: T(dayLabel(d, short: true), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                        ),
+                      ),
+                    if (late)
+                      Positioned(
+                        left: 6,
+                        bottom: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(color: const Color(0xE6FF9F0A), borderRadius: BorderRadius.circular(9)),
+                          child: const T('Ertelendi', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0B0B0D))),
                         ),
                       ),
                   ]),
