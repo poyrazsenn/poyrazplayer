@@ -626,4 +626,8 @@ const Map<String, String> kEn = {
   'AÇIK MİSAFİR HESAPLARI': 'ACTIVE GUEST ACCOUNTS',
   'Ertelendi': 'Postponed',
   'Ertelendi · {d}': 'Postponed · {d}',
+  'Film ya da dizi sayfasında "Birlikte izle" ile oda aç; arkadaşın Ayarlar → Birlikte izle\'den katılır. Oynat, duraklat ve sarma herkeste aynı anda olur.': 'Open a room with "Watch together" on a movie or show page; your friend joins from Settings → Watch together. Play, pause and seeking happen for everyone at once.',
+  'Sunucunda hesabı olmayan bir arkadaşın için tek dokunuşla geçici, yalnızca izleyebilen bir hesap aç; süre dolunca kendiliğinden silinir. Sunucuda Poyraz Tema 1.12 gerekir.': 'Create a temporary, watch-only account with one tap for a friend without an account on your server; it is deleted automatically when time runs out. Needs Poyraz Tema 1.12 on the server.',
+  'Tarihi ileri alınan duyurularda afişte "Ertelendi" yazar.': 'Postponed announcements show "Postponed" on the poster.',
+  'Ertelendi etiketi': 'Postponed label',
 };

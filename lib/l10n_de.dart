@@ -623,4 +623,8 @@ const Map<String, String> kDe = {
   'AÇIK MİSAFİR HESAPLARI': 'AKTIVE GASTKONTEN',
   'Ertelendi': 'Verschoben',
   'Ertelendi · {d}': 'Verschoben · {d}',
+  'Film ya da dizi sayfasında "Birlikte izle" ile oda aç; arkadaşın Ayarlar → Birlikte izle\'den katılır. Oynat, duraklat ve sarma herkeste aynı anda olur.': 'Öffne einen Raum mit „Gemeinsam schauen“ auf einer Film- oder Serienseite; dein Freund tritt unter Einstellungen → Gemeinsam schauen bei. Abspielen, Pausieren und Spulen passieren bei allen gleichzeitig.',
+  'Sunucunda hesabı olmayan bir arkadaşın için tek dokunuşla geçici, yalnızca izleyebilen bir hesap aç; süre dolunca kendiliğinden silinir. Sunucuda Poyraz Tema 1.12 gerekir.': 'Erstelle mit einem Tipp ein temporäres Konto nur zum Schauen für einen Freund ohne Konto auf deinem Server; es wird nach Ablauf automatisch gelöscht. Benötigt Poyraz Tema 1.12 auf dem Server.',
+  'Tarihi ileri alınan duyurularda afişte "Ertelendi" yazar.': 'Verschobene Ankündigungen zeigen „Verschoben“ auf dem Poster.',
+  'Ertelendi etiketi': 'Verschoben-Hinweis',
 };

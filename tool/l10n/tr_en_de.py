@@ -645,4 +645,8 @@ D = {
 "AÇIK MİSAFİR HESAPLARI": ("ACTIVE GUEST ACCOUNTS", "AKTIVE GASTKONTEN"),
 "Ertelendi": ("Postponed", "Verschoben"),
 "Ertelendi · {d}": ("Postponed · {d}", "Verschoben · {d}"),
+"Film ya da dizi sayfasında \"Birlikte izle\" ile oda aç; arkadaşın Ayarlar → Birlikte izle'den katılır. Oynat, duraklat ve sarma herkeste aynı anda olur.": ("Open a room with \"Watch together\" on a movie or show page; your friend joins from Settings → Watch together. Play, pause and seeking happen for everyone at once.", "Öffne einen Raum mit „Gemeinsam schauen“ auf einer Film- oder Serienseite; dein Freund tritt unter Einstellungen → Gemeinsam schauen bei. Abspielen, Pausieren und Spulen passieren bei allen gleichzeitig."),
+"Sunucunda hesabı olmayan bir arkadaşın için tek dokunuşla geçici, yalnızca izleyebilen bir hesap aç; süre dolunca kendiliğinden silinir. Sunucuda Poyraz Tema 1.12 gerekir.": ("Create a temporary, watch-only account with one tap for a friend without an account on your server; it is deleted automatically when time runs out. Needs Poyraz Tema 1.12 on the server.", "Erstelle mit einem Tipp ein temporäres Konto nur zum Schauen für einen Freund ohne Konto auf deinem Server; es wird nach Ablauf automatisch gelöscht. Benötigt Poyraz Tema 1.12 auf dem Server."),
+"Tarihi ileri alınan duyurularda afişte \"Ertelendi\" yazar.": ("Postponed announcements show \"Postponed\" on the poster.", "Verschobene Ankündigungen zeigen „Verschoben“ auf dem Poster."),
+"Ertelendi etiketi": ("Postponed label", "Verschoben-Hinweis"),
 }

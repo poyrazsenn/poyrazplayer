@@ -38,6 +38,7 @@ entry = {
         '1.7': ': yaklaşan bölüm bildirimleri (takip edilen dizinin yeni bölümü 24 saat içinde yayındaysa)',
         '1.8': ': Seerr\'den istenen dizilerin yaklaşan bölümleri de bildiriliyor (sunucuda olmasa da)',
         '1.9': ': duyurular (Yakında): yapımı önceden duyur, afişli bildirim ve o gün hatırlatma',
+        '1.12': ': misafir hesapları (süresi dolunca kendiliğinden silinir)',
         '1.11': ': başka cihaza gönderilen indirmeler için o cihaza bildirim',
         '1.10': ': duyurulan yapım önceden sunucuya eklenirse duyuru gününe kadar kilitli kalır (yalnızca yöneticiler görür), o gün açılır',
     }.get('.'.join(ver.split('.')[:2]), '') + ('; bildirimlerin gönderilememesi düzeltildi' if ver.startswith('1.6.1') else '') + ('; duyurulara Seerr\'den fragman eklenir' if ver.startswith('1.9.1') else '') + ('; duyuruların fragmanı sunucuya indirilir, Poyraz Player kendi oynatıcısında oynatır' if ver.startswith('1.9.2') else '') + ('; YouTube indirmeyi engellerse fragman uygulamada YouTube\'dan oynar, sebebi panoda yazar' if ver.startswith('1.9.3') else '') + ('; TMDB\'yle tanımlanmamış dosya da kilitlenir, bildirimlerde yıl yazmaz' if ver.startswith('1.10.1') else '') + ('; Cihaz kayıtlarımı sıfırla (bildirim iki kez geliyorsa), durumda kullanıcı başına cihaz sayısı' if ver.startswith('1.10.2') else '') + ('; duyurunun tarihi değiştirilebilir, kullanıcılara ertelendi / öne alındı bildirimi gider' if ver.startswith('1.10.3') else ''),
