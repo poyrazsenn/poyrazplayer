@@ -90,11 +90,31 @@ def movies(n=None, extra=""):
 wait("iki film kütüphanede", lambda: len(movies()) == 2)
 film = next(x for x in movies() if x["ProviderIds"].get("Tmdb") == "900001")
 old = "2026-01-05T10:00:00.0000000Z"
-for x in movies():
-    full = A("GET", f"/Users/{uid}/Items/{x['Id']}")
-    full["DateCreated"] = old
-    A("POST", f"/Items/{x['Id']}", full)
-wait("eklenme tarihi eskiye alındı", lambda: all(x["DateCreated"].startswith("2026-01-05") for x in movies()))
+
+
+def idle():
+    return all(t["State"] == "Idle" for t in A("GET", "/ScheduledTasks") if t["Key"] == "RefreshLibrary")
+
+
+def set_date(i, d):
+    full = A("GET", f"/Users/{uid}/Items/{i}")
+    full["DateCreated"] = d
+    A("POST", f"/Items/{i}", full)
+
+
+wait("ilk tarama bitti", idle)
+time.sleep(8)
+
+
+def aged():
+    for x in movies():
+        if not x["DateCreated"].startswith("2026-01-05"):
+            set_date(x["Id"], old)
+    time.sleep(3)
+    return all(x["DateCreated"].startswith("2026-01-05") for x in movies())
+
+
+wait("eklenme tarihi eskiye alındı", aged)
 # bildirim servisi ilk turunu (geçmişi bildirmeme) tamamlasın
 wait("bildirim servisi hazır", lambda: "Poyraz Push açık" in subprocess.run(["docker", "logs", "jf"], capture_output=True, text=True).stdout, 100)
 
@@ -126,6 +146,9 @@ n = [s for s in sent if s.get("item") == film["Id"]]
 assert len(n) == 2, ("yinelenen bildirim", sent)
 assert movies("izleyen")[0]["DateCreated"] == top["DateCreated"], "tarama tarihi geri aldı"
 print("✓ yinelenen bildirim yok, tarama tarihi bozmadı")
+
+set_date(film["Id"], old)  # tarama eski tarihi geri yazmış gibi
+wait("geri yazılan eski tarih düzeltildi", lambda: movies("izleyen")[0]["Id"] == film["Id"] and not movies("izleyen")[0]["DateCreated"].startswith("2026-01-05"))
 
 print("— günü gelmiş ama dosyası olmayan duyuru —")
 A("POST", "/PoyrazTema/Announce", {"TmdbId": 900003, "Kind": "movie", "Title": "Deneme Uc", "Year": 2022, "Date": today})

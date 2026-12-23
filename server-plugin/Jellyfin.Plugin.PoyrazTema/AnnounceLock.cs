@@ -179,6 +179,14 @@ public sealed class AnnounceLock : BackgroundService
                 {
                     close.Add(a.Id);
                 }
+                else
+                {
+                    // o sırada süren bir kütüphane taraması eski tarihi geri yazmış olabilir: gün boyunca düzelt
+                    foreach (var it in found.Where(i => i.DateCreated.ToLocalTime().Date < today))
+                    {
+                        await MarkNew(_library.GetItemById(it.Id) ?? it, today, ct).ConfigureAwait(false);
+                    }
+                }
             }
         }
 
