@@ -141,4 +141,7 @@ time.sleep(70)
 m = [s for s in sent if "Deneme Uc" in s["body"] or "Deneme Uc" in s["title"]]
 assert len(m) == 2, ("kullanıcı başına bir bildirim olmalı", m)
 print("✓ kullanıcı başına tek bildirim")
+log = subprocess.run("docker logs jf 2>&1", shell=True, capture_output=True, text=True).stdout
+assert log.count("erişime açıldı") == 1, "kilit etiketi geri gelmemeli"
+print("✓ kilit bir kez açıldı")
 print("TAMAM")

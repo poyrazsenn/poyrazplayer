@@ -234,7 +234,8 @@ public sealed class AnnounceLock : BackgroundService
         {
             foreach (var it in items)
             {
-                await MarkNew(it, today, ct).ConfigureAwait(false);
+                // güncel kopyayla çalış: baştaki kopyada kilit etiketi hâlâ duruyor, kaydedilirse geri gelir
+                await MarkNew(_library.GetItemById(it.Id) ?? it, today, ct).ConfigureAwait(false);
             }
 
             var main = items[0].Id.ToString("N", CultureInfo.InvariantCulture);
@@ -265,6 +266,7 @@ public sealed class AnnounceLock : BackgroundService
         all.Add(it);
         foreach (var x in all)
         {
+            x.Tags = x.Tags.Where(t => !string.Equals(t, Tag, StringComparison.OrdinalIgnoreCase)).ToArray();
             if (x.DateCreated.ToLocalTime().Date >= today && x is not Folder)
             {
                 continue; // zaten bugün eklenmiş

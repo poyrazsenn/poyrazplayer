@@ -332,7 +332,6 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
   J? x;
   String err = '';
   bool busy = false, more = false;
-  final trailerBtn = ValueNotifier(false);
 
   /// Bu yapımın duyurusu (Keşfet'ten, aramadan açılsa da): Announce.seed biçiminde
   J? annSeed;
@@ -508,7 +507,6 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                   url: local == null ? null : announceTrailerUrl(local),
                   height: top + imgH,
                   buttonPad: const EdgeInsets.fromLTRB(0, 0, 14, 22),
-                  buttonShown: trailerBtn,
                   image: netImg(Seerr.poster(v['backdropPath'], 1280), align: const Alignment(.2, -.4)),
                 ),
                 const IgnorePointer(child: DecoratedBox(
@@ -518,9 +516,9 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                       end: Alignment.bottomCenter,
                       colors: [Color(0x800B0B0D), Color(0x000B0B0D), kBg],
                       stops: [0, .4, 1],
-                    )),
+                    ),
                   ),
-                ),
+                )),
               ]),
             ),
           ),
