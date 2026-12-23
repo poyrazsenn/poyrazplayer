@@ -1,3 +1,10 @@
+## Poyraz Player 4.0 — beta 12
+
+**Yenilikler**
+
+- **Bugün eklenen film ilk sırada:** Kim izliyor ekranında o gün eklenen filmler en başta, "Yeni eklendi" etiketiyle görünür.
+- **Top 10 sırası detay sayfasında:** Arşivindeki bir film ya da dizi o gün Top 10'daysa sayfasında sırası yazar: "Filmlerde 5 numara". Seerr bağlı olmalı.
+
 ## Poyraz Player 4.0 — beta 11
 
 **Yenilikler**

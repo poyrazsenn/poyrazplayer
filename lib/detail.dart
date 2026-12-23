@@ -36,6 +36,7 @@ class _DetailScreenState extends State<DetailScreen> {
   bool simBusy = true;
   ({J box, List<J> items})? order;
   J? nextEp;
+  int? topNo; // bugünkü Top 10'daki sırası
   num? season;
   String tab = '';
   String err = '';
@@ -117,6 +118,9 @@ class _DetailScreenState extends State<DetailScreen> {
       }).catchError((_) {
         if (mounted) setState(() => simBusy = false);
       });
+      Discover.I.rank(x).then((n) {
+        if (mounted && n != topNo) setState(() => topNo = n);
+      }).catchError((_) {});
       if (x['Type'] == 'Series' && nextEp == null) {
         Discover.I.nextEpisode(x).then((n) {
           if (mounted && n != null) setState(() => nextEp = n);
@@ -362,8 +366,12 @@ class _DetailScreenState extends State<DetailScreen> {
             askDownload(context, todo, title: tf('{n} bölümü indir', {'n': todo.length}));
           }),
       ]);
+    final topW = <Widget>[
+      if (topNo != null) ...[const SizedBox(height: 13), TopRank(topNo!, series: isSeries)],
+    ];
     final info = <Widget>[
       metaW,
+      ...topW,
       const SizedBox(height: 16),
       playW,
       if (canDl) ...[const SizedBox(height: 10), dlPill()],
@@ -500,6 +508,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     flex: 3,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       metaW,
+                      ...topW,
                       const SizedBox(height: 18),
                       Row(children: [
                         Expanded(child: playW),

@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [v2]
-    paths: ['test/**', 'tool/preview/**', 'shaders/**', 'lib/splash.dart', 'lib/profiles.dart', 'lib/home.dart', 'lib/home_themes.dart', 'lib/discover.dart', '.github/workflows/preview.yml']
+    paths: ['test/**', 'tool/preview/**', 'shaders/**', 'lib/splash.dart', 'lib/profiles.dart', 'lib/detail.dart', 'lib/home.dart', 'lib/home_themes.dart', 'lib/discover.dart', '.github/workflows/preview.yml']
 
 permissions:
   contents: write

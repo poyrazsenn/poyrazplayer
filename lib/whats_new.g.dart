@@ -3,5 +3,6 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['preview', 'Kim izliyor ekranı canlandı', 'Profil seçerken arkada arşivindeki filmlerin afişleri üç boyutlu bir halkada döner, zemin öndeki afişin rengini alır. Duyurulan yapımların üstünde yayın tarihi yazar. Parmağınla da çevirebilirsin.'],
+  ['preview', 'Bugün eklenen film ilk sırada', 'Kim izliyor ekranında o gün eklenen filmler en başta, "Yeni eklendi" etiketiyle görünür.'],
+  ['star', 'Top 10 sırası detay sayfasında', 'Arşivindeki bir film ya da dizi o gün Top 10\'daysa sayfasında sırası yazar: "Filmlerde 5 numara". Seerr bağlı olmalı.'],
 ];

@@ -17,7 +17,10 @@ const _muted = Color(0x8CF5F5F7);
 /// Top 10 listeleri: filmler ve diziler ayrı
 class TopLists {
   final List<J> movies, series;
-  const TopLists([this.movies = const [], this.series = const []]);
+
+  /// Aynı sırayla TMDB numaraları (sunucudaki öğeyle değiştirilenlerin de)
+  final List<String> movieIds, seriesIds;
+  const TopLists([this.movies = const [], this.series = const [], this.movieIds = const [], this.seriesIds = const []]);
   bool get isEmpty => movies.isEmpty && series.isEmpty;
   List<J> of(String kind) => kind == 'tv' ? series : movies;
 }
@@ -112,10 +115,30 @@ class Discover {
       } catch (_) {}
     }
     J merge(J r) => full['${mine(r)?['Id']}'] ?? r;
-    _top = TopLists(movies.map(merge).toList(), series.map(merge).toList());
+    List<String> nos(List<J> l) => [for (final r in l) '${r['id']}'];
+    _top = TopLists(movies.map(merge).toList(), series.map(merge).toList(), nos(movies), nos(series));
     _topUid = who;
     _topAt = DateTime.now();
     return _top!;
+  }
+
+  /// Bu Jellyfin öğesi bugün Top 10'da kaçıncı (1–10)? Listede değilse ya da Seerr bağlı değilse null.
+  Future<int?> rank(J x) async {
+    final tv = x['Type'] == 'Series';
+    if (!tv && x['Type'] != 'Movie') return null;
+    final t = await top10();
+    final list = tv ? t.series : t.movies, ids = tv ? t.seriesIds : t.movieIds;
+    final tmdb = '${(x['ProviderIds'] as Map?)?['Tmdb'] ?? ''}';
+    var i = list.indexWhere((e) => topMine(e) && e['Id'] == x['Id']);
+    if (i < 0 && tmdb.isNotEmpty) {
+      i = ids.indexOf(tmdb);
+      // liste hazırlandıktan sonra eklenmiş: ana sayfadaki Top 10 da bir sonraki yenilemede onu sunucudan göstersin
+      if (i >= 0 && !topMine(list[i])) {
+        _lib = null;
+        _topAt = DateTime(2000);
+      }
+    }
+    return i < 0 ? null : i + 1;
   }
 
   /// Sunucudaki tüm film ve diziler, sadece kimliklerle (hafif; 1 saat saklanır)
@@ -519,6 +542,37 @@ class TopBadge extends StatelessWidget {
       child: Icon(mine ? CupertinoIcons.checkmark : CupertinoIcons.clock, size: size * .62, color: const Color(0xFFFFFFFF)),
     );
   }
+}
+
+/// Detay sayfası: "TOP 10  Filmlerde 5 numara"
+class TopRank extends StatelessWidget {
+  final int n;
+  final bool series;
+  const TopRank(this.n, {super.key, this.series = false});
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+        builder: (_, v, child) => Opacity(opacity: v, child: child),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+            decoration: BoxDecoration(color: kAccent, borderRadius: BorderRadius.circular(6)),
+            child: const Text('TOP 10',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(fontSize: 11, height: 1.1, fontWeight: FontWeight.w900, letterSpacing: .2, color: Color(0xFF0B0B0D))),
+          ),
+          const SizedBox(width: 9),
+          Flexible(
+            child: Text(tf(series ? 'Dizilerde {n} numara' : 'Filmlerde {n} numara', {'n': n}),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -.2)),
+          ),
+        ]),
+      );
 }
 
 /// Filmler | Diziler

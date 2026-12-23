@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyplus/api.dart';
+import 'package:jellyplus/detail.dart';
 import 'package:jellyplus/discover.dart';
 import 'package:jellyplus/home.dart';
 import 'package:jellyplus/home_themes.dart';
@@ -80,6 +81,9 @@ J seerr(String kind, int i) {
   };
 }
 
+/// Bugün eklenen film var mı
+bool freshToday = false;
+
 Object? answer(Uri u) {
   final p = u.path, q = u.queryParameters;
   if (p.startsWith('/api/v1/discover/')) {
@@ -117,8 +121,10 @@ Object? answer(Uri u) {
       {'Id': 'a2', 'Title': 'Kar Yolu', 'Kind': 'tv', 'TmdbId': 8, 'Date': day(11), 'PrevDate': day(4), 'BackdropPath': '/kar-l.jpg', 'PosterPath': '/kar-p.jpg'},
     ];
   }
+  if (names.containsKey(p.split('/').last) && p.contains('/Items/')) return item(p.split('/').last)..addAll({'Overview': 'Kasabaya gelen son trenin yolcuları, istasyonun yirmi yıldır kapalı olduğunu öğrenir.', 'CommunityRating': 7.8});
   if (p.endsWith('/Items')) {
     if (q['Filters'] == 'IsFavorite') return {'Items': [item('tuz'), item('liman'), item('kuzey'), item('kar')]};
+    if (q['IncludeItemTypes'] == 'Movie' && q['SortBy'] == 'DateCreated') return {'Items': [if (freshToday) item('mavi', days: 0), item('tren', days: 5)]};
     if (q['IncludeItemTypes'] == 'Movie' && q['SortBy'] == 'Random') return {'Items': [for (final k in ['vagon', 'tuz', 'tren', 'mavi']) item(k)]};
     if (q['SortBy'] == 'Random') return {'Items': [for (final k in ['liman', 'tuz', 'vagon', 'mavi', 'kar']) item(k)]};
     if (q['Ids'] != null) return {'Items': [for (final k in q['Ids']!.split(',')) if (names.containsKey(k)) item(k)]};
@@ -319,15 +325,60 @@ void main() {
     }
 
     await who('kim', const Size(390, 844), 2, [350, 2300, 3700, 4100, 6400, 10400]);
-    debugDisableShadows = false;
-    await who('kim-film', const Size(390, 844), 2, [100], film: true);
-    debugDisableShadows = true;
+    freshToday = true;
+    await who('kim-yeni', const Size(390, 844), 2, [2300]);
+    await who('kim-yeni-en', const Size(390, 844), 2, [2300], lang: 'en');
+    freshToday = false;
     await who('kim-se', const Size(375, 667), 2, [2300], top: 20);
     await who('kim-kalabalik', const Size(390, 844), 7, [2300]);
     await who('kim-ipad', const Size(1024, 1366), 3, [2300], top: 24);
     await who('kim-ipad-yatay', const Size(1366, 1024), 3, [2300], top: 24);
     await who('kim-almanca', const Size(390, 844), 3, [2300], lang: 'de');
     await who('kim-bos', const Size(390, 844), 2, [2300], wall: false);
+    // detay: Top 10 sırası
+    for (final (name, id, size, lang) in [
+      ('detay-film', 'tren', const Size(390, 844), 'tr'),
+      ('detay-dizi', 'kuzey', const Size(375, 667), 'de'),
+      ('detay-ipad', 'tuz', const Size(1024, 1366), 'en'),
+    ]) {
+      debugPrint('· $name');
+      L.lang = lang;
+      Api.I.use(Account(url: 'http://127.0.0.1:${srv.port}', uid: 'u', name: 'Deneme', token: 't'));
+      tester.view.physicalSize = size * 2;
+      final n = await tester.runAsync(() async => Discover.I.rank(await Api.I.item(id)));
+      debugPrint('$id sıra: $n');
+      expect(n, isNotNull);
+      await tester.pumpWidget(RepaintBoundary(
+        key: key,
+        child: CupertinoApp(
+          key: ValueKey(name),
+          debugShowCheckedModeBanner: false,
+          theme: CupertinoThemeData(
+            brightness: Brightness.dark,
+            primaryColor: kAccent,
+            scaffoldBackgroundColor: kBg,
+            textTheme: const CupertinoTextThemeData(
+              textStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7)),
+            ),
+          ),
+          home: DetailScreen(id: id),
+        ),
+      ));
+      for (var i = 0; i < 25; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      expect(find.byType(TopRank), findsOneWidget);
+      await tester.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+        final b = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('build/preview/$name.png').writeAsBytesSync(b!.buffer.asUint8List());
+      });
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 25));
+    }
+    // listede olmayan yapımda sıra çıkmamalı
+    expect(await tester.runAsync(() => Discover.I.rank({'Type': 'Movie', 'Id': 'baska', 'ProviderIds': {'Tmdb': '424242'}})), isNull);
     await tester.runAsync(() => srv.close(force: true));
   }, timeout: const Timeout(Duration(minutes: 7)));
 }

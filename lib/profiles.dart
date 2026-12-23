@@ -24,11 +24,20 @@ class WallItem {
   /// Duyurulan yapımın sunucuya geliş günü (arşivdekilerde boş)
   final DateTime? date;
   final bool late;
-  const WallItem({required this.title, required this.poster, this.sub = '', this.date, this.late = false});
 
-  J toJson() => {'t': title, 's': sub, 'p': poster, if (date != null) 'd': date!.toIso8601String(), if (late) 'l': true};
+  /// Sunucuya eklenme anı; yalnızca yeni eklenen filmlerde dolu
+  final DateTime? added;
+  const WallItem({required this.title, required this.poster, this.sub = '', this.date, this.late = false, this.added});
+
+  /// Bugün ya da son 24 saatte eklendi (gece eklenen film sabah da görünsün)
+  static bool isNew(DateTime d) {
+    final n = DateTime.now(), x = d.toLocal();
+    return n.difference(x).inHours < 24 || (x.year == n.year && x.month == n.month && x.day == n.day);
+  }
+
+  J toJson() => {'t': title, 's': sub, 'p': poster, if (date != null) 'd': date!.toIso8601String(), if (late) 'l': true, if (added != null) 'a': added!.toIso8601String()};
   static WallItem fromJson(J j) => WallItem(
-      title: '${j['t'] ?? ''}', sub: '${j['s'] ?? ''}', poster: '${j['p'] ?? ''}', date: DateTime.tryParse('${j['d'] ?? ''}'), late: j['l'] == true);
+      title: '${j['t'] ?? ''}', sub: '${j['s'] ?? ''}', poster: '${j['p'] ?? ''}', date: DateTime.tryParse('${j['d'] ?? ''}'), late: j['l'] == true, added: DateTime.tryParse('${j['a'] ?? ''}'));
 
   int? get days {
     final d = date;
@@ -41,6 +50,7 @@ class WallItem {
 
   /// "Yayın tarihi: 26 Aralık"
   String? get label {
+    if (added != null) return tx('Yeni eklendi');
     final n = days;
     if (n == null) return null;
     if (n <= 0) return tx('Bugün yayında');
@@ -51,7 +61,9 @@ class WallItem {
   }
 }
 
-/// Afiş listesi: duyurular + arşivden rastgele filmler. Son liste telefonda saklanır; ekran açılır açılmaz
+typedef WallLists = ({List<WallItem> fresh, List<WallItem> ann, List<WallItem> lib});
+
+/// Afiş listesi: bugün eklenen filmler en başta, sonra duyurular + arşivden rastgele filmler. Son liste telefonda saklanır; ekran açılır açılmaz
 /// oradan gösterilir, yenisi bir sonraki açılış için hazırlanır (afişler gözünün önünde değişmesin).
 class PosterWall {
   PosterWall._();
@@ -62,18 +74,24 @@ class PosterWall {
         a.where((x) => x.token.isNotEmpty).firstOrNull;
   }
 
-  static ({List<WallItem> ann, List<WallItem> lib}) cached() {
+  static const _none = (fresh: <WallItem>[], ann: <WallItem>[], lib: <WallItem>[]);
+
+  static WallLists cached() {
     try {
       final j = J.from(jsonDecode(Api.I.prefs.getString('wall') ?? '{}') as Map);
-      if (!Api.I.accounts.any((a) => '${a.url}|${a.uid}' == j['acc'])) return (ann: const [], lib: const []);
+      if (!Api.I.accounts.any((a) => '${a.url}|${a.uid}' == j['acc'])) return _none;
       List<WallItem> l(String k) => [for (final e in (j[k] as List? ?? const [])) WallItem.fromJson(J.from(e as Map))];
-      return (ann: l('ann').where((x) => (x.days ?? -1) >= 0).toList(), lib: l('lib'));
+      return (
+        fresh: l('new').where((x) => x.added != null && WallItem.isNew(x.added!)).toList(),
+        ann: l('ann').where((x) => (x.days ?? -1) >= 0).toList(),
+        lib: l('lib'),
+      );
     } catch (_) {
-      return (ann: const [], lib: const []);
+      return _none;
     }
   }
 
-  static Future<({List<WallItem> ann, List<WallItem> lib})?> fetch() async {
+  static Future<WallLists?> fetch() async {
     final a = _account();
     if (a == null) return null;
     Future<List<J>> list(String p) async {
@@ -89,7 +107,21 @@ class PosterWall {
     final r = await Future.wait([
       list('/PoyrazTema/Announce/Upcoming'),
       list('/Users/${a.uid}/Items?IncludeItemTypes=Movie&Recursive=true&SortBy=Random&Limit=14&ImageTypes=Primary&EnableImageTypes=Primary&EnableUserData=false'),
+      list('/Users/${a.uid}/Items?IncludeItemTypes=Movie&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Limit=6&ImageTypes=Primary&EnableImageTypes=Primary&EnableUserData=false&Fields=DateCreated'),
     ]);
+    WallItem film(J x, [DateTime? added]) => WallItem(
+          title: '${x['Name'] ?? ''}',
+          sub: '${x['ProductionYear'] ?? ''}',
+          poster: '${a.url}/Items/${x['Id']}/Images/Primary?tag=${(x['ImageTags'] as Map)['Primary']}&maxWidth=500&quality=88',
+          added: added,
+        );
+    bool pic(J x) => x['ImageTags'] is Map && (x['ImageTags'] as Map)['Primary'] != null;
+    final fresh = [
+      for (final x in r[2])
+        if (pic(x))
+          if (DateTime.tryParse('${x['DateCreated'] ?? ''}') case final d? when WallItem.isNew(d)) film(x, d),
+    ];
+    final have = {for (final x in fresh) x.poster};
     final ann = [
       for (final x in r[0])
         if ('${x['PosterPath'] ?? ''}'.isNotEmpty && DateTime.tryParse('${x['Date'] ?? ''}') != null)
@@ -103,26 +135,24 @@ class PosterWall {
     ].where((x) => x.days! >= 0).take(8).toList();
     final lib = [
       for (final x in r[1])
-        if (x['ImageTags'] is Map && (x['ImageTags'] as Map)['Primary'] != null)
-          WallItem(
-            title: '${x['Name'] ?? ''}',
-            sub: '${x['ProductionYear'] ?? ''}',
-            poster: '${a.url}/Items/${x['Id']}/Images/Primary?tag=${(x['ImageTags'] as Map)['Primary']}&maxWidth=500&quality=88',
-          ),
+        if (pic(x))
+          if (film(x) case final f when !have.contains(f.poster)) f,
     ];
-    if (ann.isEmpty && lib.isEmpty) return null;
+    if (fresh.isEmpty && ann.isEmpty && lib.isEmpty) return null;
     await Api.I.prefs.setString('wall', jsonEncode({
       'acc': '${a.url}|${a.uid}',
+      'new': [for (final x in fresh) x.toJson()],
       'ann': [for (final x in ann) x.toJson()],
       'lib': [for (final x in lib) x.toJson()],
     }));
-    return (ann: ann, lib: lib);
+    return (fresh: fresh, ann: ann, lib: lib);
   }
 
-  /// Her duyurudan sonra iki arşiv filmi; duyuru çoksa araları daralır. Halka boş kalmasın diye en az 7 afiş.
-  static List<WallItem> mix(List<WallItem> ann, List<WallItem> lib) {
-    final out = <WallItem>[];
-    final l = [...lib];
+  /// Yeni eklenenler ilk sırada. Her duyurudan sonra iki arşiv filmi; duyuru çoksa araları daralır. Halka boş kalmasın diye en az 7 afiş.
+  static List<WallItem> mix(WallLists w) {
+    final ann = w.ann, out = <WallItem>[...w.fresh];
+    final have = {for (final x in w.fresh) x.poster};
+    final l = w.lib.where((x) => !have.contains(x.poster)).toList();
     for (final x in ann) {
       out.add(x);
       for (var i = 0; i < 2 && l.isNotEmpty; i++) {
@@ -224,7 +254,13 @@ class _PosterCarouselState extends State<PosterCarousel> with SingleTickerProvid
   @override
   void didUpdateWidget(PosterCarousel o) {
     super.didUpdateWidget(o);
-    if (o.items != widget.items) _loadTints();
+    if (o.items == widget.items) return;
+    _loadTints();
+    // başa yeni bir film geldiyse halka ona dönsün
+    if (len < 1e9 && !drag && o.items.firstOrNull?.poster != widget.items.firstOrNull?.poster) {
+      pos.value = -2;
+      _settle(0, still ? 0 : 1.4);
+    }
   }
 
   @override
@@ -313,7 +349,7 @@ class _PosterCarouselState extends State<PosterCarousel> with SingleTickerProvid
                   child: Center(
                     child: Container(
                       padding: EdgeInsets.symmetric(horizontal: w * .06, vertical: w * .033),
-                      decoration: BoxDecoration(color: kAccent, borderRadius: BorderRadius.circular(w * .1)),
+                      decoration: BoxDecoration(color: x.added != null ? const Color(0xFF34C759) : kAccent, borderRadius: BorderRadius.circular(w * .1)),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(label,
@@ -502,15 +538,15 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
 
   Future<void> _loadWall() async {
     final c = PosterWall.cached();
-    wall = PosterWall.mix(c.ann, c.lib);
+    wall = PosterWall.mix(c);
     final f = await PosterWall.fetch().catchError((_) => null);
     if (f == null || !mounted) return;
     String sig(List<WallItem> l) => jsonEncode([for (final x in l) x.toJson()]);
     if (wall.isEmpty) {
-      setState(() => wall = PosterWall.mix(f.ann, f.lib));
-    } else if (sig(c.ann) != sig(f.ann)) {
-      // duyuru değişmiş: tarihler hep güncel olsun, arşiv afişleri aynı kalsın
-      setState(() => wall = PosterWall.mix(f.ann, c.lib.isEmpty ? f.lib : c.lib));
+      setState(() => wall = PosterWall.mix(f));
+    } else if (sig([...c.fresh, ...c.ann]) != sig([...f.fresh, ...f.ann])) {
+      // yeni film eklenmiş ya da duyuru değişmiş: onlar hep güncel olsun, arşiv afişleri aynı kalsın
+      setState(() => wall = PosterWall.mix((fresh: f.fresh, ann: f.ann, lib: c.lib.isEmpty ? f.lib : c.lib)));
     }
   }
 
