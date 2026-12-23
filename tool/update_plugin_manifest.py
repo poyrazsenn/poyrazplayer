@@ -38,6 +38,7 @@ entry = {
         '1.7': ': yaklaşan bölüm bildirimleri (takip edilen dizinin yeni bölümü 24 saat içinde yayındaysa)',
         '1.8': ': Seerr\'den istenen dizilerin yaklaşan bölümleri de bildiriliyor (sunucuda olmasa da)',
         '1.9': ': duyurular (Yakında): yapımı önceden duyur, afişli bildirim ve o gün hatırlatma',
+        '1.13': ': duyuru günü gelen film yeni eklenmiş sayılır (dosya önceden yüklenmiş olsa da), Bugün yayında bölümüne geçer ve "Sunucuna eklendi" bildirimi gider',
         '1.12': ': misafir hesapları (süresi dolunca kendiliğinden silinir)',
         '1.11': ': başka cihaza gönderilen indirmeler için o cihaza bildirim',
         '1.10': ': duyurulan yapım önceden sunucuya eklenirse duyuru gününe kadar kilitli kalır (yalnızca yöneticiler görür), o gün açılır',

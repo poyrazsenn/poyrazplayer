@@ -15,6 +15,8 @@ notes = (root / 'RELEASE_NOTES.md').read_text(encoding='utf-8').splitlines()
 
 # anahtar kelime → Material simgesi (ilk eşleşen kazanır)
 ICONS = [
+    (r'bugün yayında', 'calendar'),
+    (r'önizleme', 'trailer'),
     (r'kim izliyor|ilk sırada', 'preview'),
     (r'top 10', 'star'),
     (r'açılış animasyon', 'preview'),
