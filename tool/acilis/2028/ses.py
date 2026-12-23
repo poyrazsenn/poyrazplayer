@@ -30,25 +30,45 @@ def nef(s,t0,d,g,lo=250,hi=3800,yk=False):
     t=T(d);x=np.clip(t/d,0,1);s.add(t0,F(s.noi(len(t)),[lo,hi],'band')*(x**3 if yk else np.sin(np.pi*x**1.7)**2),g)
 def tik(s,t0,g=.4):t=T(.3);s.add(t0,np.sin(2*np.pi*92*t)*np.exp(-t*17)*g+F(s.noi(len(t)),1800,'low')*np.exp(-t*90)*.2)
 def h1(n):return (np.sin(n*127.1+3.7)*43758.5453)%1
-# ── 2028: GERİ SAYIM
-s=S(6.4,28)
-def bip(t0,f,g):t=T(.16);s.add(t0,(np.sin(2*np.pi*f*t)+.18*np.sin(2*np.pi*3*f*t))*np.minimum(t/.003,1)*np.exp(-t*13),g)
-def tok(t0,g):t=T(.5);s.add(t0,np.tanh(1.5*np.sin(2*np.pi*np.cumsum(62+95*np.exp(-t*34))/sr))*np.exp(-t*8),g);s.add(t0,F(s.noi(len(t)),[700,4200],'band')*np.exp(-t*60),g*.35)
-# makine: saniyede 24 kare tıkırtısı
-for i in range(38):
-    u=T(.018);s.add(.04+i/24,F(s.noi(len(u)),[1400,5200],'band')*np.exp(-u*260),.075*(1.25 if i%2 else 1),.25 if i%2 else -.25)
-t=T(1.64);s.add(0,F(s.noi(len(t)),[90,420],'band')*np.minimum(t/.12,1)*np.minimum((1.64-t)/.03,1),.05)
-for t0,f in((.12,587.33),(.62,587.33),(1.12,880)):bip(t0,f,.17);tok(t0,.46);s.add(t0,tel(f/2,.5,.4),.09)
-for t0 in(.32,.82):nef(s,t0,.30,.30,500,5200,True)
-nef(s,1.22,.40,.42,250,6500,True);t=T(.40);s.add(1.22,np.sin(2*np.pi*np.cumsum(260+900*(t/.4)**2)/sr)*(t/.4)**2*np.minimum((.4-t)/.01,1),.10)
-# sıfır: vuruş, parlak akor, konfeti hışırtısı
-vur(s,1.62,49,1.8,2.8,.95,95);t=T(.5);s.add(1.62,F(s.noi(len(t)),[500,6000],'band')*np.exp(-t*20),.42)
-t=T(1.5);s.add(1.62,F(s.noi(len(t)),5200,'high')*np.exp(-t*3.6),.085)
-ped(s,1.62,(73.42,146.83,220,293.66,369.99,440,587.33),2.9,.042,at=.008,dc=1.15,lp=3000)
-for i in range(70):
-    a=.05+s.r.beta(1.2,3.)*1.9;u=T(.03);s.add(1.62+a,F(s.noi(len(u)),[2500,9000],'band')*np.exp(-u*s.r.uniform(120,320)),.055*(1.2-a*.45),s.r.uniform(-.9,.9))
-# özgün, kısa parlak ezgi (Re majör)
-for i,f in enumerate((587.33,739.99,880,1174.66,1108.73,880,1174.66,1479.98,1760)):s.add(1.88+i*.125,can(f,1.8),.080,-.6+.15*i)
-for t0,f in((3.10,1174.66),(3.10,1479.98),(3.35,1760)):s.add(t0,can(f,1.8),.05)
-nef(s,3.52,1.0,.25);[s.add(3.80+i*.07,can(f,2.0),.065,.6-i*.3) for i,f in enumerate((880,1174.66,1479.98,1760,2349.32))];ped(s,4.18,(73.42,146.83,293.66,440,587.33),2.0,.036,at=.08,dc=1.5)
-s.out('y28/sayim',.014,3.2,1.8,5200)
+
+T7,T3,D0=1.02,3.42,1.96
+s=S(6.2,77)
+def kal(f,d=1.1,b=.35):t=T(d);return (np.sin(2*np.pi*f*t)*np.exp(-t*5.2)+b*np.sin(2*np.pi*2.0*f*t)*np.exp(-t*8)+.12*np.sin(2*np.pi*5.4*f*t)*np.exp(-t*24))*np.minimum(t/.002,1)
+def hisir(t0,d,g,lo=2200,hi=9000,n=26,pan=0.):  # folyo hışırtısı
+    for _ in range(n):
+        a=s.r.uniform(0,d);u=T(.05);s.add(t0+a,F(s.noi(len(u)),[lo,hi],'band')*np.exp(-u*s.r.uniform(60,220)),g*s.r.uniform(.4,1),np.clip(pan+s.r.uniform(-.5,.5),-1,1))
+def cus(t0,f,g):  # kuş cıvıltısı
+    for i,(a,b) in enumerate(((1,1.25),(1.18,.95),(1.05,1.35))):
+        t=T(.055);s.add(t0+i*.075,np.sin(2*np.pi*np.cumsum(f*(a+(b-a)*t/.055))/sr)*np.sin(np.pi*t/.055)**1.5,g,.55)
+def gicir(t0,d,f0,f1,g):  # gerilen lastik
+    t=T(d);u=t/d;f=f0*(f1/f0)**(u**1.6)*(1+.05*np.sin(2*np.pi*27*t));x=np.sin(2*np.pi*np.cumsum(f)/sr);x=np.tanh(2.6*x)*(.55+.45*np.sign(np.sin(2*np.pi*np.cumsum(38+60*u)/sr)));s.add(t0,F(x,[500,4200],'band')*u**1.4*np.minimum((d-t)/.008,1),g)
+def pat(t0,g,f=150,k=1.):
+    t=T(.5);s.add(t0,s.noi(len(t))*np.exp(-t*170/k),g*1.1);s.add(t0,F(s.noi(len(t)),[500,5200],'band')*np.exp(-t*34/k),g*.62);s.add(t0,np.sin(2*np.pi*np.cumsum(60+f*np.exp(-t*42))/sr)*np.exp(-t*11/k),g*.9)
+    hisir(t0+.03,.55*k,g*.16,n=int(30*k))
+def hava(t0,d,g):  # şişirme
+    t=T(d);u=t/d;x=s.noi(len(t));a=F(x,[900,2600],'band');b=F(x,[2400,7000],'band');s.add(t0,(a*(1-u)+b*u)*np.minimum(t/.03,1)*np.minimum((d-t)/.02,1)*(.45+.55*u),g)
+    f=170*(2.6)**u;s.add(t0,np.sin(2*np.pi*np.cumsum(f)/sr)*np.minimum(t/.03,1)*np.minimum((d-t)/.03,1),g*.55)
+def dok(t0,f,g,p=0.):  # balonların birbirine değmesi
+    t=T(.35);s.add(t0,np.sin(2*np.pi*np.cumsum(f*(1+.6*np.exp(-t*45)))/sr)*np.exp(-t*17),g,p);hisir(t0,.10,g*.10,n=7,pan=p)
+# sabah: perde açılır
+nef(s,.02,.62,.16,350,3600);ped(s,.05,(146.83,220,293.66,369.99,440),2.2,.026,at=.55,dc=.55,lp=1300)
+cus(.20,2900,.030);cus(.62,3300,.022)
+# 2027 yükselir
+nef(s,.12,.55,.20,220,2600)
+for i,(f,p) in enumerate(((146.83,-.5),(185,.5),(146.83,-.4),(220,.5))):dok(.44+i*.065,f,.20,p);s.add(.45+i*.065,kal(f*4),.07,p)
+gicir(T7-.32,.31,330,1050,.085)
+pat(T7,.95,190,1.15)
+hava(T7+.05,.46,.17);dok(T7+.50,293.66,.34,.3);hisir(T7+.30,.45,.045,n=30,pan=.35)
+# altın 8
+vur(s,1.55,55,1.3,4.0,.50,60);ped(s,1.55,(146.83,220,293.66,369.99,493.88,587.33),2.0,.034,at=.012,dc=1.3,lp=2700)
+for i,f in enumerate((880,1174.66,1479.98,1760)):s.add(1.55+i*.085,kal(f,1.4),.105,-.3+.25*i)
+# ad gelir
+nef(s,D0-.06,.75,.26,300,4200)
+for i,f in enumerate((587.33,659.26,739.99,880,987.77,1174.66,739.99,880,987.77,1174.66,1318.51,1479.98)):
+    q=D0+.34+.045*(i%6)+(.13 if i>5 else 0);s.add(q,kal(f,1.0),.085,-.6+.24*(i%6));dok(q,f/4,.05,-.6+.24*(i%6))
+vur(s,2.80,55,1.2,4.4,.42,55);ped(s,2.80,(110,146.83,220,293.66,369.99,440,587.33),2.2,.032,at=.03,dc=1.1,lp=2500)
+for i,f in enumerate((1174.66,1479.98,1760,2349.32)):s.add(2.80+i*.06,can(f,1.9),.045,-.5+.33*i)
+gicir(T3-.22,.21,620,1700,.05);pat(T3,.50,320,.7)
+nef(s,T3+.02,.92,.30,260,5200);[s.add(T3+.52+i*.06,can(f,2.0),.060,.6-i*.3) for i,f in enumerate((880,1174.66,1479.98,1760,2349.32))]
+ped(s,T3+.78,(146.83,220,293.66,369.99,587.33),1.9,.036,at=.06,dc=1.6,lp=2300)
+s.out('balon',.011,4.2,1.4,5600)
