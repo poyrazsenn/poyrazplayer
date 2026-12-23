@@ -521,6 +521,8 @@ const Map<String, String> kEn = {
   'Nane': 'Mint',
   'Gül': 'Rose',
   'Açılış animasyonu': 'Launch animation',
+  'Kim izliyor ekranı canlandı': 'A livelier “Who’s watching?”',
+  'Profil seçerken arkada arşivindeki filmlerin afişleri üç boyutlu bir halkada döner, zemin öndeki afişin rengini alır. Duyurulan yapımların üstünde yayın tarihi yazar. Parmağınla da çevirebilirsin.': 'Posters from your library turn on a 3D ring while you pick a profile, and the background takes on the color of the one in front. Announced titles show their release date. Swipe to spin it.',
   'Yayın tarihi: {d}': 'Coming {d}',
   'Yeni tarih: {d}': 'New date: {d}',
   'Bugün yayında': 'Out today',

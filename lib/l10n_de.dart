@@ -521,6 +521,8 @@ const Map<String, String> kDe = {
   'Nane': 'Minze',
   'Gül': 'Rose',
   'Açılış animasyonu': 'Startanimation',
+  'Kim izliyor ekranı canlandı': '„Wer schaut?“ in Bewegung',
+  'Profil seçerken arkada arşivindeki filmlerin afişleri üç boyutlu bir halkada döner, zemin öndeki afişin rengini alır. Duyurulan yapımların üstünde yayın tarihi yazar. Parmağınla da çevirebilirsin.': 'Beim Auswählen des Profils drehen sich Poster aus deiner Bibliothek auf einem 3D-Ring, und der Hintergrund nimmt die Farbe des vorderen Posters an. Angekündigte Titel zeigen ihr Startdatum. Zum Drehen wischen.',
   'Yayın tarihi: {d}': 'Ab {d}',
   'Yeni tarih: {d}': 'Neues Datum: {d}',
   'Bugün yayında': 'Ab heute',

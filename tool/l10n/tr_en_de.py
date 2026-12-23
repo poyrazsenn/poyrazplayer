@@ -522,6 +522,8 @@ D = {
 "Nane": ("Mint", "Minze"),
 "Gül": ("Rose", "Rose"),
 "Açılış animasyonu": ("Launch animation", "Startanimation"),
+"Kim izliyor ekranı canlandı": ("A livelier “Who’s watching?”", "„Wer schaut?“ in Bewegung"),
+"Profil seçerken arkada arşivindeki filmlerin afişleri üç boyutlu bir halkada döner, zemin öndeki afişin rengini alır. Duyurulan yapımların üstünde yayın tarihi yazar. Parmağınla da çevirebilirsin.": ("Posters from your library turn on a 3D ring while you pick a profile, and the background takes on the color of the one in front. Announced titles show their release date. Swipe to spin it.", "Beim Auswählen des Profils drehen sich Poster aus deiner Bibliothek auf einem 3D-Ring, und der Hintergrund nimmt die Farbe des vorderen Posters an. Angekündigte Titel zeigen ihr Startdatum. Zum Drehen wischen."),
 "Yayın tarihi: {d}": ("Coming {d}", "Ab {d}"),
 "Yeni tarih: {d}": ("New date: {d}", "Neues Datum: {d}"),
 "Bugün yayında": ("Out today", "Ab heute"),

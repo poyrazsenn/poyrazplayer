@@ -45,7 +45,8 @@ class WallItem {
     if (n == null) return null;
     if (n <= 0) return tx('Bugün yayında');
     if (n == 1) return tx('Yarın yayında');
-    final d = '${date!.day} ${tx(_months[date!.month - 1])}';
+    final m = tx(_months[date!.month - 1]);
+    final d = switch (L.lang) { 'en' => '$m ${date!.day}', 'de' => '${date!.day}. $m', _ => '${date!.day} $m' };
     return tf(late ? 'Yeni tarih: {d}' : 'Yayın tarihi: {d}', {'d': d});
   }
 }
@@ -94,7 +95,7 @@ class PosterWall {
         if ('${x['PosterPath'] ?? ''}'.isNotEmpty && DateTime.tryParse('${x['Date'] ?? ''}') != null)
           WallItem(
             title: '${x['Title'] ?? ''}',
-            sub: '${x['Note'] ?? ''}',
+            sub: '${x['Note'] ?? ''}'.isEmpty ? 'Yakında sunucunda' : '${x['Note']}',
             poster: Seerr.poster(x['PosterPath'], 500),
             date: DateTime.parse('${x['Date']}'),
             late: (DateTime.tryParse('${x['PrevDate'] ?? ''}'))?.isBefore(DateTime.parse('${x['Date']}')) ?? false,
@@ -376,7 +377,7 @@ class _PosterCarouselState extends State<PosterCarousel> with SingleTickerProvid
                   duration: const Duration(milliseconds: 280),
                   child: SizedBox(
                     key: ValueKey('$i'),
-                    height: 44,
+                    height: _capH(context),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 32),
                       child: Column(children: [
@@ -384,13 +385,13 @@ class _PosterCarouselState extends State<PosterCarousel> with SingleTickerProvid
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textScaler: TextScaler.noScaling,
-                            style: const TextStyle(fontSize: 17, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -.3)),
+                            style: TextStyle(fontSize: _capH(context) * .39, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -.3)),
                         if (x.sub.isNotEmpty)
-                          Text(x.sub,
+                          T(x.sub,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textScaler: TextScaler.noScaling,
-                              style: const TextStyle(fontSize: 13, height: 1.35, color: Color(0x99F5F5F7))),
+                              style: TextStyle(fontSize: _capH(context) * .30, height: 1.35, color: const Color(0x99F5F5F7))),
                       ]),
                     ),
                   ),
@@ -404,6 +405,9 @@ class _PosterCarouselState extends State<PosterCarousel> with SingleTickerProvid
   }
 }
 
+/// Afişin altındaki ad satırının yüksekliği
+double _capH(BuildContext c) => MediaQuery.sizeOf(c).width > 700 ? 58 : 44;
+
 class _RingDelegate extends FlowDelegate {
   final ValueNotifier<double> pos;
   final double w;
@@ -416,7 +420,7 @@ class _RingDelegate extends FlowDelegate {
   void paintChildren(FlowPaintingContext context) {
     final n = context.childCount;
     if (n == 0) return;
-    final size = context.size, h = w * 1.5, r = w * 2.0;
+    final size = context.size, h = w * 1.5, r = w * 1.62;
     final l = <(int, double)>[];
     for (var i = 0; i < n; i++) {
       var o = (i - pos.value) % n;
@@ -426,14 +430,17 @@ class _RingDelegate extends FlowDelegate {
     // arkadakiler önce
     l.sort((a, b) => b.$2.abs().compareTo(a.$2.abs()));
     for (final (i, o) in l) {
-      final a = o * .52;
+      final a = o * .60;
+      final near = 1 - Curves.easeInOut.transform(o.abs().clamp(0.0, 1.0)); // öndeyse 1
+      final k = .84 + .16 * near;
       final m = Matrix4.identity()
-        ..translate(size.width / 2, size.height / 2 + 4 * math.sin(pos.value * math.pi + i))
-        ..multiply(Matrix4.identity()..setEntry(3, 2, 1 / (w * 5.5)))
+        ..translate(size.width / 2, size.height - 20 - h / 2 + 3 * math.sin(pos.value * math.pi + i) * (1 - near))
+        ..multiply(Matrix4.identity()..setEntry(3, 2, 1 / (w * 3.4)))
         ..translate(math.sin(a) * r, 0.0, (1 - math.cos(a)) * r)
-        ..rotateY(-a * .92)
+        ..rotateY(-a * .95)
+        ..scale(k, k, 1.0)
         ..translate(-w / 2, -h / 2);
-      context.paintChild(i, transform: m, opacity: ((3.1 - o.abs()) / .8).clamp(0.0, 1.0));
+      context.paintChild(i, transform: m, opacity: ((3.1 - o.abs()) / .8).clamp(0.0, 1.0) * (.52 + .48 * near));
     }
   }
 
@@ -589,7 +596,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
 
   Widget _panel(List<Account> acc, double size) => Column(mainAxisSize: MainAxisSize.min, children: [
         T(edit ? 'Profilleri düzenle' : 'Kim izliyor?',
-            textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.8)),
+            textAlign: TextAlign.center, style: const TextStyle(fontSize: size > 100 ? 34 : 28, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.8)),
         const SizedBox(height: 18),
         Wrap(spacing: 12, runSpacing: 16, alignment: WrapAlignment.center, children: [
           for (var i = 0; i < acc.length; i++) _profile(acc[i], i, size),
@@ -603,8 +610,8 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                     backgroundColor: const Color(0x1FFFFFFF),
                     child: Icon(CupertinoIcons.add, size: size * .38, color: const Color(0xFFFFFFFF))),
                 const SizedBox(height: 8),
-                const T('Profil ekle',
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.3, color: Color(0xCCF5F5F7))),
+                const FittedBox(
+                    fit: BoxFit.scaleDown, child: T('Profil ekle', maxLines: 1, style: TextStyle(fontSize: 14, height: 1.3, color: Color(0xCCF5F5F7)))),
               ]),
             ),
           ),
@@ -627,7 +634,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
       child: LayoutBuilder(builder: (context, c) {
         final safe = MediaQuery.paddingOf(context);
         final wide = c.maxWidth > 700;
-        final size = wide ? 104.0 : acc.length > 3 ? 68.0 : 80.0;
+        final size = wide ? 104.0 : acc.length > 2 ? 66.0 : 80.0;
         final panel = SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 14, 20, safe.bottom + 6),
           child: _panel(acc, size),
@@ -642,11 +649,12 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
         // panelin yüksekliği: başlık + profil satırları + düğme; ekranın yarısını geçerse kendi içinde kayar
         final perRow = math.max(1, ((c.maxWidth - 40 + 12) / (size + 22)).floor());
         final rows = ((acc.length + 1) / perRow).ceil();
-        final need = 14 + 34 + 18 + rows * (size + 27) + (rows - 1) * 16 + 8 + 44 + safe.bottom + 6 + 6;
+        final need = 14 + (wide ? 41 : 34) + 18 + rows * (size + 27) + (rows - 1) * 16 + 8 + 44 + safe.bottom + 6 + 6;
         final ph = math.min(need, c.maxHeight * .5);
         final ringH = c.maxHeight - ph;
-        // 44: afişin altındaki ad satırı
-        final w = math.min(math.min(c.maxWidth * .54, 420.0), (ringH - safe.top - 44 - 40) / 1.5);
+        // üstte logo, afişin altında ad satırı
+        const logo = 44.0;
+        final w = math.min(math.min(c.maxWidth * (wide ? .46 : .58), 460.0), (ringH - safe.top - logo - _capH(context) - 34) / 1.5);
         return Column(children: [
           SizedBox(
             height: ringH,
@@ -654,7 +662,10 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
               tween: Tween(begin: 0, end: 1),
               duration: const Duration(milliseconds: 500),
               builder: (_, v, child) => Opacity(opacity: v, child: child),
-              child: PosterCarousel(items: wall, posterW: w, top: safe.top),
+              child: Stack(children: [
+                Positioned.fill(child: PosterCarousel(items: wall, posterW: w, top: safe.top)),
+                Positioned(top: safe.top + 12, left: 0, right: 0, child: const IgnorePointer(child: Center(child: Logo(size: 19)))),
+              ]),
             ),
           ),
           SizedBox(height: ph, child: panel),

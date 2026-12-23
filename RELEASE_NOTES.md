@@ -1,3 +1,9 @@
+## Poyraz Player 4.0 — beta 11
+
+**Yenilikler**
+
+- **Kim izliyor ekranı canlandı:** Profil seçerken arkada arşivindeki filmlerin afişleri üç boyutlu bir halkada döner, zemin öndeki afişin rengini alır. Duyurulan yapımların üstünde yayın tarihi yazar. Parmağınla da çevirebilirsin.
+
 ## Poyraz Player 4.0 — beta 10
 
 **Yenilikler**
