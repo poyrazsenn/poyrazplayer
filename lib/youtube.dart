@@ -51,12 +51,14 @@ Future<void> openTrailer(BuildContext c, String url, {String title = ''}) async 
 }
 
 /// Duyurunun sunucuya indirilmiş fragmanı: Poyraz Player'ın kendi oynatıcısında.
+/// Duyurunun sunucuya indirilmiş fragmanı
+String announceTrailerUrl(String id) => '${Api.I.url}/PoyrazTema/Announce/$id/Trailer?ApiKey=${Api.I.token}';
+
 Future<void> openAnnounceTrailer(BuildContext c, String id, {String title = ''}) {
-  final api = Api.I;
   return openPlayer(c, {
     'Id': 'announce-$id',
     'Name': title,
-    '_url': '${api.url}/PoyrazTema/Announce/$id/Trailer?ApiKey=${api.token}',
+    '_url': announceTrailerUrl(id),
     'MediaSources': [
       {'Id': 'announce', 'MediaStreams': <Map>[]}
     ],

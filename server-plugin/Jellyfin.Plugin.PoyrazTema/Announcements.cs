@@ -62,6 +62,12 @@ public sealed class Announcement
     /// <summary>O gün sabah hatırlatması gönderilen kullanıcılar.</summary>
     public List<string> DaySent { get; set; } = new();
 
+    /// <summary>Günü gelmiş ve sunucuda bulunan yapımın Jellyfin kimliği ("N") ile açıldığı gün (yyyy-MM-dd, sunucu saati).
+    /// Dolunca "Yakında sunucunda"dan çıkar, "Bugün yayında"ya geçer ve "Sunucuna eklendi" bildirimi gider.</summary>
+    public string ItemId { get; set; } = string.Empty;
+
+    public string Released { get; set; } = string.Empty;
+
     /// <summary>Yapım sunucuya eklendi ya da süresi doldu.</summary>
     public bool Done { get; set; }
 

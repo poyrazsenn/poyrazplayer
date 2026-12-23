@@ -14,8 +14,9 @@ namespace Jellyfin.Plugin.PoyrazTema;
 /// Duyurulan yapım tarihinden önce sunucuya eklenirse, o gün gelene kadar kilitli tutar: yapıma (dizide
 /// tüm sezon ve bölümlerine) "PoyrazYakinda" etiketi konur ve bu etiket yönetici olmayan herkesin
 /// engellenen etiketlerinde durur. Jellyfin bu yüzden yapımı hiçbir uygulamaya vermez (liste, arama,
-/// oynatma). Duyuru günü (sunucu saatiyle 00:00) etiket kalkar; duyuru silinirse hemen kalkar.
-/// Duyurular, yapım kütüphanedeyse günün ertesi, değilse tarihten 30 gün sonra kapanır.
+/// oynatma). Duyuru günü (sunucu saatiyle 00:00) etiket kalkar ve eklenme tarihi o an olur: dosya günler önce
+/// yüklenmiş olsa da kullanıcı onu o gün gördüğü için her yerde "yeni eklendi" sayılır. Duyuru silinirse etiket hemen kalkar.
+/// Duyurular, yapım açıldıysa açıldığı günün ertesi, sunucuda yoksa tarihten 30 gün sonra kapanır.
 /// </summary>
 public sealed class AnnounceLock : BackgroundService
 {
@@ -24,6 +25,8 @@ public sealed class AnnounceLock : BackgroundService
     private static readonly SemaphoreSlim Wake = new(0, 1);
     private static volatile HashSet<int> _held = new();
     private static volatile HashSet<Guid> _heldItems = new();
+    private static volatile HashSet<int> _due = new();
+    private static volatile HashSet<Guid> _dueItems = new();
     private readonly ILibraryManager _library;
     private readonly IUserManager _users;
     private readonly IHttpClientFactory _http;
@@ -38,10 +41,16 @@ public sealed class AnnounceLock : BackgroundService
     }
 
     /// <summary>Tarihi gelmemiş duyuruların TMDB kimlikleri (bildirimlerde "yeni eklendi" denmesin).</summary>
-    public static bool IsHeld(BaseItem item)
+    public static bool IsHeld(BaseItem item) => Match(item, _held, _heldItems);
+
+    /// <summary>Günü gelmiş duyurunun yapımı: bildirimi "Sunucuna eklendi" olarak duyuru tarafı gönderir, ayrıca
+    /// "yeni film eklendi" denmesin.</summary>
+    public static bool IsDue(BaseItem item) => Match(item, _due, _dueItems);
+
+    private static bool Match(BaseItem item, HashSet<int> tmdb, HashSet<Guid> ids)
     {
         var top = item is MediaBrowser.Controller.Entities.TV.Episode e ? (BaseItem?)e.Series : item;
-        if (_heldItems.Contains(item.Id) || (top != null && _heldItems.Contains(top.Id)))
+        if (ids.Contains(item.Id) || (top != null && ids.Contains(top.Id)))
         {
             return true;
         }
@@ -49,7 +58,7 @@ public sealed class AnnounceLock : BackgroundService
         return top != null
             && top.ProviderIds.TryGetValue("Tmdb", out var s)
             && int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
-            && _held.Contains(id);
+            && tmdb.Contains(id);
     }
 
     public static void Kick()
@@ -129,9 +138,12 @@ public sealed class AnnounceLock : BackgroundService
 
         active = AnnouncementStore.All().Where(a => !a.Done).ToList();
         _held = active.Where(a => a.DateValue is DateTime d && today < d).Select(a => a.TmdbId).ToHashSet();
+        _due = active.Where(a => a.DateValue is DateTime d && today >= d).Select(a => a.TmdbId).ToHashSet();
 
         var lockIds = new HashSet<Guid>();
         var close = new List<string>();
+        var release = new List<(Announcement A, List<BaseItem> Items)>();
+        var dueIds = new HashSet<Guid>();
         foreach (var a in active)
         {
             ct.ThrowIfCancellationRequested();
@@ -152,9 +164,21 @@ public sealed class AnnounceLock : BackgroundService
                     }
                 }
             }
-            else if (found.Count > 0 ? date == null || today > date.Value : date == null || date.Value.AddDays(30) < today)
+            else if (date == null || (found.Count == 0 && date.Value.AddDays(30) < today))
             {
                 close.Add(a.Id);
+            }
+            else if (found.Count > 0)
+            {
+                found.ForEach(i => dueIds.Add(i.Id));
+                if (a.Released.Length == 0)
+                {
+                    release.Add((a, found));
+                }
+                else if (string.CompareOrdinal(a.Released, today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) < 0)
+                {
+                    close.Add(a.Id);
+                }
             }
         }
 
@@ -168,6 +192,7 @@ public sealed class AnnounceLock : BackgroundService
         }
 
         _heldItems = lockIds;
+        _dueItems = dueIds;
         if (lockIds.Count > 0)
         {
             await EnsureBlocked().ConfigureAwait(false);
@@ -202,6 +227,51 @@ public sealed class AnnounceLock : BackgroundService
             {
                 _log.LogInformation("Poyraz Tema: {Name} erişime açıldı", it.Name);
             }
+        }
+
+        // günü gelenler: eklenme tarihi bugün olsun, sonra "yayında" say (bildirim ve uygulama bunu bekler)
+        foreach (var (a, items) in release)
+        {
+            foreach (var it in items)
+            {
+                await MarkNew(it, today, ct).ConfigureAwait(false);
+            }
+
+            var main = items[0].Id.ToString("N", CultureInfo.InvariantCulture);
+            AnnouncementStore.Update(l =>
+            {
+                l.Where(x => x.Id == a.Id && !x.Done).ToList().ForEach(x =>
+                {
+                    x.ItemId = main;
+                    x.Released = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                });
+                return true;
+            });
+            _log.LogInformation("Poyraz Tema: {Title} yayında", a.Title);
+        }
+    }
+
+    /// <summary>Daha önce yüklenmiş yapımın (dizide bölümleriyle) eklenme tarihini şimdiye çeker.</summary>
+    private static async Task MarkNew(BaseItem it, DateTime today, CancellationToken ct)
+    {
+        var now = DateTime.UtcNow;
+        var all = new List<BaseItem>();
+        if (it is Folder f)
+        {
+            f.DateLastMediaAdded = now;
+            all.AddRange(f.GetRecursiveChildren());
+        }
+
+        all.Add(it);
+        foreach (var x in all)
+        {
+            if (x.DateCreated.ToLocalTime().Date >= today && x is not Folder)
+            {
+                continue; // zaten bugün eklenmiş
+            }
+
+            x.DateCreated = now;
+            await x.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, ct).ConfigureAwait(false);
         }
     }
 

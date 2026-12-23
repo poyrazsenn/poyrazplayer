@@ -1,6 +1,8 @@
 using System.Globalization;
+using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
+using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Providers;
 using Microsoft.AspNetCore.Authorization;
@@ -15,9 +17,13 @@ public class AnnounceController : ControllerBase
 {
     private readonly IProviderManager _providers;
     private readonly IHttpClientFactory _http;
+    private readonly ILibraryManager _library;
+    private readonly IUserManager _users;
 
-    public AnnounceController(IProviderManager providers, IHttpClientFactory http)
+    public AnnounceController(IProviderManager providers, IHttpClientFactory http, ILibraryManager library, IUserManager users)
     {
+        _library = library;
+        _users = users;
         _providers = providers;
         _http = http;
     }
@@ -151,7 +157,7 @@ public class AnnounceController : ControllerBase
     }
 
     /// <summary>Yönetici: duyurunun tarihini değiştir (erteleme ya da öne alma). Duyuru zaten gittiyse
-    /// kullanıcılara "… tarihine ertelendi / öne alındı" bildirimi gider; "Bugün yayında" yeni tarihte gider,
+    /// kullanıcılara "… tarihine ertelendi / öne alındı" bildirimi gider; "Sunucuna eklendi" yeni tarihte gider,
     /// kilit de yeni tarihe kadar sürer.</summary>
     [HttpPost("{id}/Date")]
     [Authorize(Policy = "RequiresElevation")]
@@ -183,6 +189,8 @@ public class AnnounceController : ControllerBase
                 x.Date = nd;
                 x.DateChanged = x.Announced;
                 x.DaySent = new List<string>();
+                x.ItemId = string.Empty;
+                x.Released = string.Empty;
             }
 
             return 0;
@@ -212,9 +220,28 @@ public class AnnounceController : ControllerBase
         }
 
         var list = AnnouncementStore.All()
-            .Where(a => !a.Done && a.VisibleTo(uid))
+            .Where(a => !a.Done && a.ItemId.Length == 0 && a.VisibleTo(uid))
             .OrderBy(a => a.Date)
             .Select(a => new { a.Id, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Overview, a.Date, a.PrevDate, a.Note, a.TrailerUrl, a.HasTrailer });
+        return Ok(list);
+    }
+
+    /// <summary>Uygulama: bugün açılan duyurular (ana sayfadaki "Bugün yayında"); kullanıcının görebildiği Jellyfin öğeleri.</summary>
+    [HttpGet("Today")]
+    [Authorize]
+    public ActionResult Today()
+    {
+        var user = Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var uid) ? _users.GetUserById(uid) : null;
+        if (user == null)
+        {
+            return Ok(Array.Empty<object>());
+        }
+
+        var day = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var list = AnnouncementStore.All()
+            .Where(a => a.Released == day && Guid.TryParse(a.ItemId, out var id)
+                && _library.GetItemList(new InternalItemsQuery(user) { ItemIds = new[] { id }, Recursive = true, Limit = 1 }).Count > 0)
+            .Select(a => new { a.Id, a.ItemId, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Date, a.Note });
         return Ok(list);
     }
 

@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'api.dart';
 import 'discover.dart';
 import 'explore.dart';
+import 'nav.dart';
 import 'l10n.dart';
 import 'seerr.dart';
 import 'util.dart';
@@ -18,6 +19,18 @@ class Announce {
     try {
       final r = await Api.I.get('/PoyrazTema/Announce/Upcoming');
       return r is List ? r.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <J>[];
+    } catch (_) {
+      return <J>[];
+    }
+  }
+
+  /// Bugün açılan duyurular, sunucundaki öğeler olarak ("Bugün yayında"). Poyraz Tema 1.13+; eskisinde boş gelir.
+  static Future<List<J>> today() async {
+    try {
+      final r = await Api.I.get('/PoyrazTema/Announce/Today');
+      final ids = [if (r is List) for (final e in r) if (e is Map && '${e['ItemId'] ?? ''}'.isNotEmpty) '${e['ItemId']}'];
+      if (ids.isEmpty) return <J>[];
+      return await Api.I.items('/Users/${Api.I.uid}/Items?Ids=${ids.join(',')}&Fields=$kFields,DateCreated');
     } catch (_) {
       return <J>[];
     }
@@ -71,6 +84,84 @@ class Announce {
     await Navigator.of(c).push(CupertinoPageRoute(
         builder: (_) => SeerrDetailScreen(
             type: mt == 'tv' ? 'tv' : 'movie', id: '$tmdb', seed: a != null ? seed(a) : {'mediaType': mt, 'id': tmdb, '_ann': true})));
+  }
+}
+
+/// Yeşil "Yeni eklendi" etiketi
+class NewTag extends StatelessWidget {
+  const NewTag({super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(color: const Color(0xFF34C759), borderRadius: BorderRadius.circular(9)),
+        child: const T('Yeni eklendi',
+            maxLines: 1, style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w800, color: Color(0xFF0B0B0D))),
+      );
+}
+
+/// Ana sayfadaki "Bugün yayında" satırı: duyurulan ve bugün açılan yapımlar
+class TodayShelf extends StatelessWidget {
+  final List<J> items;
+  const TodayShelf(this.items, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    final pad = hPad(context);
+    final wide = MediaQuery.sizeOf(context).width > 700;
+    final w = wide ? 360.0 : items.length == 1 ? MediaQuery.sizeOf(context).width - pad * 2 : 290.0;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 10),
+        child: const T('Bugün yayında', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+      ),
+      SizedBox(
+        height: w * 9 / 16,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.symmetric(horizontal: pad),
+          itemCount: items.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 12),
+          itemBuilder: (c, i) {
+            final x = items[i];
+            return Semantics(
+              button: true,
+              label: '${x['Name'] ?? ''}',
+              child: Pressable(
+                onTap: () => openItem(c, x),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: SizedBox(
+                    width: w,
+                    child: Stack(fit: StackFit.expand, children: [
+                      const ColoredBox(color: Color(0xFF1C1C21)),
+                      netImg(backdrop(x)),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                              begin: Alignment(0, -.1), end: Alignment.bottomCenter, colors: [Color(0x000B0B0D), Color(0xCC0B0B0D)]),
+                        ),
+                      ),
+                      const Positioned(left: 12, top: 12, child: NewTag()),
+                      Positioned(
+                        left: 14,
+                        right: 14,
+                        bottom: 12,
+                        child: Text('${x['Name'] ?? ''}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 22, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -.5)),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ]);
   }
 }
 

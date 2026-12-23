@@ -5,6 +5,7 @@ import 'announce.dart';
 import 'api.dart';
 import 'nav.dart';
 import 'seerr.dart';
+import 'trailer.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'youtube.dart';
@@ -331,6 +332,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
   J? x;
   String err = '';
   bool busy = false, more = false;
+  final trailerBtn = ValueNotifier(false);
 
   /// Bu yapımın duyurusu (Keşfet'ten, aramadan açılsa da): Announce.seed biçiminde
   J? annSeed;
@@ -499,15 +501,24 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
             child: SizedBox(
               height: top + imgH,
               child: Stack(fit: StackFit.expand, children: [
-                netImg(Seerr.poster(v['backdropPath'], 1280), align: const Alignment(.2, -.4)),
-                const DecoratedBox(
+                // duyurunun fragmanı sunucuya indirildiyse kütüphanedekiler gibi başlıkta kendiliğinden oynar
+                TrailerBackdrop(
+                  itemId: 'announce-${local ?? widget.id}',
+                  trailerId: local == null ? null : 'announce-$local',
+                  url: local == null ? null : announceTrailerUrl(local),
+                  height: top + imgH,
+                  buttonPad: const EdgeInsets.fromLTRB(0, 0, 14, 22),
+                  buttonShown: trailerBtn,
+                  image: netImg(Seerr.poster(v['backdropPath'], 1280), align: const Alignment(.2, -.4)),
+                ),
+                const IgnorePointer(child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [Color(0x800B0B0D), Color(0x000B0B0D), kBg],
                       stops: [0, .4, 1],
-                    ),
+                    )),
                   ),
                 ),
               ]),

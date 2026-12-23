@@ -179,7 +179,7 @@ public class PushService : BackgroundService
             state.Sent.TryGetValue(user.Id.ToString("N"), out var doneList);
             var done = new HashSet<string>(doneList ?? new List<string>());
             // duyuru gününe kadar kilitli yapım: kilit oturmadan önceki birkaç saniyede bile "eklendi" denmesin
-            var fresh = items.Where(i => !done.Contains(i.Id.ToString("N")) && !AnnounceLock.IsHeld(i)).OrderBy(i => i.DateCreated).ToList();
+            var fresh = items.Where(i => !done.Contains(i.Id.ToString("N")) && !AnnounceLock.IsHeld(i) && !AnnounceLock.IsDue(i)).OrderBy(i => i.DateCreated).ToList();
             await Upcoming(user, devices, state, ct).ConfigureAwait(false);
             await DownloadRequests(user, devices, state, ct).ConfigureAwait(false);
             if (fresh.Count == 0)
@@ -213,7 +213,7 @@ public class PushService : BackgroundService
             _log.LogInformation("Poyraz Push: {User} için {N} yeni öğe işlendi", user.Username, fresh.Count);
         }
 
-        await Announce(ct).ConfigureAwait(false);
+        await Announce(state, ct).ConfigureAwait(false);
         state.Since = now;
     }
 
@@ -287,7 +287,7 @@ public class PushService : BackgroundService
         ["de"] = ("de-DE", "d. MMMM"),
     };
 
-    private async Task Announce(CancellationToken ct)
+    private async Task Announce(PushState state, CancellationToken ct)
     {
         var list = AnnouncementStore.All().Where(a => !a.Done).ToList();
         if (list.Count == 0)
@@ -310,41 +310,49 @@ public class PushService : BackgroundService
 
             var announced = a.Announced;
             var daySent = new HashSet<string>(a.DaySent);
-            foreach (var u in users.Where(u => a.VisibleTo(u.Id)))
+
+            // yapım sunucuda ve günü geldi: "Sunucuna eklendi". Dosya henüz yoksa o gün bildirim gitmez, eklenince gider.
+            var item = a.ItemId.Length > 0 && Guid.TryParse(a.ItemId, out var gid) ? _library.GetItemById(gid) : null;
+
+            // artık herkesin kütüphanesinde: seçili kullanıcılara yapılan duyuruda da herkese haber ver
+            foreach (var u in users.Where(u => item != null || a.VisibleTo(u.Id)))
             {
                 var uid = u.Id.ToString("N");
                 var dayHit = false;
+                var add = item != null && !daySent.Contains(uid) && CanSee(u, item) && (a.VisibleTo(u.Id) || Wants(u, item));
+                if (add && state.Sent.TryGetValue(uid, out var got) && got.Contains(a.ItemId))
+                {
+                    daySent.Add(uid); // eklendiği an normal bildirimi gitmiş
+                    continue;
+                }
+
                 foreach (var d in Devices(u.Id))
                 {
                     var x = Texts[d.Lang];
                     var localNow = nowUtc.ToOffset(TimeSpan.FromMinutes(d.Tz));
                     Note? n = null;
                     var body = a.Title + (a.Note.Length > 0 ? " — " + a.Note : string.Empty);
-                    if (!a.Announced && localNow.Date < date.Value)
+                    if (item == null && !a.Announced && localNow.Date < date.Value)
                     {
                         var (cul, fmt) = DateFmt[d.Lang];
                         n = new Note(F(x["ann"], ("d", date.Value.ToString(fmt, new System.Globalization.CultureInfo(cul)))), body, "ann" + a.Id[..8]);
                     }
-                    else if (a.DateChanged && localNow.Date < date.Value)
+                    else if (item == null && a.DateChanged && localNow.Date < date.Value)
                     {
                         // tarih değişti: ertelendi ya da öne alındı
                         var (cul, fmt) = DateFmt[d.Lang];
                         var later = !DateTime.TryParse(a.PrevDate, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var prev) || date.Value > prev;
                         n = new Note(F(x[later ? "annlater" : "annsooner"], ("d", date.Value.ToString(fmt, new System.Globalization.CultureInfo(cul)))), body, "ann" + a.Id[..8]);
                     }
-                    else if (!daySent.Contains(uid) && localNow.Date == date.Value && localNow.Hour >= 9)
+                    else if (add && localNow.Hour >= 9)
                     {
-                        n = new Note(x["annday"], body, "ann" + a.Id[..8]);
+                        n = new Note(x["annday"], body, "ann" + a.Id[..8], a.ItemId, a.Kind == "tv" ? "Series" : "Movie");
+                        dayHit = true;
                     }
 
                     if (n == null)
                     {
                         continue;
-                    }
-
-                    if (localNow.Date == date.Value)
-                    {
-                        dayHit = true;
                     }
 
                     n = n with { Image = AnnouncementStore.Image(a, "w500"), Tmdb = a.TmdbId, Mt = a.Kind };
@@ -358,6 +366,16 @@ public class PushService : BackgroundService
                 if (dayHit)
                 {
                     daySent.Add(uid);
+
+                    // sunucu gün boyu kapalı kalıp sonra açılırsa aynı yapım bir de "yeni eklendi" diye gitmesin
+                    var ids = new List<string> { a.ItemId };
+                    if (item is Series s)
+                    {
+                        ids.AddRange(s.GetRecursiveChildren(c => c is Episode).Select(c => c.Id.ToString("N")));
+                    }
+
+                    state.Sent.TryGetValue(uid, out var old);
+                    state.Sent[uid] = (old ?? new List<string>()).Concat(ids).TakeLast(2000).ToList();
                 }
             }
 
@@ -374,6 +392,18 @@ public class PushService : BackgroundService
             });
         }
 
+    }
+
+    /// <summary>Kullanıcı bu yapımı kütüphanesinde görebiliyor mu (kütüphane izni, yaş sınırı, engellenen etiket).</summary>
+    private bool CanSee(Jellyfin.Database.Implementations.Entities.User u, BaseItem item) =>
+        _library.GetItemList(new InternalItemsQuery(u) { ItemIds = new[] { item.Id }, Recursive = true, Limit = 1 }).Count > 0;
+
+    /// <summary>Duyuru kendisine yapılmamış kullanıcı: "yeni film / bölüm" bildirimi ayarı ve dizi takibi geçerlidir.</summary>
+    private bool Wants(Jellyfin.Database.Implementations.Entities.User u, BaseItem item)
+    {
+        var cp = _prefs.ListCustomItemDisplayPreferences(u.Id, PrefsId, Client);
+        return !(cp.TryGetValue(item is Series ? "p_pep" : "p_pmov", out var v) && v == "false")
+            && (item is not Series || Followed(u, item.Id, new Dictionary<Guid, bool>()));
     }
 
     // ---------------- cihazlar ----------------
@@ -470,7 +500,7 @@ public class PushService : BackgroundService
             ["eps"] = "{n} yeni bölüm eklendi", ["code"] = "S{s}:B{e}", ["show"] = "Dizi", ["newmovie"] = "Yeni film",
             ["test"] = "Poyraz Push çalışıyor", ["testb"] = "Yeni film ve bölümler artık kilit ekranına gelecek.",
             ["up"] = "{show} · Yakında", ["today"] = "Bugün {t}", ["tomorrow"] = "Yarın {t}",
-            ["ann"] = "{d} günü yayında", ["annday"] = "Bugün yayında",
+            ["ann"] = "{d} günü yayında", ["annday"] = "Sunucuna eklendi",
             ["annlater"] = "{d} tarihine ertelendi", ["annsooner"] = "{d} tarihine öne alındı",
             ["dq"] = "İndirme isteği", ["dqmore"] = "{n} ve {c} içerik daha", ["dqopen"] = "açınca iner",
         },
@@ -481,7 +511,7 @@ public class PushService : BackgroundService
             ["eps"] = "{n} new episodes added", ["code"] = "S{s}:E{e}", ["show"] = "Show", ["newmovie"] = "New movie",
             ["test"] = "Poyraz Push is working", ["testb"] = "New movies and episodes will now appear on your lock screen.",
             ["up"] = "{show} · Coming up", ["today"] = "Today {t}", ["tomorrow"] = "Tomorrow {t}",
-            ["ann"] = "Coming {d}", ["annday"] = "Out today",
+            ["ann"] = "Coming {d}", ["annday"] = "Added to your server",
             ["annlater"] = "Postponed to {d}", ["annsooner"] = "Moved up to {d}",
             ["dq"] = "Download request", ["dqmore"] = "{n} and {c} more", ["dqopen"] = "downloads when you open the app",
         },
@@ -492,7 +522,7 @@ public class PushService : BackgroundService
             ["eps"] = "{n} neue Folgen hinzugefügt", ["code"] = "S{s}:F{e}", ["show"] = "Serie", ["newmovie"] = "Neuer Film",
             ["test"] = "Poyraz Push funktioniert", ["testb"] = "Neue Filme und Folgen erscheinen jetzt im Sperrbildschirm.",
             ["up"] = "{show} · Demnächst", ["today"] = "Heute {t}", ["tomorrow"] = "Morgen {t}",
-            ["ann"] = "Ab {d}", ["annday"] = "Ab heute",
+            ["ann"] = "Ab {d}", ["annday"] = "Auf deinem Server hinzugefügt",
             ["annlater"] = "Verschoben auf {d}", ["annsooner"] = "Vorgezogen auf {d}",
             ["dq"] = "Download-Anfrage", ["dqmore"] = "{n} und {c} weitere", ["dqopen"] = "lädt beim Öffnen der App",
         },

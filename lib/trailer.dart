@@ -23,8 +23,12 @@ class TrailerBackdrop extends StatefulWidget {
   final EdgeInsets buttonPad;
   /// Fragmanın kendi ses düğmesi görünürken true: sayfa tema müziği düğmesini gizler (üst üste binmesin)
   final ValueNotifier<bool>? buttonShown;
+
+  /// Duyurulan yapımın fragmanı: Jellyfin öğesi olmadığı için adresi doğrudan verilir. Tema müziği de yoktur,
+  /// o yüzden 20 saniye beklemeden başlar.
+  final String? url;
   const TrailerBackdrop({super.key, required this.itemId, required this.trailerId, required this.image, required this.height,
-      this.buttonPad = const EdgeInsets.all(14), this.buttonShown});
+      this.buttonPad = const EdgeInsets.all(14), this.buttonShown, this.url});
   @override
   State<TrailerBackdrop> createState() => _TrailerBackdropState();
 }
@@ -34,7 +38,7 @@ class _TrailerBackdropState extends State<TrailerBackdrop> with WidgetsBindingOb
   Timer? wait;
   bool shown = false, ended = false, active = true, starting = false;
   /// Sayfa açılınca tema müziği bu kadar çalsın, sonra fragman (Netflix gibi)
-  static const musicFirst = Duration(seconds: 20);
+  Duration get musicFirst => Duration(seconds: widget.url == null ? 20 : 3);
   final DateTime opened = DateTime.now();
   Timer? ramp;
   ScrollPosition? pos;
@@ -118,7 +122,7 @@ class _TrailerBackdropState extends State<TrailerBackdrop> with WidgetsBindingOb
       if (!await _allowed() || !mounted) return;
       final api = Api.I;
       final v = VideoPlayerController.networkUrl(
-        Uri.parse('${api.url}/Videos/${widget.trailerId}/stream.mp4?static=true&MediaSourceId=${widget.trailerId}&ApiKey=${api.token}'),
+        Uri.parse(widget.url ?? '${api.url}/Videos/${widget.trailerId}/stream.mp4?static=true&MediaSourceId=${widget.trailerId}&ApiKey=${api.token}'),
         videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
       );
       try {
@@ -174,7 +178,7 @@ class _TrailerBackdropState extends State<TrailerBackdrop> with WidgetsBindingOb
         shown = false;
       });
       // görsel ve tema müziği geri gelsin
-      ThemeMusic.I.start(widget.itemId);
+      if (widget.url == null) ThemeMusic.I.start(widget.itemId);
     }
   }
 

@@ -84,6 +84,9 @@ J seerr(String kind, int i) {
 /// Bugün eklenen film var mı
 bool freshToday = false;
 
+/// Duyurulan bir film bugün açıldı mı
+bool releasedToday = false;
+
 Object? answer(Uri u) {
   final p = u.path, q = u.queryParameters;
   if (p.startsWith('/api/v1/discover/')) {
@@ -114,6 +117,7 @@ Object? answer(Uri u) {
     };
   }
   if (p.endsWith('/Items/Latest')) return q['ParentId'] == 'lf' ? [item('vagon', days: 0), item('tuz'), item('mavi'), item('tren')] : [item('liman', days: 1), item('kar')];
+  if (p == '/PoyrazTema/Announce/Today') return [if (releasedToday) {'Id': 'a0', 'ItemId': 'mavi', 'Title': 'Mavi Saat'}];
   if (p == '/PoyrazTema/Announce/Upcoming') {
     String day(int n) => DateTime.now().add(Duration(days: n)).toIso8601String().split('T').first;
     return [
@@ -261,6 +265,14 @@ void main() {
       final b = await img.toByteData(format: ui.ImageByteFormat.png);
       File('build/preview/semalar.png').writeAsBytesSync(b!.buffer.asUint8List());
     });
+    // "Bugün yayında" satırı
+    L.lang = 'tr';
+    releasedToday = true;
+    for (final t in ['cam', 'vitrin', 'bugun', 'akis']) {
+      await shot('yayinda-$t', t, const Size(390, 1300));
+    }
+    releasedToday = false;
+
     // "Kim izliyor?": arkada dönen afişler
     Future<void> who(String name, Size size, int people, List<int> at, {String lang = 'tr', bool wall = true, double top = 47, bool film = false}) async {
       debugPrint('· $name');

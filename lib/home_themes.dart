@@ -586,11 +586,11 @@ class _VitrinHeroState extends State<VitrinHero> {
 
 /// Bugün'ün kartları. Gösterecek bir şeyi olmayan kart hiç çıkmaz.
 class TodayFeed extends StatelessWidget {
-  final List<J> res, ann;
+  final List<J> res, ann, today;
   final List<List<J>> lat;
   final TopLists top;
   static const width = 760.0; // iPad'de kart sütunu
-  const TodayFeed({super.key, required this.res, required this.ann, required this.lat, required this.top});
+  const TodayFeed({super.key, required this.res, required this.ann, required this.lat, required this.top, this.today = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -600,9 +600,10 @@ class TodayFeed extends StatelessWidget {
     final fresh = newest(lat);
     final cards = <Widget>[
       if (cur != null) _resume(context, cur, wide),
+      for (final x in today.take(2)) _fresh(context, x, wide, today: true),
       if (a != null) _announce(context, a, wide),
       if (!top.isEmpty) _TopCardList(top),
-      if (fresh != null && resumeTitle(fresh) != (cur == null ? null : resumeTitle(cur))) _fresh(context, fresh, wide),
+      if (fresh != null && !today.any((x) => x['Id'] == fresh['Id']) && resumeTitle(fresh) != (cur == null ? null : resumeTitle(cur))) _fresh(context, fresh, wide),
     ];
     return Center(
       child: ConstrainedBox(
@@ -693,14 +694,14 @@ class TodayFeed extends StatelessWidget {
     );
   }
 
-  Widget _fresh(BuildContext c, J it, bool wide) {
+  Widget _fresh(BuildContext c, J it, bool wide, {bool today = false}) {
     final ep = it['Type'] == 'Episode', series = it['Type'] == 'Series';
     final time = series || ep ? '' : rt(it['RunTimeTicks'] as num?);
     return _BigCard(
       img: backdrop(it),
       height: wide ? 420 : 430,
-      over: _addedLine(it),
-      title: 'Arşivine yeni geldi',
+      over: today ? tx('Yeni eklendi') : _addedLine(it),
+      title: today ? 'Bugün yayında' : 'Arşivine yeni geldi',
       logo: _logo(it, h: 70, size: 34, align: Alignment.bottomLeft),
       sub: [
         if (ep) resumeWhere(it) else tx(series ? 'Dizi' : 'Film'),

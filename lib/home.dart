@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<J> res = [], fav = [], feat = [], cols = [], libs = [];
   List<List<J>> lat = [];
   TopLists top = const TopLists();
-  List<J> soon = [], ann = [];
+  List<J> soon = [], ann = [], today = [];
   final scrollY = ValueNotifier<double>(0);
   bool slow = false;
   Timer? _slowT;
@@ -165,11 +165,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final r = await Future.wait<List<J>>([
       Discover.I.upcoming().catchError((_) => <J>[]),
       Announce.upcoming(),
+      Announce.today(),
     ]);
     if (mounted) {
       setState(() {
         soon = r[0];
         ann = r[1];
+        today = r[2];
       });
     }
     final tops = await topF;
@@ -249,6 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _cam() => [
         _libPills(),
         Shelf('İzlemeye devam et', res, resume: true),
+        TodayShelf(today),
         AnnounceShelf(ann),
         Top10Shelf(top),
         UpcomingShelf(soon),
@@ -264,6 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final wide = wideLayout(context);
     return [
       ContinueRow('Sıradaki', res, width: wide ? 300 : 248),
+      TodayShelf(today),
       PosterRow('Yeni eklenenler', mixLatest(lat), width: wide ? 150 : 122, more: _openLatest),
       TopWideRow(top),
       AnnounceRow(ann),
@@ -276,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _bugun() {
     final side = wideLayout(context) ? (MediaQuery.sizeOf(context).width - TodayFeed.width) / 2 : 0.0;
     return [
-      TodayFeed(res: res, ann: ann, lat: lat, top: top),
+      TodayFeed(res: res, today: today, ann: ann, lat: lat, top: top),
       const SizedBox(height: 16),
       _libPills(hPad(context) + 4 + (side > 0 ? side : 0)),
     ];
@@ -287,6 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final pw = wide ? 140.0 : 112.0;
     return [
       ContinueRow('', res, width: wide ? 380 : 316),
+      TodayShelf(today),
       PosterRow('Yeni eklenenler', mixLatest(lat, limit: 24), width: pw, more: _openLatest),
       LibraryTiles(libs, lat),
       AnnounceRow(ann),
