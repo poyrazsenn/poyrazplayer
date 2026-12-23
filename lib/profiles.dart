@@ -596,7 +596,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
 
   Widget _panel(List<Account> acc, double size) => Column(mainAxisSize: MainAxisSize.min, children: [
         T(edit ? 'Profilleri düzenle' : 'Kim izliyor?',
-            textAlign: TextAlign.center, style: const TextStyle(fontSize: size > 100 ? 34 : 28, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.8)),
+            textAlign: TextAlign.center, style: TextStyle(fontSize: size > 100 ? 34 : 28, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.8)),
         const SizedBox(height: 18),
         Wrap(spacing: 12, runSpacing: 16, alignment: WrapAlignment.center, children: [
           for (var i = 0; i < acc.length; i++) _profile(acc[i], i, size),
