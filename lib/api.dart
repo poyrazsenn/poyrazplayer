@@ -185,6 +185,16 @@ class Api {
   }
 
   Future<dynamic> get(String p) => _send('GET', p);
+
+  /// Oturumu değiştirmeden başka bir kayıtlı hesapla oku ("Kim izliyor?" ekranı: henüz profil seçilmedi)
+  Future<dynamic> getAs(Account a, String p) async {
+    final auth = 'MediaBrowser Client="Poyraz Player", Device="iPhone", DeviceId="$deviceId", Version="$kVersion", Token="${a.token}"';
+    final r = await _c
+        .get(Uri.parse('${a.url}$p'), headers: {'Authorization': auth, 'X-Emby-Authorization': auth})
+        .timeout(const Duration(seconds: 12));
+    if (r.statusCode >= 400) throw ApiError(r.statusCode);
+    return jsonDecode(utf8.decode(r.bodyBytes));
+  }
   Future<dynamic> post(String p, [Object? b]) => _send('POST', p, b);
   Future<dynamic> delete(String p) => _send('DELETE', p);
 

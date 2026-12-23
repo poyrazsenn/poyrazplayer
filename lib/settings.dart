@@ -4,9 +4,10 @@ import 'package:image_picker/image_picker.dart';
 
 import 'api.dart';
 import 'downloads.dart';
-import 'main.dart' show LoginScreen, ProfilesScreen;
+import 'main.dart' show LoginScreen;
 import 'nav.dart';
 import 'player.dart' show subtitleText;
+import 'profiles.dart';
 import 'push.dart';
 import 'scan.dart';
 import 'seerr.dart';

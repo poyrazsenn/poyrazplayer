@@ -14,6 +14,7 @@ import 'home.dart';
 import 'library.dart';
 import 'nav.dart';
 import 'player.dart' show subtitleText;
+import 'profiles.dart';
 import 'scan.dart';
 import 'search.dart';
 import 'settings.dart';
@@ -186,139 +187,6 @@ class _LoginScreenState extends State<LoginScreen> {
             child: GlassIcon(CupertinoIcons.chevron_back, tooltip: 'Geri', onTap: () => Navigator.of(context).maybePop()),
           ),
       ]),
-    );
-  }
-}
-
-// ======================= Profiller =======================
-class ProfilesScreen extends StatefulWidget {
-  const ProfilesScreen({super.key});
-  @override
-  State<ProfilesScreen> createState() => _ProfilesScreenState();
-}
-
-class _ProfilesScreenState extends State<ProfilesScreen> {
-  bool edit = false;
-  static const colors = [Color(0xFF3E5C77), Color(0xFF6B5A48), Color(0xFF2E4B3C), Color(0xFF4A3F6B), Color(0xFF5B3A2E), Color(0xFF3A3F57)];
-
-  Future<void> pick(Account a) async {
-    final api = Api.I;
-    if (edit) {
-      await api.removeAccount(a);
-      if (api.accounts.isEmpty && mounted) {
-        Navigator.of(context).pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => const LoginScreen()), (_) => false);
-        return;
-      }
-      setState(() {});
-      return;
-    }
-    if (a.token.isEmpty) {
-      Navigator.of(context).push(CupertinoPageRoute(builder: (_) => LoginScreen(server: a.url, user: a.name)));
-      return;
-    }
-    // önceki hesabın bildirimleri bu telefona gelmeye devam etmesin
-    if (api.loggedIn && (a.url != api.url || a.uid != api.uid)) {
-      await Push.I.remove().timeout(const Duration(seconds: 3), onTimeout: () {});
-    }
-    api.use(a);
-    try {
-      await api.loadMe();
-    } catch (e) {
-      if (e is ApiError && e.code == 401 && mounted) {
-        Navigator.of(context).push(CupertinoPageRoute(builder: (_) => LoginScreen(server: a.url, user: a.name)));
-        return;
-      }
-      // ağ hatası: yine de devam et, ana sayfa hata gösterir
-    }
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => const Shell()), (_) => false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final acc = Api.I.accounts;
-    final size = MediaQuery.sizeOf(context).width > 700 ? 120.0 : 92.0;
-    return CupertinoPageScaffold(
-      backgroundColor: kBg,
-      child: Container(
-        decoration: const BoxDecoration(
-            gradient: RadialGradient(center: Alignment(.5, -1.1), radius: 1.2, colors: [Color(0x38FFD6AA), Color(0x000B0B0D)])),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(children: [
-                T(edit ? 'Profilleri düzenle' : 'Kim izliyor?',
-                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.8)),
-                const SizedBox(height: 32),
-                Wrap(spacing: 22, runSpacing: 22, alignment: WrapAlignment.center, children: [
-                  for (var i = 0; i < acc.length; i++)
-                    Pressable(
-                      haptic: true,
-                      onTap: () => pick(acc[i]),
-                      child: SizedBox(
-                        width: size + 10,
-                        child: Column(children: [
-                          Stack(children: [
-                            CircleBox(
-                              radius: size / 2,
-                              backgroundColor: colors[i % colors.length],
-                              child: ClipOval(
-                                child: SizedBox.expand(
-                                  child: Stack(fit: StackFit.expand, children: [
-                                    Center(
-                                        child: T(acc[i].name.isEmpty ? '?' : acc[i].name[0].toUpperCase(),
-                                            style: TextStyle(fontSize: size * .42, fontWeight: FontWeight.w700, color: Color(0xFFFFFFFF)))),
-                                    CachedNetworkImage(
-                                        imageUrl: Api.I.avatar(acc[i]),
-                                        fit: BoxFit.cover,
-                                        errorWidget: (_, __, ___) => const SizedBox.shrink()),
-                                  ]),
-                                ),
-                              ),
-                            ),
-                            if (edit)
-                              Positioned.fill(
-                                child: Container(
-                                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x8A000000)),
-                                  child: const Icon(CupertinoIcons.xmark, size: 34),
-                                ),
-                              ),
-                          ]),
-                          const SizedBox(height: 10),
-                          T(acc[i].name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, color: Color(0xB8F5F5F7))),
-                        ]),
-                      ),
-                    ),
-                  Pressable(
-                    onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const LoginScreen())),
-                    child: SizedBox(
-                      width: size + 10,
-                      child: Column(children: [
-                        CircleBox(
-                            radius: size / 2,
-                            backgroundColor: Color(0xFFFFFFFF).withAlpha(20),
-                            child: Icon(CupertinoIcons.add, size: size * .4, color: Color(0xFFFFFFFF))),
-                        const SizedBox(height: 10),
-                        const T('Profil ekle', style: TextStyle(fontSize: 15, color: Color(0xB8F5F5F7))),
-                      ]),
-                    ),
-                  ),
-                ]),
-                const SizedBox(height: 34),
-                Pressable(
-                  onTap: () => setState(() => edit = !edit),
-                  child: Glass(
-                    radius: 22,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-                    child: T(edit ? 'Bitti' : 'Profilleri düzenle', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

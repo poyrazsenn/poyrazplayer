@@ -13,6 +13,7 @@ import 'package:jellyplus/discover.dart';
 import 'package:jellyplus/home.dart';
 import 'package:jellyplus/home_themes.dart';
 import 'package:jellyplus/l10n.dart';
+import 'package:jellyplus/profiles.dart';
 import 'package:jellyplus/supporter.dart';
 import 'package:jellyplus/util.dart';
 import 'package:jellyplus/widgets.dart';
@@ -118,6 +119,7 @@ Object? answer(Uri u) {
   }
   if (p.endsWith('/Items')) {
     if (q['Filters'] == 'IsFavorite') return {'Items': [item('tuz'), item('liman'), item('kuzey'), item('kar')]};
+    if (q['IncludeItemTypes'] == 'Movie' && q['SortBy'] == 'Random') return {'Items': [for (final k in ['vagon', 'tuz', 'tren', 'mavi']) item(k)]};
     if (q['SortBy'] == 'Random') return {'Items': [for (final k in ['liman', 'tuz', 'vagon', 'mavi', 'kar']) item(k)]};
     if (q['Ids'] != null) return {'Items': [for (final k in q['Ids']!.split(',')) if (names.containsKey(k)) item(k)]};
     if ('${q['Fields']}'.contains('OriginalTitle')) return {'Items': [for (final k in names.keys) item(k)]};
@@ -253,6 +255,65 @@ void main() {
       final b = await img.toByteData(format: ui.ImageByteFormat.png);
       File('build/preview/semalar.png').writeAsBytesSync(b!.buffer.asUint8List());
     });
+    // "Kim izliyor?": arkada dönen afişler
+    Future<void> who(String name, Size size, int people, List<int> at, {String lang = 'tr', bool wall = true, double top = 47}) async {
+      debugPrint('· $name');
+      L.lang = lang;
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = size * 2;
+      tester.view.padding = FakeViewPadding(top: top * 2, bottom: 34 * 2);
+      final url = Api.I.url;
+      await tester.runAsync(() async {
+        await Api.I.prefs.remove('wall');
+        await Api.I.saveAccounts([
+          for (final (i, n) in ['Poyraz', 'Elif', 'Annem', 'Deniz', 'Misafir', 'Çocuklar', 'Salon'].take(people).indexed)
+            Account(url: url, uid: i == 0 ? 'u' : 'u$i', name: n, token: wall ? 't' : '')
+        ]);
+      });
+      await tester.pumpWidget(RepaintBoundary(
+        key: key,
+        child: CupertinoApp(
+          key: ValueKey(name),
+          debugShowCheckedModeBanner: false,
+          theme: CupertinoThemeData(
+            brightness: Brightness.dark,
+            primaryColor: kAccent,
+            scaffoldBackgroundColor: kBg,
+            textTheme: const CupertinoTextThemeData(
+              textStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7)),
+            ),
+          ),
+          home: const ProfilesScreen(),
+        ),
+      ));
+      for (var i = 0; i < 25; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await tester.pump(const Duration(seconds: 9)); // açılış animasyonunu bekleme sınırı
+      var t = 0;
+      for (final ms in at) {
+        while (t < ms) {
+          await tester.pump(const Duration(milliseconds: 50));
+          t += 50;
+        }
+        await tester.runAsync(() async {
+          final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+          final b = await img.toByteData(format: ui.ImageByteFormat.png);
+          File('build/preview/$name${at.length > 1 ? '-$ms' : ''}.png').writeAsBytesSync(b!.buffer.asUint8List());
+        });
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 25));
+    }
+
+    await who('kim', const Size(390, 844), 2, [350, 2300, 3700, 4100, 6400, 10400]);
+    await who('kim-se', const Size(375, 667), 2, [2300], top: 20);
+    await who('kim-kalabalik', const Size(390, 844), 7, [2300]);
+    await who('kim-ipad', const Size(1024, 1366), 3, [2300], top: 24);
+    await who('kim-ipad-yatay', const Size(1366, 1024), 3, [2300], top: 24);
+    await who('kim-almanca', const Size(390, 844), 3, [2300], lang: 'de');
+    await who('kim-bos', const Size(390, 844), 2, [2300], wall: false);
     await tester.runAsync(() => srv.close(force: true));
-  }, timeout: const Timeout(Duration(minutes: 4)));
+  }, timeout: const Timeout(Duration(minutes: 7)));
 }
