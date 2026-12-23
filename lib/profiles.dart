@@ -617,12 +617,15 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
           ),
         ]),
         const SizedBox(height: 8),
-        CupertinoButton(
-          minSize: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          onPressed: () => setState(() => edit = !edit),
-          child: T(edit ? 'Bitti' : 'Profilleri düzenle',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: edit ? kAccent : const Color(0x99F5F5F7))),
+        Pressable(
+          onTap: () => setState(() => edit = !edit),
+          child: Container(
+            height: 44,
+            alignment: Alignment.center,
+            width: 220,
+            child: T(edit ? 'Bitti' : 'Profilleri düzenle',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: edit ? kAccent : const Color(0x99F5F5F7))),
+          ),
         ),
       ]);
 

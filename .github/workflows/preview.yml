@@ -32,6 +32,7 @@ jobs:
       - if: always()
         run: |
           mkdir -p /tmp/out && cp build/preview/*.png /tmp/out/
+          if [ -d build/kare ]; then sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true; ffmpeg -v error -y -framerate 30 -i build/kare/%04d.png -c:v libx264 -crf 20 -pix_fmt yuv420p -vf 'crop=trunc(iw/2)*2:trunc(ih/2)*2' /tmp/out/kim-film.mp4 || true; fi
           cd /tmp/out && git init -q -b onizleme && git add . 
           git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "Ana ekran görüntüleri"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" onizleme

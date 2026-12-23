@@ -256,7 +256,7 @@ void main() {
       File('build/preview/semalar.png').writeAsBytesSync(b!.buffer.asUint8List());
     });
     // "Kim izliyor?": arkada dönen afişler
-    Future<void> who(String name, Size size, int people, List<int> at, {String lang = 'tr', bool wall = true, double top = 47}) async {
+    Future<void> who(String name, Size size, int people, List<int> at, {String lang = 'tr', bool wall = true, double top = 47, bool film = false}) async {
       debugPrint('· $name');
       L.lang = lang;
       tester.view.devicePixelRatio = 2;
@@ -291,6 +291,17 @@ void main() {
         await tester.pump(const Duration(milliseconds: 20));
       }
       await tester.pump(const Duration(seconds: 9)); // açılış animasyonunu bekleme sınırı
+      if (film) {
+        final d = Directory('build/kare')..createSync(recursive: true);
+        for (var i = 0; i < 300; i++) {
+          await tester.runAsync(() async {
+            final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+            final b = await img.toByteData(format: ui.ImageByteFormat.png);
+            File('${d.path}/${'$i'.padLeft(4, '0')}.png').writeAsBytesSync(b!.buffer.asUint8List());
+          });
+          await tester.pump(const Duration(microseconds: 33333));
+        }
+      }
       var t = 0;
       for (final ms in at) {
         while (t < ms) {
@@ -308,6 +319,9 @@ void main() {
     }
 
     await who('kim', const Size(390, 844), 2, [350, 2300, 3700, 4100, 6400, 10400]);
+    debugDisableShadows = false;
+    await who('kim-film', const Size(390, 844), 2, [100], film: true);
+    debugDisableShadows = true;
     await who('kim-se', const Size(375, 667), 2, [2300], top: 20);
     await who('kim-kalabalik', const Size(390, 844), 7, [2300]);
     await who('kim-ipad', const Size(1024, 1366), 3, [2300], top: 24);
