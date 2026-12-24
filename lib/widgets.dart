@@ -517,7 +517,7 @@ class HeroCarousel extends StatefulWidget {
   const HeroCarousel(this.items, {super.key});
   static double heightFor(BuildContext c) {
     final w = MediaQuery.sizeOf(c).width;
-    return w > 700 ? w * .52 : min(w * 1.28, 560);
+    return (w > 700 ? w * .52 : min(w * 1.28, 560.0)).roundToDouble(); // kesirli yükseklikte resmin altında ince bir çizgi kalıyor
   }
 
   @override

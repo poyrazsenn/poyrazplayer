@@ -453,7 +453,7 @@ class _DetailScreenState extends State<DetailScreen> {
     // iPad: tam ekran. Üstte boydan boya görsel, altında iki sütun bilgi, sonra sekmeler bütün genişlikte.
     if (wideLayout(context)) {
       final h = MediaQuery.sizeOf(context).height;
-      final heroH = min(h * .6, w * .56);
+      final heroH = min(h * .6, w * .56).roundToDouble();
       const side = 48.0;
       return CupertinoPageScaffold(
         backgroundColor: kBg,

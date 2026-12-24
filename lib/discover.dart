@@ -1261,7 +1261,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
             : seen == l.length
                 ? 'Baştan izle'
                 : tf('Sıradaki · {i}. {n}', {'i': idx, 'n': next['Name'] ?? ''});
-    final heroH = w > 700 ? w * .42 : w * 9 / 16 + top;
+    final heroH = (w > 700 ? w * .42 : w * 9 / 16 + top).roundToDouble();
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: Stack(children: [

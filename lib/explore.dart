@@ -134,7 +134,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
     final heroList = rows[0].items.where((e) => '${e['backdropPath'] ?? ''}'.isNotEmpty).toList();
     final hero = heroList.isEmpty ? null : heroList.first;
-    final heroH = w > 700 ? w * .42 : min2(w * 1.05, 520);
+    final heroH = (w > 700 ? w * .42 : min2(w * 1.05, 520)).roundToDouble();
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(
@@ -451,7 +451,8 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     final when = annDate ?? DateTime.tryParse(_date(v));
     final future = when != null && when.isAfter(DateTime.now());
     final cast = (((v['credits'] as Map?)?['cast'] as List?) ?? const []).cast<Map>().take(15).toList();
-    final imgH = w > 700 ? w * .45 : w * 9 / 16;
+    // tam sayı: kesirli yükseklikte resmin altında ince, açık renkli bir çizgi kalıyor
+    final imgH = (w > 700 ? w * .45 : w * 9 / 16).roundToDouble();
 
     // duyurudan açıldıysa: yönetici ekleyecek, İste gerekmez
     final ann = _s?['_ann'] == true;

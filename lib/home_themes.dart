@@ -476,7 +476,7 @@ class _VitrinHeroState extends State<VitrinHero> {
     final items = widget.items;
     if (items.isEmpty) return SizedBox(height: MediaQuery.paddingOf(context).top + 64);
     return SizedBox(
-      height: wide ? min(size.width * .56, size.height * .8) : min(size.height * .76, 660.0),
+      height: (wide ? min(size.width * .56, size.height * .8) : min(size.height * .76, 660.0)).roundToDouble(),
       child: Stack(children: [
         PageView.builder(
           controller: pc,
