@@ -33,6 +33,10 @@ for v in get(f"/v1/apps/{A}/appStoreVersions?limit=6")["data"]:
         for s in get(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets")["data"]:
             n = len(get(f"/v1/appScreenshotSets/{s['id']}/appScreenshots")["data"])
             print("    ekran", s["attributes"]["screenshotDisplayType"], n)
+for b in get(f"/v1/builds?filter[app]={A}&sort=-uploadedDate&limit=3")["data"]:  # TestFlight'a giden son derlemeler
+    d = get(f"/v1/builds/{b['id']}/buildBetaDetail").get("data") or {}
+    print("\nDERLEME", b["attributes"]["version"], b["attributes"]["processingState"], b["attributes"]["uploadedDate"],
+          "TestFlight:", (d.get("attributes") or {}).get("internalBuildState"))
 for i in get(f"/v1/apps/{A}/appInfos")["data"]:
     print("\nBİLGİ", i["attributes"].get("appStoreState"), i["attributes"].get("state"))
     for l in get(f"/v1/appInfos/{i['id']}/appInfoLocalizations")["data"]:
