@@ -47,6 +47,28 @@ s, n = re.subn(r'applicationId\s*=?\s*"[^"]+"', f'applicationId = "{PAKET}"', s)
 assert n == 1, "applicationId bulunamadı"
 gradle.write_text(s)
 
+# ---------- eski derleme düzeyinde kalmış paketler (screen_brightness): hepsi güncel Android arayüzüyle derlensin ----------
+kok_gradle = next(x for x in (kok / "android/build.gradle.kts", kok / "android/build.gradle") if x.exists())
+s = kok_gradle.read_text()
+ek = """
+subprojects {
+    if (name != "app") {
+        afterEvaluate {
+            val android = extensions.findByName("android") ?: return@afterEvaluate
+            val m = android.javaClass.methods
+            // alanın adı Android derleme eklentisinin sürümüne göre değişiyor
+            val yeni = m.firstOrNull { it.name == "setCompileSdk" && it.parameterCount == 1 }
+            val eski = m.firstOrNull { it.name == "compileSdkVersion" && it.parameterCount == 1 && it.parameterTypes[0] == Int::class.javaPrimitiveType }
+            val simdi = m.firstOrNull { it.name == "getCompileSdk" && it.parameterCount == 0 }?.invoke(android) as? Int ?: 0
+            if (simdi < 36) (yeni ?: eski)?.invoke(android, 36)
+        }
+    }
+}
+"""
+isaret = "subprojects {"
+assert isaret in s, "kök derleme dosyası beklenen gibi değil"
+kok_gradle.write_text(s.replace(isaret, ek.strip() + "\n\n" + isaret, 1))
+
 # ---------- bildirim dosyası ----------
 (app / "src/main/AndroidManifest.xml").write_text(f"""<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>

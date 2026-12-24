@@ -215,7 +215,7 @@ RenderAbstractViewport? _viewportOf(RenderObject target, ScrollableState s) {
   RenderObject? o = target;
   RenderAbstractViewport? last;
   while (o != null && o != stop) {
-    if (o is RenderAbstractViewport) last = o as RenderAbstractViewport;
+    if (o is RenderAbstractViewport) last = o;
     o = o.parent;
   }
   return last;
