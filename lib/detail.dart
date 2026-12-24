@@ -434,11 +434,11 @@ class _DetailScreenState extends State<DetailScreen> {
                   imageUrl: lg,
                   fit: BoxFit.contain,
                   alignment: Alignment.centerLeft,
-                  errorWidget: (_, __, ___) => T('${x['Name'] ?? ''}',
+                  errorWidget: (_, __, ___) => Text('${x['Name'] ?? ''}',
                       style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.8))),
             ),
           )
-        : T('${x['Name'] ?? ''}', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1));
+        : Text('${x['Name'] ?? ''}', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1));
 
     Widget themeBtn() => ValueListenableBuilder<bool>(
           valueListenable: trailerBtn,
@@ -824,13 +824,13 @@ class _DetailScreenState extends State<DetailScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            T('${e['IndexNumber'] ?? ''}. ${e['Name'] ?? ''}',
+            Text('${e['IndexNumber'] ?? ''}. ${e['Name'] ?? ''}',
                 maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
             const SizedBox(height: 3),
             T([rt(e['RunTimeTicks']), if (ud['Played'] == true) 'İzlendi ✓'].where((s) => s.isNotEmpty).join(' · '),
                 style: const TextStyle(color: kMuted, fontSize: 12)),
             const SizedBox(height: 4),
-            T('${e['Overview'] ?? ''}',
+            Text('${e['Overview'] ?? ''}',
                 maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7), height: 1.4)),
           ]),
         ),
@@ -918,9 +918,9 @@ class _DetailScreenState extends State<DetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    T('${p['Name']}',
+                    Text('${p['Name']}',
                         maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
-                    T(p['Type'] == 'Director' ? 'Yönetmen' : '${p['Role'] ?? ''}',
+                    Text(p['Type'] == 'Director' ? tx('Yönetmen') : '${p['Role'] ?? ''}',
                         maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 10, color: kMuted)),
                   ]),

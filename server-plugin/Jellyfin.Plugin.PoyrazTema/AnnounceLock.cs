@@ -23,14 +23,16 @@ public sealed class AnnounceLock : BackgroundService
     public const string Tag = "PoyrazYakinda";
 
     private static readonly SemaphoreSlim Wake = new(0, 1);
-    private static volatile HashSet<int> _held = new();
+    // TMDB film ve dizi numaralarını ayrı sayar: 1399 hem bir film hem bir dizi. Türüyle birlikte tutulur.
+    private static volatile HashSet<(bool Tv, int Id)> _held = new();
     private static volatile HashSet<Guid> _heldItems = new();
-    private static volatile HashSet<int> _due = new();
+    private static volatile HashSet<(bool Tv, int Id)> _due = new();
     private static volatile HashSet<Guid> _dueItems = new();
     private readonly ILibraryManager _library;
     private readonly IUserManager _users;
     private readonly IHttpClientFactory _http;
     private readonly ILogger<AnnounceLock> _log;
+    private DateTime _infoNext = DateTime.MinValue;
 
     public AnnounceLock(ILibraryManager library, IUserManager users, IHttpClientFactory http, ILogger<AnnounceLock> log)
     {
@@ -47,7 +49,7 @@ public sealed class AnnounceLock : BackgroundService
     /// "yeni film eklendi" denmesin.</summary>
     public static bool IsDue(BaseItem item) => Match(item, _due, _dueItems);
 
-    private static bool Match(BaseItem item, HashSet<int> tmdb, HashSet<Guid> ids)
+    private static bool Match(BaseItem item, HashSet<(bool Tv, int Id)> tmdb, HashSet<Guid> ids)
     {
         var top = item is MediaBrowser.Controller.Entities.TV.Episode e ? (BaseItem?)e.Series : item;
         if (ids.Contains(item.Id) || (top != null && ids.Contains(top.Id)))
@@ -58,7 +60,7 @@ public sealed class AnnounceLock : BackgroundService
         return top != null
             && top.ProviderIds.TryGetValue("Tmdb", out var s)
             && int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
-            && tmdb.Contains(id);
+            && tmdb.Contains((top is MediaBrowser.Controller.Entities.TV.Series, id));
     }
 
     public static void Kick()
@@ -86,7 +88,9 @@ public sealed class AnnounceLock : BackgroundService
                 {
                     await Run(ct).ConfigureAwait(false);
                 }
-                catch (Exception e) when (e is not OperationCanceledException)
+
+                // Buradan sızan hata yalnızca bu hizmeti değil, bütün Jellyfin'i durdurur (.NET'in varsayılanı).
+                catch (Exception e) when (!ct.IsCancellationRequested)
                 {
                     _log.LogWarning(e, "Poyraz Tema: duyuru kilidi");
                 }
@@ -99,6 +103,7 @@ public sealed class AnnounceLock : BackgroundService
         }
         catch (OperationCanceledException)
         {
+            // sunucu kapanıyor
         }
         finally
         {
@@ -112,23 +117,26 @@ public sealed class AnnounceLock : BackgroundService
         var today = DateTime.Now.Date;
         var active = AnnouncementStore.All().Where(a => !a.Done).ToList();
 
-        // eski duyurular: özgün ad ve IMDb kimliğini Seerr'den bir kez tamamla
-        foreach (var a in active.Where(a => !a.InfoFetched))
+        // özgün ad ve IMDb kimliği eklenirken alınamadıysa Seerr'den tamamla (ulaşılamazsa yarım saatte bir dene)
+        foreach (var a in active.Where(a => !a.InfoFetched && DateTime.UtcNow >= _infoNext))
         {
             var info = await SeerrInfo.Fetch(_http, a.Kind, a.TmdbId, ct).ConfigureAwait(false);
+            if (info == null)
+            {
+                _infoNext = DateTime.UtcNow.AddMinutes(30);
+                break;
+            }
+
             AnnouncementStore.Update(l =>
             {
                 foreach (var x in l.Where(x => x.Id == a.Id))
                 {
                     x.InfoFetched = true;
-                    if (info != null)
+                    x.OriginalTitle = info.Original;
+                    x.ImdbId = info.Imdb;
+                    if (string.IsNullOrEmpty(x.TrailerUrl))
                     {
-                        x.OriginalTitle = info.Original;
-                        x.ImdbId = info.Imdb;
-                        if (string.IsNullOrEmpty(x.TrailerUrl))
-                        {
-                            x.TrailerUrl = info.Trailer;
-                        }
+                        x.TrailerUrl = info.Trailer;
                     }
                 }
 
@@ -137,8 +145,8 @@ public sealed class AnnounceLock : BackgroundService
         }
 
         active = AnnouncementStore.All().Where(a => !a.Done).ToList();
-        _held = active.Where(a => a.DateValue is DateTime d && today < d).Select(a => a.TmdbId).ToHashSet();
-        _due = active.Where(a => a.DateValue is DateTime d && today >= d).Select(a => a.TmdbId).ToHashSet();
+        _held = active.Where(a => a.DateValue is DateTime d && today < d).Select(a => (a.Kind == "tv", a.TmdbId)).ToHashSet();
+        _due = active.Where(a => a.DateValue is DateTime d && today >= d).Select(a => (a.Kind == "tv", a.TmdbId)).ToHashSet();
 
         var lockIds = new HashSet<Guid>();
         var close = new List<string>();
@@ -322,7 +330,7 @@ public sealed class AnnounceLock : BackgroundService
             }))
             {
                 var otherTmdb = it.ProviderIds.TryGetValue("Tmdb", out var t) && !string.IsNullOrEmpty(t) && t != tmdb;
-                var nameHit = names.Contains(Norm(it.Name)) || names.Contains(Norm(it.OriginalTitle ?? string.Empty));
+                var nameHit = names.Contains(Norm(it.Name)) || names.Contains(Norm(it.OriginalTitle));
                 var yearOk = a.Year == null || it.ProductionYear == null || Math.Abs(it.ProductionYear.Value - a.Year.Value) <= 1;
                 if (!otherTmdb && nameHit && yearOk)
                 {
@@ -334,12 +342,8 @@ public sealed class AnnounceLock : BackgroundService
         return found.DistinctBy(i => i.Id).ToList();
     }
 
-    /// <summary>Karşılaştırma için ad: küçük harf, aksansız, yalnızca harf ve rakam.</summary>
-    private static string Norm(string s)
-    {
-        var d = (s ?? string.Empty).ToLowerInvariant().Replace('ı', 'i').Normalize(System.Text.NormalizationForm.FormD);
-        return new string(d.Where(char.IsLetterOrDigit).ToArray());
-    }
+    /// <summary>Karşılaştırma için ad: küçük harf, aksansız, yalnızca harf ve rakam ("Rocky II" = "Rocky 2").</summary>
+    private static string Norm(string? s) => Scoring.Norm(s ?? string.Empty).Replace(" ", string.Empty, StringComparison.Ordinal);
 
     /// <summary>Yönetici olmayan her kullanıcının engellenen etiketlerinde kilit etiketi olsun.</summary>
     private async Task EnsureBlocked()

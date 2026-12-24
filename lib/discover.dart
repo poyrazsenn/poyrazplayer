@@ -951,7 +951,7 @@ class UpcomingShelf extends StatelessWidget {
                   ),
                 ]),
                 const SizedBox(height: 8),
-                T('${e['SeriesName'] ?? e['Name'] ?? ''}',
+                Text('${e['SeriesName'] ?? e['Name'] ?? ''}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 T(_epLine(e), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _muted)),
@@ -1046,7 +1046,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            T('${e['SeriesName'] ?? ''}',
+                            Text('${e['SeriesName'] ?? ''}',
                                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 3),
                             T(_epLine(e), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: _muted)),
@@ -1136,7 +1136,7 @@ class PosterTile extends StatelessWidget {
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(8),
-                  child: T('${x['Name'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  child: Text('${x['Name'] ?? ''}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             if (n != null)
@@ -1286,7 +1286,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
           SliverPadding(
             padding: EdgeInsets.fromLTRB(pad, 0, pad, 0),
             sliver: SliverList.list(children: [
-              T('${b['Name'] ?? ''}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1)),
+              Text('${b['Name'] ?? ''}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -.8, height: 1.1)),
               const SizedBox(height: 6),
               T('${tf('Koleksiyon · {n} yapım', {'n': l.length})} · ${seen == 0 ? tx('hiçbiri izlenmedi') : tf('{n} tanesi izlendi', {'n': seen})}',
                   style: const TextStyle(fontSize: 13, color: Color(0xB8F5F5F7))),
@@ -1308,7 +1308,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
               }),
               if ('${b['Overview'] ?? ''}'.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                T('${b['Overview']}', style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xD9F5F5F7))),
+                Text('${b['Overview']}', style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xD9F5F5F7))),
               ],
               const SizedBox(height: 22),
               const T('Çıkış sırasıyla', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),

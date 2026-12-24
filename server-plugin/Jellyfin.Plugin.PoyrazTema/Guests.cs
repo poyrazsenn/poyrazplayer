@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text.Json;
 using Jellyfin.Data;
 using Jellyfin.Database.Implementations.Enums;
 using MediaBrowser.Controller.Library;
@@ -22,43 +21,12 @@ public sealed class Guest
 
 public static class GuestStore
 {
-    private static readonly object Lock = new();
+    private static readonly JsonFile<List<Guest>> Db = new(() => Path.Combine(Plugin.Instance!.DataFolderPath, "guests.json"));
 
-    private static string Path => System.IO.Path.Combine(Plugin.Instance!.DataFolderPath, "guests.json");
+    /// <summary>Dosya okunamazsa IOException: boş liste dönse açık hesaplar unutulur, hiç silinmezdi.</summary>
+    public static List<Guest> All() => Db.Read();
 
-    public static List<Guest> All()
-    {
-        lock (Lock)
-        {
-            return Read();
-        }
-    }
-
-    private static List<Guest> Read()
-    {
-        try
-        {
-            return File.Exists(Path) ? JsonSerializer.Deserialize<List<Guest>>(File.ReadAllText(Path)) ?? new() : new();
-        }
-        catch (Exception e) when (e is IOException or JsonException)
-        {
-            return new();
-        }
-    }
-
-    public static T Update<T>(Func<List<Guest>, T> f)
-    {
-        lock (Lock)
-        {
-            var list = Read();
-            var r = f(list);
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
-            var tmp = Path + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(list));
-            File.Move(tmp, Path, true);
-            return r;
-        }
-    }
+    public static T Update<T>(Func<List<Guest>, T> f) => Db.Update(f);
 }
 
 /// <summary>Misafir hesaplarını açar ve süresi dolanları siler.</summary>
@@ -89,34 +57,47 @@ public sealed class GuestService : BackgroundService
 
         var pw = Random(Chars, 4) + "-" + Random(Chars, 4);
         var u = await _users.CreateUserAsync(name).ConfigureAwait(false);
-        await _users.ChangePassword(u.Id, pw).ConfigureAwait(false);
-        u.SetPermission(PermissionKind.IsAdministrator, false);
-        u.SetPermission(PermissionKind.IsHidden, true);
-        u.SetPermission(PermissionKind.EnableContentDeletion, false);
-        u.SetPermission(PermissionKind.EnableContentDownloading, false);
-        u.SetPermission(PermissionKind.EnableSharedDeviceControl, false);
-        u.SetPermission(PermissionKind.EnableRemoteControlOfOtherUsers, false);
-        u.SetPermission(PermissionKind.EnableLiveTvManagement, false);
-        u.SetPermission(PermissionKind.EnableCollectionManagement, false);
-        u.SetPermission(PermissionKind.EnableSubtitleManagement, false);
-        u.SetPermission(PermissionKind.EnablePublicSharing, false);
-        u.MaxActiveSessions = 2;
-        await _users.UpdateUserAsync(u).ConfigureAwait(false);
-
         var g = new Guest { UserId = u.Id, Name = name, Created = DateTime.UtcNow, Expires = DateTime.UtcNow.AddHours(hours) };
+
+        // önce listeye: gerisi yarıda kalsa da hesap unutulmaz, süresi dolunca silinir
         GuestStore.Update(l =>
         {
             l.Add(g);
             return 0;
         });
+        try
+        {
+            u.SetPermission(PermissionKind.IsAdministrator, false);
+            u.SetPermission(PermissionKind.IsHidden, true);
+            u.SetPermission(PermissionKind.EnableContentDeletion, false);
+            u.SetPermission(PermissionKind.EnableContentDownloading, false);
+            u.SetPermission(PermissionKind.EnableSharedDeviceControl, false);
+            u.SetPermission(PermissionKind.EnableRemoteControlOfOtherUsers, false);
+            u.SetPermission(PermissionKind.EnableLiveTvManagement, false);
+            u.SetPermission(PermissionKind.EnableCollectionManagement, false);
+            u.SetPermission(PermissionKind.EnableSubtitleManagement, false);
+            u.SetPermission(PermissionKind.EnablePublicSharing, false);
+            u.SetPreference(PreferenceKind.BlockedTags, new[] { AnnounceLock.Tag }); // duyurulan yapım misafire de o gün açılsın
+            u.MaxActiveSessions = 2;
+            await _users.UpdateUserAsync(u).ConfigureAwait(false);
+
+            // Şifre en son: Jellyfin 12'de şifre ayrı bir kopyaya yazılıyor, ardından bu eski nesneyi kaydetmek onu siliyordu.
+            await _users.ChangePassword(u.Id, pw).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            await Remove(u.Id).ConfigureAwait(false);
+            throw;
+        }
+
         _log.LogInformation("Poyraz Tema: misafir hesabı açıldı: {Name} ({Hours} saat)", name, hours);
         return (g, pw);
     }
 
+    /// <summary>Hesabı siler. Silinemezse listede kalır (beş dakikada bir yeniden denenir) ve o arada devre dışı bırakılır.</summary>
     public async Task<bool> Remove(Guid id)
     {
-        var known = GuestStore.All().Any(g => g.UserId == id);
-        if (!known)
+        if (!GuestStore.All().Any(g => g.UserId == id))
         {
             return false;
         }
@@ -128,9 +109,16 @@ public sealed class GuestService : BackgroundService
                 await _users.DeleteUserAsync(id).ConfigureAwait(false);
             }
         }
-        catch (Exception e) when (e is not OperationCanceledException)
+        catch (Exception e)
         {
-            _log.LogInformation("Poyraz Tema: misafir silinemedi: {Msg}", e.Message);
+            _log.LogWarning("Poyraz Tema: misafir silinemedi, yeniden denenecek: {Msg}", e.Message);
+            var u = _users.GetUserById(id);
+            if (u != null)
+            {
+                u.SetPermission(PermissionKind.IsDisabled, true);
+                await _users.UpdateUserAsync(u).ConfigureAwait(false);
+                return false;
+            }
         }
 
         GuestStore.Update(l => l.RemoveAll(g => g.UserId == id));
@@ -143,13 +131,19 @@ public sealed class GuestService : BackgroundService
         {
             try
             {
-                foreach (var g in GuestStore.All().Where(g => g.Expires <= DateTime.UtcNow).ToList())
+                foreach (var g in GuestStore.All())
                 {
-                    await Remove(g.UserId).ConfigureAwait(false);
-                    _log.LogInformation("Poyraz Tema: süresi dolan misafir silindi: {Name}", g.Name);
+                    // 1.12 ve 1.13 misafirin şifresini kaydedemiyordu: verilen şifreyle girilemiyor, adını bilen şifresiz girebiliyordu
+                    var open = _users.GetUserById(g.UserId) is { } u && string.IsNullOrEmpty(u.Password) && DateTime.UtcNow - g.Created > TimeSpan.FromMinutes(1);
+                    if ((open || g.Expires <= DateTime.UtcNow) && await Remove(g.UserId).ConfigureAwait(false))
+                    {
+                        _log.LogInformation("Poyraz Tema: {Why} misafir silindi: {Name}", open ? "şifresiz kalmış" : "süresi dolan", g.Name);
+                    }
                 }
             }
-            catch (Exception e) when (e is not OperationCanceledException)
+
+            // Buradan sızan hata yalnızca bu hizmeti değil, bütün Jellyfin'i durdurur (.NET'in varsayılanı).
+            catch (Exception e) when (!ct.IsCancellationRequested)
             {
                 _log.LogWarning(e, "Poyraz Tema: misafir temizliği");
             }

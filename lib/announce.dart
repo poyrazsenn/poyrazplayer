@@ -245,9 +245,9 @@ class AnnounceShelf extends StatelessWidget {
                       ),
                   ]),
                   const SizedBox(height: 7),
-                  T('${a['Title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  Text('${a['Title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   if ('${a['Note'] ?? ''}'.isNotEmpty)
-                    T('${a['Note']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
+                    Text('${a['Note']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
                 ]),
               ),
             );

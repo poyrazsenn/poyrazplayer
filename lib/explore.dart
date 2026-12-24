@@ -579,7 +579,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                   onTap: () => setState(() => more = !more),
                   child: Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: T('${v['overview']}',
+                    child: Text('${v['overview']}',
                         maxLines: more ? null : 5,
                         overflow: more ? null : TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 15, height: 1.5)),
@@ -616,7 +616,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        T('${p['name'] ?? ''}',
+                        Text('${p['name'] ?? ''}',
                             maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, height: 1.3)),
                       ]),
                     );

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Jellyfin.Data.Enums;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
@@ -130,25 +131,40 @@ public class AnnounceController : ControllerBase
             a.InfoFetched = true;
         }
 
-        var added = AnnouncementStore.Update(l =>
+        var error = AnnouncementStore.Update(l =>
         {
+            // aynı yapımın iki tarihi olursa biri kilitler, öbürü açar
+            if (l.Any(x => !x.Done && x.Kind == a.Kind && x.TmdbId == a.TmdbId))
+            {
+                return "Bu yapım zaten duyuruldu. Tarihini aşağıdaki listeden değiştirebilirsin.";
+            }
+
             if (l.Count(x => !x.Done) >= 50)
             {
-                return false;
+                return "En fazla 50 etkin duyuru olabilir.";
             }
 
             l.RemoveAll(x => x.Done && x.Created < DateTime.UtcNow.AddDays(-60));
             l.Add(a);
-            return true;
+            return string.Empty;
         });
-        if (!added)
+        if (error.Length > 0)
         {
-            return BadRequest("En fazla 50 etkin duyuru olabilir.");
+            return BadRequest(error);
         }
 
         AnnounceTrailers.Kick();
         AnnounceLock.Kick();
-        return Ok(a);
+
+        // yapım zaten sunucudaysa sayfa uyarır: günü gelene kadar gizlenecek
+        var inLibrary = a.DateValue > DateTime.Now.Date && _library.GetItemList(new InternalItemsQuery
+        {
+            IncludeItemTypes = new[] { a.Kind == "tv" ? BaseItemKind.Series : BaseItemKind.Movie },
+            HasAnyProviderId = new Dictionary<string, string> { ["Tmdb"] = a.TmdbId.ToString(CultureInfo.InvariantCulture) },
+            Recursive = true,
+            Limit = 1,
+        }).Count > 0;
+        return Ok(new { a.Id, a.Title, a.Date, InLibrary = inLibrary });
     }
 
     public sealed class DateBody
@@ -239,8 +255,7 @@ public class AnnounceController : ControllerBase
 
         var day = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var list = AnnouncementStore.All()
-            .Where(a => a.Released == day && Guid.TryParse(a.ItemId, out var id)
-                && _library.GetItemList(new InternalItemsQuery(user) { ItemIds = new[] { id }, Recursive = true, Limit = 1 }).Count > 0)
+            .Where(a => a.Released == day && Guid.TryParse(a.ItemId, out var id) && _library.GetItemById(id)?.IsVisibleStandalone(user) == true)
             .Select(a => new { a.Id, a.ItemId, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Date, a.Note });
         return Ok(list);
     }

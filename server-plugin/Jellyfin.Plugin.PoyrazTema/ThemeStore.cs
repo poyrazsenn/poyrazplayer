@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace Jellyfin.Plugin.PoyrazTema;
 
 /// <summary>Her yapım için son denemenin sonucu (durum sayfası ve yeniden deneme için).</summary>
@@ -25,107 +23,67 @@ public class ThemeRecord
     public DateTime When { get; set; }
 }
 
+/// <summary>Tema müziği denemeleri (themes.json).</summary>
 public static class ThemeStore
 {
-    private static readonly object Gate = new();
-    private static readonly JsonSerializerOptions Opts = new() { WriteIndented = true };
+    private static readonly RecordStore Store = new("themes.json");
 
-    private static string FilePath
-    {
-        get
-        {
-            var dir = Plugin.Instance!.DataFolderPath;
-            Directory.CreateDirectory(dir);
-            return Path.Combine(dir, "themes.json");
-        }
-    }
+    public static Dictionary<string, ThemeRecord> Load() => Store.Load();
 
-    public static Dictionary<string, ThemeRecord> Load()
-    {
-        lock (Gate)
-        {
-            try
-            {
-                if (!File.Exists(FilePath))
-                {
-                    return new();
-                }
+    public static void Put(ThemeRecord r) => Store.Put(r);
 
-                return JsonSerializer.Deserialize<Dictionary<string, ThemeRecord>>(File.ReadAllText(FilePath)) ?? new();
-            }
-            catch
-            {
-                return new();
-            }
-        }
-    }
+    public static void PutAll(IReadOnlyCollection<ThemeRecord> l) => Store.PutAll(l);
 
-    public static void Save(Dictionary<string, ThemeRecord> d)
-    {
-        lock (Gate)
-        {
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(d, Opts));
-        }
-    }
-
-    public static void Put(ThemeRecord r)
-    {
-        lock (Gate)
-        {
-            var d = Load();
-            d[r.ItemId] = r;
-            Save(d);
-        }
-    }
+    public static void Remove(string itemId) => Store.Remove(itemId);
 }
 
 /// <summary>Fragman denemelerinin sonucu (trailers.json); bulunamayanlar her gün yeniden denenmesin.</summary>
 public static class TrailerStore
 {
-    private static readonly object Gate = new();
+    private static readonly RecordStore Store = new("trailers.json");
 
-    private static string FilePath
+    public static Dictionary<string, ThemeRecord> Load() => Store.Load();
+
+    public static void Put(ThemeRecord r) => Store.Put(r);
+
+    public static void Remove(string itemId) => Store.Remove(itemId);
+}
+
+internal sealed class RecordStore
+{
+    private readonly JsonFile<Dictionary<string, ThemeRecord>> _file;
+
+    public RecordStore(string name) => _file = new(() => Path.Combine(Plugin.Instance!.DataFolderPath, name));
+
+    public Dictionary<string, ThemeRecord> Load()
     {
-        get
+        try
         {
-            var dir = Plugin.Instance!.DataFolderPath;
-            Directory.CreateDirectory(dir);
-            return Path.Combine(dir, "trailers.json");
+            return _file.Read();
+        }
+        catch (IOException)
+        {
+            return new(); // yalnızca deneme geçmişi: okunamazsa boş görünsün
         }
     }
 
-    public static Dictionary<string, ThemeRecord> Load()
+    public void Put(ThemeRecord r) => PutAll(new[] { r });
+
+    public void PutAll(IReadOnlyCollection<ThemeRecord> l)
     {
-        lock (Gate)
+        if (l.Count > 0)
         {
-            try
+            _file.Update(d =>
             {
-                return File.Exists(FilePath)
-                    ? JsonSerializer.Deserialize<Dictionary<string, ThemeRecord>>(File.ReadAllText(FilePath)) ?? new()
-                    : new();
-            }
-            catch
-            {
-                return new();
-            }
+                foreach (var r in l)
+                {
+                    d[r.ItemId] = r;
+                }
+
+                return 0;
+            });
         }
     }
 
-    public static void Save(Dictionary<string, ThemeRecord> d)
-    {
-        lock (Gate)
-        {
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(d));
-        }
-    }
-
-    public static void Put(ThemeRecord r)
-    {
-        lock (Gate)
-        {
-            var d = Load();
-            d[r.ItemId] = r;
-            Save(d);
-        }
-    }
+    public void Remove(string itemId) => _file.Update(d => d.Remove(itemId));
 }

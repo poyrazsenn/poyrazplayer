@@ -274,7 +274,7 @@ class _SeerrResultTileState extends State<SeerrResultTile> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            T('${r['title'] ?? r['name'] ?? ''}',
+            Text('${r['title'] ?? r['name'] ?? ''}',
                 maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
             T([tx(r['mediaType'] == 'tv' ? 'Dizi' : 'Film'), if (year.isNotEmpty) year].join(' · '),
@@ -409,7 +409,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            T('${x['_title'] ?? 'TMDB ${m?['tmdbId'] ?? ''}'}',
+                            Text('${x['_title'] ?? 'TMDB ${m?['tmdbId'] ?? ''}'}',
                                 maxLines: 2, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 3),
                             T(

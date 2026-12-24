@@ -546,7 +546,7 @@ class _SeriesCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              T(f.series, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Text(f.series, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               T('${tf('{n} bölüm', {'n': eps.length})} · ${fmtBytes(size)}', style: const TextStyle(fontSize: 12, color: _muted)),
             ]),

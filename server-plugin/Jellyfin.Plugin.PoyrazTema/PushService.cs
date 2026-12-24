@@ -1,7 +1,9 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Jellyfin.Data;
 using Jellyfin.Data.Enums;
@@ -17,9 +19,9 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.PoyrazTema;
 
 /// <summary>
-/// Kilit ekranı bildirimleri. Her dakika yeni eklenen film ve bölümlere bakar; her kullanıcı için
-/// yalnızca erişebildiği öğeleri ve takip ettiği dizileri (favori ya da en az bir bölümü izlenmiş)
-/// Poyraz Push geçidine yollar. Geçit Apple'a iletir.
+/// Kilit ekranı bildirimleri. Yeni eklenen film ve bölümler birikip durulunca (en az 90 saniye, en çok 10 dakika)
+/// her kullanıcı için yalnızca erişebildiği öğeleri ve takip ettiği dizileri (favori ya da en az bir bölümü izlenmiş)
+/// Poyraz Push geçidine yollar. Geçit Apple'a iletir. Geçide ulaşılamazsa bildirim bekletilir, kaybolmaz.
 ///
 /// Cihaz bilgisi: uygulama, geçide kaydolunca aldığı "kimlik.anahtar"ı kullanıcının Jellyfin hesabına
 /// yazar (DisplayPreferences "poyraz", CustomPrefs g_&lt;cihaz&gt; = "kimlik.anahtar|gün|dil").
@@ -89,7 +91,7 @@ public class PushService : BackgroundService
                 }
             }
         }
-        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException)
+        catch (Exception e) when (!ct.IsCancellationRequested)
         {
             _log.LogDebug("Poyraz Push: uzaktan ayar okunamadı: {Msg}", e.Message);
         }
@@ -101,57 +103,204 @@ public class PushService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stop)
     {
+        // Buradan sızan hata yalnızca bu hizmeti değil, bütün Jellyfin'i durdurur (.NET'in varsayılanı):
+        // sunucunun kapanması dışında hiçbir şey dışarı çıkmaz.
+        _library.ItemAdded += OnAdded;
+        _library.ItemRemoved += OnRemoved;
         try
         {
             await Task.Delay(TimeSpan.FromSeconds(60), stop).ConfigureAwait(false);
+            var state = LoadState();
+            while (!stop.IsCancellationRequested)
+            {
+                try
+                {
+                    await RefreshRemote(stop).ConfigureAwait(false);
+                    if (Enabled)
+                    {
+                        try
+                        {
+                            await Tick(state, stop).ConfigureAwait(false);
+                        }
+                        finally
+                        {
+                            SaveState(state); // yarıda kalsa da gönderilenler hatırlansın, bir daha gitmesin
+                        }
+                    }
+                    else if (Plugin.Instance?.Configuration.Push == false && (state.Since != null || !_added.IsEmpty))
+                    {
+                        // kapalıyken eklenenler yeniden açılınca topluca bildirilmesin
+                        state.Since = null;
+                        _added.Clear();
+                        _gone.Clear();
+                        SaveState(state);
+                    }
+                }
+                catch (Exception e) when (!stop.IsCancellationRequested)
+                {
+                    _log.LogWarning("Poyraz Push: {Msg}", e.Message);
+                }
+
+                await Task.Delay(TimeSpan.FromSeconds(60), stop).ConfigureAwait(false);
+            }
         }
         catch (OperationCanceledException)
+        {
+            // sunucu kapanıyor
+        }
+        finally
+        {
+            _library.ItemAdded -= OnAdded;
+            _library.ItemRemoved -= OnRemoved;
+        }
+    }
+
+    // ---------------- yeni eklenenler ----------------
+    private static readonly TimeSpan Quiet = TimeSpan.FromSeconds(90);
+    private static readonly TimeSpan MaxWait = TimeSpan.FromMinutes(10);
+    private static readonly BaseItemKind[] Kinds = { BaseItemKind.Movie, BaseItemKind.Episode };
+
+    /// <summary>Eklenmiş ama henüz bildirilmemiş öğeler (kimlik → eklendiği an).</summary>
+    private readonly ConcurrentDictionary<string, DateTime> _added = new();
+
+    /// <summary>Son bir günde kütüphaneden çıkanlar: adı değişen ya da daha iyisiyle değiştirilen dosya "yeni" sayılmasın.</summary>
+    private readonly ConcurrentDictionary<string, DateTime> _gone = new();
+
+    private bool _caughtUp;
+
+    /// <summary>
+    /// Jellyfin'in "eklendi" olayı. Önceden eklenme tarihi son 10 dakikada olanlar aranıyordu; ama Jellyfin bu tarihi
+    /// dosyadan alır (varsayılan ayar): kütüphaneyi gece tarayan sunucuda ya da saatler sonra taşınan dosyada film
+    /// "10 dakikadan eski" kalıyor, bildirimi hiç gitmiyordu.
+    /// </summary>
+    private void OnAdded(object? sender, ItemChangeEventArgs e)
+    {
+        if (e.Item is Movie or Episode && !e.Item.IsVirtualItem)
+        {
+            _added[e.Item.Id.ToString("N")] = DateTime.UtcNow;
+        }
+    }
+
+    private void OnRemoved(object? sender, ItemChangeEventArgs e)
+    {
+        // henüz bildirilmemiş öğe adı değişince çıkıp yeniden giriyorsa o yenisi bildirilsin
+        if (e.Item is not (Movie or Episode) || e.Item.IsVirtualItem || _added.TryRemove(e.Item.Id.ToString("N"), out _))
         {
             return;
         }
 
-        var state = LoadState();
-        while (!stop.IsCancellationRequested)
+        foreach (var k in SameAs(e.Item))
         {
-            await RefreshRemote(stop).ConfigureAwait(false);
-            if (Enabled)
+            _gone[k] = DateTime.UtcNow;
+        }
+    }
+
+    /// <summary>Dosyası değişse de aynı kalan kimlik: filmde TMDB/IMDb ya da ad ve yıl, bölümde dizi adı, sezon ve bölüm.</summary>
+    private static IEnumerable<string> SameAs(BaseItem i)
+    {
+        if (i is Episode e)
+        {
+            if (e.IndexNumber is int n)
             {
-                try
-                {
-                    await Tick(state, stop).ConfigureAwait(false);
-                    SaveState(state);
-                }
-                catch (Exception e) when (e is not OperationCanceledException)
-                {
-                    _log.LogWarning("Poyraz Push: {Msg}", e.Message);
-                }
+                yield return $"e|{Scoring.Norm(e.SeriesName ?? string.Empty)}|{e.ParentIndexNumber ?? -1}|{n}";
             }
 
-            try
+            yield break;
+        }
+
+        foreach (var k in new[] { "Tmdb", "Imdb" })
+        {
+            if (i.ProviderIds.TryGetValue(k, out var v) && !string.IsNullOrEmpty(v))
             {
-                await Task.Delay(TimeSpan.FromSeconds(60), stop).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
+                yield return $"m|{k}|{v}";
             }
         }
+
+        yield return $"m|{Scoring.Norm(i.Name ?? string.Empty)}|{i.ProductionYear}";
+    }
+
+    /// <summary>
+    /// Bildirilmeye hazır olanlar. Tarama ya da sezon yüklemesi sürüyorsa beklenir: bölümler tek tek değil toplu
+    /// bildirilsin, ad ve kimlik bilgisi de gelmiş olsun.
+    /// </summary>
+    private List<BaseItem> Settled(DateTime now)
+    {
+        foreach (var (k, at) in _gone)
+        {
+            if (now - at > TimeSpan.FromDays(1))
+            {
+                _gone.TryRemove(k, out _);
+            }
+        }
+
+        var waiting = _added.ToArray();
+        if (waiting.Length == 0)
+        {
+            return new();
+        }
+
+        var late = now - waiting.Min(kv => kv.Value) >= MaxWait;
+        if (!late && (now - waiting.Max(kv => kv.Value) < Quiet || _library.IsScanRunning))
+        {
+            return new();
+        }
+
+        var list = new List<BaseItem>();
+        foreach (var (k, at) in waiting)
+        {
+            var i = Guid.TryParse(k, out var g) ? _library.GetItemById(g) : null;
+            if (i is Movie or Episode && !i.IsVirtualItem
+                && i.DateCreated >= now.AddDays(-7) // daha eski dosya: taşınan ya da yeniden kurulan kütüphane
+                && now - at < TimeSpan.FromDays(1)
+                && !SameAs(i).Any(_gone.ContainsKey))
+            {
+                list.Add(i);
+            }
+            else
+            {
+                _added.TryRemove(k, out _);
+            }
+        }
+
+        // bilgisi (adı, kimliği) henüz alınmamış öğe varsa biraz daha bekle
+        return late || list.All(i => i.DateLastRefreshed > DateTime.MinValue) ? list : new();
     }
 
     // ---------------- döngü ----------------
     private async Task Tick(PushState state, CancellationToken ct)
     {
         var now = DateTime.UtcNow;
+        _mazeLeft = 40;
         if (state.Since == null)
         {
             // ilk çalışma: geçmişi bildirme
             state.Since = now;
+            _caughtUp = true;
+            _added.Clear();
             _log.LogInformation("Poyraz Push açık; bundan sonra eklenenler bildirilecek");
             return;
         }
 
-        // tarama bir dakikaya yayılabilir: 10 dk geriye bak, gönderilenleri hatırla
-        var start = state.Since.Value < now.AddMinutes(-10) ? state.Since.Value : now.AddMinutes(-10);
+        if (!_caughtUp)
+        {
+            // eklenti çalışmazken ya da kapanırken eklenenler (bildirilenler kullanıcı başına hatırlanır, yeniden gitmez)
+            foreach (var i in _library.GetItemList(new InternalItemsQuery
+            {
+                IncludeItemTypes = Kinds,
+                MinDateCreated = state.Since.Value.AddMinutes(-10),
+                Recursive = true,
+                IsVirtualItem = false,
+                Limit = 1000,
+            }))
+            {
+                _added.TryAdd(i.Id.ToString("N"), now - Quiet);
+            }
+
+            _caughtUp = true;
+        }
+
+        var batch = Settled(now);
+        var failed = false;
         foreach (var user in _users.GetUsers().ToList())
         {
             ct.ThrowIfCancellationRequested();
@@ -160,61 +309,146 @@ public class PushService : BackgroundService
                 continue;
             }
 
-            var devices = Devices(user.Id);
-            if (devices.Count == 0)
+            try
             {
-                continue;
-            }
-
-            // kullanıcının erişebildiği yeni öğeler
-            var items = _library.GetItemList(new InternalItemsQuery(user)
-            {
-                IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Episode },
-                MinDateCreated = start,
-                Recursive = true,
-                IsVirtualItem = false,
-                Limit = 300,
-            });
-
-            state.Sent.TryGetValue(user.Id.ToString("N"), out var doneList);
-            var done = new HashSet<string>(doneList ?? new List<string>());
-            // duyuru gününe kadar kilitli yapım: kilit oturmadan önceki birkaç saniyede bile "eklendi" denmesin
-            var fresh = items.Where(i => !done.Contains(i.Id.ToString("N")) && !AnnounceLock.IsHeld(i) && !AnnounceLock.IsDue(i)).OrderBy(i => i.DateCreated).ToList();
-            await Upcoming(user, devices, state, ct).ConfigureAwait(false);
-            await DownloadRequests(user, devices, state, ct).ConfigureAwait(false);
-            if (fresh.Count == 0)
-            {
-                continue;
-            }
-
-            var cp = _prefs.ListCustomItemDisplayPreferences(user.Id, PrefsId, Client);
-            var followCache = new Dictionary<Guid, bool>();
-            foreach (var lang in devices.Select(d => d.Lang).Distinct())
-            {
-                foreach (var n in Build(user, fresh, cp, lang, followCache))
+                var devices = Devices(user.Id);
+                if (devices.Count > 0)
                 {
-                    foreach (var d in devices.Where(d => d.Lang == lang).ToList())
-                    {
-                        var res = await Send(d.Cred, n, ct).ConfigureAwait(false);
-                        if (res is HttpStatusCode.Gone or HttpStatusCode.Unauthorized)
-                        {
-                            DropDevice(user.Id, d.Key);
-                            devices.Remove(d);
-                        }
-                        else if (res != HttpStatusCode.OK)
-                        {
-                            _log.LogWarning("Poyraz Push: {User} → {Code}", user.Username, (int)res);
-                        }
-                    }
+                    NewItems(user, devices, batch, state);
+                    DownloadRequests(user, devices, state);
+                    await Upcoming(user, devices, state, ct).ConfigureAwait(false);
                 }
             }
-
-            state.Sent[user.Id.ToString("N")] = done.Concat(fresh.Select(i => i.Id.ToString("N"))).TakeLast(2000).ToList();
-            _log.LogInformation("Poyraz Push: {User} için {N} yeni öğe işlendi", user.Username, fresh.Count);
+            catch (Exception e) when (!ct.IsCancellationRequested)
+            {
+                failed = true; // bir kullanıcıdaki hata ötekilerin bildirimini durdurmasın
+                _log.LogWarning("Poyraz Push: {User}: {Msg}", user.Username, e.Message);
+            }
         }
 
-        await Announce(state, ct).ConfigureAwait(false);
+        // hata olduysa bir saate kadar yeniden denenir; gönderilmiş olanlar kullanıcı başına hatırlanır
+        foreach (var i in batch)
+        {
+            var k = i.Id.ToString("N");
+            if (!failed || !_added.TryGetValue(k, out var at) || now - at > TimeSpan.FromHours(1))
+            {
+                _added.TryRemove(k, out _);
+            }
+        }
+
         state.Since = now;
+        try
+        {
+            Announce(state);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _log.LogWarning("Poyraz Push: duyurular okunamadı: {Msg}", e.Message);
+        }
+
+        await Flush(state, ct).ConfigureAwait(false);
+    }
+
+    private void NewItems(Jellyfin.Database.Implementations.Entities.User user, List<Device> devices, List<BaseItem> batch, PushState state)
+    {
+        if (batch.Count == 0)
+        {
+            return;
+        }
+
+        var uid = user.Id.ToString("N");
+        state.Sent.TryGetValue(uid, out var doneList);
+        var done = new HashSet<string>(doneList ?? new List<string>());
+
+        // Duyuru gününe kadar kilitli yapıma "eklendi" denmez. Kullanıcının göremediği (kütüphane izni, yaş sınırı,
+        // engellenen etiket) öğe de bildirilmez.
+        var fresh = batch
+            .Where(i => !done.Contains(i.Id.ToString("N")) && !AnnounceLock.IsHeld(i) && !AnnounceLock.IsDue(i) && i.IsVisibleStandalone(user))
+            .OrderBy(i => i.DateCreated)
+            .ToList();
+        if (fresh.Count == 0)
+        {
+            return;
+        }
+
+        var cp = _prefs.ListCustomItemDisplayPreferences(user.Id, PrefsId, Client);
+        var followCache = new Dictionary<Guid, bool>();
+        var notes = devices.Select(d => d.Lang).Distinct().ToDictionary(l => l, l => Build(user, fresh, cp, l, followCache));
+        foreach (var d in devices)
+        {
+            notes[d.Lang].ForEach(n => Queue(state, user.Id, d, n, DateTime.UtcNow.AddHours(12)));
+        }
+
+        state.Sent[uid] = done.Concat(fresh.Select(i => i.Id.ToString("N"))).TakeLast(2000).ToList();
+        _log.LogInformation("Poyraz Push: {User} için {N} yeni öğe işlendi", user.Username, fresh.Count);
+    }
+
+    // ---------------- gönderim ve bekleyenler ----------------
+
+    private static bool Dead(HttpStatusCode c) => c is HttpStatusCode.Gone or HttpStatusCode.Unauthorized;
+
+    /// <summary>Sonra yeniden denenecek durum: ağ hatası, geçit ya da Apple'ın geçici hatası, hız sınırı.</summary>
+    private static bool Later(HttpStatusCode c) => c != HttpStatusCode.OK && !Dead(c) && c is not (HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge);
+
+    /// <summary>
+    /// Bildirimi sıraya koyar; tur sonunda gönderilir. Geçide ulaşılamazsa [until] anına kadar bekler (önceden
+    /// gönderilmiş sayılıp kayboluyordu). Sıra durumla birlikte kaydedilir: sunucu o sırada kapansa da unutulmaz.
+    /// </summary>
+    private static void Queue(PushState state, Guid user, Device d, Note n, DateTime until)
+    {
+        state.Outbox.Add(new Pending { User = user.ToString("N"), Key = d.Key, Note = n, Until = until });
+        if (state.Outbox.Count > 1000)
+        {
+            state.Outbox.RemoveRange(0, state.Outbox.Count - 1000);
+        }
+    }
+
+    /// <summary>Sıradaki bildirimleri gönderir. İki hatadan sonra bu tur bırakılır: geçide ulaşılamıyor.</summary>
+    private async Task Flush(PushState state, CancellationToken ct)
+    {
+        var fails = 0;
+        var devices = new Dictionary<string, List<Device>>();
+        foreach (var p in state.Outbox.ToList())
+        {
+            var now = DateTime.UtcNow;
+            if (p.Until > now && (fails >= 2 || p.Next > now))
+            {
+                continue;
+            }
+
+            Device? d = null;
+            if (p.Until > now && Guid.TryParse(p.User, out var uid))
+            {
+                if (!devices.TryGetValue(p.User, out var l))
+                {
+                    devices[p.User] = l = Devices(uid);
+                }
+
+                d = l.FirstOrDefault(x => x.Key == p.Key);
+            }
+
+            if (d == null)
+            {
+                state.Outbox.Remove(p); // süresi geçti ya da cihaz bu hesaptan çıktı
+                continue;
+            }
+
+            var res = await Send(d.Cred, p.Note, ct).ConfigureAwait(false);
+            if (Later(res))
+            {
+                p.Tries++;
+                p.Next = now.AddMinutes(Math.Min(30, 1 << Math.Min(p.Tries - 1, 5)));
+                fails += res == HttpStatusCode.TooManyRequests ? 0 : 1; // hız sınırı yalnızca o cihazındır
+                continue;
+            }
+
+            state.Outbox.Remove(p);
+            if (Dead(res))
+            {
+                DropDevice(Guid.Parse(p.User), p.Key);
+                devices[p.User].Remove(d);
+            }
+        }
     }
 
     // ---------------- başka cihazdan gönderilen indirmeler ----------------
@@ -223,7 +457,7 @@ public class PushService : BackgroundService
     /// Uygulama bir öğeyi başka cihaza indirmek için onun dq_&lt;cihaz&gt; sırasına yazar; o cihaza
     /// "indirme isteği" bildirimi gider. Cihaz uygulama açılınca sırayı alır ve indirir.
     /// </summary>
-    private async Task DownloadRequests(Jellyfin.Database.Implementations.Entities.User user, List<Device> devices, PushState state, CancellationToken ct)
+    private void DownloadRequests(Jellyfin.Database.Implementations.Entities.User user, List<Device> devices, PushState state)
     {
         var cp = _prefs.ListCustomItemDisplayPreferences(user.Id, PrefsId, Client);
         foreach (var (k, v) in cp)
@@ -264,13 +498,7 @@ public class PushService : BackgroundService
             var x = Texts[d.Lang];
             var first = fresh[0].Name.Length > 120 ? fresh[0].Name[..120] : fresh[0].Name;
             var body = fresh.Count == 1 ? first : F(x["dqmore"], ("n", first), ("c", fresh.Count - 1));
-            var res = await Send(d.Cred, new Note(x["dq"], body + " · " + x["dqopen"], "dq" + dev), ct).ConfigureAwait(false);
-            if (res is HttpStatusCode.Gone or HttpStatusCode.Unauthorized)
-            {
-                DropDevice(user.Id, d.Key);
-                continue;
-            }
-
+            Queue(state, user.Id, d, new Note(x["dq"], body + " · " + x["dqopen"], "dq" + dev), DateTime.UtcNow.AddDays(1));
             state.DqSent.AddRange(fresh.Select(e => dev + ":" + e.Id));
             if (state.DqSent.Count > 2000)
             {
@@ -287,7 +515,7 @@ public class PushService : BackgroundService
         ["de"] = ("de-DE", "d. MMMM"),
     };
 
-    private async Task Announce(PushState state, CancellationToken ct)
+    private void Announce(PushState state)
     {
         var list = AnnouncementStore.All().Where(a => !a.Done).ToList();
         if (list.Count == 0)
@@ -299,7 +527,6 @@ public class PushService : BackgroundService
         var nowUtc = DateTimeOffset.UtcNow;
         foreach (var a in list)
         {
-            ct.ThrowIfCancellationRequested();
             var date = a.DateValue;
 
             // kapatma (yapım geldi / süresi geçti) ve kilit: AnnounceLock
@@ -308,8 +535,9 @@ public class PushService : BackgroundService
                 continue;
             }
 
-            var announced = a.Announced;
             var daySent = new HashSet<string>(a.DaySent);
+            var notes = new List<(Guid User, Device Device, Note Note, DateTime Until)>();
+            var opened = new List<string>();
 
             // yapım sunucuda ve günü geldi: "Sunucuna eklendi". Dosya henüz yoksa o gün bildirim gitmez, eklenince gider.
             var item = a.ItemId.Length > 0 && Guid.TryParse(a.ItemId, out var gid) ? _library.GetItemById(gid) : null;
@@ -319,7 +547,7 @@ public class PushService : BackgroundService
             {
                 var uid = u.Id.ToString("N");
                 var dayHit = false;
-                var add = item != null && !daySent.Contains(uid) && CanSee(u, item) && (a.VisibleTo(u.Id) || Wants(u, item));
+                var add = item != null && !daySent.Contains(uid) && item.IsVisibleStandalone(u) && (a.VisibleTo(u.Id) || Wants(u, item));
                 if (add && state.Sent.TryGetValue(uid, out var got) && got.Contains(a.ItemId))
                 {
                     daySent.Add(uid); // eklendiği an normal bildirimi gitmiş
@@ -330,6 +558,7 @@ public class PushService : BackgroundService
                 {
                     var x = Texts[d.Lang];
                     var localNow = nowUtc.ToOffset(TimeSpan.FromMinutes(d.Tz));
+                    var until = new DateTimeOffset(date.Value, TimeSpan.FromMinutes(d.Tz)).UtcDateTime; // "… günü yayında" o gün başlayınca anlamsız
                     Note? n = null;
                     var body = a.Title + (a.Note.Length > 0 ? " — " + a.Note : string.Empty);
                     if (item == null && !a.Announced && localNow.Date < date.Value)
@@ -347,6 +576,7 @@ public class PushService : BackgroundService
                     else if (add && localNow.Hour >= 9)
                     {
                         n = new Note(x["annday"], body, "ann" + a.Id[..8], a.ItemId, a.Kind == "tv" ? "Series" : "Movie");
+                        until = DateTime.UtcNow.AddHours(12);
                         dayHit = true;
                     }
 
@@ -356,47 +586,47 @@ public class PushService : BackgroundService
                     }
 
                     n = n with { Image = AnnouncementStore.Image(a, "w500"), Tmdb = a.TmdbId, Mt = a.Kind };
-                    var res = await Send(d.Cred, n, ct).ConfigureAwait(false);
-                    if (res is HttpStatusCode.Gone or HttpStatusCode.Unauthorized)
-                    {
-                        DropDevice(u.Id, d.Key);
-                    }
+                    notes.Add((u.Id, d, n, until));
                 }
 
                 if (dayHit)
                 {
                     daySent.Add(uid);
+                    opened.Add(uid);
+                }
+            }
 
-                    // sunucu gün boyu kapalı kalıp sonra açılırsa aynı yapım bir de "yeni eklendi" diye gitmesin
-                    var ids = new List<string> { a.ItemId };
-                    if (item is Series s)
-                    {
-                        ids.AddRange(s.GetRecursiveChildren(c => c is Episode).Select(c => c.Id.ToString("N")));
-                    }
+            // Önce "gönderildi" diye kaydet: kaydedilemiyorsa (disk dolu) aynı bildirim her dakika yeniden gitmesin.
+            AnnouncementStore.Update(l =>
+            {
+                foreach (var x in l.Where(x => x.Id == a.Id))
+                {
+                    x.Announced = true;
+                    x.DateChanged = x.DateChanged && x.Date != a.Date; // bu arada bir daha ertelendiyse o da duyurulsun
+                    x.DaySent = daySent.ToList();
+                }
 
+                return 0;
+            });
+            notes.ForEach(n => Queue(state, n.User, n.Device, n.Note, n.Until));
+
+            // sunucu gün boyu kapalı kalıp sonra açılırsa aynı yapım bir de "yeni eklendi" diye gitmesin
+            if (opened.Count > 0)
+            {
+                var ids = new List<string> { a.ItemId };
+                if (item is Series s)
+                {
+                    ids.AddRange(s.GetRecursiveChildren(c => c is Episode).Select(c => c.Id.ToString("N")));
+                }
+
+                foreach (var uid in opened)
+                {
                     state.Sent.TryGetValue(uid, out var old);
                     state.Sent[uid] = (old ?? new List<string>()).Concat(ids).TakeLast(2000).ToList();
                 }
             }
-
-            announced = true;
-            AnnouncementStore.Update(l =>
-            {
-                l.Where(x => x.Id == a.Id).ToList().ForEach(x =>
-                {
-                    x.Announced = announced;
-                    x.DateChanged = false;
-                    x.DaySent = daySent.ToList();
-                });
-                return true;
-            });
         }
-
     }
-
-    /// <summary>Kullanıcı bu yapımı kütüphanesinde görebiliyor mu (kütüphane izni, yaş sınırı, engellenen etiket).</summary>
-    private bool CanSee(Jellyfin.Database.Implementations.Entities.User u, BaseItem item) =>
-        _library.GetItemList(new InternalItemsQuery(u) { ItemIds = new[] { item.Id }, Recursive = true, Limit = 1 }).Count > 0;
 
     /// <summary>Duyuru kendisine yapılmamış kullanıcı: "yeni film / bölüm" bildirimi ayarı ve dizi takibi geçerlidir.</summary>
     private bool Wants(Jellyfin.Database.Implementations.Entities.User u, BaseItem item)
@@ -451,13 +681,12 @@ public class PushService : BackgroundService
 
     public async Task<HttpStatusCode> Send(string cred, Note n, CancellationToken ct)
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, GatewayUrl + "/v1/send");
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", cred);
-        // Content-Length'li gövde (geçit parça parça gelen gövdeyi kabul etmez)
+        // Geçit 2 KB'tan uzun gövdeyi kabul etmez: Türkçe ve Kiril harfler olduğu gibi yazılsın (kaçışlı yazım altı kat uzundu),
+        // metin de geçidin göstereceği kadar olsun. Content-Length'li gövde: parça parça geleni de kabul etmez.
         var json = JsonSerializer.Serialize(new Dictionary<string, object?>
         {
-            ["title"] = n.Title,
-            ["body"] = n.Body,
+            ["title"] = Cut(n.Title, 120),
+            ["body"] = Cut(n.Body, 240),
             ["thread"] = n.Thread,
             ["item"] = n.Item,
             ["type"] = n.Type,
@@ -465,10 +694,12 @@ public class PushService : BackgroundService
             ["image"] = n.Image,
             ["tmdb"] = n.Tmdb,
             ["mt"] = n.Mt,
-        });
-        req.Content = new StringContent(json, Encoding.UTF8, "application/json");
+        }.Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value), Relaxed);
         try
         {
+            using var req = new HttpRequestMessage(HttpMethod.Post, GatewayUrl + "/v1/send");
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", cred);
+            req.Content = new StringContent(json, Encoding.UTF8, "application/json");
             var c = _http.CreateClient();
             c.Timeout = TimeSpan.FromSeconds(20);
             using var r = await c.SendAsync(req, ct).ConfigureAwait(false);
@@ -479,7 +710,7 @@ public class PushService : BackgroundService
 
             return r.StatusCode;
         }
-        catch (HttpRequestException e)
+        catch (Exception e) when (e is HttpRequestException or UriFormatException or FormatException or InvalidOperationException)
         {
             _log.LogWarning("Poyraz Push: geçide ulaşılamadı: {Msg}", e.Message);
             return HttpStatusCode.BadGateway;
@@ -488,6 +719,19 @@ public class PushService : BackgroundService
         {
             return HttpStatusCode.GatewayTimeout;
         }
+    }
+
+    private static readonly JsonSerializerOptions Relaxed = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private static string Cut(string s, int max)
+    {
+        if (s.Length <= max)
+        {
+            return s;
+        }
+
+        var end = char.IsHighSurrogate(s[max - 2]) ? max - 2 : max - 1; // emojiyi ortadan bölme
+        return s[..end].TrimEnd() + "…";
     }
 
     // ---------------- metinler ----------------
@@ -615,6 +859,7 @@ public class PushService : BackgroundService
         }
 
         state.UpAt[uid] = DateTime.UtcNow;
+        _mazeCut = false;
         var cp = _prefs.ListCustomItemDisplayPreferences(user.Id, PrefsId, Client);
         if (cp.TryGetValue("p_pup", out var pu) && pu == "false")
         {
@@ -667,7 +912,7 @@ public class PushService : BackgroundService
                 state.UpSent.RemoveRange(0, state.UpSent.Count - 3000);
             }
 
-            foreach (var d in devices.ToList())
+            foreach (var d in devices)
             {
                 var x = Texts[d.Lang];
                 var local = ep.Air.ToOffset(TimeSpan.FromMinutes(d.Tz));
@@ -686,15 +931,19 @@ public class PushService : BackgroundService
                 var note = c.JfId is Guid jf
                     ? new Note(F(x["up"], ("show", name)), body, jf.ToString("N")[..16], jf.ToString("N"), "Series", ep.Season)
                     : new Note(F(x["up"], ("show", name)), body, "tvmaze" + ep.Show);
-                var res = await Send(d.Cred, note, ct).ConfigureAwait(false);
-                if (res is HttpStatusCode.Gone or HttpStatusCode.Unauthorized)
-                {
-                    DropDevice(user.Id, d.Key);
-                    devices.Remove(d);
-                }
+
+                // "Bugün / Yarın 21:00": bekleyen bildirim gece yarısını ya da yayın saatini geçerse yanlış olur
+                var midnight = new DateTimeOffset(today.AddDays(1), local.Offset);
+                var until = (ep.Air < midnight ? ep.Air : midnight).UtcDateTime;
+                Queue(state, user.Id, d, note, until);
             }
 
             _log.LogInformation("Poyraz Push: {User} için yaklaşan bölüm bildirildi", user.Username);
+        }
+
+        if (_mazeCut)
+        {
+            state.UpAt.Remove(uid); // bu turun payı bitti: sonraki turda kaldığı yerden (bakılanlar bellekte)
         }
     }
 
@@ -703,36 +952,42 @@ public class PushService : BackgroundService
     {
         if (!state.Tvmaze.TryGetValue(sid, out var tv))
         {
-            tv = 0;
-            string? q = null;
-            if (!string.IsNullOrEmpty(tvdb))
+            if (state.TvmazeMiss.TryGetValue(sid, out var miss) && DateTime.UtcNow - miss < TimeSpan.FromDays(7))
             {
-                q = "thetvdb=" + Uri.EscapeDataString(tvdb);
-            }
-            else if (!string.IsNullOrEmpty(imdb))
-            {
-                q = "imdb=" + Uri.EscapeDataString(imdb);
+                return null;
             }
 
-            if (q != null)
+            // Kimliği henüz gelmemiş yeni dizi "bulunamadı" diye kaydedilmez; TVmaze'de olmayan da haftada bir yeniden aranır.
+            var asked = 0;
+            foreach (var (k, v) in new[] { ("thetvdb", tvdb), ("imdb", imdb) }.Where(q => !string.IsNullOrEmpty(q.Item2)))
             {
-                using var doc = await Tvmaze("https://api.tvmaze.com/lookup/shows?" + q, ct).ConfigureAwait(false);
-                if (doc != null && doc.RootElement.TryGetProperty("id", out var id) && id.TryGetInt32(out var v))
+                using var doc = await Tvmaze($"https://api.tvmaze.com/lookup/shows?{k}={Uri.EscapeDataString(v!)}", ct).ConfigureAwait(false);
+                if (doc != null && doc.RootElement.TryGetProperty("id", out var id) && id.TryGetInt32(out tv) && tv > 0)
                 {
-                    tv = v;
+                    break;
                 }
-                else if (doc == null && !_lookupMiss)
+
+                tv = 0;
+                if (!_lookupMiss)
                 {
-                    return null; // ağ hatası: bulunamadı diye kaydetme, sonra yeniden dene
+                    return null; // ağ hatası: sonra yeniden dene
                 }
+
+                asked++;
+            }
+
+            if (tv == 0)
+            {
+                if (asked > 0)
+                {
+                    state.TvmazeMiss[sid] = DateTime.UtcNow;
+                }
+
+                return null;
             }
 
             state.Tvmaze[sid] = tv;
-        }
-
-        if (tv == 0)
-        {
-            return null;
+            state.TvmazeMiss.Remove(sid);
         }
 
         if (_next.TryGetValue(tv, out var c) && DateTime.UtcNow - c.At < TimeSpan.FromHours(6))
@@ -783,8 +1038,15 @@ public class PushService : BackgroundService
 
     private static string SeerrKey => (Plugin.Instance?.Configuration.SeerrApiKey ?? string.Empty).Trim();
 
+    private DateTime _seerrSkip = DateTime.MinValue;
+
     private async Task<JsonDocument?> Seerr(string path, CancellationToken ct)
     {
+        if (DateTime.UtcNow < _seerrSkip)
+        {
+            return null;
+        }
+
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, SeerrUrl + path);
@@ -800,8 +1062,10 @@ public class PushService : BackgroundService
 
             return JsonDocument.Parse(await r.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
         }
-        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException or UriFormatException or InvalidOperationException)
+        catch (Exception e) when (e is HttpRequestException or JsonException or UriFormatException or InvalidOperationException or FormatException
+            || (e is TaskCanceledException && !ct.IsCancellationRequested))
         {
+            _seerrSkip = DateTime.UtcNow.AddMinutes(10); // kapalıyken her kullanıcı için 15 saniye beklenmesin
             _log.LogWarning("Poyraz Push: Seerr'e ulaşılamadı: {Msg}", e.Message);
             return null;
         }
@@ -870,12 +1134,21 @@ public class PushService : BackgroundService
             var key = "tmdb" + tmdb;
             if (tvdb == null && imdb == null && !state.Tvmaze.ContainsKey(key))
             {
+                if (state.TvmazeMiss.TryGetValue(key, out var miss) && DateTime.UtcNow - miss < TimeSpan.FromDays(7))
+                {
+                    continue;
+                }
+
                 // istekte TVDB yoksa dizinin kendi sayfasından al
                 using var d = await Seerr($"/api/v1/tv/{tmdb}", ct).ConfigureAwait(false);
                 if (d != null && d.RootElement.TryGetProperty("externalIds", out var ex))
                 {
                     tvdb = ex.TryGetProperty("tvdbId", out var a) && a.ValueKind == JsonValueKind.Number ? a.GetInt32().ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
                     imdb = ex.TryGetProperty("imdbId", out var b) && b.ValueKind == JsonValueKind.String ? b.GetString() : null;
+                    if (tvdb == null && string.IsNullOrEmpty(imdb))
+                    {
+                        state.TvmazeMiss[key] = DateTime.UtcNow;
+                    }
                 }
             }
 
@@ -887,9 +1160,22 @@ public class PushService : BackgroundService
 
     private bool _lookupMiss;
 
-    /// <summary>TVmaze isteği: 404 → null ve _lookupMiss=true; ağ hatası → null ve _lookupMiss=false.</summary>
+    /// <summary>Bir turda en fazla 40 TVmaze isteği (yaklaşık yarım dakika): yeni eklenenlerin bildirimi arkada beklemesin.</summary>
+    private int _mazeLeft;
+    private bool _mazeCut;
+
+    /// <summary>TVmaze isteği: 404 → null ve _lookupMiss=true; ağ hatası ya da turun payı bitti → null ve _lookupMiss=false.</summary>
     private async Task<JsonDocument?> Tvmaze(string url, CancellationToken ct)
     {
+        _lookupMiss = false;
+        if (_mazeLeft <= 0)
+        {
+            _mazeCut |= _mazeLeft == 0;
+            return null;
+        }
+
+        _mazeLeft--;
+
         // TVmaze: 10 saniyede 20 istek; araya pay bırak
         var wait = TimeSpan.FromMilliseconds(700) - (DateTime.UtcNow - _lastTvmaze);
         if (wait > TimeSpan.Zero)
@@ -898,7 +1184,6 @@ public class PushService : BackgroundService
         }
 
         _lastTvmaze = DateTime.UtcNow;
-        _lookupMiss = false;
         try
         {
             var c = _http.CreateClient();
@@ -917,8 +1202,9 @@ public class PushService : BackgroundService
 
             return JsonDocument.Parse(await r.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
         }
-        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException)
+        catch (Exception e) when (e is HttpRequestException or JsonException || (e is TaskCanceledException && !ct.IsCancellationRequested))
         {
+            _mazeLeft = -1; // ulaşılamıyor: her dizi için 15 saniye bekleme, yarım saat sonra yeniden dene
             return null;
         }
     }
@@ -993,8 +1279,9 @@ public class PushService : BackgroundService
                 c.Timeout = TimeSpan.FromSeconds(10);
                 using var r = await c.SendAsync(req, ct).ConfigureAwait(false);
             }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException)
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException or FormatException)
             {
+                // geçitte kalan kayıt kendiliğinden eskiyip silinir
             }
         }
 
@@ -1022,8 +1309,17 @@ public class PushService : BackgroundService
 
         public Dictionary<string, List<string>> Sent { get; set; } = new();
 
-        /// <summary>Jellyfin dizi kimliği → TVmaze dizi kimliği (0: bulunamadı).</summary>
+        /// <summary>Eklenmiş, henüz bildirilmemiş öğeler (sunucu yeniden başlarsa unutulmasın).</summary>
+        public Dictionary<string, DateTime> Added { get; set; } = new();
+
+        /// <summary>Geçide ulaşılamadığı için bekleyen bildirimler.</summary>
+        public List<Pending> Outbox { get; set; } = new();
+
+        /// <summary>Jellyfin dizi kimliği → TVmaze dizi kimliği.</summary>
         public Dictionary<string, int> Tvmaze { get; set; } = new();
+
+        /// <summary>TVmaze'de bulunamayan diziler ve arandıkları zaman.</summary>
+        public Dictionary<string, DateTime> TvmazeMiss { get; set; } = new();
 
         /// <summary>Kullanıcı başına son yaklaşan bölüm taraması.</summary>
         public Dictionary<string, DateTime> UpAt { get; set; } = new();
@@ -1035,28 +1331,57 @@ public class PushService : BackgroundService
         public List<string> DqSent { get; set; } = new();
     }
 
+    public sealed class Pending
+    {
+        public string User { get; set; } = string.Empty;
+
+        /// <summary>Cihaz kaydının adı (g_…); anahtar burada tutulmaz.</summary>
+        public string Key { get; set; } = string.Empty;
+
+        public Note Note { get; set; } = new(string.Empty, string.Empty, string.Empty);
+
+        public DateTime Until { get; set; }
+
+        public DateTime Next { get; set; }
+
+        public int Tries { get; set; }
+    }
+
     private PushState LoadState()
     {
+        var s = new PushState();
         try
         {
             if (File.Exists(StatePath))
             {
-                return JsonSerializer.Deserialize<PushState>(File.ReadAllText(StatePath)) ?? new PushState();
+                s = JsonSerializer.Deserialize<PushState>(File.ReadAllText(StatePath)) ?? s;
             }
         }
-        catch (Exception e) when (e is IOException or JsonException)
+        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
             _log.LogWarning("Poyraz Push durumu okunamadı: {Msg}", e.Message);
         }
 
-        return new PushState();
+        // eski sürüm kimliği gelmemiş dizileri de "0: bulunamadı" diye kalıcı yazıyordu
+        foreach (var k in s.Tvmaze.Where(kv => kv.Value == 0).Select(kv => kv.Key).ToList())
+        {
+            s.Tvmaze.Remove(k);
+        }
+
+        foreach (var (k, at) in s.Added)
+        {
+            _added.TryAdd(k, at);
+        }
+
+        return s;
     }
 
     private void SaveState(PushState s)
     {
+        s.Added = _added.ToDictionary(kv => kv.Key, kv => kv.Value);
         Directory.CreateDirectory(Path.GetDirectoryName(StatePath)!);
         var tmp = StatePath + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(s));
+        File.WriteAllText(tmp, JsonSerializer.Serialize(s, Relaxed));
         File.Move(tmp, StatePath, true);
     }
 

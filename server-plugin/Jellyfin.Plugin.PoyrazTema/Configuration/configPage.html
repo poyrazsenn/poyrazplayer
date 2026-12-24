@@ -268,7 +268,7 @@
                         Dashboard.showLoadingMsg();
                         ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl(o.base + '/Set', { itemId: itemId, url: url }) })
                             .then(function () { Dashboard.hideLoadingMsg(); Dashboard.alert(o.done); load(); loadMissing(); })
-                            .catch(function () { Dashboard.hideLoadingMsg(); Dashboard.alert('İndirilemedi. Bağlantıyı ve klasör izinlerini kontrol et.'); load(); });
+                            .catch(function (r) { Dashboard.hideLoadingMsg(); why(r, 'İndirilemedi. Bağlantıyı ve klasör izinlerini kontrol et.'); load(); });
                     } else if (retry) {
                         e.preventDefault();
                         ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl(o.base + '/Retry', { itemId: retry.getAttribute('data-retry') }) })
@@ -385,6 +385,14 @@
                 return false;
             });
 
+            // Sunucunun söylediği nedeni göster; okunamazsa genel metin
+            function why(r, text) {
+                (r && r.text ? r.text() : Promise.resolve('')).then(function (t) {
+                    try { t = JSON.parse(t); } catch (e) { }
+                    Dashboard.alert(typeof t === 'string' && t && t.length < 300 && t.charAt(0) !== '<' ? t : text);
+                }, function () { Dashboard.alert(text); });
+            }
+
             // ---------------- duyurular ----------------
             var anPick = null;
             var img = function (p, w) { return p ? 'https://image.tmdb.org/t/p/' + (w || 'w92') + p : ''; };
@@ -412,7 +420,7 @@
                                 if (!dt.value || dt.value === a.Date) return;
                                 anGet('/' + a.Id + '/Date', 'POST', { Date: dt.value })
                                     .then(function () { Dashboard.alert(a.Announced ? 'Tarih değişti; kullanıcılara bildirim gidecek.' : 'Tarih değişti.'); anLoad(); })
-                                    .catch(function () { Dashboard.alert('Tarih değiştirilemedi.'); dt.value = a.Date; });
+                                    .catch(function (r) { why(r, 'Tarih değiştirilemedi.'); dt.value = a.Date; });
                             });
                             row.appendChild(dt);
                         }
@@ -471,12 +479,15 @@
                 if (!page.querySelector('#anAll').checked && !users.length) { Dashboard.alert('En az bir kullanıcı seç.'); return; }
                 anGet('', 'POST', { TmdbId: anPick.TmdbId, Kind: anPick.Kind, Title: anPick.Title, Year: anPick.Year, PosterPath: anPick.PosterPath,
                     Overview: anPick.Overview, Date: date, Note: page.querySelector('#anNote').value.trim(), Users: users })
-                    .then(function () {
+                    .then(function (r) {
+                        var tv = anPick.Kind === 'tv';
                         anPick = null; page.querySelector('#anForm').style.display = 'none'; page.querySelector('#anResults').textContent = '';
                         page.querySelector('#anNote').value = ''; anLoad();
-                        Dashboard.alert('Duyuru eklendi. Bildirim bir dakika içinde gider.');
+                        Dashboard.alert('Duyuru eklendi. Bildirim bir dakika içinde gider.'
+                            + (r && r.InLibrary ? ' Bu yapım zaten sunucunda: o güne kadar yöneticiler dışında herkesten gizlenecek'
+                                + (tv ? ' (dizinin bütün sezonlarıyla).' : '.') : ''));
                     })
-                    .catch(function () { Dashboard.alert('Eklenemedi. Tarih geçmişte olabilir.'); });
+                    .catch(function (r) { why(r, 'Eklenemedi. Tarih geçmişte olabilir.'); });
             });
             page.addEventListener('pageshow', anLoad);
         })();

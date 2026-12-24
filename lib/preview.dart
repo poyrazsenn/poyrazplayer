@@ -160,7 +160,7 @@ class _Preview extends StatelessWidget {
                       ],
                       if ('${x['Overview'] ?? ''}'.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        T('${x['Overview']}', maxLines: 3, overflow: TextOverflow.ellipsis,
+                        Text('${x['Overview']}', maxLines: 3, overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xD9F5F5F7))),
                       ],
                     ]),

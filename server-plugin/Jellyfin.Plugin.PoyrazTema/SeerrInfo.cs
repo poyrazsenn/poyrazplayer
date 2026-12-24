@@ -9,7 +9,7 @@ public sealed record SeerrInfo(string Trailer, string Original, string Imdb)
     private static readonly Regex Yt = new(@"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{6,20}$", RegexOptions.Compiled);
     private static readonly Regex ImdbRe = new(@"^tt\d{5,10}$", RegexOptions.Compiled);
 
-    /// <summary>Seerr bağlı değilse ya da ulaşılamazsa null.</summary>
+    /// <summary>Seerr bağlı değilse ya da ulaşılamazsa null; Seerr yapımı tanımıyorsa boş bilgi (bir daha sorulmasın).</summary>
     public static async Task<SeerrInfo?> Fetch(IHttpClientFactory http, string kind, int tmdb, CancellationToken ct)
     {
         var cfg = Plugin.Instance?.Configuration;
@@ -28,6 +28,11 @@ public sealed record SeerrInfo(string Trailer, string Original, string Imdb)
             var c = http.CreateClient();
             c.Timeout = TimeSpan.FromSeconds(10);
             using var r = await c.SendAsync(req, ct).ConfigureAwait(false);
+            if (r.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return new SeerrInfo(string.Empty, string.Empty, string.Empty);
+            }
+
             if (!r.IsSuccessStatusCode)
             {
                 return null;
@@ -60,7 +65,8 @@ public sealed record SeerrInfo(string Trailer, string Original, string Imdb)
 
             return new SeerrInfo(trailer, original.Length > 200 ? string.Empty : original, ImdbRe.IsMatch(imdb) ? imdb : string.Empty);
         }
-        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException or UriFormatException)
+        catch (Exception e) when (e is HttpRequestException or JsonException or UriFormatException or InvalidOperationException or NotSupportedException
+            || (e is TaskCanceledException && !ct.IsCancellationRequested))
         {
             return null;
         }

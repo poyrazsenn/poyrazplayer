@@ -1273,7 +1273,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         child: Row(children: [
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              T('${x['ReleaseName'] ?? ''}',
+                              Text('${x['ReleaseName'] ?? ''}',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
@@ -1758,7 +1758,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ]),
                     ),
                     const SizedBox(height: 6),
-                    T('${e['IndexNumber'] ?? ''}. ${e['Name'] ?? ''}',
+                    Text('${e['IndexNumber'] ?? ''}. ${e['Name'] ?? ''}',
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                     T(rt(e['RunTimeTicks']), style: const TextStyle(fontSize: 11, color: Color(0x8CF5F5F7))),
                   ]),

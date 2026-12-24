@@ -38,17 +38,24 @@ public class FindTrailersTask : IScheduledTask
 
     public static bool HasTrailer(string dir)
     {
-        var t = Path.Combine(dir, "trailers");
-        if (Directory.Exists(t) && Directory.EnumerateFiles(t).Any())
+        try
         {
-            return true;
-        }
+            var t = Path.Combine(dir, "trailers");
+            if (Directory.Exists(t) && Directory.EnumerateFiles(t).Any(f => !ThemeFinder.IsLeftover(f)))
+            {
+                return true; // eski sürümlerin yarım bıraktığı dosya fragman sayılmaz
+            }
 
-        return Directory.EnumerateFiles(dir).Any(f =>
+            return Directory.EnumerateFiles(dir).Any(f =>
+            {
+                var n = Path.GetFileNameWithoutExtension(f).ToLowerInvariant();
+                return n == "trailer" || n.EndsWith("-trailer", StringComparison.Ordinal) || n.EndsWith(".trailer", StringComparison.Ordinal);
+            });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            var n = Path.GetFileNameWithoutExtension(f).ToLowerInvariant();
-            return n == "trailer" || n.EndsWith("-trailer", StringComparison.Ordinal) || n.EndsWith(".trailer", StringComparison.Ordinal);
-        });
+            return true; // okunamıyorsa oraya bir şey de indirme
+        }
     }
 
     /// <summary>Fragmanı olmayan yapımlar (kendi klasöründe olmayan filmler de "atlandı" olarak).</summary>
@@ -133,27 +140,27 @@ public class FindTrailersTask : IScheduledTask
             var (item, dir) = todo[i];
             try
             {
-                var pick = await PickAsync(_finder, item, cancellationToken).ConfigureAwait(false);
-                if (pick == null)
+                var hit = await FetchAsync(_finder, item, dir, cfg.TrailerHeight, cancellationToken).ConfigureAwait(false);
+                if (hit == null)
                 {
                     TrailerStore.Put(FindThemesTask.Rec(item, "notfound", null, null, "Uygun fragman bulunamadı."));
                 }
                 else
                 {
-                    await _finder.DownloadTrailerAsync(pick.Value.Url, dir, cfg.TrailerHeight, cancellationToken).ConfigureAwait(false);
-                    TrailerStore.Put(FindThemesTask.Rec(item, "found", pick.Value.Url, pick.Value.Title, null));
+                    TrailerStore.Put(FindThemesTask.Rec(item, "found", hit.Value.Url, hit.Value.Title, null));
                     got++;
                     _log.LogInformation("Poyraz Tema: {Name} fragmanı indirildi", item.Name);
                 }
             }
-            catch (OperationCanceledException)
+            catch (Exception e) when (!cancellationToken.IsCancellationRequested)
             {
-                throw;
-            }
-            catch (Exception e)
-            {
-                _log.LogWarning(e, "Poyraz Tema: {Name} fragmanı alınamadı", item.Name);
+                _log.LogWarning("Poyraz Tema: {Name} fragmanı alınamadı: {Msg}", item.Name, e.Message);
                 TrailerStore.Put(FindThemesTask.Rec(item, "error", null, null, e.Message));
+                if (ThemeFinder.IsBlocked(e))
+                {
+                    _log.LogWarning("Poyraz Tema: YouTube bu sunucuya şimdilik video vermiyor; kalanlar yarın denenecek");
+                    break;
+                }
             }
 
             progress.Report((i + 1) * 100.0 / todo.Count);
@@ -166,15 +173,25 @@ public class FindTrailersTask : IScheduledTask
         }
     }
 
-    /// <summary>Önce metadata'daki (TMDB) YouTube fragmanı, yoksa YouTube araması.</summary>
-    public static async Task<(string Url, string? Title)?> PickAsync(ThemeFinder finder, BaseItem item, CancellationToken ct)
+    /// <summary>
+    /// Fragmanı bulup indirir: önce yapım bilgisindeki (TMDB) YouTube videoları, inmezse (silinmiş, bölgeye kapalı) YouTube
+    /// araması. Uygun video yoksa null.
+    /// </summary>
+    public static async Task<(string Url, string? Title)?> FetchAsync(ThemeFinder finder, BaseItem item, string dir, int height, CancellationToken ct)
     {
-        var remote = item.RemoteTrailers?
-            .Select(t => t.Url)
-            .FirstOrDefault(u => !string.IsNullOrEmpty(u) && (u.Contains("youtube.com", StringComparison.OrdinalIgnoreCase) || u.Contains("youtu.be", StringComparison.OrdinalIgnoreCase)));
-        if (remote != null)
+        ThemeFinder.EnsureWritable(Path.Combine(dir, "trailers", "trailer.mp4"));
+        Exception? failed = null;
+        foreach (var id in (item.RemoteTrailers ?? Array.Empty<MediaBrowser.Model.Entities.MediaUrl>()).Select(t => Scoring.VideoId(t.Url)).OfType<string>().Distinct().Take(2))
         {
-            return (remote, "TMDB fragmanı");
+            try
+            {
+                await finder.DownloadTrailerAsync(Scoring.YouTube(id), dir, height, ct).ConfigureAwait(false);
+                return (Scoring.YouTube(id), "TMDB fragmanı");
+            }
+            catch (Exception e) when (!ct.IsCancellationRequested && !ThemeFinder.IsBlocked(e))
+            {
+                failed = e;
+            }
         }
 
         var names = new List<string> { item.Name };
@@ -183,15 +200,26 @@ public class FindTrailersTask : IScheduledTask
             names.Insert(0, item.OriginalTitle);
         }
 
-        var year = item.ProductionYear;
-        var isSeries = item is MediaBrowser.Controller.Entities.TV.Series;
+        var best = await SearchAsync(finder, names, item.Name, item.ProductionYear, item is MediaBrowser.Controller.Entities.TV.Series, ct).ConfigureAwait(false);
+        if (best == null)
+        {
+            return failed == null ? null : throw new InvalidOperationException(failed.Message, failed);
+        }
+
+        await finder.DownloadTrailerAsync(best.Url, dir, height, ct).ConfigureAwait(false);
+        return (best.Url, best.Title);
+    }
+
+    /// <summary>YouTube'da "Ad Yıl official trailer", sonra yerel adıyla "fragman" araması. Duyurular da bunu kullanır.</summary>
+    public static async Task<Candidate?> SearchAsync(ThemeFinder finder, IReadOnlyList<string> names, string local, int? year, bool series, CancellationToken ct)
+    {
         Candidate? best = null;
         double bestScore = 0;
-        foreach (var q in new[] { $"{names[0]} {year} official trailer", $"{item.Name} {(isSeries ? "dizi" : "film")} fragman" })
+        foreach (var q in new[] { $"{names[0]} {year} official trailer", $"{local} {(series ? "dizi" : "film")} fragman" })
         {
             foreach (var c in await finder.SearchAsync(q, 6, ct).ConfigureAwait(false))
             {
-                var s = ThemeFinder.ScoreTrailer(c, names, year);
+                var s = Scoring.ScoreTrailer(c, names, year, series);
                 if (s > bestScore)
                 {
                     bestScore = s;
@@ -205,6 +233,6 @@ public class FindTrailersTask : IScheduledTask
             }
         }
 
-        return bestScore >= 60 && best != null ? (best.Url, best.Title) : null;
+        return bestScore >= 60 ? best : null;
     }
 }

@@ -1,34 +1,21 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using MediaBrowser.Controller.MediaEncoding;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.PoyrazTema;
 
-public record Candidate(string Id, string Title, double Duration, long Views, string Channel)
-{
-    public string Url => $"https://www.youtube.com/watch?v={Id}";
-}
-
 /// <summary>yt-dlp ile YouTube'da arar, en uygun sonucu seçer, theme.mp3 olarak indirir.</summary>
 public class ThemeFinder
 {
-    private static readonly string[] Good = { "theme", "main title", "opening", "intro", "jenerik", "soundtrack", "ost", "score", "music", "müzi" };
-    private static readonly string[] Bad =
-    {
-        "trailer", "fragman", "teaser", "review", "reaction", "explained", "full movie", "full film", "scene", "behind the",
-        "interview", "cover", "piano", "guitar", "violin", "remix", "1 hour", "10 hour", "hours", "extended", "karaoke",
-        "tiktok", "#shorts", "analysis", "fan made", "fanmade", "parody", "8-bit", "8 bit", "lofi", "lo-fi", "slowed", "reverb",
-        "nightcore", "tutorial", "how to", "compilation", "every", "ranking", "top 10",
-    };
-
     private readonly ILogger<ThemeFinder> _log;
     private readonly IHttpClientFactory _http;
     private readonly IMediaEncoder _encoder;
     private readonly SemaphoreSlim _toolLock = new(1, 1);
+    private DateTime _toolRetry = DateTime.MinValue; // güncellenemediyse yeniden denenecek zaman
 
     public ThemeFinder(ILogger<ThemeFinder> log, IHttpClientFactory http, IMediaEncoder encoder)
     {
@@ -49,7 +36,7 @@ public class ThemeFinder
         try
         {
             var p = ToolPath;
-            if (File.Exists(p) && DateTime.UtcNow - File.GetLastWriteTimeUtc(p) < TimeSpan.FromDays(7))
+            if (File.Exists(p) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(p) < TimeSpan.FromDays(7) || DateTime.UtcNow < _toolRetry))
             {
                 return p;
             }
@@ -84,9 +71,16 @@ public class ThemeFinder
                 File.Move(tmp, p, true);
                 _log.LogInformation("Poyraz Tema: yt-dlp indirildi ({Asset})", asset);
             }
-            catch (Exception e) when (File.Exists(p))
+            catch (Exception e) when (!ct.IsCancellationRequested)
             {
-                _log.LogWarning(e, "Poyraz Tema: yt-dlp güncellenemedi, eldeki sürüm kullanılacak");
+                if (!File.Exists(p))
+                {
+                    throw new InvalidOperationException("yt-dlp indirilemedi: " + e.Message, e);
+                }
+
+                // her aramada 3 dakika beklenmesin; yarın yeniden dene
+                _toolRetry = DateTime.UtcNow.AddDays(1);
+                _log.LogWarning("Poyraz Tema: yt-dlp güncellenemedi, eldeki sürüm kullanılacak: {Msg}", e.Message);
             }
 
             return p;
@@ -97,7 +91,8 @@ public class ThemeFinder
         }
     }
 
-    private async Task<(int Code, string Out, string Err)> RunAsync(IEnumerable<string> args, TimeSpan timeout, CancellationToken ct)
+    /// <summary>[target] (adres ya da arama) "--" işaretinden sonra verilir: ne yazarsa yazsın seçenek sayılamaz.</summary>
+    private async Task<(int Code, string Out, string Err)> RunAsync(IEnumerable<string> args, string target, TimeSpan timeout, CancellationToken ct)
     {
         var tool = await EnsureToolAsync(ct).ConfigureAwait(false);
         var psi = new ProcessStartInfo(tool)
@@ -109,7 +104,7 @@ public class ThemeFinder
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
         };
-        foreach (var a in args)
+        foreach (var a in args.Append("--").Append(target))
         {
             psi.ArgumentList.Add(a);
         }
@@ -122,6 +117,7 @@ public class ThemeFinder
         try
         {
             await proc.WaitForExitAsync(cts.Token).ConfigureAwait(false);
+            return (proc.ExitCode, await outTask.ConfigureAwait(false), await errTask.ConfigureAwait(false));
         }
         catch (OperationCanceledException)
         {
@@ -134,16 +130,21 @@ public class ThemeFinder
                 // zaten kapanmış
             }
 
-            throw;
-        }
+            if (ct.IsCancellationRequested)
+            {
+                throw;
+            }
 
-        return (proc.ExitCode, await outTask.ConfigureAwait(false), await errTask.ConfigureAwait(false));
+            // yalnızca bu yapım başarısız sayılsın: iptal gibi görününce gece görevi tümden duruyor, ertesi gece aynı yerde takılıyordu
+            throw new TimeoutException($"yt-dlp {timeout.TotalMinutes:0} dakikada bitiremedi.");
+        }
     }
 
     public async Task<List<Candidate>> SearchAsync(string query, int n, CancellationToken ct)
     {
         var (code, output, err) = await RunAsync(
-            new[] { $"ytsearch{n}:{query}", "--dump-json", "--flat-playlist", "--no-warnings", "--skip-download" },
+            new[] { "--dump-json", "--flat-playlist", "--no-warnings", "--skip-download" },
+            $"ytsearch{n}:{query}",
             TimeSpan.FromMinutes(2),
             ct).ConfigureAwait(false);
         if (code != 0 && string.IsNullOrWhiteSpace(output))
@@ -180,186 +181,166 @@ public class ThemeFinder
         return list;
     }
 
-    public static string Norm(string s)
-    {
-        var lower = s.ToLower(new CultureInfo("tr-TR"));
-        var sb = new StringBuilder();
-        foreach (var ch in lower)
-        {
-            sb.Append(char.IsLetterOrDigit(ch) ? ch : ' ');
-        }
-
-        return " " + string.Join(' ', sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries)) + " ";
-    }
-
-    /// <summary>0–100 arası uygunluk; süre aralık dışındaysa -1.</summary>
-    public static double Score(Candidate c, IEnumerable<string> names, int? year, int minSec, int maxSec)
-    {
-        if (c.Duration > 0 && (c.Duration < minSec || c.Duration > maxSec))
-        {
-            return -1;
-        }
-
-        var t = Norm(c.Title);
-        double best = 0;
-        foreach (var n in names)
-        {
-            var tokens = Norm(n).Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(x => x.Length > 1).ToList();
-            if (tokens.Count == 0)
-            {
-                continue;
-            }
-
-            var hit = tokens.Count(x => t.Contains(" " + x + " ", StringComparison.Ordinal));
-            best = Math.Max(best, (double)hit / tokens.Count);
-        }
-
-        if (best < 0.5)
-        {
-            return 0; // başlık yapımın adını içermiyorsa alma
-        }
-
-        double s = best * 50;
-        if (Good.Any(g => t.Contains(g, StringComparison.Ordinal)))
-        {
-            s += 20;
-        }
-
-        s -= Bad.Count(b => t.Contains(Norm(b).Trim(), StringComparison.Ordinal)) * 40;
-        if (year.HasValue && t.Contains(year.Value.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
-        {
-            s += 5;
-        }
-
-        if (c.Duration >= 45 && c.Duration <= 240)
-        {
-            s += 8;
-        }
-
-        s += Math.Min(17, Math.Log10(c.Views + 1) * 2.5);
-        return Math.Max(0, s);
-    }
-
-    private static readonly string[] TrailerWords = { "trailer", "fragman", "teaser" };
-
-    private static readonly string[] TrailerBad =
-    {
-        "reaction", "review", "explained", "breakdown", "fan made", "fanmade", "parody", "honest", "concept", "recap",
-        "behind the", "interview", "full movie", "scene", "clip", "music video", "8 bit", "lego", "ai ",
-    };
-
-    /// <summary>Fragman için 0–100 uygunluk; ad eşleşmesi ve "trailer/fragman" şart.</summary>
-    public static double ScoreTrailer(Candidate c, IEnumerable<string> names, int? year)
-    {
-        if (c.Duration > 0 && (c.Duration < 40 || c.Duration > 300))
-        {
-            return -1;
-        }
-
-        var t = Norm(c.Title);
-        double best = 0;
-        foreach (var n in names)
-        {
-            var tokens = Norm(n).Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(x => x.Length > 1).ToList();
-            if (tokens.Count > 0)
-            {
-                best = Math.Max(best, (double)tokens.Count(x => t.Contains(" " + x + " ", StringComparison.Ordinal)) / tokens.Count);
-            }
-        }
-
-        if (best < 0.6 || !TrailerWords.Any(w => t.Contains(w, StringComparison.Ordinal)))
-        {
-            return 0;
-        }
-
-        double s = best * 50 + 20;
-        if (t.Contains("official", StringComparison.Ordinal) || t.Contains("resmi", StringComparison.Ordinal))
-        {
-            s += 10;
-        }
-
-        s -= TrailerBad.Count(b => t.Contains(Norm(b).Trim(), StringComparison.Ordinal)) * 40;
-        if (year.HasValue && t.Contains(year.Value.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
-        {
-            s += 5;
-        }
-
-        s += Math.Min(15, Math.Log10(c.Views + 1) * 2.2);
-        return Math.Max(0, s);
-    }
-
     /// <summary>Fragmanı klasörün trailers/ alt klasörüne trailer.mp4 olarak indirir (Jellyfin yerel fragman olarak tanır).</summary>
-    public async Task DownloadTrailerAsync(string url, string dir, int height, CancellationToken ct)
+    public Task DownloadTrailerAsync(string url, string dir, int height, CancellationToken ct)
     {
-        var tdir = Path.Combine(dir, "trailers");
-        Directory.CreateDirectory(tdir);
-        var target = Path.Combine(tdir, "trailer.mp4");
-        var ffmpegDir = Path.GetDirectoryName(_encoder.EncoderPath) ?? string.Empty;
         var h = height is >= 360 and <= 2160 ? height : 720;
-        var args = new List<string>
-        {
-            url, "--no-playlist", "--no-warnings", "--match-filter", "duration < 400",
-            "-f", $"bv*[height<={h}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<={h}][ext=mp4]+ba[ext=m4a]/b[height<={h}][ext=mp4]/b[height<={h}]",
-            "--merge-output-format", "mp4",
-            "-o", Path.Combine(tdir, "trailer.%(ext)s"),
-        };
-        if (!string.IsNullOrEmpty(ffmpegDir))
-        {
-            args.Add("--ffmpeg-location");
-            args.Add(ffmpegDir);
-        }
-
-        var (code, _, err) = await RunAsync(args, TimeSpan.FromMinutes(10), ct).ConfigureAwait(false);
-        if (code != 0 || !File.Exists(target))
-        {
-            foreach (var f in Directory.EnumerateFiles(tdir, "trailer.*").Where(f => !f.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase)))
+        return DownloadToAsync(
+            url,
+            Path.Combine(dir, "trailers", "trailer.mp4"),
+            new List<string>
             {
-                try
-                {
-                    File.Delete(f);
-                }
-                catch
-                {
-                    // yarım dosya
-                }
-            }
-
-            if (!Directory.EnumerateFileSystemEntries(tdir).Any())
-            {
-                Directory.Delete(tdir);
-            }
-
-            var last = err.Trim().Split('\n').LastOrDefault() ?? string.Empty;
-            throw new InvalidOperationException(string.IsNullOrEmpty(last) ? "İndirilemedi." : last);
-        }
+                "--match-filter", "duration < 400",
+                "-f", $"bv*[height<={h}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<={h}][ext=mp4]+ba[ext=m4a]/b[height<={h}][ext=mp4]/b[height<={h}]",
+                "--merge-output-format", "mp4",
+            },
+            TimeSpan.FromMinutes(10),
+            ct);
     }
 
     /// <summary>URL'deki sesi klasöre theme.mp3 olarak indirir.</summary>
-    public async Task DownloadAsync(string url, string dir, CancellationToken ct)
-    {
-        var target = Path.Combine(dir, "theme.mp3");
-        var ffmpegDir = Path.GetDirectoryName(_encoder.EncoderPath) ?? string.Empty;
-        var args = new List<string>
-        {
-            url, "-x", "--audio-format", "mp3", "--audio-quality", "4", "--no-playlist", "--no-warnings",
-            "-o", Path.Combine(dir, "theme.%(ext)s"),
-        };
-        if (!string.IsNullOrEmpty(ffmpegDir))
-        {
-            args.Add("--ffmpeg-location");
-            args.Add(ffmpegDir);
-        }
+    public Task DownloadAsync(string url, string dir, CancellationToken ct) => DownloadToAsync(
+        url,
+        Path.Combine(dir, "theme.mp3"),
+        new List<string> { "-x", "--audio-format", "mp3", "--audio-quality", "4" },
+        TimeSpan.FromMinutes(5),
+        ct);
 
-        var (code, _, err) = await RunAsync(args, TimeSpan.FromMinutes(5), ct).ConfigureAwait(false);
-        if (code != 0 || !File.Exists(target))
+    /// <summary>YouTube bu sunucuya video vermiyor ("bot değilim" doğrulaması ya da hız sınırı): sıradakileri denemek boşuna.</summary>
+    public static bool IsBlocked(Exception e) =>
+        e.Message.Contains("not a bot", StringComparison.OrdinalIgnoreCase) || e.Message.Contains("HTTP Error 429", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Eklentinin geçici klasörüne indirir, biten dosyayı yerine koyar. Doğrudan film klasörüne indirince yarıda kalan
+    /// indirmenin parçaları orada kalıyor, yarım fragman "var" sayılıyordu; adında % olan klasörlerde de yt-dlp şaşırıyordu.
+    /// Eski dosya ancak yenisi hazır olunca değişir.
+    /// </summary>
+    private async Task DownloadToAsync(string url, string target, List<string> args, TimeSpan timeout, CancellationToken ct)
+    {
+        EnsureWritable(target);
+        var root = Path.Combine(Plugin.Instance!.DataFolderPath, "tmp");
+        SweepTemp(root);
+        var tmp = Path.Combine(root, Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmp);
+        try
         {
-            var last = err.Trim().Split('\n').LastOrDefault() ?? string.Empty;
-            if (last.Contains("Permission denied", StringComparison.OrdinalIgnoreCase) || last.Contains("Read-only", StringComparison.OrdinalIgnoreCase))
+            var ffmpegDir = Path.GetDirectoryName(_encoder.EncoderPath);
+            if (!string.IsNullOrEmpty(ffmpegDir))
             {
-                throw new InvalidOperationException("Klasöre yazılamıyor (medya klasörü salt okunur bağlanmış olabilir).");
+                args.Add("--ffmpeg-location");
+                args.Add(ffmpegDir);
             }
 
-            throw new InvalidOperationException(string.IsNullOrEmpty(last) ? "İndirilemedi." : last);
+            args.AddRange(new[] { "--no-playlist", "--no-warnings", "-o", Path.Combine(tmp, "dosya.%(ext)s") });
+            var (code, _, err) = await RunAsync(args, url, timeout, ct).ConfigureAwait(false);
+            var file = Path.Combine(tmp, "dosya" + Path.GetExtension(target));
+            if (code != 0 || !File.Exists(file))
+            {
+                var last = err.Trim().Split('\n').LastOrDefault() ?? string.Empty;
+                throw new InvalidOperationException(string.IsNullOrEmpty(last) ? "İndirilemedi." : last);
+            }
+
+            Place(file, target);
+        }
+        finally
+        {
+            TryDelete(tmp);
+        }
+    }
+
+    /// <summary>Klasöre yazılabiliyor mu: aramadan ve onlarca MB indirdikten sonra değil, baştan anlaşılsın.</summary>
+    public static void EnsureWritable(string target)
+    {
+        var dir = Path.GetDirectoryName(target)!;
+        while (!Directory.Exists(dir))
+        {
+            dir = Path.GetDirectoryName(dir) ?? throw new InvalidOperationException("Klasör bulunamadı.");
+        }
+
+        try
+        {
+            using var f = new FileStream(Hidden(dir), FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new InvalidOperationException("Klasöre yazılamıyor (medya klasörü salt okunur bağlanmış olabilir).", e);
+        }
+    }
+
+    /// <summary>Noktayla başlayan geçici ad: Jellyfin böyle dosyaları taramaz.</summary>
+    private static string Hidden(string dir) => Path.Combine(dir, ".poyraz-" + Guid.NewGuid().ToString("N")[..12] + ".tmp");
+
+    private static void Place(string file, string target)
+    {
+        var dir = Path.GetDirectoryName(target)!;
+        var made = !Directory.Exists(dir);
+        Directory.CreateDirectory(dir);
+        var part = Hidden(dir);
+        try
+        {
+            File.Copy(file, part);
+            File.Move(part, target, true);
+        }
+        catch (Exception)
+        {
+            TryDelete(part);
+            if (made && !Directory.EnumerateFileSystemEntries(dir).Any())
+            {
+                TryDelete(dir);
+            }
+
+            throw;
+        }
+
+        // eski sürümlerin burada bıraktığı yarım dosyalar
+        foreach (var f in Directory.EnumerateFiles(dir).Where(IsLeftover).ToList())
+        {
+            TryDelete(f);
+        }
+    }
+
+    private static readonly Regex Leftover = new(
+        @"^(trailer|theme)\.((.+\.)?(part(-Frag\d+)?(\.part)?|ytdl)|(f\d+(-\w+)?|temp)\.\w+)$",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    /// <summary>yt-dlp'nin yarım bıraktığı dosya mı (trailer.f137.mp4.part, theme.webm.part, trailer.temp.mp4…).</summary>
+    public static bool IsLeftover(string path) => Leftover.IsMatch(Path.GetFileName(path));
+
+    /// <summary>Sunucu indirme sırasında kapandıysa kalan geçici klasörler.</summary>
+    private static void SweepTemp(string root)
+    {
+        try
+        {
+            if (Directory.Exists(root))
+            {
+                foreach (var d in Directory.EnumerateDirectories(root).Where(d => DateTime.UtcNow - Directory.GetCreationTimeUtc(d) > TimeSpan.FromHours(6)).ToList())
+                {
+                    TryDelete(d);
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // sonraki sefere
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, true);
+            }
+            else
+            {
+                File.Delete(path);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // kalan dosya zararsız
         }
     }
 }

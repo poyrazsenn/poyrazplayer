@@ -171,6 +171,7 @@ def clean(s, n: int) -> str:
 class H(BaseHTTPRequestHandler):
     server_version = "poyraz-gateway"
     sys_version = ""
+    timeout = 30  # sn; bağlanıp susan istemci iş parçacığını sonsuza dek tutmasın
     conn: sqlite3.Connection = None  # type: ignore
 
     def log_message(self, *_):  # istek satırlarını (ve dolayısıyla hiçbir içeriği) yazma
@@ -178,9 +179,10 @@ class H(BaseHTTPRequestHandler):
 
     def ip(self) -> str:
         if TRUST_PROXY:
-            f = self.headers.get("X-Forwarded-For", "")
+            # vekil gerçek adresi sona ekler; baştakileri istemci kendisi yazmış olabilir
+            f = self.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
             if f:
-                return f.split(",")[0].strip()
+                return f
         return self.client_address[0]
 
     def reply(self, code: int, obj=None) -> None:

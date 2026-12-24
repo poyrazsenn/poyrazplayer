@@ -9,7 +9,10 @@ namespace Jellyfin.Plugin.PoyrazTema;
 /// <summary>Pano → Zamanlanmış Görevler: "Eksik tema müziklerini bul" (her gece 03:00).</summary>
 public class FindThemesTask : IScheduledTask
 {
-    private static readonly string[] VideoExt = { ".mkv", ".mp4", ".m4v", ".avi", ".mov", ".ts", ".webm", ".wmv", ".mpg", ".mpeg", ".iso" };
+    private static readonly string[] VideoExt =
+    {
+        ".mkv", ".mp4", ".m4v", ".avi", ".mov", ".ts", ".webm", ".wmv", ".mpg", ".mpeg", ".iso", ".strm", ".flv", ".divx", ".ogm", ".rmvb", ".3gp", ".asf", ".mts",
+    };
 
     private readonly ILibraryManager _library;
     private readonly ThemeFinder _finder;
@@ -53,7 +56,17 @@ public class FindThemesTask : IScheduledTask
             return null;
         }
 
-        var videos = Directory.EnumerateFiles(dir).Count(f => VideoExt.Contains(Path.GetExtension(f).ToLowerInvariant()));
+        int videos;
+        try
+        {
+            videos = Directory.EnumerateFiles(dir).Count(f => VideoExt.Contains(Path.GetExtension(f).ToLowerInvariant()));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            why = "Klasör okunamadı: " + e.Message; // tek klasör yüzünden bütün görev durmasın
+            return null;
+        }
+
         if (videos > 2)
         {
             why = "Film kendi klasöründe değil; tema müziği bütün filmlere uygulanırdı.";
@@ -91,11 +104,20 @@ public class FindThemesTask : IScheduledTask
             .ToList();
     }
 
-    public static bool HasTheme(string dir) =>
-        File.Exists(Path.Combine(dir, "theme.mp3"))
-        || File.Exists(Path.Combine(dir, "theme.m4a"))
-        || File.Exists(Path.Combine(dir, "theme.flac"))
-        || (Directory.Exists(Path.Combine(dir, "theme-music")) && Directory.EnumerateFiles(Path.Combine(dir, "theme-music")).Any());
+    public static bool HasTheme(string dir)
+    {
+        try
+        {
+            return File.Exists(Path.Combine(dir, "theme.mp3"))
+                || File.Exists(Path.Combine(dir, "theme.m4a"))
+                || File.Exists(Path.Combine(dir, "theme.flac"))
+                || (Directory.Exists(Path.Combine(dir, "theme-music")) && Directory.EnumerateFiles(Path.Combine(dir, "theme-music")).Any());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return true; // okunamıyorsa oraya bir şey de indirme
+        }
+    }
 
     public async Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
     {
@@ -126,6 +148,7 @@ public class FindThemesTask : IScheduledTask
         });
 
         var store = ThemeStore.Load();
+        var skipped = new List<ThemeRecord>();
         var todo = new List<(BaseItem Item, string Dir)>();
         foreach (var item in items)
         {
@@ -135,7 +158,7 @@ public class FindThemesTask : IScheduledTask
             {
                 if (why != null && !store.ContainsKey(key))
                 {
-                    ThemeStore.Put(Rec(item, "skipped", null, null, why));
+                    skipped.Add(Rec(item, "skipped", null, null, why));
                 }
 
                 continue;
@@ -155,6 +178,8 @@ public class FindThemesTask : IScheduledTask
             todo.Add((item, dir));
         }
 
+        ThemeStore.PutAll(skipped);
+
         // En son eklenenler önce: yeni filmler ertesi sabah müzikli olsun
         todo = todo.OrderByDescending(t => t.Item.DateCreated).Take(Math.Max(1, cfg.MaxPerRun)).ToList();
         _log.LogInformation("Poyraz Tema: {Count} yapım için tema aranacak", todo.Count);
@@ -165,6 +190,7 @@ public class FindThemesTask : IScheduledTask
             var (item, dir) = todo[i];
             try
             {
+                ThemeFinder.EnsureWritable(Path.Combine(dir, "theme.mp3"));
                 var best = await FindBestAsync(_finder, item, cfg, cancellationToken).ConfigureAwait(false);
                 if (best == null)
                 {
@@ -178,14 +204,15 @@ public class FindThemesTask : IScheduledTask
                     _log.LogInformation("Poyraz Tema: {Name} → {Title}", item.Name, best.Title);
                 }
             }
-            catch (OperationCanceledException)
+            catch (Exception e) when (!cancellationToken.IsCancellationRequested)
             {
-                throw;
-            }
-            catch (Exception e)
-            {
-                _log.LogWarning(e, "Poyraz Tema: {Name} için tema alınamadı", item.Name);
+                _log.LogWarning("Poyraz Tema: {Name} için tema alınamadı: {Msg}", item.Name, e.Message);
                 ThemeStore.Put(Rec(item, "error", null, null, e.Message));
+                if (ThemeFinder.IsBlocked(e))
+                {
+                    _log.LogWarning("Poyraz Tema: YouTube bu sunucuya şimdilik video vermiyor; kalanlar yarın denenecek");
+                    break;
+                }
             }
 
             progress.Report((i + 1) * 100.0 / todo.Count);
@@ -206,7 +233,8 @@ public class FindThemesTask : IScheduledTask
             names.Insert(0, item.OriginalTitle);
         }
 
-        var suffixes = (item is MediaBrowser.Controller.Entities.TV.Series ? cfg.SeriesSuffixes : cfg.MovieSuffixes)
+        var series = item is MediaBrowser.Controller.Entities.TV.Series;
+        var suffixes = (series ? cfg.SeriesSuffixes : cfg.MovieSuffixes)
             .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var year = item.ProductionYear;
         Candidate? best = null;
@@ -221,10 +249,10 @@ public class FindThemesTask : IScheduledTask
                     break;
                 }
 
-                var q = $"{name} {(item is MediaBrowser.Controller.Entities.TV.Series ? string.Empty : year?.ToString(System.Globalization.CultureInfo.InvariantCulture))} {suffix}".Replace("  ", " ", StringComparison.Ordinal);
+                var q = $"{name} {(series ? string.Empty : year?.ToString(System.Globalization.CultureInfo.InvariantCulture))} {suffix}".Replace("  ", " ", StringComparison.Ordinal);
                 foreach (var c in await finder.SearchAsync(q, 6, ct).ConfigureAwait(false))
                 {
-                    var s = ThemeFinder.Score(c, names, year, cfg.MinSeconds, cfg.MaxSeconds);
+                    var s = Scoring.Score(c, names, year, cfg.MinSeconds, cfg.MaxSeconds, series);
                     if (s > bestScore)
                     {
                         bestScore = s;

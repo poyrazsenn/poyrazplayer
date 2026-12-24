@@ -130,7 +130,7 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           WideCard(x, width: cw),
           const SizedBox(height: 7),
-          T('${x['Name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text('${x['Name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
           T(_meta(x), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: _muted)),
         ]),

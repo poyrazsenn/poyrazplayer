@@ -57,7 +57,7 @@ public class TrailerController : ControllerBase
 
     /// <summary>Tek bir yapımın fragmanını hemen bul ve indir.</summary>
     [HttpPost("Find")]
-    public async Task<ActionResult<ThemeRecord>> Find([FromQuery] string itemId, CancellationToken ct)
+    public async Task<ActionResult<ThemeRecord>> Find([FromQuery] string itemId)
     {
         if (!Guid.TryParse(itemId, out var id))
         {
@@ -79,15 +79,15 @@ public class TrailerController : ControllerBase
         ThemeRecord rec;
         try
         {
-            var pick = await FindTrailersTask.PickAsync(_finder, item, ct).ConfigureAwait(false);
-            if (pick == null)
+            // İstek düşse de (ters vekil bir dakikada kesebilir) indirme bitsin; sonucu durum listesinde görünür.
+            var hit = await FindTrailersTask.FetchAsync(_finder, item, dir, Plugin.Instance!.Configuration.TrailerHeight, CancellationToken.None).ConfigureAwait(false);
+            if (hit == null)
             {
                 rec = FindThemesTask.Rec(item, "notfound", null, null, "Uygun fragman bulunamadı. Bağlantıyı elle verebilirsin.");
             }
             else
             {
-                await _finder.DownloadTrailerAsync(pick.Value.Url, dir, Plugin.Instance!.Configuration.TrailerHeight, ct).ConfigureAwait(false);
-                rec = FindThemesTask.Rec(item, "found", pick.Value.Url, pick.Value.Title, null);
+                rec = FindThemesTask.Rec(item, "found", hit.Value.Url, hit.Value.Title, null);
                 _library.QueueLibraryScan();
             }
         }
@@ -102,11 +102,11 @@ public class TrailerController : ControllerBase
 
     /// <summary>Verilen YouTube bağlantısını fragman olarak indirir (eskisinin yerine).</summary>
     [HttpPost("Set")]
-    public async Task<ActionResult> Set([FromQuery] string itemId, [FromQuery] string url, CancellationToken ct)
+    public async Task<ActionResult> Set([FromQuery] string itemId, [FromQuery] string url)
     {
-        if (!Guid.TryParse(itemId, out var id) || string.IsNullOrWhiteSpace(url))
+        if (!Guid.TryParse(itemId, out var id) || !Scoring.IsWebUrl(url))
         {
-            return BadRequest("itemId ve url gerekli.");
+            return BadRequest("Geçerli bir bağlantı gerekli (https://…).");
         }
 
         var item = _library.GetItemById(id);
@@ -123,13 +123,7 @@ public class TrailerController : ControllerBase
 
         try
         {
-            var old = Path.Combine(dir, "trailers", "trailer.mp4");
-            if (System.IO.File.Exists(old))
-            {
-                System.IO.File.Delete(old);
-            }
-
-            await _finder.DownloadTrailerAsync(url.Trim(), dir, Plugin.Instance!.Configuration.TrailerHeight, ct).ConfigureAwait(false);
+            await _finder.DownloadTrailerAsync(url.Trim(), dir, Plugin.Instance!.Configuration.TrailerHeight, CancellationToken.None).ConfigureAwait(false);
             TrailerStore.Put(FindThemesTask.Rec(item, "manual", url.Trim(), null, null));
             _library.QueueLibraryScan();
             return Ok();
@@ -144,9 +138,7 @@ public class TrailerController : ControllerBase
     [HttpPost("Retry")]
     public ActionResult Retry([FromQuery] string itemId)
     {
-        var d = TrailerStore.Load();
-        d.Remove(itemId);
-        TrailerStore.Save(d);
+        TrailerStore.Remove(itemId);
         return Ok();
     }
 }

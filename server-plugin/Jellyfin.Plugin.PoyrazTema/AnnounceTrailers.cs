@@ -56,7 +56,9 @@ public sealed class AnnounceTrailers : BackgroundService
             {
                 await Run(ct).ConfigureAwait(false);
             }
-            catch (Exception e) when (e is not OperationCanceledException)
+
+            // Buradan sızan hata yalnızca bu hizmeti değil, bütün Jellyfin'i durdurur (.NET'in varsayılanı).
+            catch (Exception e) when (!ct.IsCancellationRequested)
             {
                 _log.LogWarning(e, "Poyraz Tema: duyuru fragmanları");
             }
@@ -74,7 +76,9 @@ public sealed class AnnounceTrailers : BackgroundService
             return;
         }
 
-        foreach (var a in all.Where(a => !a.Done && FileFor(a.Id) == null && a.TrailerTries < 3))
+        // 1.13 ve öncesi hemen hiçbir arama sonucunu kabul etmiyordu: orada vazgeçilenlere bir hak daha (TrailerNext boş)
+        foreach (var a in all.Where(a => !a.Done && FileFor(a.Id) == null && a.TrailerNext <= DateTime.UtcNow
+                     && (a.TrailerTries < 3 || (a.TrailerTries == 3 && a.TrailerNext == default))))
         {
             ct.ThrowIfCancellationRequested();
             var error = string.Empty;
@@ -100,14 +104,15 @@ public sealed class AnnounceTrailers : BackgroundService
                     }
 
                     var dir = Path.Combine(Root, a.Id);
+                    Directory.CreateDirectory(dir);
                     await _finder.DownloadTrailerAsync(url, dir, Plugin.Instance!.Configuration.TrailerHeight, ct).ConfigureAwait(false);
                     _log.LogInformation("Poyraz Tema: duyuru fragmanı indirildi: {Title}", a.Title);
                 }
             }
-            catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
+            catch (Exception e) when (!ct.IsCancellationRequested)
             {
                 // YouTube, veri merkezi IP'lerinden indirmeyi "bot değilim" doğrulamasıyla durdurabiliyor
-                error = e.Message.Contains("not a bot", StringComparison.OrdinalIgnoreCase)
+                error = ThemeFinder.IsBlocked(e)
                     ? "YouTube bu sunucudan indirmeyi engelledi; uygulama fragmanı YouTube'dan oynatır"
                     : e.Message;
                 _log.LogInformation("Poyraz Tema: duyuru fragmanı indirilemedi ({Title}): {Msg}", a.Title, e.Message);
@@ -118,7 +123,13 @@ public sealed class AnnounceTrailers : BackgroundService
             {
                 foreach (var x in l.Where(x => x.Id == a.Id))
                 {
-                    x.TrailerTries = error.Length == 0 ? x.TrailerTries : x.TrailerTries + 1;
+                    if (error.Length > 0)
+                    {
+                        // üç deneme yarım saatte tükenmesin (o sırada internet kesik olabilir)
+                        x.TrailerNext = DateTime.UtcNow.AddHours(x.TrailerTries == 0 ? 1 : 12);
+                        x.TrailerTries++;
+                    }
+
                     x.TrailerError = error.Length > 160 ? error[..160] : error;
                     if (string.IsNullOrEmpty(x.TrailerUrl))
                     {
@@ -137,31 +148,11 @@ public sealed class AnnounceTrailers : BackgroundService
         }
     }
 
-    /// <summary>YouTube'da "Ad Yıl official trailer" araması; kütüphane fragmanlarıyla aynı puanlama.</summary>
+    /// <summary>YouTube araması; kütüphane fragmanlarıyla aynı puanlama.</summary>
     private async Task<string?> Pick(Announcement a, CancellationToken ct)
     {
-        var names = new List<string> { a.Title };
-        Candidate? best = null;
-        double bestScore = 0;
-        foreach (var q in new[] { $"{a.Title} {a.Year} official trailer", $"{a.Title} {(a.Kind == "tv" ? "dizi" : "film")} fragman" })
-        {
-            foreach (var c in await _finder.SearchAsync(q, 6, ct).ConfigureAwait(false))
-            {
-                var s = ThemeFinder.ScoreTrailer(c, names, a.Year);
-                if (s > bestScore)
-                {
-                    bestScore = s;
-                    best = c;
-                }
-            }
-
-            if (bestScore >= 75)
-            {
-                break;
-            }
-        }
-
-        return bestScore >= 60 && best != null ? best.Url : null;
+        var names = new[] { a.OriginalTitle, a.Title }.Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return (await FindTrailersTask.SearchAsync(_finder, names, a.Title, a.Year, a.Kind == "tv", ct).ConfigureAwait(false))?.Url;
     }
 
     /// <summary>Etkin bir duyuruya ait olmayan fragman klasörlerini siler.</summary>

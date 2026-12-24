@@ -28,11 +28,11 @@ public class ThemeController : ControllerBase
 
     /// <summary>Bir yapım için verilen YouTube bağlantısını theme.mp3 olarak indirir (eskisinin üzerine yazar).</summary>
     [HttpPost("Set")]
-    public async Task<ActionResult> Set([FromQuery] string itemId, [FromQuery] string url, CancellationToken ct)
+    public async Task<ActionResult> Set([FromQuery] string itemId, [FromQuery] string url)
     {
-        if (!Guid.TryParse(itemId, out var id) || string.IsNullOrWhiteSpace(url))
+        if (!Guid.TryParse(itemId, out var id) || !Scoring.IsWebUrl(url))
         {
-            return BadRequest("itemId ve url gerekli.");
+            return BadRequest("Geçerli bir bağlantı gerekli (https://…).");
         }
 
         var item = _library.GetItemById(id);
@@ -49,13 +49,8 @@ public class ThemeController : ControllerBase
 
         try
         {
-            var old = Path.Combine(dir, "theme.mp3");
-            if (System.IO.File.Exists(old))
-            {
-                System.IO.File.Delete(old);
-            }
-
-            await _finder.DownloadAsync(url.Trim(), dir, ct).ConfigureAwait(false);
+            // İstek düşse de (ters vekil bir dakikada kesebilir) indirme bitsin; sonucu durum listesinde görünür.
+            await _finder.DownloadAsync(url.Trim(), dir, CancellationToken.None).ConfigureAwait(false);
             ThemeStore.Put(FindThemesTask.Rec(item, "manual", url.Trim(), null, null));
             _library.QueueLibraryScan();
             return Ok();
@@ -101,7 +96,7 @@ public class ThemeController : ControllerBase
 
     /// <summary>Tek bir yapım için hemen ara ve indir (gecelik sınırı beklemeden).</summary>
     [HttpPost("Find")]
-    public async Task<ActionResult<ThemeRecord>> Find([FromQuery] string itemId, CancellationToken ct)
+    public async Task<ActionResult<ThemeRecord>> Find([FromQuery] string itemId)
     {
         if (!Guid.TryParse(itemId, out var id))
         {
@@ -123,14 +118,15 @@ public class ThemeController : ControllerBase
         ThemeRecord rec;
         try
         {
-            var best = await FindThemesTask.FindBestAsync(_finder, item, Plugin.Instance!.Configuration, ct).ConfigureAwait(false);
+            ThemeFinder.EnsureWritable(Path.Combine(dir, "theme.mp3"));
+            var best = await FindThemesTask.FindBestAsync(_finder, item, Plugin.Instance!.Configuration, CancellationToken.None).ConfigureAwait(false);
             if (best == null)
             {
                 rec = FindThemesTask.Rec(item, "notfound", null, null, "Uygun sonuç bulunamadı. Bağlantıyı elle verebilirsin.");
             }
             else
             {
-                await _finder.DownloadAsync(best.Url, dir, ct).ConfigureAwait(false);
+                await _finder.DownloadAsync(best.Url, dir, CancellationToken.None).ConfigureAwait(false);
                 rec = FindThemesTask.Rec(item, "found", best.Url, best.Title, null);
                 _library.QueueLibraryScan();
             }
@@ -148,9 +144,7 @@ public class ThemeController : ControllerBase
     [HttpPost("Retry")]
     public ActionResult Retry([FromQuery] string itemId)
     {
-        var d = ThemeStore.Load();
-        d.Remove(itemId);
-        ThemeStore.Save(d);
+        ThemeStore.Remove(itemId);
         return Ok();
     }
 }

@@ -45,6 +45,9 @@ jobs:
             echo "::warning::PUSH_GATEWAY_URL tanımlı değil; bildirimler kapalı derlenecek"
           fi
 
+      - name: Kuralları dene (puanlama, bağlantı denetimi, kayıt dosyaları)
+        run: dotnet run --project server-plugin/Tests -c Release
+
       - name: Derle
         run: dotnet publish server-plugin/Jellyfin.Plugin.PoyrazTema/Jellyfin.Plugin.PoyrazTema.csproj -c Release -o out
 

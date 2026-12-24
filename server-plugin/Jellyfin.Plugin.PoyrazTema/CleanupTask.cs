@@ -8,10 +8,25 @@ namespace Jellyfin.Plugin.PoyrazTema;
 /// Pano → Zamanlanmış Görevler: "Sahipsiz fragmanları temizle" (her gece 05:00).
 /// Film ya da dizi silinip klasöründe video kalmadıysa, eklentinin indirdiği theme.mp3 ve
 /// trailers/trailer.mp4 dosyalarını siler. Başka hiçbir dosyaya dokunmaz; klasör tamamen boş kalırsa onu da kaldırır.
+/// Emin olunamayan yerde (bağlantı, okunamayan klasör) hiçbir şey silinmez.
 /// </summary>
 public class CleanupTask : IScheduledTask
 {
-    private static readonly string[] VideoExt = { ".mkv", ".mp4", ".m4v", ".avi", ".mov", ".ts", ".webm", ".wmv", ".mpg", ".mpeg", ".iso", ".m2ts" };
+    /// <summary>Jellyfin'in video saydığı uzantılar (12.0 NamingOptions), DVD/Blu-ray dizinleri ve yer tutucu dosyalar.</summary>
+    private static readonly HashSet<string> VideoExt = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".001", ".3g2", ".3gp", ".amv", ".asf", ".asx", ".avi", ".bdmv", ".bin", ".bivx", ".disc", ".divx", ".dv", ".dvr-ms", ".f4v", ".fli", ".flv",
+        ".ifo", ".img", ".iso", ".m2t", ".m2ts", ".m2v", ".m4v", ".mk3d", ".mkv", ".mov", ".mp4", ".mpe", ".mpeg", ".mpg", ".mpls", ".mts", ".mxf", ".nrg",
+        ".nsv", ".nuv", ".ogg", ".ogm", ".ogv", ".pva", ".qt", ".rec", ".rm", ".rmvb", ".strm", ".svq3", ".tp", ".ts", ".ty", ".viv", ".vob", ".vp3",
+        ".webm", ".wmv", ".wtv", ".xvid",
+    };
+
+    /// <summary>Jellyfin'in "ekstra" klasörleri: buradaki theme.mp3 eklentinin değil, kullanıcının kendi dosyasıdır.</summary>
+    private static readonly HashSet<string> Extras = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "theme-music", "backdrops", "trailers", "extras", "extra", "other", "behind the scenes", "deleted scenes", "interviews", "scenes",
+        "samples", "shorts", "featurettes", "clips",
+    };
 
     private readonly ILibraryManager _library;
     private readonly ILogger<CleanupTask> _log;
@@ -89,7 +104,7 @@ public class CleanupTask : IScheduledTask
 
             // kütüphanenin kök klasörüne asla dokunma
             var full = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar);
-            if (roots.Contains(full) || !roots.Any(r => full.StartsWith(r + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
+            if (Extras.Contains(Path.GetFileName(full)) || roots.Contains(full) || !roots.Any(r => full.StartsWith(r + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
             {
                 continue;
             }
@@ -97,10 +112,7 @@ public class CleanupTask : IScheduledTask
             try
             {
                 var ours = Path.Combine(dir, "trailers", "trailer.mp4");
-                var hasVideo = Directory.EnumerateFiles(dir, "*", Opts())
-                    .Any(f => VideoExt.Contains(Path.GetExtension(f).ToLowerInvariant())
-                              && !string.Equals(Path.GetFullPath(f), Path.GetFullPath(ours), StringComparison.Ordinal));
-                if (hasVideo)
+                if (HasVideo(dir, Path.GetFullPath(ours)))
                 {
                     continue; // yapım hâlâ duruyor
                 }
@@ -140,6 +152,39 @@ public class CleanupTask : IScheduledTask
         _log.LogInformation("Poyraz Tema temizlik bitti: {Count} dosya silindi", removed);
         progress.Report(100);
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Klasörde (alt klasörleriyle) video var mı? Bağlantı (symlink) görülünce de "var" denir: önceden bağlantılar atlandığı
+    /// için dosyaları bağlantı olan kütüphanede temalar her gece siliniyor, ertesi gece yeniden iniyordu.
+    /// Okunamayan alt klasörde hata fırlatır; çağıran o yapıma dokunmaz.
+    /// </summary>
+    internal static bool HasVideo(string dir, string ours)
+    {
+        var all = new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false, RecurseSubdirectories = false };
+        var next = new Stack<DirectoryInfo>();
+        next.Push(new DirectoryInfo(dir));
+        while (next.TryPop(out var d))
+        {
+            foreach (var e in d.EnumerateFileSystemInfos("*", all))
+            {
+                if (e.LinkTarget != null)
+                {
+                    return true;
+                }
+
+                if (e is DirectoryInfo sub)
+                {
+                    next.Push(sub);
+                }
+                else if (VideoExt.Contains(e.Extension) && !string.Equals(e.FullName, ours, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static EnumerationOptions Opts() => new()

@@ -507,7 +507,8 @@ async function home(){setView('home');clearInterval(heroT);
 }
 async function grid(t,path,pre,keep){setView(keep?'search':'grid');
  $('#app').innerHTML=`<div class="gw"><p class="msg" style="padding:20px 4vw">Yükleniyor…</p></div>`;
- const r=await api(path);if(keep&&view!=='search')return;
+ let r;try{r=await api(path)}catch(e){if(keep?view==='search':view==='grid')$('#app').innerHTML=`<div class="gw"><h2>${esc(t)}</h2><p class="msg" style="padding:20px 4vw">Yüklenemedi (${esc(e.message)}).</p></div>`;return}
+ if(keep&&view!=='search')return;
  $('#app').innerHTML=`<div class="gw"><h2>${esc(t)}</h2>${pre||''}${r.Items.length?`<div class="grid">${r.Items.map(x=>card(x)).join('')}</div>`:'<p class="msg" style="padding-top:20px">Sonuç yok.</p>'}</div>`;
  scrollTo(0,0);
 }
@@ -577,6 +578,15 @@ const ICD={
 function titleFallback(i){const h=document.createElement('h1');h.textContent=i.alt;i.replaceWith(h)}
 const epImg=e=>e.ImageTags?.Primary?`${S.url}/Items/${e.Id}/Images/Primary?maxWidth=500&tag=${e.ImageTags.Primary}`:im(e,true);
 
+/* Dizide "Oynat": en son izlenen yarım bölüm, yoksa son izlenenden sonraki, yoksa ilk izlenmemiş. Özel bölümler (0. sezon)
+   listede başta gelir ama sona bırakılır: yeni başlayan 1. sezonun 1. bölümünden başlasın. */
+function nextToPlay(eps){
+ const ud=e=>e.UserData||{},seen=e=>!!ud(e).Played,half=e=>!seen(e)&&ud(e).PlaybackPositionTicks>0,at=e=>ud(e).LastPlayedDate||'';
+ const latest=l=>l.reduce((b,e)=>(seen(e)||half(e))&&(!b||at(e)>=at(b))?e:b,null);
+ const any=latest(eps);if(any&&half(any))return any;
+ const reg=eps.filter(e=>e.ParentIndexNumber!==0),l=reg.length?reg:eps,last=latest(l);if(last&&half(last))return last;
+ const i=last?l.indexOf(last):-1;
+ return l.slice(i+1).find(e=>!seen(e))||l.find(e=>!seen(e))||l[i>=0&&i+1<l.length?i+1:0]}
 let dExt=[];
 async function detail(id,soft){
  const u=S.uid,m=$('#modal'),keepTab=soft?dTab:null,keepSc=soft?m.scrollTop:0;
@@ -589,9 +599,9 @@ async function detail(id,soft){
  let eps=[],pit=it;
  const extP=Promise.all([api(`/Users/${u}/Items/${it.Id}/LocalTrailers`).catch(()=>[]),api(`/Users/${u}/Items/${it.Id}/SpecialFeatures`).catch(()=>[])]);
  if(it.Type==='Series'){
-  try{eps=(await api(`/Shows/${it.Id}/Episodes?UserId=${u}&Fields=Overview`)).Items}catch(e){}
+  try{eps=(await api(`/Shows/${it.Id}/Episodes?UserId=${u}&IsMissing=false&Fields=Overview`)).Items.filter(e=>e.LocationType!=='Virtual')}catch(e){}
   eps.forEach(e=>items[e.Id]=e);
-  pit=eps.find(e=>e.UserData?.PlaybackPositionTicks>0&&!e.UserData.Played)||eps.find(e=>!e.UserData?.Played)||eps[0]||it;
+  pit=nextToPlay(eps)||it;
  }
  const [ltr,sfe]=await extP;
  if(dKey!==it.Id)return;
@@ -680,13 +690,15 @@ $('#modal').addEventListener('click',e=>{
  else if('dedit' in d)descPanel();
  else if(d.dk){n.classList.toggle('on')}
  else if('dsave' in d)descSave(n);
- else if(d.trailer)window.open(d.trailer,'_blank','noopener');
+ else if(d.trailer){if(/^https?:\/\//i.test(d.trailer))window.open(d.trailer,'_blank','noopener')}
  else if('fav' in d)flag(n,'FavoriteItems','IsFavorite',['Listeme ekle','Listemden çıkar']);
  else if('seen' in d)flag(n,'PlayedItems','Played',['İzlendi olarak işaretle','İzlenmedi olarak işaretle']);
  else if('theme' in d){themeOn=!themeOn;L('jf_theme',themeOn?'1':'0');setThemeBtn(true);themeOn?startTheme(dCur):stopTheme()}
 });
 $('#modal').addEventListener('change',e=>{if(e.target.id==='seaSel'){dSea=+e.target.value;renderEps()}});
-const rep=(k,v)=>cur&&api('/Sessions/Playing'+k,{ItemId:cur.id,MediaSourceId:cur.id,PlaySessionId:sid,PositionTicks:Math.floor(v.currentTime*1e7),IsPaused:v.paused}).catch(()=>{});
+/* Video yüklenene kadar currentTime 0'dır: o anki konum yerine başlanacak yer bildirilir (yoksa "kaldığın yer" siliniyordu). */
+const ticks=v=>Math.floor((v.readyState?v.currentTime:cur&&cur.pos||0)*1e7);
+const rep=(k,v)=>cur&&api('/Sessions/Playing'+k,{ItemId:cur.id,MediaSourceId:cur.id,PlaySessionId:sid,PositionTicks:ticks(v),IsPaused:v.paused}).catch(()=>{});
 const PL=$('#player'),VD=$('#vid');
 const ICO={
  list:'<svg viewBox="0 0 24 24"><path d="M3 5h14v2H3zm0 6h14v2H3zm0 6h9v2H3zm13-1.5V21l5-2.8z"/></svg>',
@@ -723,7 +735,7 @@ async function play(it){
 }
 function startPlay(it){
  const v=VD,id=it.Id,pos=(it.UserData?.PlaybackPositionTicks||0)/1e7;
- stopTheme(true);sid=Math.random().toString(36).slice(2);cur={id};hls=null;seg=[];nextEp=null;pvKill();loadTP(it);getSeg(id);findNext(it);
+ stopTheme(true);sid=Math.random().toString(36).slice(2);cur={id,pos};hls=null;seg=[];nextEp=null;pvKill();loadTP(it);getSeg(id);findNext(it);
  $('#ptitle').innerHTML=it.Type==='Episode'?`<b>${esc(it.SeriesName||'')}</b><small>S${it.ParentIndexNumber??'?'}:B${it.IndexNumber??'?'} ${esc(it.Name)}</small>`:`<b>${esc(it.Name)}</b>`;
  PL.classList.add('on','wait');$('#buf').style.width='0';paint(0);
  const q=`ApiKey=${S.token}&DeviceId=${dev}&MediaSourceId=${id}`;
@@ -753,7 +765,7 @@ function hideAge(){clearTimeout(ageT);$('#agev').classList.remove('on')}
 function perr(m){const e=$('#perr');e.innerHTML=`<div><p style="margin-bottom:18px;max-width:34ch">${esc(m)}</p><button class="btn" onclick="stop()">Kapat</button></div>`;e.classList.add('on');PL.classList.remove('wait');showUI()}
 function endCur(){
  const v=VD;
- if(cur)api('/Sessions/Playing/Stopped',{ItemId:cur.id,MediaSourceId:cur.id,PlaySessionId:sid,PositionTicks:Math.floor(v.currentTime*1e7)}).catch(()=>{});
+ if(cur)api('/Sessions/Playing/Stopped',{ItemId:cur.id,MediaSourceId:cur.id,PlaySessionId:sid,PositionTicks:ticks(v)}).catch(()=>{});
  clearInterval(tm);v.onerror=null;v.onended=null;v.pause();if(hls)hls.destroy();hls=null;v.removeAttribute('src');v.load();cur=null;seg=[];nextEp=null;
  $('#skip').classList.remove('on');$('#sp').classList.remove('on');$('#ep').classList.remove('on');$('#perr').classList.remove('on');hideAge();wake(false);v.querySelectorAll('track').forEach(x=>x.remove());
 }
@@ -766,7 +778,7 @@ function stop(){
 async function findNext(it){
  $('#bNext').style.display='none';$('#bEps').style.display='none';epAll=[];epSeason=null;$('#ep').classList.remove('on');
  if(it.Type!=='Episode'||!it.SeriesId)return;
- try{const r=await api(`/Shows/${it.SeriesId}/Episodes?UserId=${S.uid}`),a=r.Items,i=a.findIndex(e=>e.Id===it.Id);
+ try{const r=await api(`/Shows/${it.SeriesId}/Episodes?UserId=${S.uid}&IsMissing=false`),a=r.Items.filter(e=>e.LocationType!=='Virtual'),i=a.findIndex(e=>e.Id===it.Id);
   if(cur&&cur.id===it.Id){epAll=a;epTitle=it.SeriesName||'';$('#bEps').style.display=a.length>1?'':'none';if(i>=0&&a[i+1]){nextEp=a[i+1];items[nextEp.Id]=nextEp;$('#bNext').style.display=''}}}catch(e){}
 }
 let epAll=[],epSeason=null,epTitle='';
@@ -800,7 +812,7 @@ const setPP=()=>{const i=VD.paused?ICO.play:ICO.pause;$('#bMid').innerHTML=i;$('
 VD.addEventListener('play',setPP);VD.addEventListener('pause',setPP);
 ['play','pause','seeked'].forEach(ev=>VD.addEventListener(ev,()=>{if(cur)rep('/Progress',VD)}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur)rep('/Progress',VD)}else if(PL.classList.contains('on')&&!VD.paused)wake(true)});
-addEventListener('pagehide',()=>{if(!cur)return;try{fetch(S.url+'/Sessions/Playing/Stopped',{method:'POST',keepalive:true,headers:H(),body:JSON.stringify({ItemId:cur.id,MediaSourceId:cur.id,PlaySessionId:sid,PositionTicks:Math.floor(VD.currentTime*1e7)})}).catch(()=>{})}catch(e){}});
+addEventListener('pagehide',()=>{if(!cur)return;try{fetch(S.url+'/Sessions/Playing/Stopped',{method:'POST',keepalive:true,headers:H(),body:JSON.stringify({ItemId:cur.id,MediaSourceId:cur.id,PlaySessionId:sid,PositionTicks:ticks(VD)})}).catch(()=>{})}catch(e){}});
 VD.addEventListener('waiting',()=>PL.classList.add('wait'));
 ['playing','canplay','pause'].forEach(ev=>VD.addEventListener(ev,()=>PL.classList.remove('wait')));
 {const sv=parseFloat(L('jf_vol'));if(sv>=0&&sv<=1)VD.volume=sv}
@@ -915,10 +927,12 @@ function pickProf(k){if(k==='new'){pEdit=false;showLogin();$('#usr').value='';$(
  S.url=x.url;S.uid=x.uid;S.name=x.name;S.token=x.token||'';
  if(!S.token){showLogin();$('#srv').value=x.url;$('#usr').value=x.name;$('#pwd').focus();return}
  L('jf_url',S.url);L('jf_tok',S.token);L('jf_uid',S.uid);$('#prof').classList.remove('on');start()}
-function logout(toLogin){const a=ACC(),i=a.findIndex(x=>x.uid===S.uid&&x.url===S.url);if(i>=0){a[i].token='';saveACC(a)}
+function logout(toLogin){if(S.token)fetch(S.url+'/Sessions/Logout',{method:'POST',headers:H()}).catch(()=>{});const a=ACC(),i=a.findIndex(x=>x.uid===S.uid&&x.url===S.url);if(i>=0){a[i].token='';saveACC(a)}
  ['jf_tok','jf_uid'].forEach(k=>L(k,null));S.token='';$('#hd').classList.remove('on');S.admin=false;clearInterval(heroT);$('#app').innerHTML='';if(PL.classList.contains('on'))stop();
  if(!toLogin&&ACC().length)profiles();else showLogin()}
-function start(){$('#login').style.display='none';$('#hd').classList.add('on');loadMe();home().catch(()=>{logout(true);$('#err').textContent='Oturum süresi doldu. Tekrar giriş yap.'})}
+/* Oturum yalnızca sunucu "geçersiz" derse (401) kapanır; sunucuya o an ulaşılamıyorsa jeton silinmez, yeniden denenir. */
+function start(){$('#login').style.display='none';$('#hd').classList.add('on');loadMe();home().catch(e=>{if(e.message==='401'){logout(true);$('#err').textContent='Oturum süresi doldu. Tekrar giriş yap.';return}
+ if(view==='home')$('#app').innerHTML=`<div style="height:86px"></div><p class="msg">Sunucuya ulaşılamadı (${esc(e.message)}).</p><p style="text-align:center"><button class="btn" onclick="start()">Yeniden dene</button></p>`})}
 document.addEventListener('click',e=>{const t=e.target;let n;
  if(n=t.closest('[data-sub]'))return subGet(+n.dataset.sub,n);
  if(n=t.closest('[data-req]'))return request(n.dataset.req,n);
