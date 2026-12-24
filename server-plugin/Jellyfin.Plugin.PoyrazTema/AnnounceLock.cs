@@ -12,8 +12,8 @@ namespace Jellyfin.Plugin.PoyrazTema;
 
 /// <summary>
 /// Duyurulan yapım tarihinden önce sunucuya eklenirse, o gün gelene kadar kilitli tutar: yapıma (dizide
-/// tüm sezon ve bölümlerine) "PoyrazYakinda" etiketi konur ve bu etiket yönetici olmayan herkesin
-/// engellenen etiketlerinde durur. Jellyfin bu yüzden yapımı hiçbir uygulamaya vermez (liste, arama,
+/// tüm sezon ve bölümlerine, sunucuda zaten olan dizide yalnızca yeni bölümlerine) "PoyrazYakinda" etiketi konur ve
+/// bu etiket yönetici olmayan herkesin engellenen etiketlerinde durur. Jellyfin bu yüzden yapımı hiçbir uygulamaya vermez (liste, arama,
 /// oynatma). Duyuru günü (sunucu saatiyle 00:00) etiket kalkar ve eklenme tarihi o an olur: dosya günler önce
 /// yüklenmiş olsa da kullanıcı onu o gün gördüğü için her yerde "yeni eklendi" sayılır. Duyuru silinirse etiket hemen kalkar.
 /// Duyurular, yapım açıldıysa açıldığı günün ertesi, sunucuda yoksa tarihten 30 gün sonra kapanır.
@@ -23,10 +23,9 @@ public sealed class AnnounceLock : BackgroundService
     public const string Tag = "PoyrazYakinda";
 
     private static readonly SemaphoreSlim Wake = new(0, 1);
-    // TMDB film ve dizi numaralarını ayrı sayar: 1399 hem bir film hem bir dizi. Türüyle birlikte tutulur.
-    private static volatile HashSet<(bool Tv, int Id)> _held = new();
+    private static volatile List<Announcement> _held = new();
     private static volatile HashSet<Guid> _heldItems = new();
-    private static volatile HashSet<(bool Tv, int Id)> _due = new();
+    private static volatile List<Announcement> _due = new();
     private static volatile HashSet<Guid> _dueItems = new();
     private readonly ILibraryManager _library;
     private readonly IUserManager _users;
@@ -49,18 +48,25 @@ public sealed class AnnounceLock : BackgroundService
     /// "yeni film eklendi" denmesin.</summary>
     public static bool IsDue(BaseItem item) => Match(item, _due, _dueItems);
 
-    private static bool Match(BaseItem item, HashSet<(bool Tv, int Id)> tmdb, HashSet<Guid> ids)
+    /// <summary>Kilitli öğe mi (kimlik "N" biçiminde).</summary>
+    public static bool IsHeldId(string id) => Guid.TryParse(id, out var g) && _heldItems.Contains(g);
+
+    private static bool Match(BaseItem item, List<Announcement> list, HashSet<Guid> ids)
     {
-        var top = item is MediaBrowser.Controller.Entities.TV.Episode e ? (BaseItem?)e.Series : item;
+        var ep = item as MediaBrowser.Controller.Entities.TV.Episode;
+        var top = ep != null ? (BaseItem?)ep.Series : item;
         if (ids.Contains(item.Id) || (top != null && ids.Contains(top.Id)))
         {
             return true;
         }
 
+        // Kilit turu daha geçmemiş olabilir: kimlikten bak. TMDB film ve dizi numaralarını ayrı sayar (1399 hem bir film hem
+        // bir dizi); sunucuda zaten olan dizide yalnızca yeni bölümler duyuruya girer.
         return top != null
             && top.ProviderIds.TryGetValue("Tmdb", out var s)
             && int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
-            && tmdb.Contains((top is MediaBrowser.Controller.Entities.TV.Series, id));
+            && list.Any(a => a.TmdbId == id && (a.Kind == "tv") == (top is MediaBrowser.Controller.Entities.TV.Series)
+                && (ep == null || !a.Open.Contains(AnnounceScope.Key(ep))));
     }
 
     public static void Kick()
@@ -145,43 +151,35 @@ public sealed class AnnounceLock : BackgroundService
         }
 
         active = AnnouncementStore.All().Where(a => !a.Done).ToList();
-        _held = active.Where(a => a.DateValue is DateTime d && today < d).Select(a => (a.Kind == "tv", a.TmdbId)).ToHashSet();
-        _due = active.Where(a => a.DateValue is DateTime d && today >= d).Select(a => (a.Kind == "tv", a.TmdbId)).ToHashSet();
+        _held = active.Where(a => a.DateValue is DateTime d && today < d).ToList();
+        _due = active.Where(a => a.DateValue is DateTime d && today >= d).ToList();
 
         var lockIds = new HashSet<Guid>();
         var close = new List<string>();
-        var release = new List<(Announcement A, List<BaseItem> Items)>();
+        var release = new List<(Announcement A, List<BaseItem> Tops)>();
         var dueIds = new HashSet<Guid>();
         foreach (var a in active)
         {
             ct.ThrowIfCancellationRequested();
             var date = a.DateValue;
-            var found = Find(a);
+            var covered = Find(_library, a).Select(t => (Top: t, Items: AnnounceScope.Covered(a, t))).ToList();
 
-            if (found.Count > 0 && date is DateTime d1 && today < d1)
+            // sunucuda zaten olan dizinin günü gelse de yeni bölümü daha eklenmemişse beklenir
+            var arrived = covered.Where(c => AnnounceScope.Files(c.Items).Count > 0).ToList();
+            if (date is DateTime d1 && today < d1)
             {
-                foreach (var it in found)
-                {
-                    lockIds.Add(it.Id);
-                    if (it is Folder f)
-                    {
-                        foreach (var c in f.GetRecursiveChildren())
-                        {
-                            lockIds.Add(c.Id);
-                        }
-                    }
-                }
+                lockIds.UnionWith(covered.SelectMany(c => c.Items).Select(i => i.Id));
             }
-            else if (date == null || (found.Count == 0 && date.Value.AddDays(30) < today))
+            else if (date == null || (arrived.Count == 0 && date.Value.AddDays(30) < today))
             {
                 close.Add(a.Id);
             }
-            else if (found.Count > 0)
+            else if (arrived.Count > 0)
             {
-                found.ForEach(i => dueIds.Add(i.Id));
+                dueIds.UnionWith(arrived.SelectMany(c => c.Items).Select(i => i.Id));
                 if (a.Released.Length == 0)
                 {
-                    release.Add((a, found));
+                    release.Add((a, arrived.Select(c => c.Top).ToList()));
                 }
                 else if (string.CompareOrdinal(a.Released, today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) < 0)
                 {
@@ -190,9 +188,9 @@ public sealed class AnnounceLock : BackgroundService
                 else
                 {
                     // o sırada süren bir kütüphane taraması eski tarihi geri yazmış olabilir: gün boyunca düzelt
-                    foreach (var it in found.Where(i => i.DateCreated.ToLocalTime().Date < today))
+                    foreach (var c in arrived.Where(c => AnnounceScope.Files(c.Items).Any(i => i.DateCreated.ToLocalTime().Date < today)))
                     {
-                        await MarkNew(_library.GetItemById(it.Id) ?? it, today, ct).ConfigureAwait(false);
+                        await MarkNew(a, c.Top, today, ct).ConfigureAwait(false);
                     }
                 }
             }
@@ -222,9 +220,9 @@ public sealed class AnnounceLock : BackgroundService
             {
                 it.Tags = it.Tags.Append(Tag).ToArray();
                 await it.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, ct).ConfigureAwait(false);
-                if (it is not MediaBrowser.Controller.Entities.TV.Episode and not MediaBrowser.Controller.Entities.TV.Season)
+                if (Label(it, lockIds) is string name)
                 {
-                    _log.LogInformation("Poyraz Tema: {Name} duyuru gününe kadar kilitlendi", it.Name);
+                    _log.LogInformation("Poyraz Tema: {Name} duyuru gününe kadar kilitlendi", name);
                 }
             }
         }
@@ -235,26 +233,27 @@ public sealed class AnnounceLock : BackgroundService
             Tags = new[] { Tag },
             Recursive = true,
         });
-        foreach (var it in tagged.Where(i => !lockIds.Contains(i.Id)))
+        var opened = tagged.Where(i => !lockIds.Contains(i.Id)).ToList();
+        var openedIds = opened.Select(i => i.Id).ToHashSet();
+        foreach (var it in opened)
         {
             it.Tags = it.Tags.Where(t => !string.Equals(t, Tag, StringComparison.OrdinalIgnoreCase)).ToArray();
             await it.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, ct).ConfigureAwait(false);
-            if (it is not MediaBrowser.Controller.Entities.TV.Episode and not MediaBrowser.Controller.Entities.TV.Season)
+            if (Label(it, openedIds) is string name)
             {
-                _log.LogInformation("Poyraz Tema: {Name} erişime açıldı", it.Name);
+                _log.LogInformation("Poyraz Tema: {Name} erişime açıldı", name);
             }
         }
 
         // günü gelenler: eklenme tarihi bugün olsun, sonra "yayında" say (bildirim ve uygulama bunu bekler)
-        foreach (var (a, items) in release)
+        foreach (var (a, tops) in release)
         {
-            foreach (var it in items)
+            foreach (var t in tops)
             {
-                // güncel kopyayla çalış: baştaki kopyada kilit etiketi hâlâ duruyor, kaydedilirse geri gelir
-                await MarkNew(_library.GetItemById(it.Id) ?? it, today, ct).ConfigureAwait(false);
+                await MarkNew(a, t, today, ct).ConfigureAwait(false);
             }
 
-            var main = items[0].Id.ToString("N", CultureInfo.InvariantCulture);
+            var main = tops[0].Id.ToString("N", CultureInfo.InvariantCulture);
             AnnouncementStore.Update(l =>
             {
                 l.Where(x => x.Id == a.Id && !x.Done).ToList().ForEach(x =>
@@ -268,22 +267,32 @@ public sealed class AnnounceLock : BackgroundService
         }
     }
 
-    /// <summary>Daha önce yüklenmiş yapımın (dizide bölümleriyle) eklenme tarihini şimdiye çeker.</summary>
-    private static async Task MarkNew(BaseItem it, DateTime today, CancellationToken ct)
+    /// <summary>Günlükteki ad: film ya da dizi; dizinin yalnızca bir kısmıysa "Dizi 3x5". Üstü zaten yazılanlar için null.</summary>
+    private static string? Label(BaseItem it, HashSet<Guid> all) => it switch
     {
-        var now = DateTime.UtcNow;
-        var all = new List<BaseItem>();
-        if (it is Folder f)
-        {
-            f.DateLastMediaAdded = now;
-            all.AddRange(f.GetRecursiveChildren());
-        }
+        MediaBrowser.Controller.Entities.TV.Season => null,
+        MediaBrowser.Controller.Entities.TV.Episode e => all.Contains(e.SeriesId) ? null : $"{e.SeriesName} {AnnounceScope.Key(e)}",
+        _ => it.Name,
+    };
 
-        all.Add(it);
-        foreach (var x in all)
+    /// <summary>
+    /// Günü gelen yapımın eklenme tarihini şimdiye çeker: dosyası günler önce yüklenmiş olsa da kullanıcı onu bugün görüyor.
+    /// Sunucuda zaten olan dizide yalnızca yeni bölümlere dokunur, eskiler "yeni eklendi" diye çıkmaz.
+    /// </summary>
+    private async Task MarkNew(Announcement a, BaseItem top, DateTime today, CancellationToken ct)
+    {
+        // güncel kopyayla çalış: baştaki kopyada kilit etiketi hâlâ duruyor, kaydedilirse geri gelir
+        top = _library.GetItemById(top.Id) ?? top;
+        var now = DateTime.UtcNow;
+        var items = AnnounceScope.Covered(a, top);
+        foreach (var x in items)
         {
             x.Tags = x.Tags.Where(t => !string.Equals(t, Tag, StringComparison.OrdinalIgnoreCase)).ToArray();
-            if (x.DateCreated.ToLocalTime().Date >= today && x is not Folder)
+            if (x is Folder f)
+            {
+                f.DateLastMediaAdded = now;
+            }
+            else if (x.DateCreated.ToLocalTime().Date >= today)
             {
                 continue; // zaten bugün eklenmiş
             }
@@ -291,17 +300,23 @@ public sealed class AnnounceLock : BackgroundService
             x.DateCreated = now;
             await x.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, ct).ConfigureAwait(false);
         }
+
+        if (top is Folder series && !items.Any(i => i.Id == top.Id))
+        {
+            series.DateLastMediaAdded = now;
+            await series.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, ct).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
     /// Duyurunun sunucudaki karşılığı: TMDB kimliği, yoksa IMDb kimliği, yoksa adı (ya da özgün adı) ve yılı tutan,
     /// başka bir TMDB kimliği taşımayan yapım (dosya TMDB'yle tanımlanmamış olsa da kilitlensin).
     /// </summary>
-    private List<BaseItem> Find(Announcement a)
+    public static List<BaseItem> Find(ILibraryManager library, Announcement a)
     {
         var kind = new[] { a.Kind == "tv" ? BaseItemKind.Series : BaseItemKind.Movie };
         var tmdb = a.TmdbId.ToString(CultureInfo.InvariantCulture);
-        var found = _library.GetItemList(new InternalItemsQuery
+        var found = library.GetItemList(new InternalItemsQuery
         {
             IncludeItemTypes = kind,
             HasAnyProviderId = new Dictionary<string, string> { ["Tmdb"] = tmdb },
@@ -310,7 +325,7 @@ public sealed class AnnounceLock : BackgroundService
 
         if (a.ImdbId.Length > 0)
         {
-            found.AddRange(_library.GetItemList(new InternalItemsQuery
+            found.AddRange(library.GetItemList(new InternalItemsQuery
             {
                 IncludeItemTypes = kind,
                 HasAnyProviderId = new Dictionary<string, string> { ["Imdb"] = a.ImdbId },
@@ -321,7 +336,7 @@ public sealed class AnnounceLock : BackgroundService
         var names = new[] { a.Title, a.OriginalTitle }.Select(Norm).Where(n => n.Length > 0).Distinct().ToList();
         foreach (var n in new[] { a.Title, a.OriginalTitle }.Where(t => t.Length > 0).Distinct())
         {
-            foreach (var it in _library.GetItemList(new InternalItemsQuery
+            foreach (var it in library.GetItemList(new InternalItemsQuery
             {
                 IncludeItemTypes = kind,
                 SearchTerm = n,

@@ -299,6 +299,12 @@ public class PushService : BackgroundService
             _caughtUp = true;
         }
 
+        // Kilitlenen yapım kimseye görünmüyor: duyurudan önce "eklendi" bildirimi gitmişse de açıldığı gün haber verilsin
+        foreach (var l in state.Sent.Values)
+        {
+            l.RemoveAll(AnnounceLock.IsHeldId);
+        }
+
         var batch = Settled(now);
         var failed = false;
         foreach (var user in _users.GetUsers().ToList())
@@ -542,13 +548,16 @@ public class PushService : BackgroundService
             // yapım sunucuda ve günü geldi: "Sunucuna eklendi". Dosya henüz yoksa o gün bildirim gitmez, eklenince gider.
             var item = a.ItemId.Length > 0 && Guid.TryParse(a.ItemId, out var gid) ? _library.GetItemById(gid) : null;
 
+            // duyurunun açtığı öğeler: film, dizide (yalnızca yeni) bölümler
+            var opens = item == null ? new HashSet<string>() : AnnounceScope.Files(AnnounceScope.Covered(a, item)).Select(i => i.Id.ToString("N")).ToHashSet();
+
             // artık herkesin kütüphanesinde: seçili kullanıcılara yapılan duyuruda da herkese haber ver
             foreach (var u in users.Where(u => item != null || a.VisibleTo(u.Id)))
             {
                 var uid = u.Id.ToString("N");
                 var dayHit = false;
                 var add = item != null && !daySent.Contains(uid) && item.IsVisibleStandalone(u) && (a.VisibleTo(u.Id) || Wants(u, item));
-                if (add && state.Sent.TryGetValue(uid, out var got) && got.Contains(a.ItemId))
+                if (add && state.Sent.TryGetValue(uid, out var got) && got.Any(opens.Contains))
                 {
                     daySent.Add(uid); // eklendiği an normal bildirimi gitmiş
                     continue;
@@ -611,19 +620,10 @@ public class PushService : BackgroundService
             notes.ForEach(n => Queue(state, n.User, n.Device, n.Note, n.Until));
 
             // sunucu gün boyu kapalı kalıp sonra açılırsa aynı yapım bir de "yeni eklendi" diye gitmesin
-            if (opened.Count > 0)
+            foreach (var uid in opened)
             {
-                var ids = new List<string> { a.ItemId };
-                if (item is Series s)
-                {
-                    ids.AddRange(s.GetRecursiveChildren(c => c is Episode).Select(c => c.Id.ToString("N")));
-                }
-
-                foreach (var uid in opened)
-                {
-                    state.Sent.TryGetValue(uid, out var old);
-                    state.Sent[uid] = (old ?? new List<string>()).Concat(ids).TakeLast(2000).ToList();
-                }
+                state.Sent.TryGetValue(uid, out var old);
+                state.Sent[uid] = (old ?? new List<string>()).Concat(opens).TakeLast(2000).ToList();
             }
         }
     }

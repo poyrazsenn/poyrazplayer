@@ -51,6 +51,10 @@ public sealed class Announcement
     /// <summary>Fragman sunucuya indirildi (uygulama kendi oynatıcısında oynatır).</summary>
     public bool HasTrailer => AnnounceTrailers.FileFor(Id) != null;
 
+    /// <summary>Duyurulduğunda sunucuda olan dizinin açık kalan bölümleri ("3x5" = 3. sezon 5. bölüm). Burada olmayan bölüm
+    /// yenidir: günü gelene kadar gizlenir. Boşsa yapımın tamamı gizlenir (film ya da sunucuya yeni gelecek dizi).</summary>
+    public List<string> Open { get; set; } = new();
+
     /// <summary>Hedef kullanıcılar (Jellyfin kimliği, "N"); boş: herkes.</summary>
     public List<string> Users { get; set; } = new();
 

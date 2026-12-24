@@ -309,6 +309,85 @@ def duyuru():
     check("bozuk dosya öteki duyuruları götürmedi", len(A("GET", "/PoyrazTema/Announce")) == before + 1, (before, [a["Title"] for a in A("GET", "/PoyrazTema/Announce")]))
 
 
+# ---------------- sunucuda olan dizinin yeni sezonu ----------------
+def sezon():
+    print("\n— yeni sezon duyurusu —")
+    mark = len(got)
+    dizi = lambda ad, tmdb, s, e, age=None: video(f"{M}/diziler/{ad} [tmdbid-{tmdb}]/Season {s:02}/{ad.split(' (')[0]} S{s:02}E{e:02}.mp4", age)
+    for e in (1, 2):
+        dizi("Eski Dizi (2015)", 920002, 1, e, age=24 * 40)
+        dizi("Bekleyen Dizi (2016)", 920003, 1, e, age=24 * 40)
+    dizi("Yepyeni Dizi (2024)", 920004, 1, 1)
+    scan()
+
+    def series(n=None):
+        """Klasöre göre: Jellyfin adı internetten değiştirebilir"""
+        return {x["Path"].split("tmdbid-")[-1].rstrip("]"): x["Id"] for x in items("Series", n)}
+
+    ids = wait("diziler kütüphanede", lambda: {"920002", "920003", "920004"} <= set(series()) and series())
+    eps = lambda key, n=None: sorted((e["ParentIndexNumber"], e["IndexNumber"]) for e in items("Episode", n) if e.get("SeriesId") == ids[key] and e.get("IndexNumber"))
+    wait("bölümler numaralı", lambda: eps("920002") == [(1, 1), (1, 2)] == eps("920003") and eps("920004") == [(1, 1)])
+    seasons = lambda n: sorted(x["IndexNumber"] for x in K(n, "GET", f"/Shows/{ids['920002']}/Seasons?userId={kids[n][1]}")["Items"])
+    for e in items("Episode"):  # "izleyen" ilk sezonu bitirmiş
+        if e.get("SeriesId") == ids["920002"]:
+            K("izleyen", "POST", f"/UserPlayedItems/{e['Id']}?userId={kids['izleyen'][1]}")
+
+    form = lambda key: A("GET", f"/PoyrazTema/Announce/Seasons?tmdbId={key}&title=x")
+    check("formda eski sezon işaretsiz", form("920002") == [{"Number": 1, "Episodes": 2, "Fresh": False}], form("920002"))
+    dizi("Eski Dizi (2015)", 920002, 2, 1)  # yeni sezonun ilk bölümü duyurudan önce yüklendi
+    scan()
+    wait("ikinci sezon kütüphanede", lambda: eps("920002")[-1:] == [(2, 1)])
+    f = form("920002")
+    check("önceden yüklenen yeni sezon işaretli gelir", [(x["Number"], x["Fresh"]) for x in f] == [(1, False), (2, True)], f)
+    check("sunucuda olmayan dizide sezon sorulmaz", form("1") == [])
+
+    r = A("POST", "/PoyrazTema/Announce", {"TmdbId": 920002, "Kind": "tv", "Title": "Eski Dizi", "Year": 2015, "Date": tomorrow, "Note": "2. sezon"})
+    check("eski bölümler açık, yeni sezon gizli kaydedildi", r["Open"] == 2 and r["HiddenSeasons"] == [2] and r["InLibrary"], r)
+    r2 = A("POST", "/PoyrazTema/Announce", {"TmdbId": 920004, "Kind": "tv", "Title": "Yepyeni Dizi", "Year": 2024, "Date": tomorrow})
+    check("yeni yüklenmiş dizi bütünüyle gizlenir", r2["Open"] == 0 and r2["HiddenSeasons"] == [1], r2)
+    wait("yeni sezon gizlendi", lambda: eps("920002", "izleyen") == [(1, 1), (1, 2)] and "920004" not in series("izleyen"), 60, must=False)
+    dizi("Eski Dizi (2015)", 920002, 2, 2)
+    dizi("Eski Dizi (2015)", 920002, 1, 3, age=24 * 40)  # sonradan tamamlanan eski sezon bölümü de duyurudan sonra geldi
+    scan()
+    wait("yeni bölümler kütüphanede", lambda: len(eps("920002")) == 5)
+    time.sleep(12)
+    check("dizi ve izlenen bölümler herkese açık", "920002" in series("izleyen") and "920002" in series("kisitli") and eps("920002", "izleyen") == [(1, 1), (1, 2)],
+          (series("izleyen"), eps("920002", "izleyen")))
+    check("yeni sezon sezonlar arasında da yok", seasons("izleyen") == [1], seasons("izleyen"))
+    check("yönetici hepsini görür", len(eps("920002")) == 5)
+    hid = next(e["Id"] for e in items("Episode") if e.get("SeriesId") == ids["920002"] and e["ParentIndexNumber"] == 2)
+    check("gizli bölüm doğrudan da açılamaz", code(lambda: K("izleyen", "GET", f"/Users/{kids['izleyen'][1]}/Items/{hid}")) in (403, 404))
+    nu = [x["Id"] for x in K("izleyen", "GET", f"/Shows/NextUp?userId={kids['izleyen'][1]}&Limit=50")["Items"]]
+    check("Sıradaki gizli bölümü önermiyor", hid not in nu, nu)
+    check("yepyeni dizi hiç görünmüyor", "920004" not in series("izleyen") and "920004" in series())
+    A("POST", "/PoyrazTema/Announce", {"TmdbId": 920003, "Kind": "tv", "Title": "Bekleyen Dizi", "Year": 2016, "Date": today, "Note": "2. sezon"})
+    time.sleep(200)  # yeni bölüm bildiriminin gidebileceği süre
+    iz = titles("izleyen", mark)
+    check("gizli bölümler 'yeni bölüm' diye bildirilmedi", not any("bölüm" in t and "Eski" in t for t in iz), iz)
+    check("duyuru bildirimi gitti", one(iz, "Eski Dizi — 2. sezon"), iz)
+    check("günü gelse de yeni bölüm yoksa 'eklendi' denmez", not any("Sunucuna eklendi" in t for t in iz)
+          and any(x["Title"] == "Bekleyen Dizi" for x in K("izleyen", "GET", "/PoyrazTema/Announce/Upcoming")), iz)
+
+    before = {(e["ParentIndexNumber"], e["IndexNumber"]): e["DateCreated"] for e in items("Episode") if e.get("SeriesId") == ids["920002"]}
+    A("POST", f"/PoyrazTema/Announce/{r['Id']}/Date", {"Date": today})
+    dizi("Bekleyen Dizi (2016)", 920003, 2, 1, age=30)
+    scan()
+    wait("günü gelince hepsi açıldı", lambda: len(eps("920002", "izleyen")) == 5 and seasons("izleyen") == [1, 2], 90, must=False)
+    wait("bekleyen dizi yayında", lambda: {"Eski Dizi", "Bekleyen Dizi"} <= {x["Title"] for x in K("izleyen", "GET", "/PoyrazTema/Announce/Today")}, 90, must=False)
+    after = {(e["ParentIndexNumber"], e["IndexNumber"]): e["DateCreated"] for e in items("Episode") if e.get("SeriesId") == ids["920002"]}
+    check("günü gelince yeni bölümler açıldı", len(eps("920002", "izleyen")) == 5, eps("920002", "izleyen"))
+    utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    check("yeni bölümler bugün eklenmiş sayılıyor", all(after[k][:10] == utc for k in ((2, 1), (2, 2), (1, 3))), after)
+    check("eski bölümlerin tarihi değişmedi", all(after[k] == before[k] for k in ((1, 1), (1, 2))), (before, after))
+    wait("Sunucuna eklendi", lambda: sum("Sunucuna eklendi" in t for t in titles("izleyen", mark)) >= 2, 150, must=False)
+    time.sleep(130)
+    iz, ki = titles("izleyen", mark), titles("kisitli", mark)
+    check("iki dizi için birer 'Sunucuna eklendi'", one(iz, "Sunucuna eklendi | Eski Dizi — 2. sezon") and one(iz, "Sunucuna eklendi | Bekleyen Dizi — 2. sezon")
+          and one(ki, "Sunucuna eklendi | Eski Dizi") and one(ki, "Sunucuna eklendi | Bekleyen Dizi"), (iz, ki))
+    check("ayrıca 'yeni bölüm' bildirimi gitmedi", not any("yeni bölüm" in t.lower() for t in iz), iz)
+    check("kilitli dizi hâlâ kapalı", "920004" not in series("izleyen"))
+
+
 # ---------------- tema ve fragman ----------------
 def tema():
     print("\n— tema, fragman, temizlik —")
@@ -408,7 +487,7 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
     check("filmi silinmiş klasör temizlendi", not os.path.exists(dead), ls(dead))
 
 
-for part in (misafir, yeniler, kesinti, duyuru, tema):
+for part in (misafir, yeniler, kesinti, duyuru, sezon, tema):
     if want(part.__name__):
         part()
 

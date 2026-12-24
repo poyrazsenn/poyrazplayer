@@ -1,5 +1,4 @@
 using System.Globalization;
-using Jellyfin.Data.Enums;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
@@ -20,11 +19,13 @@ public class AnnounceController : ControllerBase
     private readonly IHttpClientFactory _http;
     private readonly ILibraryManager _library;
     private readonly IUserManager _users;
+    private readonly IUserDataManager _userData;
 
-    public AnnounceController(IProviderManager providers, IHttpClientFactory http, ILibraryManager library, IUserManager users)
+    public AnnounceController(IProviderManager providers, IHttpClientFactory http, ILibraryManager library, IUserManager users, IUserDataManager userData)
     {
         _library = library;
         _users = users;
+        _userData = userData;
         _providers = providers;
         _http = http;
     }
@@ -50,6 +51,10 @@ public class AnnounceController : ControllerBase
         public string? Note { get; set; }
 
         public List<string>? Users { get; set; }
+
+        /// <summary>Dizi sunucudaysa, sonradan eklenecek bölümlerle birlikte gizlenecek sezonlar. Verilmezse duyurudan
+        /// hemen önce yüklenmiş görünen yeni sezonlar.</summary>
+        public List<int>? HideSeasons { get; set; }
     }
 
     /// <summary>TMDB'de ara (Jellyfin'in kendi TMDB sağlayıcısıyla).</summary>
@@ -89,6 +94,35 @@ public class AnnounceController : ControllerBase
             })
             .Where(r => r.TmdbId > 0);
         return Ok(outp);
+    }
+
+    /// <summary>Seçilen dizi sunucuda varsa sezonları (form: hangileri de gizlensin); yoksa boş liste.</summary>
+    [HttpGet("Seasons")]
+    [Authorize(Policy = "RequiresElevation")]
+    public ActionResult Seasons([FromQuery] int tmdbId, [FromQuery] string? title, [FromQuery] int? year)
+    {
+        var a = new Announcement { Kind = "tv", TmdbId = tmdbId, Title = (title ?? string.Empty).Trim(), Year = year };
+        return Ok(Seasons(a, Present(a)));
+    }
+
+    private List<Episode> Present(Announcement a) => AnnounceLock.Find(_library, a).SelectMany(AnnounceScope.Episodes).ToList();
+
+    private List<AnnounceScope.SeasonInfo> Seasons(Announcement a, List<Episode> episodes)
+    {
+        // Son bir haftada eklenmiş ve kimsenin izlemediği sezon, duyurudan önce yüklenmiş yeni sezon sayılır. Bu dizinin daha
+        // önce duyurulup açılan bölümleri de o gün "eklenmiş" görünür: onlar yeni değil.
+        var since = DateTime.UtcNow.AddDays(-7);
+        foreach (var x in AnnouncementStore.All().Where(x => x.Kind == "tv" && x.TmdbId == a.TmdbId))
+        {
+            if (DateTime.TryParseExact(x.Released, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal | DateTimeStyles.AdjustToUniversal, out var day)
+                && day.AddDays(1) > since)
+            {
+                since = day.AddDays(1);
+            }
+        }
+
+        var users = _users.GetUsers().ToList();
+        return AnnounceScope.Seasons(episodes, since, e => users.Any(u => _userData.GetUserData(u, e) is { } d && (d.Played || d.PlaybackPositionTicks > 0)));
     }
 
     [HttpGet]
@@ -131,6 +165,16 @@ public class AnnounceController : ControllerBase
             a.InfoFetched = true;
         }
 
+        // Dizi zaten sunucudaysa izlenenler kapanmasın: şimdiki bölümler açık kalır, yalnızca yeni gelenler gizlenir
+        var hidden = new List<int>();
+        var present = a.Kind == "tv" ? Present(a) : new List<Episode>();
+        if (present.Count > 0)
+        {
+            var seasons = Seasons(a, present);
+            hidden = seasons.Where(s => b.HideSeasons?.Contains(s.Number) ?? s.Fresh).Select(s => s.Number).ToList();
+            a.Open = present.Where(e => !hidden.Contains(e.ParentIndexNumber ?? -1)).Select(AnnounceScope.Key).Distinct().ToList();
+        }
+
         var error = AnnouncementStore.Update(l =>
         {
             // aynı yapımın iki tarihi olursa biri kilitler, öbürü açar
@@ -156,15 +200,9 @@ public class AnnounceController : ControllerBase
         AnnounceTrailers.Kick();
         AnnounceLock.Kick();
 
-        // yapım zaten sunucudaysa sayfa uyarır: günü gelene kadar gizlenecek
-        var inLibrary = a.DateValue > DateTime.Now.Date && _library.GetItemList(new InternalItemsQuery
-        {
-            IncludeItemTypes = new[] { a.Kind == "tv" ? BaseItemKind.Series : BaseItemKind.Movie },
-            HasAnyProviderId = new Dictionary<string, string> { ["Tmdb"] = a.TmdbId.ToString(CultureInfo.InvariantCulture) },
-            Recursive = true,
-            Limit = 1,
-        }).Count > 0;
-        return Ok(new { a.Id, a.Title, a.Date, InLibrary = inLibrary });
+        // yapım zaten sunucudaysa sayfa neyin gizleneceğini söyler
+        var inLibrary = a.DateValue > DateTime.Now.Date && (present.Count > 0 || AnnounceLock.Find(_library, a).Count > 0);
+        return Ok(new { a.Id, a.Title, a.Date, InLibrary = inLibrary, Open = a.Open.Count, HiddenSeasons = hidden });
     }
 
     public sealed class DateBody
