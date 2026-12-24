@@ -347,12 +347,12 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
 
     def ready():
         by.clear()
-        by.update({x["Name"]: x["Id"] for x in items()})
-        return "Tuzak" in by and "Belki Yarın" in by and any("Kurt" in k for k in by)
+        by.update({x["Path"].split("/")[-2]: x for x in items()})  # ad internetten değişebilir: klasöre göre
+        return by.get("Belki Yarin (2023)", {}).get("Name") == "Belki Yarın" and {"Tuzak (2019)", "100% Kurt (2020)"} <= set(by)
 
     if not wait("deneme filmleri kütüphanede", ready, 120, must=False):
-        sys.exit(f"DURDU: {by}")
-    late, trap, kurt = by["Belki Yarın"], by["Tuzak"], next(v for k, v in by.items() if "Kurt" in k)
+        sys.exit(f"DURDU: { {k: v['Name'] for k, v in by.items()} }")
+    late, trap, kurt = (by[k]["Id"] for k in ("Belki Yarin (2023)", "Tuzak (2019)", "100% Kurt (2020)"))
 
     r = A("POST", f"/PoyrazTema/Trailers/Find?itemId={late}")
     check("fragman aramasında doğru video seçiliyor", r.get("Status") == "found" and "dogruvideo1" in (r.get("Url") or ""), r)
