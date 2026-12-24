@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'api.dart';
 import 'l10n.dart';
 import 'supporter.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'widgets.dart';
 
@@ -61,7 +62,11 @@ class Splash {
   /// Kutlanan yıl
   static int yearOf(DateTime d) => d.month >= 7 ? d.year + 1 : d.year;
 
-  static SplashStyle current(DateTime now) => newYear && isNewYear(now) ? kNewYearSplash : selected;
+  static SplashStyle current(DateTime now) => kTv
+      ? kSplashes[1] // TV kutularının ekran kartı gölgelendiricili animasyonları kaldırmayabilir
+      : newYear && isNewYear(now)
+          ? kNewYearSplash
+          : selected;
 }
 
 /// Uygulamanın üstünde açılış animasyonunu oynatır. Uygulama arkada yüklenmeye devam eder;

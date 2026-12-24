@@ -7,6 +7,7 @@ import 'api.dart';
 import 'l10n.dart';
 import 'nav.dart';
 import 'theme_music.dart';
+import 'tv.dart';
 import 'widgets.dart';
 
 /// YouTube bağlantısından video kimliği (watch?v=, youtu.be/, embed/, shorts/); değilse null.
@@ -35,6 +36,12 @@ Future<void> openTrailer(BuildContext c, String url, {String title = ''}) async 
     return;
   }
   ThemeMusic.I.stop(hard: true);
+  if (kTv) {
+    // TV'nin kendi YouTube uygulaması kumandayla çalışır; gömülü oynatıcı fare bekliyor
+    final ok = await launchUrl(Uri.parse('https://www.youtube.com/watch?v=$id'), mode: LaunchMode.externalApplication).catchError((_) => false);
+    if (!ok && c.mounted) iosToast(c, 'YouTube açılamadı.');
+    return;
+  }
   playerOpen.value = true;
   await Navigator.of(c, rootNavigator: true).push(PageRouteBuilder(
     opaque: true,

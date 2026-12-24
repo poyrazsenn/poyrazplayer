@@ -12,6 +12,7 @@ import 'nav.dart';
 import 'person.dart';
 import 'theme_music.dart';
 import 'trailer.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'remote.dart';
@@ -211,7 +212,7 @@ class _DetailScreenState extends State<DetailScreen> {
     final actors = people.where((q) => q['Type'] == 'Actor').take(3).map((q) => '${q['Name']}').toList();
     final directors = people.where((q) => q['Type'] == 'Director').take(2).map((q) => '${q['Name']}').toList();
     final overview = isSeries && '${p['Overview'] ?? ''}'.isNotEmpty && p != x ? '${p['Overview']}' : '${x['Overview'] ?? ''}';
-    final canDl = isSeries ? p != x && p['Type'] == 'Episode' : (x['MediaSources'] as List?)?.isNotEmpty == true;
+    final canDl = !kTv && (isSeries ? p != x && p['Type'] == 'Episode' : (x['MediaSources'] as List?)?.isNotEmpty == true);
     final age = ageLabel(x['OfficialRating']);
 
     Widget badge(String t, {bool fill = false}) => Container(
@@ -305,17 +306,24 @@ class _DetailScreenState extends State<DetailScreen> {
       ],
     ];
     final textW = <Widget>[
-      if (overview.isNotEmpty)
-        GestureDetector(
-          onTap: () => setState(() => moreText = !moreText),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: T(overview,
-                maxLines: moreText ? null : 4,
-                overflow: moreText ? null : TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15, height: 1.45)),
+      if (overview.isNotEmpty) ...[
+        if (kTv) const SizedBox(height: 12),
+        TvFocus(
+          // kısa açıklamada açılacak bir şey yok: kumanda orada oyalanmasın
+          onTap: overview.length > 260 ? () => setState(() => moreText = !moreText) : null,
+          radius: 8,
+          child: GestureDetector(
+            onTap: () => setState(() => moreText = !moreText),
+            child: Padding(
+              padding: const EdgeInsets.only(top: kTv ? 2 : 14),
+              child: T(overview,
+                  maxLines: moreText ? null : 4,
+                  overflow: moreText ? null : TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 15, height: 1.45)),
+            ),
           ),
         ),
+      ],
     ];
     final peopleW = <Widget>[
       if (actors.isNotEmpty)
@@ -349,9 +357,9 @@ class _DetailScreenState extends State<DetailScreen> {
               ? openPlayer(context, {'Id': trailerId, 'Name': '${x['Name'] ?? ''}'})
               : openTrailer(context, tr!, title: '${x['Name'] ?? ''}')),
         if (res) _act(CupertinoIcons.arrow_counterclockwise, 'Baştan', () => openPlayer(context, p, restart: true)),
-        _act(CupertinoIcons.tv, 'Cihazda oynat', () => playOnDevice(context, p)),
+        if (!kTv) _act(CupertinoIcons.tv, 'Cihazda oynat', () => playOnDevice(context, p)),
         _act(CupertinoIcons.person_2, 'Birlikte izle', () => watchTogether(context, p)),
-        if (isSeries && season != null)
+        if (!kTv && isSeries && season != null)
           _act(CupertinoIcons.arrow_down_circle, season == 0 ? 'Özeller' : tf('Sezon {n}', {'n': season}), () {
             final todo = eps.where((e) => e['ParentIndexNumber'] == season && Downloads.I.of('${e['Id']}') == null).toList();
             if (todo.isEmpty) {
@@ -391,14 +399,21 @@ class _DetailScreenState extends State<DetailScreen> {
               button: true,
               selected: tab == t[0],
               label: tx(t[1]),
-              child: GestureDetector(
+              child: TvFocus(
+                onTap: () => setState(() => tab = t[0]),
+                // TV: sekmenin üstüne gelince içeriği hemen görünsün
+                onFocus: (on) {
+                  if (on && tab != t[0]) setState(() => tab = t[0]);
+                },
+                inside: true,
+                child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
                   HapticFeedback.selectionClick();
                   setState(() => tab = t[0]);
                 },
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 24),
+                  padding: kTv ? const EdgeInsets.symmetric(horizontal: 14) : const EdgeInsets.only(right: 24),
                   child: IntrinsicWidth(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       AnimatedContainer(
@@ -418,7 +433,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     ]),
                   ),
                 ),
-              ),
+              )),
             ),
         ],
       ),
@@ -686,7 +701,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 ),
               ),
             ),
-          SliverToBoxAdapter(
+          if (!kTv) SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(pad, 6, pad, 0),
               child: Align(
@@ -834,7 +849,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7), height: 1.4)),
           ]),
         ),
-        _epDl(c, e),
+        if (!kTv) _epDl(c, e),
       ]),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'api.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -147,7 +148,10 @@ class _PersonScreenState extends State<PersonScreen> {
         ]),
         if (bio.isNotEmpty) ...[
           const SizedBox(height: 16),
-          GestureDetector(
+          TvFocus(
+            onTap: () => setState(() => bioOpen = !bioOpen),
+            radius: 8,
+            child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => bioOpen = !bioOpen),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -159,7 +163,7 @@ class _PersonScreenState extends State<PersonScreen> {
               T(bioOpen ? 'Daha az' : 'Devamını oku',
                   style: const TextStyle(color: kBlue, fontWeight: FontWeight.w600, fontSize: 13)),
             ]),
-          ),
+          )),
         ],
       ]),
     );

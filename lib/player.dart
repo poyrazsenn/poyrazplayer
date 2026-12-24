@@ -13,6 +13,7 @@ import 'api.dart';
 import 'downloads.dart';
 import 'main.dart' show allowAppOrientations;
 import 'syncplay.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -106,6 +107,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     WakelockPlus.enable();
+    if (kTv) HardwareKeyboard.instance.addHandler(_anyKey);
     if (_sync) {
       SyncPlay.I.playerOpened(this);
       subs.add(SyncPlay.I.commands.listen(_onSyncCmd));
@@ -169,6 +171,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    if (kTv) HardwareKeyboard.instance.removeHandler(_anyKey);
+    _scrubT?.cancel();
+    _root.dispose();
+    _panel.dispose();
+    _strip.dispose();
+    _capNode.dispose();
     _repeat?.cancel();
     hideT?.cancel();
     repT?.cancel();
@@ -782,8 +790,162 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _armHide() {
     hideT?.cancel();
     hideT = Timer(const Duration(seconds: 4), () {
-      if (mounted && playing && !dragging && !tracksOpen) setState(() => ui = false);
+      if (kTv && epsOpen) return;
+      if (mounted && playing && !dragging && !tracksOpen) {
+        setState(() => ui = false);
+        if (kTv) _root.requestFocus();
+      }
     });
+  }
+
+  // =================== TV: kumanda ===================
+  // Odak çoğunlukla oynatıcının kendisindedir: orta tuş oynatır/duraklatır, sağ/sol sarar, yukarı ses ve altyazıya
+  // çıkar. Paneller açılınca odak onların içine girer; geri tuşu bir adım geri alır.
+  late final _root = FocusNode(debugLabel: 'oynatıcı', skipTraversal: true);
+  final _panel = FocusScopeNode(debugLabel: 'ses ve altyazı');
+  final _strip = FocusScopeNode(debugLabel: 'bölümler');
+  final _capNode = FocusNode(debugLabel: 'ses düğmesi');
+  Timer? _scrubT;
+  int _held = 0;
+  DateTime _lastStep = DateTime(0);
+  bool _okDown = false;
+
+  /// Kumandaya dokunuldukça kontroller ekranda kalsın
+  bool _anyKey(KeyEvent e) {
+    if (mounted && ui && (ModalRoute.of(context)?.isCurrent ?? true)) _armHide();
+    return false;
+  }
+
+  void _tvFocus(FocusScopeNode s) => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) tvFocusFirst(s);
+      });
+
+  /// Ekranda görünen kısayol: girişi atla ya da sonraki bölüm
+  VoidCallback? get _shortcut {
+    final seg = _activeSeg();
+    final nearEnd = dur > Duration.zero && dur - pos < const Duration(seconds: 40);
+    if (nextEp != null && (nearEnd || seg?.type == 'Outro' || cdT != null)) return () => _goTo(nextEp!, restart: true);
+    return seg == null ? null : () => _seekTo(seg.b);
+  }
+
+  KeyEventResult _tvKey(FocusNode n, KeyEvent e) {
+    final k = e.logicalKey;
+    if (k == LogicalKeyboardKey.mediaFastForward || k == LogicalKeyboardKey.mediaRewind) {
+      if (e is! KeyUpEvent) _scrub(k == LogicalKeyboardKey.mediaFastForward ? 1 : -1, e);
+      return KeyEventResult.handled;
+    }
+    if (e is KeyDownEvent) {
+      if (k == LogicalKeyboardKey.mediaPlayPause ||
+          (k == LogicalKeyboardKey.mediaPlay && !playing) ||
+          (k == LogicalKeyboardKey.mediaPause && playing)) {
+        _togglePlay();
+        return KeyEventResult.handled;
+      }
+      if (k == LogicalKeyboardKey.mediaStop) {
+        _close();
+        return KeyEventResult.handled;
+      }
+      if (k == LogicalKeyboardKey.mediaTrackNext && nextEp != null) {
+        _goTo(nextEp!, restart: true);
+        return KeyEventResult.handled;
+      }
+    }
+    if (!_root.hasPrimaryFocus) return KeyEventResult.ignored;
+    if (isOk(e)) {
+      if (e is KeyDownEvent) _okDown = true;
+      if (e is KeyUpEvent && _okDown) {
+        _okDown = false;
+        final s = _shortcut;
+        if (err.isNotEmpty) {
+          _close();
+        } else if (_scrubT != null) {
+          _commitScrub();
+        } else if (!ui && s != null) {
+          s();
+        } else {
+          _togglePlay();
+        }
+      }
+      return KeyEventResult.handled;
+    }
+    final d = arrowOf(e);
+    if (d == null) return KeyEventResult.ignored;
+    if (e is KeyUpEvent) return KeyEventResult.handled;
+    switch (d) {
+      case TraversalDirection.left:
+        _scrub(-1, e);
+      case TraversalDirection.right:
+        _scrub(1, e);
+      case TraversalDirection.up:
+        _showUI();
+        _capNode.requestFocus();
+      case TraversalDirection.down:
+        _showUI();
+        if (eps.length > 1) {
+          if (!epsOpen) _toggleEps();
+        } else {
+          _capNode.requestFocus();
+        }
+    }
+    return KeyEventResult.handled;
+  }
+
+  /// Sağ/sol: her basış 10 saniye; basılı tutulursa adım büyür. Kısa bir aradan sonra oraya sarılır.
+  void _scrub(int dir, KeyEvent e) {
+    if (dur <= Duration.zero) return;
+    final now = DateTime.now();
+    if (e is KeyRepeatEvent) {
+      if (now.difference(_lastStep) < const Duration(milliseconds: 120)) return;
+      _held++;
+    } else {
+      _held = 0;
+    }
+    _lastStep = now;
+    final step = _held > 16 ? 60 : _held > 6 ? 30 : 10;
+    final from = dragging ? dragV : player.state.position.inMilliseconds / 1000;
+    hideT?.cancel();
+    setState(() {
+      ui = true;
+      dragging = true;
+      dragV = (from + dir * step).clamp(0, dur.inMilliseconds / 1000).toDouble();
+    });
+    _scrubT?.cancel();
+    _scrubT = Timer(const Duration(milliseconds: 650), _commitScrub);
+  }
+
+  void _commitScrub() {
+    _scrubT?.cancel();
+    _scrubT = null;
+    if (!mounted) return;
+    pos = Duration(milliseconds: (dragV * 1000).round());
+    _seekTo(pos);
+    setState(() => dragging = false);
+    _armHide();
+  }
+
+  void _closeTracks() {
+    setState(() => tracksOpen = false);
+    if (kTv) _root.requestFocus();
+  }
+
+  void _tvBack() {
+    if (_scrubT != null) {
+      _scrubT?.cancel();
+      _scrubT = null;
+      setState(() => dragging = false);
+      _armHide();
+    } else if (tracksOpen) {
+      setState(() => tracksOpen = false);
+      _capNode.requestFocus();
+      _armHide();
+    } else if (epsOpen) {
+      _toggleEps();
+    } else if (ui && playing && err.isEmpty) {
+      _root.requestFocus();
+      setState(() => ui = false);
+    } else {
+      _close();
+    }
   }
 
   void _showUI() {
@@ -885,8 +1047,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
     if (tracksOpen) {
       hideT?.cancel();
+      if (kTv) _tvFocus(_panel);
     } else {
       _armHide();
+      if (kTv) _root.requestFocus();
     }
   }
 
@@ -1009,7 +1173,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         h('SES'),
                         for (final a in auds)
                           opt(lbl(a), a['Index'] == audioIdx, () {
-                            setState(() => tracksOpen = false);
+                            _closeTracks();
                             _armHide();
                             _selectAudio((a['Index'] as num).toInt());
                           }),
@@ -1050,13 +1214,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         h('ALTYAZI'),
                         opt('Kapalı', subIdx == null, () {
-                          setState(() => tracksOpen = false);
+                          _closeTracks();
                           _armHide();
                           _selectSub(null);
                         }),
                         for (final x in subs)
                           opt(lbl(x), x['Index'] == subIdx, () {
-                            setState(() => tracksOpen = false);
+                            _closeTracks();
                             _armHide();
                             _selectSub((x['Index'] as num).toInt());
                           }, sub: x['IsTextSubtitleStream'] == true ? null : 'Resim altyazı'),
@@ -1083,7 +1247,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             ),
                           ]),
                           onTap: () {
-                            setState(() => tracksOpen = false);
+                            _closeTracks();
                             _subSearch();
                           },
                         ),
@@ -1320,7 +1484,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final maxV = max(1.0, dur.inMilliseconds / 1000.0);
     final curV = dragging ? dragV : min(maxV, pos.inMilliseconds / 1000.0);
 
-    return CupertinoPageScaffold(
+    final body = CupertinoPageScaffold(
       backgroundColor: Color(0xFF000000),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -1436,8 +1600,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             if (epsOpen)
                               _capBtn(playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, playing ? 'Duraklat' : 'Oynat', _togglePlay),
-                            _capBtn('sun', 'Görüntü', _openView, on: viewOpen),
-                            _capBtn('cc', 'Ses ve altyazı', _toggleTracks, on: tracksOpen),
+                            if (!kTv) _capBtn('sun', 'Görüntü', _openView, on: viewOpen),
+                            _capBtn('cc', 'Ses ve altyazı', _toggleTracks, on: tracksOpen, node: kTv ? _capNode : null),
                             if (eps.length > 1) _capBtn('eps', 'Bölümler', _toggleEps, on: epsOpen),
                           ]),
                         ),
@@ -1445,7 +1609,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       Expanded(
                         child: epsOpen
                             ? const SizedBox()
-                            : Center(
+                            : kTv
+                                ? Center(
+                                    child: AnimatedOpacity(
+                                      opacity: playing || buffering ? 0 : 1,
+                                      duration: const Duration(milliseconds: 160),
+                                      child: const Icon(CupertinoIcons.play_fill, size: 72, color: Color(0xE6FFFFFF)),
+                                    ),
+                                  )
+                                : Center(
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   _seekBtn(-10),
                                   const SizedBox(width: 52),
@@ -1482,7 +1654,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           axisAlignment: -1,
                           child: FadeTransition(opacity: a, child: c),
                         ),
-                        child: epsOpen ? KeyedSubtree(key: const ValueKey('eps'), child: _epsStrip()) : const SizedBox(width: double.infinity),
+                        child: epsOpen
+                            ? KeyedSubtree(
+                                key: const ValueKey('eps'),
+                                child: kTv ? FocusScope(node: _strip, child: TvKeys(onEdge: (_) => true, child: _epsStrip())) : _epsStrip())
+                            : const SizedBox(width: double.infinity),
                       ),
                     ]),
                   ),
@@ -1490,7 +1666,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               ),
             ),
           ),
-          _pop(viewOpen, _viewPanel()),
+          if (!kTv) _pop(viewOpen, _viewPanel()),
           _pop(tracksOpen && ui, _tracksPanel()),
           // giriş atla / sonraki bölüm
           Positioned(
@@ -1498,15 +1674,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
             bottom: ui ? 96 : 34,
             child: Row(children: [
               if (seg != null && !(showNext && seg.type == 'Outro'))
-                _pill(seg.type == 'Intro' ? 'Girişi atla' : 'Jeneriği atla', () => _seekTo(seg.b)),
+                TvHint(on: !ui && !showNext, child: _pill(seg.type == 'Intro' ? 'Girişi atla' : 'Jeneriği atla', () => _seekTo(seg.b))),
               if (showNext && cdT != null) ...[
                 const SizedBox(width: 10),
                 _pill('İzlemeye devam', _cancelCountdown),
                 const SizedBox(width: 10),
-                _pill('${tx('Sonraki bölüm')}  $cd', () => _goTo(nextEp!, restart: true), primary: true),
+                TvHint(on: !ui, child: _pill('${tx('Sonraki bölüm')}  $cd', () => _goTo(nextEp!, restart: true), primary: true)),
               ] else if (showNext) ...[
                 const SizedBox(width: 10),
-                _pill('Sonraki bölüm  ›', () => _goTo(nextEp!, restart: true), primary: true),
+                TvHint(on: !ui, child: _pill('Sonraki bölüm  ›', () => _goTo(nextEp!, restart: true), primary: true)),
               ],
             ]),
           ),
@@ -1518,10 +1694,30 @@ class _PlayerScreenState extends State<PlayerScreen> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Flexible(child: SingleChildScrollView(child: T(err, textAlign: TextAlign.center))),
                 const SizedBox(height: 18),
-                PillButton('Kapat', onTap: _close),
+                TvHint(on: true, child: PillButton('Kapat', onTap: _close)),
               ]),
             ),
         ]),
+      ),
+    );
+    if (!kTv) return body;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (did, _) {
+        if (!did) _tvBack();
+      },
+      child: Focus(
+        focusNode: _root,
+        autofocus: true,
+        onKeyEvent: _tvKey,
+        // düğmelerden aşağı ya da yana çıkınca kumanda yine oynatıcıyı yönetir
+        child: TvKeys(
+          onEdge: (_) {
+            if (!_root.hasPrimaryFocus) _root.requestFocus();
+            return true;
+          },
+          child: body,
+        ),
       ),
     );
   }
@@ -1551,10 +1747,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
       );
 
   // =================== 3.0 oynatıcı parçaları ===================
-  Widget _capBtn(Object i, String label, VoidCallback f, {bool on = false}) => Semantics(
+  Widget _capBtn(Object i, String label, VoidCallback f, {bool on = false, FocusNode? node}) => Semantics(
         button: true,
         label: tx(label),
         child: Pressable(
+          node: node,
           onTap: () {
             HapticFeedback.selectionClick();
             f();
@@ -1590,7 +1787,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
             alignment: Alignment.topRight,
             duration: Duration(milliseconds: open ? 280 : 160),
             curve: open ? Curves.easeOutBack : Curves.easeInCubic,
-            child: ExcludeSemantics(excluding: !open, child: p.child),
+            child: ExcludeSemantics(
+              excluding: !open,
+              // TV: kapalı panelin satırlarına odaklanılmasın; açıkken odak dışarı çıkmasın
+              child: kTv
+                  ? ExcludeFocus(excluding: !open, child: FocusScope(node: _panel, child: TvKeys(onEdge: (_) => true, child: p.child)))
+                  : p.child,
+            ),
           ),
         ),
       ),
@@ -1658,7 +1861,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
       epsSeason = null;
     });
     if (!epsOpen) _armHide();
+    if (kTv) {
+      _epsScroll = null;
+      epsOpen ? _tvFocus(_strip) : _root.requestFocus();
+    }
   }
+
+  ScrollController? _epsScroll;
 
   Widget _epsStrip() {
     final seasons = eps.map((e) => e['ParentIndexNumber'] as num?).toSet().toList();
@@ -1693,6 +1902,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
         const SizedBox(height: 10),
         Expanded(
           child: ListView.separated(
+            // TV: şerit oynayan bölümden açılsın
+            controller: kTv ? (_epsScroll ??= ScrollController(initialScrollOffset: max(0, list.indexWhere((e) => e['Id'] == it?['Id']) - 1) * 188.0)) : null,
+            clipBehavior: kTv ? Clip.none : Clip.hardEdge,
             scrollDirection: Axis.horizontal,
             itemCount: list.length,
             separatorBuilder: (_, __) => const SizedBox(width: 12),
@@ -1708,9 +1920,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   : (seen ? 1.0 : (run > 0 ? pt / run : 0.0));
               final tag = (e['ImageTags'] as Map?)?['Primary'];
               return Pressable(
+                first: now,
+                ring: 12,
                 onTap: () {
-                  if (now) return;
-                  setState(() => epsOpen = false);
+                  if (now) return kTv ? _toggleEps() : null;
+                  kTv ? _toggleEps() : setState(() => epsOpen = false);
                   _goTo(e, restart: seen);
                 },
                 child: SizedBox(

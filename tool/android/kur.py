@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Android (TV) projesini kurar. iOS'taki gibi android/ klasörü depoda durmaz; her derlemede Flutter'ın o günkü
+şablonundan üretilir, burada TV'ye göre düzenlenir. Kullanım (CI): python3 tool/android/kur.py [yalnız-proje]"""
+import pathlib
+import re
+import shutil
+import subprocess
+import urllib.request
+
+from PIL import Image
+
+PAKET = "com.poyrazsenn.poyrazplayer.deneme"  # mağaza sürümünden ayrı kurulur
+AD = "Poyraz Player"
+kok = pathlib.Path(__file__).resolve().parent.parent.parent
+bura = kok / "tool/android"
+
+
+def calistir(*a):
+    subprocess.run(a, cwd=kok, check=True)
+
+
+def degistir(yol, eski, yeni):
+    s = yol.read_text()
+    assert eski in s, f"{yol}: {eski!r} yok"
+    yol.write_text(s.replace(eski, yeni))
+
+
+shutil.rmtree(kok / "android", ignore_errors=True)
+calistir("flutter", "create", "--platforms=android", "--org", "com.poyrazsenn", "--project-name", "jellyplus", ".")
+(kok / "test/widget_test.dart").unlink(missing_ok=True)
+
+# ---------- yazı tipi: iOS'taki San Francisco'ya en yakın açık yazı tipi; menü başlıkları da bunu kullansın ----------
+f = kok / "assets/inter.ttf"
+if not f.exists():
+    urllib.request.urlretrieve("https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf", f)
+p = kok / "pubspec.yaml"
+s = p.read_text()
+if "family: Inter" not in s:
+    aile = "".join(f"    - family: {a}\n      fonts:\n        - asset: assets/inter.ttf\n" for a in ("Inter", "CupertinoSystemText", "CupertinoSystemDisplay"))
+    s = s.replace("\nflutter_launcher_icons:", f"\n  fonts:\n{aile}\nflutter_launcher_icons:", 1)
+    p.write_text(s)
+
+app = kok / "android/app"
+gradle = next(x for x in (app / "build.gradle.kts", app / "build.gradle") if x.exists())
+s = gradle.read_text()
+s, n = re.subn(r'applicationId\s*=?\s*"[^"]+"', f'applicationId = "{PAKET}"', s)
+assert n == 1, "applicationId bulunamadı"
+gradle.write_text(s)
+
+# ---------- bildirim dosyası ----------
+(app / "src/main/AndroidManifest.xml").write_text(f"""<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- TV'de dokunmatik yok; telefona da kurulabilsin diye leanback zorunlu değil -->
+    <uses-feature android:name="android.software.leanback" android:required="false"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <uses-feature android:name="android.hardware.faketouch" android:required="false"/>
+    <application
+        android:label="{AD}"
+        android:name="${{applicationName}}"
+        android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/tv_banner"
+        android:appCategory="video"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name="com.poyrazsenn.jellyplus.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode|navigation"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data android:name="io.flutter.embedding.android.NormalTheme" android:resource="@style/NormalTheme"/>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <meta-data android:name="flutterEmbedding" android:value="2"/>
+    </application>
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+        <package android:name="com.google.android.youtube.tv"/>
+    </queries>
+</manifest>
+""")
+
+# ---------- açılış zemini koyu: beyaz parlama olmasın ----------
+res = app / "src/main/res"
+for d in ("values", "values-night"):
+    (res / d).mkdir(exist_ok=True)
+    (res / d / "styles.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/zemin</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="29" xmlns:tools="http://schemas.android.com/tools">false</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/zemin</item>
+    </style>
+</resources>
+""")
+(res / "values/colors.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="zemin">#0B0B0D</color></resources>\n')
+
+# ---------- simge ve TV ana ekranındaki afiş ----------
+shutil.copytree(bura / "res", res, dirs_exist_ok=True)
+simge = Image.open(kok / "assets/icon.png").convert("RGB")
+for ad, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+    d = res / f"mipmap-{ad}"
+    d.mkdir(exist_ok=True)
+    simge.resize((px, px), Image.LANCZOS).save(d / "ic_launcher.png")
+
+# ---------- imza: deneme anahtarı (şablon sürüm derlemesini "debug" anahtarıyla imzalar) ----------
+ev = pathlib.Path.home() / ".android"
+ev.mkdir(exist_ok=True)
+shutil.copy(bura / "deneme.keystore", ev / "debug.keystore")
+print("Android projesi hazır:", PAKET)

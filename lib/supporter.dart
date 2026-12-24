@@ -8,6 +8,7 @@ import 'api.dart';
 import 'home_themes.dart';
 import 'l10n.dart';
 import 'splash.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
@@ -71,7 +72,7 @@ class Supporter {
     final h = Api.I.prefs.getString('homeTheme') ?? 'cam';
     final hh = const {'sinema': 'vitrin', 'perde': 'bugun', 'afis': 'akis'}[h] ?? h;
     if (hh != h) await Api.I.prefs.setString('homeTheme', hh);
-    home.value = unlocked.value && homes.any((x) => x.$1 == hh) ? hh : 'cam';
+    home.value = !kTv && unlocked.value && homes.any((x) => x.$1 == hh) ? hh : 'cam';
     try {
       icon.value = await _ch.invokeMethod<String>('icon');
     } catch (_) {}

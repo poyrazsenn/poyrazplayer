@@ -6,6 +6,7 @@ import 'api.dart';
 import 'nav.dart';
 import 'person.dart';
 import 'seerr.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -162,6 +163,67 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
+  Widget _box(Widget field, bool searching) => Container(
+        height: 44,
+        padding: const EdgeInsets.only(left: 12, right: 8),
+        decoration: BoxDecoration(
+          color: Color(0xFFFFFFFF).withAlpha(26),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Color(0xFFFFFFFF).withAlpha(20)),
+        ),
+        child: Row(children: [
+          const Icon(CupertinoIcons.search, size: 20, color: _muted),
+          const SizedBox(width: 8),
+          Expanded(child: field),
+          if (searching)
+            Semantics(
+              button: true,
+              label: tx('Temizle'),
+              child: Pressable(
+                onTap: () {
+                  q.clear();
+                  run('');
+                  setState(() {});
+                },
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  margin: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(color: Color(0x59F5F5F7), shape: BoxShape.circle),
+                  child: const Icon(CupertinoIcons.xmark, size: 14, color: kBg),
+                ),
+              ),
+            ),
+        ]),
+      );
+
+  Widget _field({FocusNode? node, bool editing = true, bool on = false, VoidCallback? done}) => CupertinoTextField(
+        controller: q,
+        focusNode: node,
+        readOnly: !editing,
+        showCursor: node == null ? null : editing,
+        // TV: klavye kapanınca doğrudan sonuçlara in
+        onEditingComplete: node == null
+            ? null
+            : () {
+                done?.call();
+                tvMove(TraversalDirection.down);
+              },
+        onChanged: (v) {
+          setState(() {});
+          onChange(v);
+        },
+        textInputAction: TextInputAction.search,
+        autocorrect: false,
+        cursorColor: kAccent,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFFF5F5F7)),
+        placeholder: on && !editing ? tx('Yazmak için orta tuşa bas') : tx('Film, dizi, oyuncu'),
+        placeholderStyle: const TextStyle(fontSize: 16, color: _muted, fontWeight: FontWeight.w400),
+        decoration: null,
+        padding: EdgeInsets.zero,
+        keyboardAppearance: Brightness.dark,
+      );
+
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
@@ -186,56 +248,12 @@ class _SearchScreenState extends State<SearchScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(pad, 4, pad, 0),
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.only(left: 12, right: 8),
-                  decoration: BoxDecoration(
-                    color: Color(0xFFFFFFFF).withAlpha(26),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Color(0xFFFFFFFF).withAlpha(20)),
-                  ),
-                  child: Row(children: [
-                    const Icon(CupertinoIcons.search, size: 20, color: _muted),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: CupertinoTextField(
-                        controller: q,
-                        onChanged: (v) {
-                          setState(() {});
-                          onChange(v);
-                        },
-                        textInputAction: TextInputAction.search,
-                        autocorrect: false,
-                        cursorColor: kAccent,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFFF5F5F7)),
-                        placeholder: tx('Film, dizi, oyuncu'),
-                        placeholderStyle: const TextStyle(fontSize: 16, color: _muted, fontWeight: FontWeight.w400),
-                        decoration: null,
-                        padding: EdgeInsets.zero,
-                        keyboardAppearance: Brightness.dark,
-                      ),
-                    ),
-                    if (searching)
-                      Semantics(
-                        button: true,
-                        label: tx('Temizle'),
-                        child: Pressable(
-                          onTap: () {
-                            q.clear();
-                            run('');
-                            setState(() {});
-                          },
-                          child: Container(
-                            width: 20,
-                            height: 20,
-                            margin: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(color: Color(0x59F5F5F7), shape: BoxShape.circle),
-                            child: const Icon(CupertinoIcons.xmark, size: 14, color: kBg),
-                          ),
-                        ),
-                      ),
-                  ]),
-                ),
+                child: kTv
+                    ? TvField(
+                        first: true,
+                        builder: (_, node, editing, on, done) =>
+                            TvHint(on: on, child: _box(_field(node: node, editing: editing, on: on, done: done), searching)))
+                    : _box(_field(), searching),
               ),
             ),
             if (!searching) ...[

@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'tv.dart';
 import 'version.dart';
 import 'l10n.dart';
 
@@ -122,7 +123,7 @@ class Api {
 
   // ---------- HTTP ----------
   String get _auth =>
-      'MediaBrowser Client="Poyraz Player", Device="iPhone", DeviceId="$deviceId", Version="$kVersion"'
+      'MediaBrowser Client="Poyraz Player", Device="$kDeviceName", DeviceId="$deviceId", Version="$kVersion"'
       '${token.isNotEmpty ? ', Token="$token"' : ''}';
 
   Map<String, String> get headers =>
@@ -198,7 +199,7 @@ class Api {
   Future<dynamic> get(String p) => _send('GET', p);
 
   Map<String, String> _headersOf(Account a) {
-    final auth = 'MediaBrowser Client="Poyraz Player", Device="iPhone", DeviceId="$deviceId", Version="$kVersion", Token="${a.token}"';
+    final auth = 'MediaBrowser Client="Poyraz Player", Device="$kDeviceName", DeviceId="$deviceId", Version="$kVersion", Token="${a.token}"';
     return {'Content-Type': 'application/json', 'Authorization': auth, 'X-Emby-Authorization': auth};
   }
 
@@ -261,6 +262,45 @@ class Api {
       rethrow;
     }
     await upsertCurrent();
+  }
+
+  /// Kodla giriş (Jellyfin "Hızlı Bağlan"): sunucudan altı haneli kod alır. Sunucuda kapalıysa hata verir.
+  Future<({String code, String secret})> quickStart(String server) async {
+    final base = normalize(server);
+    final h = {
+      'Content-Type': 'application/json',
+      'Authorization': 'MediaBrowser Client="Poyraz Player", Device="$kDeviceName", DeviceId="$deviceId", Version="$kVersion"',
+    };
+    var r = await _c.post(Uri.parse('$base/QuickConnect/Initiate'), headers: h).timeout(const Duration(seconds: 15));
+    if (r.statusCode == 405) r = await _c.get(Uri.parse('$base/QuickConnect/Initiate'), headers: h).timeout(const Duration(seconds: 15)); // eski Jellyfin
+    if (r.statusCode >= 400) throw ApiError(r.statusCode);
+    final m = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+    return (code: '${m['Code']}', secret: '${m['Secret']}');
+  }
+
+  /// Kod telefondan onaylandı mı? Onaylandıysa oturumu açar ve true döner.
+  Future<bool> quickCheck(String server, String secret) async {
+    final base = normalize(server);
+    final r = await _c.get(Uri.parse('$base/QuickConnect/Connect?secret=${Uri.encodeQueryComponent(secret)}')).timeout(const Duration(seconds: 12));
+    if (r.statusCode >= 400) throw ApiError(r.statusCode);
+    if ((jsonDecode(utf8.decode(r.bodyBytes)) as Map)['Authenticated'] != true) return false;
+    final old = me;
+    url = base;
+    token = '';
+    try {
+      final a = await post('/Users/AuthenticateWithQuickConnect', {'Secret': secret});
+      final u = J.from(a['User'] as Map);
+      use(Account(url: url, uid: '${u['Id']}', name: '${u['Name']}', token: '${a['AccessToken']}'));
+      admin = u['Policy']?['IsAdministrator'] == true;
+    } catch (_) {
+      url = old.url;
+      uid = old.uid;
+      name = old.name;
+      token = old.token;
+      rethrow;
+    }
+    await upsertCurrent();
+    return true;
   }
 
   /// Profil fotoğrafı (Jellyfin kullanıcı görseli); değişince [avatarBus] artar

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'api.dart';
 import 'nav.dart';
 import 'preview.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'l10n.dart';
 
@@ -96,7 +97,8 @@ class Glass extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final Color color;
   final double blur;
-  const Glass({super.key, required this.child, this.radius = 20, this.padding, this.color = kGlass, this.blur = 22});
+  const Glass({super.key, required this.child, this.radius = 20, this.padding, this.color = kGlass, double blur = 22})
+      : blur = kTv ? 0 : blur; // TV kutularının ekran kartına bulanıklık ağır geliyor
   @override
   Widget build(BuildContext context) {
     if (blur <= 0) {
@@ -135,7 +137,12 @@ class Pressable extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool haptic;
-  const Pressable({super.key, required this.child, this.onTap, this.onLongPress, this.haptic = false});
+
+  /// TV: sayfa açılınca odak buraya gelsin; [inside] kenarı kırpılan satırlar; [ring] çerçevenin köşesi
+  final bool first, inside;
+  final double? ring;
+  final FocusNode? node;
+  const Pressable({super.key, required this.child, this.onTap, this.onLongPress, this.haptic = false, this.first = false, this.inside = false, this.ring, this.node});
   @override
   State<Pressable> createState() => _PressableState();
 }
@@ -143,7 +150,12 @@ class Pressable extends StatefulWidget {
 class _PressableState extends State<Pressable> {
   bool down = false;
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => kTv
+      ? TvFocus(
+          onTap: widget.onTap, onLongPress: widget.onLongPress, first: widget.first, inside: widget.inside, radius: widget.ring, node: widget.node, child: _touch())
+      : _touch();
+
+  Widget _touch() => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: widget.onTap == null ? null : (_) => setState(() => down = true),
         onTapCancel: () => setState(() => down = false),
@@ -199,7 +211,9 @@ class GlassIcon extends StatelessWidget {
   final double size;
   const GlassIcon(this.icon, {super.key, required this.onTap, this.tooltip, this.size = 40});
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => kTv && (tooltip == 'Geri' || tooltip == 'Kapat')
+      ? const SizedBox.shrink() // TV'de kumandanın geri tuşu var
+      : Semantics(
         button: true,
         label: tooltip == null ? null : tx(tooltip!),
         child: Pressable(
@@ -250,6 +264,7 @@ class PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
         haptic: true,
+        first: true,
         onTap: busy ? null : onTap,
         child: Container(
           height: height,
@@ -483,7 +498,7 @@ class BrandTile extends StatelessWidget {
         ),
       ]),
     );
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
       child: Container(
         width: width,
@@ -517,6 +532,7 @@ class HeroCarousel extends StatefulWidget {
   const HeroCarousel(this.items, {super.key});
   static double heightFor(BuildContext c) {
     final w = MediaQuery.sizeOf(c).width;
+    if (kTv) return (MediaQuery.sizeOf(c).height * .76).roundToDouble();
     return (w > 700 ? w * .52 : min(w * 1.28, 560.0)).roundToDouble(); // kesirli yükseklikte resmin altında ince bir çizgi kalıyor
   }
 
@@ -541,10 +557,11 @@ class _HeroCarouselState extends State<HeroCarousel> {
     pc = PageController(initialPage: page);
     if (n > 1) {
       t = Timer.periodic(const Duration(seconds: 8), (_) {
-        if (!mounted || !pc.hasClients) return;
+        if (!mounted || (!kTv && !pc.hasClients)) return;
         // görünmüyorsa (başka sekme, üstte sayfa ya da oynatıcı açık) boşuna kaydırıp resim çözmesin
         if (playerOpen.value || !TickerMode.of(context) || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
         if (DateTime.now().difference(touched).inSeconds < 7) return;
+        if (kTv) return setState(() => page++);
         pc.nextPage(duration: const Duration(milliseconds: 800), curve: Curves.easeInOutCubic);
       });
     }
@@ -578,6 +595,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
     final w = MediaQuery.sizeOf(context).width;
     final wide = w > 700;
     final pad = wide ? 56.0 : 20.0;
+    if (kTv) return _tv(h);
     return SizedBox(
       height: h,
       child: Stack(children: [
@@ -672,6 +690,98 @@ class _HeroCarouselState extends State<HeroCarousel> {
     );
   }
 
+  void _step(int d) {
+    touched = DateTime.now();
+    setState(() => page += d);
+  }
+
+  /// TV: görsel sağda, yazı ve düğmeler solda. Sağ/sol düğmelerin sonunda bir sonraki yapıma geçer.
+  Widget _tv(double h) {
+    final it = widget.items[page % n];
+    final lg = logoUrl(it, w: 600), fav = favs['${it['Id']}'] ?? ((it['UserData'] as Map?)?['IsFavorite'] == true), series = it['Type'] == 'Series';
+    final meta = [
+      tx(series ? 'Dizi' : 'Film'),
+      ...((it['Genres'] as List?) ?? const []).take(2).map((e) => '$e'),
+      if (it['ProductionYear'] != null) '${it['ProductionYear']}',
+    ].join(' · ');
+    return SizedBox(
+      height: h,
+      child: Stack(fit: StackFit.expand, children: [
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 600),
+          child: SizedBox.expand(key: ValueKey('${it['Id']}'), child: netImg(backdrop(it), align: const Alignment(.4, -.3))),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0xCC0B0B0D), kBg],
+              stops: [0, .22, .5, .82, 1],
+            ),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xCC0B0B0D), Color(0x000B0B0D)], stops: [0, .6])),
+        ),
+        Positioned(
+          left: hPad(context) + 4,
+          bottom: 34,
+          width: 520,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(
+              height: 96,
+              width: 380,
+              child: lg != null
+                  ? netImg(lg, fit: BoxFit.contain, align: Alignment.bottomLeft, error: _heroTitle(it, false))
+                  : _heroTitle(it, false),
+            ),
+            const SizedBox(height: 12),
+            T(meta, style: const TextStyle(fontSize: 14, color: Color(0xD9F5F5F7))),
+            if ('${it['Overview'] ?? ''}'.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text('${it['Overview']}',
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, height: 1.45, color: Color(0xB8F5F5F7))),
+            ],
+            const SizedBox(height: 18),
+            TvKeys(
+              onEdge: (d) {
+                if (n < 2 || (d != TraversalDirection.left && d != TraversalDirection.right)) return false;
+                _step(d == TraversalDirection.right ? 1 : -1);
+                return true;
+              },
+              child: Row(children: [
+                PillButton(series ? 'Göz at' : 'Oynat',
+                    icon: series ? null : CupertinoIcons.play_fill, height: 46, onTap: () => series ? openItem(context, it) : openPlayer(context, it)),
+                const SizedBox(width: 14),
+                GlassIcon(CupertinoIcons.info, size: 46, tooltip: 'Ayrıntılar', onTap: () => openItem(context, it)),
+                const SizedBox(width: 14),
+                GlassIcon(fav ? CupertinoIcons.checkmark : CupertinoIcons.add,
+                    size: 46, tooltip: fav ? 'Listemden çıkar' : 'Listeme ekle', onTap: () => _fav(it)),
+              ]),
+            ),
+          ]),
+        ),
+        if (n > 1)
+          Positioned(
+            right: hPad(context) + 8,
+            bottom: 50,
+            child: Row(children: [
+              for (var k = 0; k < n; k++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  margin: const EdgeInsets.only(left: 6),
+                  width: k == page % n ? 20 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                      color: k == page % n ? const Color(0xFFFFFFFF) : const Color(0x61FFFFFF), borderRadius: BorderRadius.circular(3)),
+                ),
+            ]),
+          ),
+      ]),
+    );
+  }
+
   Widget _heroTitle(J it, bool wide) => Align(
         alignment: Alignment.bottomLeft,
         child: T('${it['Name'] ?? ''}',
@@ -713,7 +823,8 @@ Widget iosNav(String title, {String? back = 'Geri', Widget? trailing}) => Cupert
       largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
       backgroundColor: const Color(0xCC0B0B0D),
       border: null,
-      previousPageTitle: back == null ? null : tx(back),
+      automaticallyImplyLeading: !kTv, // TV'de kumandanın geri tuşu var
+      previousPageTitle: back == null || kTv ? null : tx(back),
       trailing: trailing,
     );
 
@@ -725,16 +836,37 @@ class IosField extends StatelessWidget {
   final TextInputType? keyboardType;
   final ValueChanged<String>? onSubmitted;
   final TextInputAction? action;
+  final bool first; // TV: sayfa açılınca odak burada
   const IosField(this.controller, this.placeholder,
-      {super.key, this.obscure = false, this.keyboardType, this.onSubmitted, this.action});
+      {super.key, this.obscure = false, this.keyboardType, this.onSubmitted, this.action, this.first = false});
   @override
-  Widget build(BuildContext context) => CupertinoTextField(
+  Widget build(BuildContext context) => kTv
+      ? TvField(
+          first: first,
+          builder: (_, node, editing, on, done) => _field(
+              node: node,
+              readOnly: !editing,
+              on: on,
+              submit: (v) {
+                done();
+                // "Sonraki": bir alttaki kutuya, son kutuda işi başlat
+                action == TextInputAction.next ? tvMove(TraversalDirection.down) : onSubmitted?.call(v);
+              }),
+        )
+      : _field(submit: onSubmitted);
+
+  Widget _field({FocusNode? node, bool readOnly = false, bool on = false, ValueChanged<String>? submit}) => CupertinoTextField(
         controller: controller,
+        focusNode: node,
+        readOnly: readOnly,
+        showCursor: node == null ? null : !readOnly,
+        // TV: klavye kapanınca odak kutuda kalsın
+        onEditingComplete: node == null ? null : controller.clearComposing,
         placeholder: tx(placeholder),
         obscureText: obscure,
         keyboardType: keyboardType,
         textInputAction: action,
-        onSubmitted: onSubmitted,
+        onSubmitted: submit,
         autocorrect: false,
         cursorColor: kAccent,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
@@ -743,7 +875,7 @@ class IosField extends StatelessWidget {
         decoration: BoxDecoration(
           color: Color(0xFFFFFFFF).withAlpha(22),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Color(0xFFFFFFFF).withAlpha(20)),
+          border: Border.all(color: on ? const Color(0xFFFFFFFF) : Color(0xFFFFFFFF).withAlpha(20), width: on ? 2 : 1),
         ),
       );
 }
@@ -1007,7 +1139,8 @@ class HighlightTap extends StatefulWidget {
   final VoidCallback onTap;
   final Widget child;
   final Color color;
-  const HighlightTap({super.key, required this.onTap, required this.child, this.color = const Color(0x1AFFFFFF)});
+  final bool first; // TV: açılınca odak burada
+  const HighlightTap({super.key, required this.onTap, required this.child, this.color = const Color(0x1AFFFFFF), this.first = false});
   @override
   State<HighlightTap> createState() => _HighlightTapState();
 }
@@ -1015,13 +1148,18 @@ class HighlightTap extends StatefulWidget {
 class _HighlightTapState extends State<HighlightTap> {
   bool down = false;
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => setState(() => down = true),
-        onTapCancel: () => setState(() => down = false),
-        onTapUp: (_) => setState(() => down = false),
+  Widget build(BuildContext context) => TvFocus(
         onTap: widget.onTap,
-        child: ColoredBox(color: down ? widget.color : const Color(0x00000000), child: widget.child),
+        first: widget.first,
+        inside: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => down = true),
+          onTapCancel: () => setState(() => down = false),
+          onTapUp: (_) => setState(() => down = false),
+          onTap: widget.onTap,
+          child: ColoredBox(color: down ? widget.color : const Color(0x00000000), child: widget.child),
+        ),
       );
 }
 

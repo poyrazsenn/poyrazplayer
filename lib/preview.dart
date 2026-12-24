@@ -7,6 +7,7 @@ import 'api.dart';
 import 'downloads.dart';
 import 'downloads_screen.dart';
 import 'nav.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -100,7 +101,7 @@ class _Preview extends StatelessWidget {
         }),
       (fav ? CupertinoIcons.checkmark : CupertinoIcons.add, fav ? 'Listemden çıkar' : 'Listeme ekle',
           () => flag('FavoriteItems', !fav, fav ? 'Listenden çıkarıldı.' : 'Listene eklendi.')),
-      if (playable && dl == null)
+      if (!kTv && playable && dl == null)
         (CupertinoIcons.arrow_down_to_line, 'İndir', () {
           close();
           askDownload(origin, [x]);
@@ -117,7 +118,9 @@ class _Preview extends StatelessWidget {
       Positioned.fill(
         child: GestureDetector(
           onTap: close,
-          child: BackdropFilter(
+          child: kTv
+              ? Container(color: const Color(0xD9000000)) // TV kutularına bulanıklık ağır
+              : BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
             child: Container(color: const Color(0x99000000)),
           ),
@@ -182,6 +185,7 @@ class _Preview extends StatelessWidget {
                           button: true,
                           label: tx(actions[i].$2),
                           child: HighlightTap(
+                            first: i == 0,
                             onTap: () {
                               HapticFeedback.selectionClick();
                               actions[i].$3();

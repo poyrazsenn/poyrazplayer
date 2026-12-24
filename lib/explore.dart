@@ -6,6 +6,7 @@ import 'api.dart';
 import 'nav.dart';
 import 'seerr.dart';
 import 'trailer.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'youtube.dart';
@@ -583,7 +584,10 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                 T('"${v['tagline']}"', style: const TextStyle(fontSize: 15, fontStyle: FontStyle.italic, color: Color(0xCCF5F5F7))),
               ],
               if ('${v['overview'] ?? ''}'.isNotEmpty)
-                GestureDetector(
+                TvFocus(
+                  onTap: '${v['overview']}'.length > 300 ? () => setState(() => more = !more) : null,
+                  radius: 8,
+                  child: GestureDetector(
                   onTap: () => setState(() => more = !more),
                   child: Padding(
                     padding: const EdgeInsets.only(top: 12),
@@ -592,7 +596,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
                         overflow: more ? null : TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 15, height: 1.5)),
                   ),
-                ),
+                )),
               if (cast.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 const T('Oyuncular', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),

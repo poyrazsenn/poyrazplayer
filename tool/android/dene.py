@@ -1,0 +1,287 @@
+"""Android TV derlemesini benzeticide, gerçek bir Jellyfin'le ve yalnızca kumanda tuşlarıyla dener (CI).
+
+  dene.py sunucu  → docker'da Jellyfin; tool/preview/img'deki uydurma yapımlarla kütüphane kurar
+  dene.py gez     → APK'yı kurar, tuşlarla gezer; ekran görüntülerini /tmp/ekran'a yazar, oynatmayı Jellyfin'in
+                    oturum bilgisinden doğrular"""
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+U = "http://localhost:8096"
+M = pathlib.Path("/tmp/tvmedya")
+IMG = pathlib.Path(__file__).resolve().parent.parent / "preview/img"
+OUT = pathlib.Path("/tmp/ekran")
+PKT = "com.poyrazsenn.poyrazplayer.deneme"
+fails = []
+
+
+def req(m, p, tok="", body=None, dev="kurulum"):
+    a = f'MediaBrowser Client="kurulum", Device="CI", DeviceId="{dev}", Version="1"' + (f', Token="{tok}"' if tok else "")
+    r = urllib.request.Request(U + p.replace(" ", "%20"), method=m, data=None if body is None else json.dumps(body).encode(),
+                               headers={"Authorization": a, "Content-Type": "application/json"})
+    with urllib.request.urlopen(r, timeout=60) as x:
+        raw = x.read()
+        try:
+            return json.loads(raw) if raw else None
+        except ValueError:
+            return raw.decode(errors="replace")
+
+
+def wait(what, f, sec=150, must=True):
+    v, end = None, time.time() + sec
+    while time.time() < end:
+        try:
+            v = f()
+            if v:
+                print("✓", what, flush=True)
+                return v
+        except Exception as e:
+            v = repr(e)
+        time.sleep(1.5)
+    print("✗", what, "—", str(v)[:300], flush=True)
+    if must:
+        sys.exit("DURDU: " + what)
+    return None
+
+
+def check(name, ok, info=""):
+    print(("✓ " if ok else "✗ HATA: ") + name + ("" if ok else f" — {str(info)[:500]}"), flush=True)
+    if not ok:
+        fails.append(name)
+    return ok
+
+
+def sh(c, **k):
+    return subprocess.run(c, shell=True, capture_output=True, text=True, **k)
+
+
+# ======================= sunucu =======================
+FILM = {"tuz": ("Tuz ve Taş", 2024, "Dram", "Kapanan tuz ocağının son bekçisi, yıllar önce gömülen bir sırrın peşine düşer."),
+        "tren": ("Gece Treni", 2025, "Gerilim", "Kasabaya gelen son trenin yolcuları, istasyonun yirmi yıldır kapalı olduğunu öğrenir. Dışarıda kar bastırırken trenin saati "
+                 "geriye doğru işlemeye başlar ve herkes, o gece neden bu trene bindiğini hatırlamak zorunda kalır. Sabaha kadar yalnızca bir istasyon vardır."),
+        "mavi": ("Mavi Saat", 2023, "Romantik", "Her gün aynı iskelede, aynı saatte iki yabancı."),
+        "vagon": ("Son Vagon", 2026, "Macera", "Bozkırda duran bir vagon ve içindeki harita."),
+        "fener": ("Eski Fener", 2022, "Gizem", "Sönen fenerin ışığı bir gece kendiliğinden yanar.")}
+DIZI = {"kuzey": ("Kuzey Hattı", 2026, "Gizem", "Kutup hattında kaybolan bir ekibin ardından gönderilen son tren.", {1: 6, 2: 3}),
+        "liman": ("Sessiz Liman", 2025, "Dram", "Balıkçıların sustuğu bir kasabada geçen kış.", {1: 3}),
+        "kar": ("Kar Yolu", 2024, "Gizem", "Kapanan dağ yolunda mahsur kalan bir köyün ilk kışı.", {1: 2})}
+
+
+def nfo(p, tag, **k):
+    p.write_text(f'<?xml version="1.0" encoding="utf-8"?>\n<{tag}>' + "".join(f"<{a}>{b}</{a}>" for a, b in k.items()) + f"</{tag}>")
+
+
+def sunucu():
+    for s, t in (("tur", "Türkçe altyazı satırı"), ("eng", "English subtitle line")):
+        pathlib.Path(f"/tmp/{s}.srt").write_text("".join(
+            f"{i + 1}\n00:{i * 4 // 60:02}:{i * 4 % 60:02},000 --> 00:{(i * 4 + 3) // 60:02}:{(i * 4 + 3) % 60:02},500\n{t} {i + 1}\n\n" for i in range(110)))
+    r = sh("ffmpeg -loglevel error -y -f lavfi -i testsrc2=s=1280x720:r=24 -f lavfi -i sine=440:b=4 -f lavfi -i sine=660 -i /tmp/tur.srt -i /tmp/eng.srt "
+           "-t 420 -map 0 -map 1 -map 2 -map 3 -map 4 -c:v libx264 -preset ultrafast -crf 30 -g 48 -pix_fmt yuv420p -c:a aac -b:a 96k -c:s srt "
+           "-metadata:s:a:0 language=tur -metadata:s:a:1 language=eng -metadata:s:s:0 language=tur -metadata:s:s:1 language=eng /tmp/ornek.mkv")
+    assert r.returncode == 0, r.stderr
+    print("örnek video", os.path.getsize("/tmp/ornek.mkv") // 1024, "KB")
+
+    def art(k, d):
+        for a, b in (("p.jpg", "poster.jpg"), ("l.jpg", "backdrop.jpg"), ("logo.png", "logo.png")):
+            if (IMG / f"{k}-{a}").exists():
+                sh(f"cp '{IMG}/{k}-{a}' '{d}/{b}'")
+
+    for k, (ad, yil, tur, konu) in FILM.items():
+        d = M / "filmler" / f"{ad} ({yil})"
+        d.mkdir(parents=True)
+        sh(f"cp --reflink=auto /tmp/ornek.mkv '{d}/{ad} ({yil}).mkv'")
+        nfo(d / f"{ad} ({yil}).nfo", "movie", title=ad, year=yil, plot=konu, genre=tur, mpaa="13+", rating="7.4")
+        art(k, d)
+    for k, (ad, yil, tur, konu, sez) in DIZI.items():
+        d = M / "diziler" / f"{ad} ({yil})"
+        d.mkdir(parents=True)
+        nfo(d / "tvshow.nfo", "tvshow", title=ad, year=yil, plot=konu, genre=tur)
+        art(k, d)
+        for s, n in sez.items():
+            b = d / f"Season {s:02}"
+            b.mkdir()
+            for e in range(1, n + 1):
+                sh(f"cp --reflink=auto /tmp/ornek.mkv '{b}/{ad} S{s:02}E{e:02}.mkv'")
+                nfo(b / f"{ad} S{s:02}E{e:02}.nfo", "episodedetails", title=["Hat", "Makas", "Tipi", "İstasyon", "Buz", "Dönüş"][e - 1], season=s, episode=e,
+                    plot="Bölümün kısa özeti: ekip geceyi terk edilmiş istasyonda geçirir.")
+    sh(f"docker run -d --name jf -p 8096:8096 -v /tmp/tvcfg:/config -v {M}:/medya:ro jellyfin/jellyfin:latest")
+    wait("sunucu açıldı", lambda: (req("GET", "/System/Info/Public") or {}).get("Version"))
+    wait("ilk kullanıcı", lambda: req("GET", "/Startup/User"))
+    req("POST", "/Startup/Configuration", body={"UICulture": "tr", "MetadataCountryCode": "TR", "PreferredMetadataLanguage": "tr"})
+    req("POST", "/Startup/User", body={"Name": "poyraz", "Password": "deneme123"})
+    req("POST", "/Startup/RemoteAccess", body={"EnableRemoteAccess": True, "EnableAutomaticPortMapping": False})
+    req("POST", "/Startup/Complete")
+    tok, uid = giris()
+    for n, t in (("Filmler", "movies"), ("Diziler", "tvshows")):
+        req("POST", f"/Library/VirtualFolders?name={n}&collectionType={t}&refreshLibrary=false", tok,
+            {"LibraryOptions": {"PathInfos": [{"Path": "/medya/" + n.lower()}], "EnableInternetProviders": False, "EnableRealtimeMonitor": False}})
+    req("POST", "/Library/Refresh", tok)
+    want = len(FILM) + sum(sum(x[4].values()) for x in DIZI.values())
+    wait("kütüphane", lambda: len(ogeler(tok, uid, "Movie,Episode")) == want, 240)
+    wait("tarama bitti", lambda: all(t["State"] == "Idle" for t in req("GET", "/ScheduledTasks", tok) if t["Key"] == "RefreshLibrary"), 240)
+    # yarım kalanlar
+    l = {x["Name"]: x for x in ogeler(tok, uid, "Movie")}
+    ep = [x for x in ogeler(tok, uid, "Episode") if x["SeriesName"] == "Kuzey Hattı"]
+    for x, dk in ((l["Gece Treni"], 4), (next(e for e in ep if (e["ParentIndexNumber"], e["IndexNumber"]) == (1, 2)), 3)):
+        req("POST", f"/UserItems/{x['Id']}/UserData?userId={uid}", tok, {"PlaybackPositionTicks": dk * 600000000, "Played": False})
+    req("POST", f"/UserFavoriteItems/{l['Mavi Saat']['Id']}?userId={uid}", tok)
+
+
+def giris():
+    r = req("POST", "/Users/AuthenticateByName", body={"Username": "poyraz", "Pw": "deneme123"})
+    return r["AccessToken"], r["User"]["Id"]
+
+
+def ogeler(tok, uid, kind):
+    return req("GET", f"/Items?userId={uid}&Recursive=true&IncludeItemTypes={kind}&Fields=Path", tok)["Items"]
+
+
+# ======================= kumanda =======================
+def adb(*a, out=False):
+    r = subprocess.run(["adb", *a], capture_output=True, timeout=120)
+    return r.stdout if out else r.stdout.decode(errors="replace")
+
+
+def tus(*k, ara=.8):
+    for x in k:
+        x, n = (x.split("*") + ["1"])[:2]
+        for _ in range(int(n)):
+            adb("shell", "input", "keyevent", "KEYCODE_" + {"ok": "DPAD_CENTER", "sag": "DPAD_RIGHT", "sol": "DPAD_LEFT", "yukari": "DPAD_UP",
+                                                            "asagi": "DPAD_DOWN", "geri": "BACK"}.get(x, x))
+            time.sleep(ara)
+
+
+def yaz(t):
+    adb("shell", "input", "text", t.replace(" ", "%s"))
+    time.sleep(.6)
+
+
+sayi = 0
+
+
+def cek(ad, bekle=1.0):
+    global sayi
+    time.sleep(bekle)
+    sayi += 1
+    OUT.mkdir(exist_ok=True)
+    p = OUT / f"{sayi:02}-{ad}.png"
+    p.write_bytes(adb("exec-out", "screencap", "-p", out=True))
+    print("📷", p.name, flush=True)
+    return p
+
+
+def yazilar():
+    """Ekrandaki yazılar (erişilebilirlik ağacından)"""
+    adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
+    x = adb("shell", "cat", "/sdcard/u.xml")
+    return [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', x)]
+
+
+def oturum(tok):
+    """TV'nin oynattığı: (öğe adı, saniye, duraklatılmış mı)"""
+    for s in req("GET", "/Sessions", tok):
+        if s.get("Client") == "Poyraz Player" and s.get("NowPlayingItem"):
+            p = s["PlayState"]
+            return s["NowPlayingItem"]["Name"], (p.get("PositionTicks") or 0) / 1e7, p.get("IsPaused")
+    return None
+
+
+def gez():
+    tok, uid = giris()
+    print(adb("shell", "getprop", "ro.build.version.release").strip(), adb("shell", "wm", "size").strip(), adb("shell", "wm", "density").strip())
+    print(adb("install", "-r", "build/app/outputs/flutter-apk/app-release.apk").strip())
+    adb("logcat", "-c")
+    adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity")
+    cek("acilis", 2.2)
+    cek("giris", 9)
+    # sunucu adresi: orta tuş klavyeyi açar
+    tus("ok")
+    yaz("10.0.2.2:8096")
+    cek("adres-yazildi")
+    tus("ENTER")
+    cek("adresten-asagi")
+    tus("ok")
+    time.sleep(3)
+    cek("kod")
+    kod = wait("ekranda kod", lambda: next((m.group(1) for t in yazilar() for m in [re.search(r"\b(\d{6})\b", t)] if m), None), 40, must=False)
+    if kod:
+        req("POST", f"/QuickConnect/Authorize?code={kod}&userId={uid}", tok)
+        time.sleep(9)
+    else:
+        # kodsuz: kullanıcı adı ve şifreyle
+        tus("sag")
+        tus("ok"); yaz("poyraz"); tus("ENTER"); tus("ok"); yaz("deneme123"); tus("ENTER")
+        time.sleep(9)
+    cek("ana-sayfa", 4)
+    print("oturumlar", [(s.get("Client"), s.get("DeviceName"), s.get("UserName")) for s in req("GET", "/Sessions", tok)])
+    tus("sag"); cek("ana-sag")
+    tus("sag*2"); cek("ana-sonraki-film", 1.5)
+    tus("asagi"); cek("ana-asagi-1")
+    tus("asagi"); cek("ana-asagi-2")
+    tus("sag*3"); cek("ana-sag-3")
+    tus("asagi"); cek("ana-asagi-3")
+    tus("asagi*3"); cek("ana-asagi-6")
+    tus("yukari*8"); cek("ana-en-ust")
+    tus("sag"); tus("ok"); cek("kesfet", 3)
+    tus("sag"); tus("ok"); cek("ara", 3)
+    tus("asagi"); cek("ara-kutu")
+    tus("ok"); yaz("kuzey"); cek("ara-yazildi", 3)
+    tus("ENTER"); cek("ara-sonuc", 2)
+    tus("ok"); cek("dizi", 5)
+    tus("asagi"); cek("dizi-asagi-1")
+    tus("asagi"); cek("dizi-asagi-2")
+    tus("asagi"); cek("dizi-asagi-3")
+    tus("asagi*2"); cek("dizi-bolumler")
+    tus("yukari*7"); cek("dizi-en-ust")
+    tus("asagi"); cek("dizi-oynat-odak")
+    tus("ok")
+    o = wait("oynatma başladı", lambda: oturum(tok), 60, must=False)
+    print("oturum", o)
+    cek("oynatici", 4)
+    if o:
+        a = oturum(tok)
+        tus("ok"); time.sleep(2)
+        b = oturum(tok)
+        check("orta tuş duraklattı", b and b[2], (a, b))
+        cek("oynatici-duraklatildi")
+        tus("sag*3", ara=.3); cek("oynatici-sariyor", .1); time.sleep(3)
+        c = oturum(tok)
+        check("sağ üç kez: 30 sn ileri", c and 24 <= c[1] - b[1] <= 36, (b, c))
+        tus("ok"); time.sleep(2)
+        check("orta tuş sürdürdü", (oturum(tok) or (0, 0, 1))[2] is False, oturum(tok))
+        tus("yukari"); cek("oynatici-yukari")
+        tus("ok"); cek("oynatici-ses-altyazi")
+        tus("asagi*2"); cek("oynatici-ses-asagi")
+        tus("sag"); cek("oynatici-altyazi")
+        tus("geri"); cek("oynatici-geri-1")
+        tus("asagi"); time.sleep(1); tus("asagi"); cek("oynatici-bolumler", 2)
+        tus("sag"); cek("oynatici-bolumler-sag")
+        tus("geri"); cek("oynatici-geri-2")
+        tus("geri"); time.sleep(1)
+        for _ in range(4):
+            if not oturum(tok):
+                break
+            tus("geri"); time.sleep(3)
+        check("geri tuşu oynatıcıdan çıkardı", not oturum(tok), oturum(tok))
+    cek("oynaticidan-cikis", 3)
+    tus("geri"); cek("diziden-geri", 2)
+    tus("geri"); cek("sekmeler")
+    tus("sag*3"); tus("ok"); cek("profil", 3)
+    tus("asagi"); cek("profil-asagi")
+    tus("asagi*3"); cek("profil-asagi-4")
+    log = adb("logcat", "-d", "-s", "flutter:V", "AndroidRuntime:E", "DEBUG:E")
+    (OUT / "logcat.txt").write_text(log)
+    print("--- uygulama günlüğü (son 60 satır)")
+    print("\n".join(log.splitlines()[-60:]))
+    check("uygulama çökmedi", PKT in adb("shell", "pidof", PKT) or adb("shell", "pidof", PKT).strip() != "")
+    print("\n" + ("TAMAM" if not fails else f"{len(fails)} HATA: {fails}"))
+    sys.exit(1 if fails else 0)
+
+
+{"sunucu": sunucu, "gez": gez}[sys.argv[1]]()

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'api.dart';
 import 'l10n.dart';
+import 'tv.dart';
 
 // Poyraz Player · A · Cam tasarım sistemi
 const kBg = Color(0xFF0B0B0D); // zemin
@@ -33,7 +34,11 @@ bool wideLayout(BuildContext c) => MediaQuery.sizeOf(c).width > 700;
 /// Yatay iPad: iki sütunlu detay sayfası
 bool isSplit(BuildContext c) => MediaQuery.sizeOf(c).width >= 900;
 
-double hPad(BuildContext c) => MediaQuery.sizeOf(c).width > 700 ? 28 : 16;
+double hPad(BuildContext c) => kTv
+    ? 44 // bazı TV'ler görüntünün kenarını kırpar
+    : MediaQuery.sizeOf(c).width > 700
+        ? 28
+        : 16;
 
 /// Bir sırada kaç kart görünsün: telefon ~2.15, iPad ~3.3, geniş ~5.25
 double cardWidth(BuildContext c) {

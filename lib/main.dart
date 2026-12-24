@@ -24,6 +24,7 @@ import 'splash.dart';
 import 'supporter.dart';
 import 'seerr.dart';
 import 'theme_music.dart';
+import 'tv.dart';
 import 'update.dart';
 import 'util.dart';
 import 'version.dart';
@@ -50,8 +51,11 @@ Future<void> main() async {
 bool isTablet = false;
 
 /// Uygulama telefonda dikey; oynatıcı kendi içinde yatay yapar.
-Future<void> allowAppOrientations() => SystemChrome.setPreferredOrientations(
-    isTablet ? DeviceOrientation.values : [DeviceOrientation.portraitUp]);
+Future<void> allowAppOrientations() => SystemChrome.setPreferredOrientations(kTv
+    ? const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
+    : isTablet
+        ? DeviceOrientation.values
+        : [DeviceOrientation.portraitUp]);
 
 class JellyPlus extends StatelessWidget {
   const JellyPlus({super.key});
@@ -78,13 +82,14 @@ class JellyPlus extends StatelessWidget {
         barBackgroundColor: Color(0xCC0B0B0D),
         textTheme: CupertinoTextThemeData(
           primaryColor: kAccent,
-          textStyle: TextStyle(fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7)),
+          textStyle: TextStyle(
+              fontFamily: kTv ? 'Inter' : null, fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7)),
         ),
       ),
       // simgeler varsayılan olarak turuncu değil, beyaz olsun
       builder: (context, child) => IconTheme(
         data: const IconThemeData(color: Color(0xFFF5F5F7)),
-        child: SplashGate(child: child ?? const SizedBox()),
+        child: kTv ? TvFrame(child: SplashGate(child: child ?? const SizedBox())) : SplashGate(child: child ?? const SizedBox()),
       ),
       home: start,
       // ana ekran widget'ından gelen bağlantılar (poyrazplayer://open/item/…)
@@ -115,6 +120,71 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  /// TV: solda sunucu adresi ve kodla giriş, sağda kullanıcı adı ve şifre. Klavye ekranın altını kaplar,
+  /// o yüzden sayfa yukarıdan başlar ve kayar.
+  Widget _tv() {
+    Widget head(String t, String s) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          T(t, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -.3)),
+          const SizedBox(height: 4),
+          T(s, style: const TextStyle(fontSize: 14, color: Color(0x99F5F5F7))),
+          const SizedBox(height: 14),
+        ]);
+    return CupertinoPageScaffold(
+      backgroundColor: kBg,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+            gradient: RadialGradient(center: Alignment(.6, -1), radius: 1.1, colors: [Color(0x40FFD6AA), Color(0x00FFD6AA)])),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(80, 44, 80, 40 + MediaQuery.viewInsetsOf(context).bottom),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Row(children: [
+              PMark(size: 46),
+              SizedBox(width: 12),
+              T('Poyraz Player', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.8)),
+            ]),
+            const SizedBox(height: 30),
+            IosField(srv, 'Sunucu adresi (http://sunucu:8096)', keyboardType: TextInputType.url, action: TextInputAction.next, first: true),
+            const SizedBox(height: 30),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  head('Telefonla gir', 'Şifre yazmadan: ekrandaki kodu telefonda onayla.'),
+                  if (code.isEmpty)
+                    PillButton('Kod al', height: 50, expand: true, busy: busy, onTap: _byCode)
+                  else ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: kAccent.withAlpha(34), borderRadius: BorderRadius.circular(16)),
+                      child: Text(code,
+                          style: TextStyle(fontSize: 44, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: 10, color: kAccent)),
+                    ),
+                    const SizedBox(height: 12),
+                    const T('Telefonda Jellyfin\'i tarayıcıdan aç, profil menüsünden "Hızlı Bağlan"a gir ve bu kodu yaz. Onaylayınca burası kendiliğinden açılır.',
+                        style: TextStyle(fontSize: 14, height: 1.45, color: Color(0xCCF5F5F7))),
+                  ],
+                ]),
+              ),
+              const SizedBox(width: 56),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  head('Kullanıcı adıyla gir', 'Kumandayla yazman gerekir.'),
+                  IosField(usr, 'Kullanıcı adı', action: TextInputAction.next),
+                  const SizedBox(height: 10),
+                  IosField(pwd, 'Şifre', obscure: true, action: TextInputAction.go, onSubmitted: (_) => go()),
+                  const SizedBox(height: 14),
+                  PillButton('Giriş yap', height: 50, expand: true, busy: busy && code.isEmpty, onTap: go),
+                ]),
+              ),
+            ]),
+            if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 20), child: T(err, style: const TextStyle(color: Color(0xFFFF8A8A)))),
+          ]),
+        ),
+      ),
+    );
+  }
+
   late final srv = TextEditingController(
       text: widget.server ?? (Api.I.accounts.isNotEmpty ? Api.I.accounts.last.url : ''));
   late final usr = TextEditingController(text: widget.user ?? '');
@@ -122,8 +192,60 @@ class _LoginScreenState extends State<LoginScreen> {
   bool busy = false;
   String err = '';
 
+  // TV: telefondan onaylanan kod
+  String code = '';
+  Timer? _codeT;
+
+  Future<void> _byCode() async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      err = code = '';
+    });
+    _codeT?.cancel();
+    try {
+      final q = await Api.I.quickStart(srv.text);
+      if (!mounted) return;
+      setState(() => code = q.code);
+      final end = DateTime.now().add(const Duration(minutes: 9));
+      var asking = false;
+      _codeT = Timer.periodic(const Duration(seconds: 3), (t) async {
+        if (asking) return;
+        asking = true;
+        try {
+          if (DateTime.now().isAfter(end)) throw ApiError(404);
+          if (await Api.I.quickCheck(srv.text, q.secret)) {
+            t.cancel();
+            if (mounted) Navigator.of(context).pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => const Shell()), (_) => false);
+          }
+        } on ApiError {
+          t.cancel();
+          if (mounted) {
+            setState(() {
+              code = '';
+              err = tx('Kodun süresi doldu. Yeni bir kod al.');
+            });
+          }
+        } catch (_) {
+          // ağ bir an koptu: sonraki turda yeniden sorulur
+        } finally {
+          asking = false;
+        }
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => err = e is ApiError
+            ? tx('Sunucun kodla girişe izin vermiyor. Kullanıcı adı ve şifreyle gir.')
+            : tf('Sunucuya ulaşılamadı. Adresi kontrol et.\n({e})', {'e': e}));
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   void dispose() {
+    _codeT?.cancel();
     srv.dispose();
     usr.dispose();
     pwd.dispose();
@@ -149,6 +271,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (kTv) return _tv();
     final canBack = Navigator.of(context).canPop();
     return CupertinoPageScaffold(
       backgroundColor: kBg,
@@ -276,6 +399,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       Notes.I.start();
+      if (kTv) return; // TV'de bildirim, indirme ve App Store güncellemesi yok
       unawaited(Push.I.start());
       unawaited(MyDevices.I.start());
       if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
@@ -286,6 +410,46 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     });
     // geç başladıysa kare beklemesin
     WidgetsBinding.instance.scheduleFrame();
+  }
+
+  // TV: üstteki sekmeler kendi odak grubunda; içerikten yukarı çıkınca seçili sekmeye gelinir
+  final _bar = FocusScopeNode(debugLabel: 'sekmeler');
+  final _barTabs = List.generate(7, (_) => FocusNode(debugLabel: 'sekme'));
+
+  /// Yukarıda gidecek yer kalmadı: seçili sekme
+  bool _toBar(TraversalDirection d) {
+    if (d != TraversalDirection.up) return false;
+    _barTabs[tab].requestFocus();
+    return true;
+  }
+
+  /// Sekmelerden aşağı: açık sayfada en son kalınan yer, yoksa ilk düğme
+  bool _toPage(TraversalDirection d) {
+    if (d != TraversalDirection.down) return false;
+    final nav = keys[tab].currentState;
+    if (nav == null) return false;
+    final scopes = nav.focusNode.descendants.whereType<FocusScopeNode>().where((s) => s.canRequestFocus && s.traversalDescendants.isNotEmpty);
+    if (scopes.isEmpty) return false;
+    final s = scopes.last, f = s.focusedChild;
+    if (f != null && f.canRequestFocus && f.context != null) {
+      f.requestFocus();
+      return true;
+    }
+    return tvFocusFirst(s);
+  }
+
+  /// Geri tuşu: önce açık sayfa kapanır, sonra sekmelere çıkılır, sonra Ana sayfa, en son uygulama kapanır
+  Future<void> _tvBack() async {
+    if (await (keys[tab].currentState?.maybePop() ?? Future.value(false))) return;
+    if (!mounted) return;
+    if (!_bar.hasFocus) {
+      _barTabs[tab].requestFocus();
+    } else if (tab != 0) {
+      _goTab(0);
+      _barTabs[0].requestFocus();
+    } else {
+      await SystemNavigator.pop();
+    }
   }
 
   void _goTab(int i) {
@@ -363,7 +527,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   /// iPad: üstte logo, ortada cam sekme kapsülü, sağda profil.
   Widget _topBar(BuildContext context) {
-    const labels = ['Ana sayfa', 'Keşfet', 'Ara', 'Listem', 'İndirilenler'];
+    const labels = ['Ana sayfa', 'Keşfet', 'Ara', 'Listem', if (!kTv) 'İndirilenler'];
     return SafeArea(
       bottom: false,
       child: Padding(
@@ -381,6 +545,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 selected: tab == 4,
                 label: tx('Profil'),
                 child: Pressable(
+                  node: kTv ? _barTabs[4] : null,
                   onTap: () {
                     HapticFeedback.selectionClick();
                     _goTab(4);
@@ -404,6 +569,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     selected: tab == order[i],
                     label: tx(labels[i]),
                     child: Pressable(
+                      node: kTv ? _barTabs[order[i]] : null,
                       onTap: () {
                         HapticFeedback.selectionClick();
                         _goTab(order[i]);
@@ -440,11 +606,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     tabBus.removeListener(_onTabBus);
     _net?.cancel();
     _bootT?.cancel();
+    _bar.dispose();
+    for (final f in _barTabs) {
+      f.dispose();
+    }
     super.dispose();
   }
 
   void _goOffline() {
-    if (!mounted || offline) return;
+    if (!mounted || offline || kTv) return; // TV'de indirilenler yok
     ThemeMusic.I.stop(hard: true);
     setState(() {
       offline = true;
@@ -516,7 +686,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        keys[tab].currentState?.maybePop();
+        kTv ? _tvBack() : keys[tab].currentState?.maybePop();
       },
       child: CupertinoPageScaffold(
         backgroundColor: kBg,
@@ -533,9 +703,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     padding: mq.padding.copyWith(top: mq.padding.top + 60),
                     viewPadding: mq.viewPadding.copyWith(top: mq.viewPadding.top + 60),
                   ),
-                  child: stack,
+                  child: TvKeys(onEdge: _toBar, child: stack),
                 ),
-                Positioned(left: 0, right: 0, top: 0, child: _topBar(context)),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: kTv
+                      ? FocusScope(node: _bar, child: TvKeys(onEdge: _toPage, child: _topBar(context)))
+                      : _topBar(context),
+                ),
               ])
             : stack,
             ),

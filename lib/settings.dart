@@ -17,6 +17,7 @@ import 'remote.dart';
 import 'splash.dart';
 import 'supporter.dart';
 import 'together.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
@@ -90,7 +91,10 @@ class _RowState extends State<_Row> {
   @override
   Widget build(BuildContext context) {
     final tap = widget.onTap;
-    return GestureDetector(
+    return TvFocus(
+      onTap: tap,
+      inside: true,
+      child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: tap == null ? null : (_) => setState(() => down = true),
       onTapCancel: () => setState(() => down = false),
@@ -127,7 +131,7 @@ class _RowState extends State<_Row> {
             ),
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -135,10 +139,13 @@ Widget _toggle(Widget lead, String label, bool v, ValueChanged<bool> f) => _Row(
       lead: lead,
       label: label,
       chevron: false,
-      trailing: CupertinoSwitch(value: v, activeColor: const Color(0xFF34C759), onChanged: (x) {
+      onTap: kTv ? () => f(!v) : null,
+      trailing: ExcludeFocus(
+        excluding: kTv,
+        child: CupertinoSwitch(value: v, activeColor: const Color(0xFF34C759), onChanged: (x) {
         HapticFeedback.selectionClick();
         f(x);
-      }),
+      })),
     );
 
 /// Büyük başlıklı iOS sayfası; kaydırınca başlık küçülüp buğulu çubuğa yerleşir.
@@ -156,8 +163,8 @@ class _IosPage extends StatelessWidget {
             largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
             backgroundColor: const Color(0xCC0B0B0D),
             border: null,
-            automaticallyImplyLeading: back,
-            previousPageTitle: back ? 'Geri' : null,
+            automaticallyImplyLeading: back && !kTv, // TV'de kumandanın geri tuşu var
+            previousPageTitle: back && !kTv ? 'Geri' : null,
             trailing: trailing,
           ),
           SliverList.list(children: [...children, const SizedBox(height: 40)]),
@@ -199,7 +206,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           decoration: BoxDecoration(color: _groupBg, borderRadius: BorderRadius.circular(16)),
           child: Row(children: [
             Pressable(
-              onTap: () => _changePhoto(context),
+              onTap: kTv ? null : () => _changePhoto(context),
               child: Stack(clipBehavior: Clip.none, children: [
                 Container(
                   width: 52,
@@ -210,7 +217,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   child: const Avatar(size: 52, fontSize: 22),
                 ),
-                Positioned(
+                if (!kTv) Positioned(
                   right: -2,
                   bottom: -2,
                   child: Container(
@@ -286,6 +293,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ]),
         _foot('Sonraki bölüm, jenerik başlayınca 10 saniyelik geri sayımla kendiliğinden başlar.'),
 
+        if (!kTv) ...[
         _head('İNDİRMELER'),
         _group([
           _toggle(_tile(CupertinoIcons.cloud_download, const Color(0xFF34C759)), 'Arka planda indir', Downloads.I.bgOn,
@@ -294,6 +302,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               (v) => setState(() => Downloads.I.autoDelete = v)),
         ]),
         _foot('Arka planda indirme telefon kilitliyken de sürer. Sorun olursa kapat; o zaman uygulama açıkken iner.'),
+        ],
 
         _head('SUNUCU'),
         _group([
@@ -326,7 +335,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: 'İsteklerim',
               onTap: () => push(const RequestsScreen()),
             ),
-          _Row(
+          if (!kTv) _Row(
             lead: _tile(CupertinoIcons.tv, const Color(0xFF30D158)),
             label: 'Uzaktan kumanda',
             onTap: () => push(const RemoteScreen()),
@@ -338,6 +347,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ]),
 
+        if (!kTv) ...[
         _head('UYGULAMA'),
         _group([
           if (Push.I.supported)
@@ -369,6 +379,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: () => checkUpdate(context, manual: true),
             ),
         ]),
+        ],
 
         const SizedBox(height: 28),
         Center(

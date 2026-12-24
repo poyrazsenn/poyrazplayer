@@ -1,0 +1,82 @@
+name: Android TV (deneme)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [android-tv]
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-tv
+  cancel-in-progress: true
+
+jobs:
+  # Televizyona kurulacak APK. Taslak sürüme eklenir (herkese görünmez).
+  apk:
+    if: ${{ !contains(github.event.head_commit.message, '[yalnız deneme]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - run: pip install --quiet pillow
+      - run: python3 tool/android/kur.py
+      - run: python3 tool/gen_whats_new.py && flutter pub get
+      - run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=TV=true --build-name=4.0.0 --build-number=${{ github.run_number }}
+      - name: Taslak sürüme koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          F="Poyraz-Player-TV.apk"; mv build/app/outputs/flutter-apk/app-release.apk "$F"; ls -la "$F"
+          unzip -l "$F" | awk '/lib\//{print $1,$4}'
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt2 dump badging "$F" | grep -i "package:\|leanback\|launchable\|native-code\|sdkVersion\|banner" || true
+          gh release view tv-deneme -R ${{ github.repository }} >/dev/null 2>&1 || gh release create tv-deneme -R ${{ github.repository }} --draft --prerelease --title "Android TV denemesi" --notes "Deneme"
+          gh release upload tv-deneme "$F" --clobber -R ${{ github.repository }}
+
+  # Benzetici + gerçek Jellyfin: kumanda tuşlarıyla gezer, ekran görüntüsü alır
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - run: pip install --quiet pillow
+      - run: python3 tool/android/kur.py
+      - run: python3 tool/gen_whats_new.py && flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter build apk --release --target-platform android-x64 --dart-define=TV=true
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -i "tv;" | sort -u || true
+      - name: Jellyfin
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          python3 -u tool/android/dene.py sunucu
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          cores: 4
+          ram-size: 3072M
+          disk-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: false
+          script: python3 -u tool/android/dene.py gez
+      # görüntüler tek commit'lik "tv-ekran" dalına yazılır
+      - if: always()
+        run: |
+          mkdir -p /tmp/ekran && cd /tmp/ekran && git init -q -b tv-ekran && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q --allow-empty -m "TV ekranları"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tv-ekran

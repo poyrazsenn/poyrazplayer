@@ -6,6 +6,7 @@ import 'discover.dart' show posterUrl;
 import 'nav.dart';
 import 'preview.dart';
 import 'scan.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -302,6 +303,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
     load(true);
   }
 
+  Widget _titleTap(Widget row) => kTv
+      ? Align(alignment: Alignment.centerLeft, child: TvFocus(onTap: _switchLibrary, radius: 12, child: row))
+      : GestureDetector(onTap: _switchLibrary, behavior: HitTestBehavior.opaque, child: row);
+
   Widget _pill({required Widget child, required VoidCallback onTap, String? label}) => Semantics(
         button: true,
         label: label == null ? null : tx(label),
@@ -345,10 +350,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     child: Semantics(
                       button: true,
                       label: '${tx(widget.title)}, ${tx('kütüphane değiştir')}',
-                      child: GestureDetector(
-                        onTap: _switchLibrary,
-                        behavior: HitTestBehavior.opaque,
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      child: _titleTap(
+                        Row(mainAxisSize: MainAxisSize.min, children: [
                           Flexible(
                             child: T(widget.title,
                                 maxLines: 1,
@@ -399,7 +402,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             sliver: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: cols, mainAxisSpacing: 12, crossAxisSpacing: 10, childAspectRatio: 2 / 3),
-              delegate: SliverChildBuilderDelegate((c, i) => LibPoster(list[i]), childCount: list.length),
+              delegate: SliverChildBuilderDelegate((c, i) => LibPoster(list[i], first: i == 0), childCount: list.length),
             ),
           ),
           SliverToBoxAdapter(
@@ -414,7 +417,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
 /// Kütüphane afişi: köşede kalite rozeti (4K/HD/SD), izlendiyse yeşil tik, yarım kaldıysa ilerleme çubuğu.
 class LibPoster extends StatelessWidget {
   final J x;
-  const LibPoster(this.x, {super.key});
+  final bool first; // TV: sayfa açılınca odak ilk afişte
+  const LibPoster(this.x, {super.key, this.first = false});
 
   static String? quality(J x) {
     if (x['Type'] != 'Movie' && x['Type'] != 'Episode') return null;
@@ -442,6 +446,7 @@ class LibPoster extends StatelessWidget {
       button: true,
       label: '${x['Name'] ?? ''}${q != null ? ', $q' : ''}${seen ? ', ${tx('İzlendi')}' : ''}',
       child: Pressable(
+        first: first,
         onTap: () => openItem(context, x),
         onLongPress: canPreview(x) ? () => showPreview(context, x) : null,
         child: Container(
