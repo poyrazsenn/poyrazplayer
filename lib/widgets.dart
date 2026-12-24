@@ -260,12 +260,14 @@ class PillButton extends StatelessWidget {
   final double height;
   final bool expand;
   final bool busy;
-  const PillButton(this.label, {super.key, this.icon, required this.onTap, this.height = 48, this.expand = false, this.busy = false});
+  final bool first; // TV: sayfa açılınca odak burada
+  const PillButton(this.label, {super.key, this.icon, required this.onTap, this.height = 48, this.expand = false, this.busy = false, this.first = true});
   @override
   Widget build(BuildContext context) => Pressable(
         haptic: true,
-        first: true,
-        onTap: busy ? null : onTap,
+        first: first,
+        // TV: beklerken düğme odağını yitirmesin
+        onTap: busy ? (kTv ? () {} : null) : onTap,
         child: Container(
           height: height,
           width: expand ? double.infinity : null,

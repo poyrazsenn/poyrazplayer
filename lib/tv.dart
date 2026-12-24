@@ -308,8 +308,12 @@ class _TvFocusState extends State<_TvFocus> {
   }
 
   void _focus(bool v) {
+    if (!mounted) return;
     if (!v) held = false;
-    final s = context.size;
+    // sayfa açılırken odak, ölçüler daha hesaplanmadan gelebilir: büyüme bir kare sonra
+    final r = context.findRenderObject();
+    final s = r is RenderBox && r.hasSize ? r.size : null;
+    if (v && s == null) WidgetsBinding.instance.addPostFrameCallback((_) => mounted && on ? _focus(true) : null);
     setState(() {
       on = v;
       // küçük düğme belirgin, geniş satır azıcık büyür (en uzun kenar yaklaşık 12 nokta)

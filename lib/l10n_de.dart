@@ -715,4 +715,5 @@ const Map<String, String> kDe = {
   'Sunucun kodla girişe izin vermiyor. Kullanıcı adı ve şifreyle gir.': 'Dein Server erlaubt keine Anmeldung per Code. Nutze Benutzernamen und Passwort.',
   'Yazmak için orta tuşa bas': 'Zum Tippen die mittlere Taste drücken',
   'YouTube açılamadı.': 'YouTube konnte nicht geöffnet werden.',
+  'Önce sunucunun adresini yaz.': 'Gib zuerst die Adresse deines Servers ein.',
 };

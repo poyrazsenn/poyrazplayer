@@ -58,15 +58,14 @@ jobs:
       - run: python3 tool/gen_whats_new.py && flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter build apk --release --target-platform android-x64 --dart-define=TV=true
-      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -i "tv;" | sort -u || true
       - name: Jellyfin
         run: |
           sudo apt-get install -y -qq ffmpeg > /dev/null
           python3 -u tool/android/dene.py sunucu
       - uses: ReactiveCircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: google_apis
+          api-level: 36 # 64 bit x86 TV sistemi yalnızca bunda var
+          target: android-tv
           arch: x86_64
           profile: tv_1080p
           cores: 4

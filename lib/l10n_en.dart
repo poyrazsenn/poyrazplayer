@@ -715,4 +715,5 @@ const Map<String, String> kEn = {
   'Sunucun kodla girişe izin vermiyor. Kullanıcı adı ve şifreyle gir.': 'Your server doesn\'t allow code sign-in. Use your username and password.',
   'Yazmak için orta tuşa bas': 'Press the center button to type',
   'YouTube açılamadı.': 'Couldn\'t open YouTube.',
+  'Önce sunucunun adresini yaz.': 'Enter your server\'s address first.',
 };

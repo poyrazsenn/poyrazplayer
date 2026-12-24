@@ -143,14 +143,14 @@ class _LoginScreenState extends State<LoginScreen> {
               T('Poyraz Player', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.8)),
             ]),
             const SizedBox(height: 30),
-            IosField(srv, 'Sunucu adresi (http://sunucu:8096)', keyboardType: TextInputType.url, action: TextInputAction.next, first: true),
+            IosField(srv, 'Sunucu adresi (http://sunucu:8096)', keyboardType: TextInputType.url, action: TextInputAction.next, first: srv.text.isEmpty),
             const SizedBox(height: 30),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   head('Telefonla gir', 'Şifre yazmadan: ekrandaki kodu telefonda onayla.'),
                   if (code.isEmpty)
-                    PillButton('Kod al', height: 50, expand: true, busy: busy, onTap: _byCode)
+                    PillButton('Kod al', height: 50, expand: true, busy: busy, first: srv.text.isNotEmpty, onTap: _byCode)
                   else ...[
                     Container(
                       width: double.infinity,
@@ -172,9 +172,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   head('Kullanıcı adıyla gir', 'Kumandayla yazman gerekir.'),
                   IosField(usr, 'Kullanıcı adı', action: TextInputAction.next),
                   const SizedBox(height: 10),
-                  IosField(pwd, 'Şifre', obscure: true, action: TextInputAction.go, onSubmitted: (_) => go()),
+                  IosField(pwd, 'Şifre', obscure: true, action: TextInputAction.go, onSubmitted: (_) => _tvGo()),
                   const SizedBox(height: 14),
-                  PillButton('Giriş yap', height: 50, expand: true, busy: busy && code.isEmpty, onTap: go),
+                  PillButton('Giriş yap', height: 50, expand: true, busy: busy && code.isEmpty, first: false, onTap: _tvGo),
                 ]),
               ),
             ]),
@@ -196,8 +196,19 @@ class _LoginScreenState extends State<LoginScreen> {
   String code = '';
   Timer? _codeT;
 
+  /// Adres yazılmadıysa söyle
+  bool _noAddress() {
+    if (srv.text.trim().isNotEmpty) return false;
+    setState(() => err = tx('Önce sunucunun adresini yaz.'));
+    return true;
+  }
+
+  void _tvGo() {
+    if (!_noAddress()) go();
+  }
+
   Future<void> _byCode() async {
-    if (busy) return;
+    if (busy || _noAddress()) return;
     setState(() {
       busy = true;
       err = code = '';

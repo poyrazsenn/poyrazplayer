@@ -116,16 +116,24 @@ kok_gradle.write_text(s.replace(isaret, ek.strip() + "\n\n" + isaret, 1))
 
 # ---------- açılış zemini koyu: beyaz parlama olmasın ----------
 res = app / "src/main/res"
-for d in ("values", "values-night"):
+# Android 12+ uygulama açılırken kendi ekranını gösterir: beyaz daire yerine koyu zeminde P
+acilis31 = """
+        <item name="android:windowSplashScreenBackground">@color/zemin</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/zemin</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/acilis</item>"""
+# defaultFocusHighlightEnabled: kumanda kullanılınca Android ekranın çevresine kendi çerçevesini çiziyor
+for d in ("values", "values-night", "values-v31", "values-night-v31"):
+    ek = acilis31 if d.endswith("v31") else ""
     (res / d).mkdir(exist_ok=True)
-    (res / d / "styles.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-<resources>
+    (res / d / "styles.xml").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/zemin</item>
-        <item name="android:forceDarkAllowed" tools:targetApi="29" xmlns:tools="http://schemas.android.com/tools">false</item>
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>{ek}
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/zemin</item>
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
     </style>
 </resources>
 """)
@@ -138,6 +146,15 @@ for ad, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxx
     d = res / f"mipmap-{ad}"
     d.mkdir(exist_ok=True)
     simge.resize((px, px), Image.LANCZOS).save(d / "ic_launcher.png")
+# Android 8+: simgenin biçimini sistem keser; zemin ve işaret ayrı verilir (yoksa beyaz daire içine konuyor)
+d = res / "mipmap-anydpi-v26"
+d.mkdir(exist_ok=True)
+(d / "ic_launcher.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/zemin"/>
+    <foreground android:drawable="@drawable/acilis"/>
+</adaptive-icon>
+""")
 
 # ---------- imza: deneme anahtarı (şablon sürüm derlemesini "debug" anahtarıyla imzalar) ----------
 ev = pathlib.Path.home() / ".android"
