@@ -334,7 +334,7 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
 
     nfo = f"{M}/filmler/Tuzak (2019)"
     video(f"{nfo}/Tuzak (2019).mp4", age=24 * 700)
-    open(f"{nfo}/movie.nfo", "w").write("<movie><title>Tuzak</title><year>2019</year><trailer>--exec=touch /config/sizinti;youtube.com</trailer></movie>")
+    open(f"{nfo}/movie.nfo", "w").write("<movie><title>Tuzak</title><year>2019</year></movie>")
     own = f"{M}/filmler/100% Kurt (2020)"
     video(f"{own}/100% Kurt (2020).mp4", age=24 * 700)
     os.makedirs(f"{own}/theme-music")
@@ -348,18 +348,23 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
     def ready():
         by.clear()
         by.update({x["Name"]: x["Id"] for x in items()})
-        return "Tuzak" in by and "Belki Yarın" in by and any("Kurt" in k for k in by) \
-            and A("GET", f"/Users/{uid}/Items/{by['Tuzak']}").get("RemoteTrailers")
+        return "Tuzak" in by and "Belki Yarın" in by and any("Kurt" in k for k in by)
 
-    print("   NFO fragmanı:", wait("deneme filmleri kütüphanede", ready, 120))
+    if not wait("deneme filmleri kütüphanede", ready, 120, must=False):
+        sys.exit(f"DURDU: {by}")
     late, trap, kurt = by["Belki Yarın"], by["Tuzak"], next(v for k, v in by.items() if "Kurt" in k)
 
     r = A("POST", f"/PoyrazTema/Trailers/Find?itemId={late}")
     check("fragman aramasında doğru video seçiliyor", r.get("Status") == "found" and "dogruvideo1" in (r.get("Url") or ""), r)
     check("fragman trailers/trailer.mp4 olarak kondu", os.path.exists(f"{d}/trailers/trailer.mp4"))
+    # yapım bilgisine elle yazılmış, adres olmayan fragman
+    full = A("GET", f"/Users/{uid}/Items/{trap}")
+    full["RemoteTrailers"] = [{"Url": "--exec=touch /config/sizinti;youtube.com", "Name": "x"}]
+    A("POST", f"/Items/{trap}", full)
+    assert A("GET", f"/Users/{uid}/Items/{trap}")["RemoteTrailers"], "fragman yazılamadı"
     A("POST", f"/PoyrazTema/Trailers/Find?itemId={trap}")
     opts = [part.split("\n--\n")[0] for part in calls().split("=== ÇAĞRI\n")]
-    check("NFO'daki fragman satırı yt-dlp'ye seçenek olarak geçmiyor", not any("--exec=touch" in o for o in opts), calls()[-800:])
+    check("yapım bilgisindeki adres olmayan fragman yt-dlp'ye seçenek olarak geçmiyor", not any("--exec=touch" in o for o in opts), calls()[-800:])
     check("adres olmayan bağlantı kabul edilmiyor", code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={trap}&url=--exec=id")) == 400
           and "--exec=id" not in calls())
     code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={kurt}&url=https://youtu.be/abcdefghijk"))
