@@ -47,7 +47,7 @@ class TvFrame extends StatelessWidget {
 
 // ======================= Yön tuşları =======================
 
-const _arrows = {
+final _arrows = {
   LogicalKeyboardKey.arrowUp: TraversalDirection.up,
   LogicalKeyboardKey.arrowDown: TraversalDirection.down,
   LogicalKeyboardKey.arrowLeft: TraversalDirection.left,
