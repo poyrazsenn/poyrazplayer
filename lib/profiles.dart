@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'api.dart';
+import 'home_widget.dart';
 import 'l10n.dart';
 import 'main.dart' show LoginScreen, Shell;
 import 'push.dart';
@@ -42,8 +43,7 @@ class WallItem {
   int? get days {
     final d = date;
     if (d == null) return null;
-    final n = DateTime.now();
-    return DateTime(d.year, d.month, d.day).difference(DateTime(n.year, n.month, n.day)).inHours ~/ 24;
+    return dayDiff(d, DateTime.now());
   }
 
   static const _months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -104,10 +104,11 @@ class PosterWall {
       }
     }
 
+    // sunucuya ulaşılamadıysa hepsi boş döner ve aşağıda eldeki liste korunur
     final r = await Future.wait([
       list('/PoyrazTema/Announce/Upcoming'),
-      list('/Users/${a.uid}/Items?IncludeItemTypes=Movie&Recursive=true&SortBy=Random&Limit=14&ImageTypes=Primary&EnableImageTypes=Primary&EnableUserData=false'),
-      list('/Users/${a.uid}/Items?IncludeItemTypes=Movie&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Limit=6&ImageTypes=Primary&EnableImageTypes=Primary&EnableUserData=false&Fields=DateCreated'),
+      list('/Users/${a.uid}/Items?IncludeItemTypes=Movie&Recursive=true&SortBy=Random&Limit=14&ImageTypes=Primary&EnableImageTypes=Primary&EnableUserData=false&Fields=Tags'),
+      list('/Users/${a.uid}/Items?IncludeItemTypes=Movie&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Limit=12&ImageTypes=Primary&EnableImageTypes=Primary&EnableUserData=false&Fields=DateCreated,Tags'),
     ]);
     WallItem film(J x, [DateTime? added]) => WallItem(
           title: '${x['Name'] ?? ''}',
@@ -115,12 +116,15 @@ class PosterWall {
           poster: '${a.url}/Items/${x['Id']}/Images/Primary?tag=${(x['ImageTags'] as Map)['Primary']}&maxWidth=500&quality=88',
           added: added,
         );
-    bool pic(J x) => x['ImageTags'] is Map && (x['ImageTags'] as Map)['Primary'] != null;
+    // günü gelmemiş duyurunun filmi: herkese kilitli ama yönetici görür. Bu ekrana evdeki herkes baktığı için
+    // yönetici son kullanılan profilse de "Yeni eklendi" diye çıkmasın, sürpriz bozulmasın.
+    bool held(J x) => ((x['Tags'] as List?) ?? const []).any((t) => '$t'.toLowerCase() == 'poyrazyakinda');
+    bool pic(J x) => x['ImageTags'] is Map && (x['ImageTags'] as Map)['Primary'] != null && !held(x);
     final fresh = [
       for (final x in r[2])
         if (pic(x))
           if (DateTime.tryParse('${x['DateCreated'] ?? ''}') case final d? when WallItem.isNew(d)) film(x, d),
-    ];
+    ].take(6).toList();
     final have = {for (final x in fresh) x.poster};
     final ann = [
       for (final x in r[0])
@@ -550,16 +554,31 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
     }
   }
 
+  /// Telefondan kaldırılan profil: bildirimleri buraya gelmeye devam etmesin, sunucudaki oturumu da kapansın
+  static Future<void> _forget(Account a) async {
+    if (a.token.isEmpty) return;
+    await Push.I.removeFrom(a);
+    try {
+      await Api.I.postAs(a, '/Sessions/Logout');
+    } catch (_) {}
+  }
+
   Future<void> pick(Account a) async {
     final api = Api.I;
     if (busy != null) return;
     if (edit) {
+      final mine = a.url == api.url && a.uid == api.uid;
       await api.removeAccount(a);
+      unawaited(_forget(a));
+      if (mine) unawaited(HomeWidgetData.I.clear()); // widget kaldırılan profilin filmlerini göstermesin
       if (api.accounts.isEmpty && mounted) {
         Navigator.of(context).pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => const LoginScreen()), (_) => false);
         return;
       }
-      if (mounted) setState(() {});
+      if (mounted) {
+        unawaited(_loadWall());
+        setState(() {});
+      }
       return;
     }
     if (a.token.isEmpty) {

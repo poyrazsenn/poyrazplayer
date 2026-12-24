@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [v2]
-    paths: ['test/**', 'tool/preview/**', 'shaders/**', 'lib/splash.dart', 'lib/profiles.dart', 'lib/detail.dart', 'lib/explore.dart', 'lib/trailer.dart', 'lib/home.dart', 'lib/home_themes.dart', 'lib/discover.dart', '.github/workflows/preview.yml']
+    paths: ['test/**', 'tool/preview/**', 'shaders/**', 'lib/**.dart', '.github/workflows/preview.yml']
 
 permissions:
   contents: write
@@ -25,7 +25,10 @@ jobs:
           mkdir -p build
           curl -sfL -o build/preview_font.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf'
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
-      - run: flutter test test/splash_test.dart
+      # Almanya saati: yaz saatine geçişte gün hesabı da denensin
+      - run: TZ=Europe/Berlin flutter test test/mantik_test.dart
+      - if: always()
+        run: flutter test test/splash_test.dart
       - if: always()
         run: flutter test test/home_preview_test.dart
       # görüntüler tek commit'lik "onizleme" dalına yazılır (her seferinde baştan)

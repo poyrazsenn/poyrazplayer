@@ -46,7 +46,10 @@ class Scanner extends ChangeNotifier {
 
   /// Ayarlar açıldığında: arka planda (ör. web'den) başlamış bir tarama var mı?
   Future<void> check() async {
-    final p = await _taskProgress();
+    double? p;
+    try {
+      p = await _taskProgress();
+    } catch (_) {}
     if (p != null && !running) {
       progress = p;
       notifyListeners();
@@ -56,9 +59,21 @@ class Scanner extends ChangeNotifier {
 
   void _watch() {
     _poll?.cancel();
-    var idle = 0;
+    var idle = 0, fails = 0;
     _poll = Timer.periodic(const Duration(seconds: 2), (t) async {
-      final p = await _taskProgress();
+      final double? p;
+      try {
+        p = await _taskProgress();
+      } catch (_) {
+        // tek bir kopukluk "tarama bitti" demek değil; uzun sürerse bırak
+        if (++fails < 15 || !t.isActive) return;
+        t.cancel();
+        progress = null;
+        notifyListeners();
+        return;
+      }
+      fails = 0;
+      if (!t.isActive) return; // önceki yanıt taramanın bittiğini söyledi
       if (p == null) {
         // görev bazen birkaç saniye geç başlar
         if (++idle < 3 && (progress ?? 0) == 0) return;
@@ -73,16 +88,15 @@ class Scanner extends ChangeNotifier {
     });
   }
 
+  /// null: tarama çalışmıyor. Sunucuya ulaşılamazsa hata fırlatır.
   Future<double?> _taskProgress() async {
-    try {
-      final l = (await api.get('/ScheduledTasks?isHidden=false')) as List;
-      for (final t in l) {
-        if (t is Map && t['Key'] == 'RefreshLibrary') {
-          if (t['State'] != 'Running') return null;
-          return ((t['CurrentProgressPercentage'] as num?) ?? 0).toDouble();
-        }
+    final l = await api.get('/ScheduledTasks?isHidden=false');
+    for (final t in l is List ? l : const []) {
+      if (t is Map && t['Key'] == 'RefreshLibrary') {
+        if (t['State'] != 'Running') return null;
+        return ((t['CurrentProgressPercentage'] as num?) ?? 0).toDouble();
       }
-    } catch (_) {}
+    }
     return null;
   }
 }

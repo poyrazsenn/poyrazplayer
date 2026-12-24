@@ -168,6 +168,29 @@ class _PressableState extends State<Pressable> {
       );
 }
 
+/// Detay sayfasındaki simge düğmeleri (Listem, İzlendi, Fragman…). Sığıyorsa eşit aralıkla yayılır; sığmıyorsa
+/// telefonda yana kaydırılır, iPad'de alt satıra geçer. Düz bir Row'da "Fragman" ya da "Baştan" da çıkınca
+/// sondaki "Birlikte izle" ve "Sezon indir" ekranın dışında kalıyordu.
+class ActionStrip extends StatelessWidget {
+  final List<Widget> children;
+  const ActionStrip(this.children, {super.key});
+
+  @override
+  Widget build(BuildContext context) => wideLayout(context)
+      ? Wrap(spacing: 10, runSpacing: 16, children: children)
+      : LayoutBuilder(
+          builder: (_, c) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            clipBehavior: Clip.none, // kayarken ekranın kenarına kadar görünsün
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: c.maxWidth),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: children),
+            ),
+          ),
+        );
+}
+
 /// Cam yuvarlak simge düğmesi
 class GlassIcon extends StatelessWidget {
   final IconData icon;

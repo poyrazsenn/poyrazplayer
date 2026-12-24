@@ -267,7 +267,7 @@ Widget _thumb(String? path, {double w = 112, double h = 63, double r = 10, doubl
 
 Widget _circle(IconData i, String label, VoidCallback f, {bool white = false}) => Semantics(
       button: true,
-      label: label,
+      label: tx(label),
       child: Pressable(
         onTap: () {
           HapticFeedback.selectionClick();

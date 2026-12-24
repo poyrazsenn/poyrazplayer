@@ -9,6 +9,7 @@ import 'home_widget.dart';
 import 'discover.dart';
 import 'nav.dart';
 import 'notifications.dart';
+import 'seerr.dart';
 import 'supporter.dart';
 import 'util.dart';
 import 'widgets.dart';
@@ -46,6 +47,8 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => load());
     refreshBus.addListener(_silent);
     resumeBus.addListener(_silent);
+    L.changed.addListener(_silent); // Seerr'den gelen adlar uygulamanın dilinde
+    Seerr.I.changed.addListener(_discover); // Seerr bağlandı: Top 10 hemen gelsin
     Supporter.I.home.addListener(_theme);
   }
 
@@ -53,6 +56,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     refreshBus.removeListener(_silent);
     resumeBus.removeListener(_silent);
+    L.changed.removeListener(_silent);
+    Seerr.I.changed.removeListener(_discover);
     Supporter.I.home.removeListener(_theme);
     scrollY.dispose();
     _slowT?.cancel();
@@ -61,11 +66,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _silent() => load(silent: true);
 
-  Future<List<J>> safe(Future<List<J>> f) async {
+  /// Alınamazsa null: "boş" ile "sunucuya ulaşılamadı" karışmasın. Önceden sessiz yenilemede tek bir
+  /// istek düşünce "İzlemeye devam et" satırı kayboluyor, ana ekran widget'ı da boşalıyordu.
+  Future<List<J>?> safe(Future<List<J>> f) async {
     try {
       return await f;
     } catch (_) {
-      return <J>[];
+      return null;
     }
   }
 
@@ -85,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     try {
       // 1) Önce ekranı dolduranlar: vitrin, devam et, kütüphaneler, Listem
-      final r = await Future.wait<List<J>>([
+      final r = await Future.wait<List<J>?>([
         safe(api.items('/Users/$u/Items/Resume?Limit=12&MediaTypes=Video&Fields=$kFields')),
         api.items('/Users/$u/Views'),
         safe(api.items('/Users/$u/Items?Filters=IsFavorite&Recursive=true&IncludeItemTypes=Movie,Series&Limit=30&Fields=$kFields')),
@@ -93,17 +100,18 @@ class _HomeScreenState extends State<HomeScreen> {
             ? Future.value(feat)
             : safe(api.items('/Users/$u/Items?IncludeItemTypes=Movie,Series&Recursive=true&SortBy=Random&Limit=24&ImageTypes=Backdrop&Fields=$kFields')),
       ]);
-      final views = r[1]
+      final views = r[1]!
           .where((v) => !['music', 'books', 'photos', 'playlists', 'livetv', 'boxsets', 'musicvideos'].contains(v['CollectionType']))
           .toList();
       if (!mounted) return;
       _slowT?.cancel();
+      if (r[0] != null) HomeWidgetData.I.update(r[0]!);
       setState(() {
-        res = r[0];
-        HomeWidgetData.I.update(r[0]);
+        res = r[0] ?? res;
         libs = views;
-        fav = r[2];
-        feat = r[3].where((x) => ((x['BackdropImageTags'] as List?) ?? const []).isNotEmpty).take(6).toList();
+        fav = r[2] ?? fav;
+        feat = r[3]?.where((x) => ((x['BackdropImageTags'] as List?) ?? const []).isNotEmpty).take(6).toList() ?? feat;
+        err = ''; // internet gelince sessiz yenileme başarılı olsa da hata ekranı duruyordu
         loading = false;
         slow = false;
       });
@@ -129,11 +137,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final stF = safe(api.items('/Users/$u/Items?IncludeItemTypes=Movie,Series&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Limit=300&Fields=Studios'));
     final latest = await latF;
     if (!mounted) return;
-    setState(() => lat = latest);
+    setState(() => lat = [for (var i = 0; i < latest.length; i++) latest[i] ?? (i < lat.length ? lat[i] : <J>[])]);
     final c = await colsF;
     if (!mounted) return;
-    setState(() => cols = c);
+    if (c != null) setState(() => cols = c);
     final recent = await stF;
+    if (recent == null) return;
     // stüdyolar: kütüphanede en çok içeriği olanlar; görselleri sadece bu 10 stüdyo için istenir
     final m = <String, _Studio>{};
     for (final x in recent) {
@@ -144,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final st = (m.values.where((s) => s.n >= 2).toList()..sort((a, b) => b.n.compareTo(a.n))).take(10).toList();
     if (st.isNotEmpty) {
-      final imgs = await safe(api.items('/Users/$u/Items?Ids=${st.map((s) => s.id).join(',')}&EnableImageTypes=Primary,Thumb'));
+      final imgs = await safe(api.items('/Users/$u/Items?Ids=${st.map((s) => s.id).join(',')}&EnableImageTypes=Primary,Thumb')) ?? const <J>[];
       final tags = {for (final s in imgs) '${s['Id']}': (s['ImageTags'] as Map?) ?? const {}};
       for (final s in st) {
         final t = tags[s.id];
@@ -159,23 +168,16 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() => studios = st);
   }
 
-  /// Keşif sıraları ana sayfayı bekletmeden ayrıca gelir.
-  Future<void> _discover() async {
-    final topF = Discover.I.top10().catchError((_) => const TopLists());
-    final r = await Future.wait<List<J>>([
-      Discover.I.upcoming().catchError((_) => <J>[]),
-      Announce.upcoming(),
-      Announce.today(),
-    ]);
-    if (mounted) {
-      setState(() {
-        soon = r[0];
-        ann = r[1];
-        today = r[2];
-      });
-    }
-    final tops = await topF;
-    if (mounted) setState(() => top = tops);
+  /// Keşif sıraları ana sayfayı bekletmeden ayrıca gelir. Her satır kendi verisi gelince çizilir: duyurular,
+  /// bütün dizilerin takvimine bakan "Yakında"yı beklemesin.
+  void _discover() {
+    void on<X>(Future<X> f, void Function(X) set) => f.then((v) {
+          if (mounted) setState(() => set(v));
+        }).catchError((_) {});
+    on(Announce.today(), (v) => today = v ?? today);
+    on(Announce.upcoming(), (v) => ann = v ?? ann);
+    on(Discover.I.top10(), (v) => top = v);
+    on(Discover.I.upcoming(), (v) => soon = v);
   }
 
   static IconData _libIcon(Object? t) => t == 'movies'
@@ -391,7 +393,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 8),
               Semantics(
                 button: true,
-                label: 'Profil',
+                label: tx('Profil'),
                 child: Pressable(
                   haptic: true,
                   onTap: () => tabBus.value = 4,

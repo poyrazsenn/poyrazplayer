@@ -122,7 +122,16 @@ class _LoginScreenState extends State<LoginScreen> {
   bool busy = false;
   String err = '';
 
+  @override
+  void dispose() {
+    srv.dispose();
+    usr.dispose();
+    pwd.dispose();
+    super.dispose();
+  }
+
   Future<void> go() async {
+    if (busy) return;
     setState(() {
       busy = true;
       err = '';
@@ -132,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => const Shell()), (_) => false);
     } catch (e) {
-      setState(() => err = e is ApiError ? '$e' : tf('Sunucuya ulaşılamadı. Adresi kontrol et.\n({e})', {'e': e}));
+      if (mounted) setState(() => err = e is ApiError ? '$e' : tf('Sunucuya ulaşılamadı. Adresi kontrol et.\n({e})', {'e': e}));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -229,32 +238,54 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     _net = Connectivity().onConnectivityChanged.listen((r) {
       _isOff(r) ? _goOffline() : _goOnline();
     }, onError: (_) {});
-    Api.I.loadMe().then((_) {
-      _online();
-      if (!mounted) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
-        Notes.I.start();
-        unawaited(Downloads.I.syncBoxes());
-        unawaited(Push.I.start());
-        unawaited(MyDevices.I.start());
-        if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
-        await Splash.done; // yenilikler penceresi animasyonun altında açılmasın
-        if (!mounted) return;
-        await showWhatsNew(context);
-        if (mounted) await checkUpdate(context);
-      });
-    }).catchError((e) {
+    _boot(first: true);
+  }
+
+  bool _booted = false, _booting = false;
+  Timer? _bootT;
+
+  /// Hesap bilgisi alınınca bildirim merkezi, bildirim kaydı ve cihaz listesi başlar. Uygulama sunucu
+  /// kapalıyken açıldıysa bunlar o oturumda hiç başlamıyordu; internet gelince ya da geri dönünce yeniden denenir.
+  Future<void> _boot({bool first = false}) async {
+    if (!mounted || _booted || _booting || Api.I.token.isEmpty) return;
+    _booting = true;
+    try {
+      await Api.I.loadMe();
+    } catch (e) {
       if (!mounted) return;
       if (e is ApiError && e.code == 401) {
         Navigator.of(context).pushAndRemoveUntil(
             CupertinoPageRoute(builder: (_) => LoginScreen(server: Api.I.url, user: Api.I.name)), (_) => false);
-      } else if (e is! ApiError && Downloads.I.hasDone) {
+      } else if (first && e is! ApiError && Downloads.I.hasDone) {
         // sunucuya ulaşılamıyor: indirilenlerle devam
         setState(() => tab = dlTab);
         iosToast(context, 'Sunucuya ulaşılamadı. İndirdiklerini izleyebilirsin.', duration: const Duration(seconds: 4));
       }
+      if (!(e is ApiError && e.code == 401)) {
+        _bootT?.cancel();
+        _bootT = Timer(const Duration(seconds: 30), () => _boot());
+      }
+      return;
+    } finally {
+      _booting = false;
+    }
+    _booted = true;
+    _online();
+    if (!first) refreshBus.value++; // sunucu sonradan geldi: hata ekranında kalan sayfalar dolsun
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      Notes.I.start();
+      unawaited(Push.I.start());
+      unawaited(MyDevices.I.start());
+      if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
+      await Splash.done; // yenilikler penceresi animasyonun altında açılmasın
+      if (!mounted) return;
+      await showWhatsNew(context);
+      if (mounted) await checkUpdate(context);
     });
+    // geç başladıysa kare beklemesin
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   void _goTab(int i) {
@@ -263,6 +294,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     } else {
       ThemeMusic.I.stop();
       setState(() => tab = i);
+      if (i == 4 && Api.I.admin) Scanner.I.check(); // web'den başlatılmış bir tarama sürüyor mu
     }
   }
 
@@ -301,7 +333,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     Semantics(
                       button: true,
                       selected: tab == order[i],
-                      label: items[i][2] as String,
+                      label: tx(items[i][2] as String),
                       child: Pressable(
                         onTap: () {
                           HapticFeedback.selectionClick();
@@ -347,7 +379,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               Semantics(
                 button: true,
                 selected: tab == 4,
-                label: 'Profil',
+                label: tx('Profil'),
                 child: Pressable(
                   onTap: () {
                     HapticFeedback.selectionClick();
@@ -370,7 +402,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   Semantics(
                     button: true,
                     selected: tab == order[i],
-                    label: labels[i],
+                    label: tx(labels[i]),
                     child: Pressable(
                       onTap: () {
                         HapticFeedback.selectionClick();
@@ -404,8 +436,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    MyDevices.I.incoming.removeListener(_incoming);
     tabBus.removeListener(_onTabBus);
     _net?.cancel();
+    _bootT?.cancel();
     super.dispose();
   }
 
@@ -422,6 +456,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void _goOnline() {
     if (!mounted || !offline) return;
     setState(() => offline = false);
+    _boot();
     _online();
     // çevrimdışı açıldıysa açılıştaki sürüm denetimi yapılamamıştı: şimdi yap
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -451,6 +486,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       _pausedAt = null;
       // başka yerde izlenenler (Jellyfin web, başka cihaz) ana sayfaya ve açık sayfaya gelsin
       if (away >= 10 && Api.I.token.isNotEmpty) resumeBus.value++;
+      _boot();
       _online();
       Notes.I.refresh();
       if (mounted) checkRequired(context);

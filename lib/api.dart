@@ -79,11 +79,22 @@ class Api {
       prefs.setString('acc', jsonEncode(a.map((e) => e.toJson()).toList()));
 
   void use(Account a) {
+    // başka profile geçiliyor: yetki ve fotoğraf öncekinden kalmasın (sunucuya ulaşılamazsa da)
+    if (a.url != url || a.uid != uid) {
+      admin = false;
+      if (avatarTag.isNotEmpty) {
+        avatarTag = '';
+        avatarBus.value++;
+      }
+    }
     url = a.url;
     uid = a.uid;
     name = a.name;
     token = a.token;
   }
+
+  /// Şu anki hesabın kopyası; uzun süren bir iş sırasında profil değişse de aynı hesapla sürsün diye
+  Account get me => Account(url: url, uid: uid, name: name, token: token);
 
   bool get loggedIn => token.isNotEmpty && uid.isNotEmpty;
 
@@ -186,14 +197,32 @@ class Api {
 
   Future<dynamic> get(String p) => _send('GET', p);
 
+  Map<String, String> _headersOf(Account a) {
+    final auth = 'MediaBrowser Client="Poyraz Player", Device="iPhone", DeviceId="$deviceId", Version="$kVersion", Token="${a.token}"';
+    return {'Content-Type': 'application/json', 'Authorization': auth, 'X-Emby-Authorization': auth};
+  }
+
   /// Oturumu değiştirmeden başka bir kayıtlı hesapla oku ("Kim izliyor?" ekranı: henüz profil seçilmedi)
   Future<dynamic> getAs(Account a, String p) async {
-    final auth = 'MediaBrowser Client="Poyraz Player", Device="iPhone", DeviceId="$deviceId", Version="$kVersion", Token="${a.token}"';
-    final r = await _c
-        .get(Uri.parse('${a.url}$p'), headers: {'Authorization': auth, 'X-Emby-Authorization': auth})
-        .timeout(const Duration(seconds: 12));
+    late http.Response r;
+    for (var attempt = 0;; attempt++) {
+      try {
+        r = await _c.get(Uri.parse('${a.url}$p'), headers: _headersOf(a)).timeout(const Duration(seconds: 12));
+        break;
+      } catch (e) {
+        if (attempt >= 1 || !_transient(e)) rethrow;
+        resetConnections();
+      }
+    }
     if (r.statusCode >= 400) throw ApiError(r.statusCode);
     return jsonDecode(utf8.decode(r.bodyBytes));
+  }
+
+  Future<void> postAs(Account a, String p, [Object? body]) async {
+    final r = await _c
+        .post(Uri.parse('${a.url}$p'), headers: _headersOf(a), body: body == null ? null : jsonEncode(body))
+        .timeout(const Duration(seconds: 12));
+    if (r.statusCode >= 400) throw ApiError(r.statusCode);
   }
   Future<dynamic> post(String p, [Object? b]) => _send('POST', p, b);
   Future<dynamic> delete(String p) => _send('DELETE', p);
@@ -215,13 +244,22 @@ class Api {
 
   // ---------- oturum ----------
   Future<void> login(String server, String user, String pw) async {
+    final old = me;
     url = normalize(server);
     token = '';
-    final r = await post('/Users/AuthenticateByName', {'Username': user, 'Pw': pw});
-    token = '${r['AccessToken']}';
-    uid = '${r['User']['Id']}';
-    name = '${r['User']['Name'] ?? user}';
-    admin = r['User']['Policy']?['IsAdministrator'] == true;
+    try {
+      final r = await post('/Users/AuthenticateByName', {'Username': user, 'Pw': pw});
+      final u = J.from(r['User'] as Map);
+      use(Account(url: url, uid: '${u['Id']}', name: '${u['Name'] ?? user}', token: '${r['AccessToken']}'));
+      admin = u['Policy']?['IsAdministrator'] == true;
+    } catch (_) {
+      // yanlış şifre ya da adres: "Profil ekle"den dönülünce eski oturum çalışmaya devam etsin
+      url = old.url;
+      uid = old.uid;
+      name = old.name;
+      token = old.token;
+      rethrow;
+    }
     await upsertCurrent();
   }
 
@@ -247,7 +285,9 @@ class Api {
   }
 
   Future<void> loadMe() async {
+    final who = '$url|$uid';
     final me = await get('/Users/$uid');
+    if (who != '$url|$uid') return; // bu arada başka profile geçildi
     name = '${me['Name'] ?? name}';
     final tag = '${me['PrimaryImageTag'] ?? ''}';
     if (tag != avatarTag) {
@@ -390,52 +430,65 @@ class Api {
 
   void sharedChanged() {
     if (_pulling || token.isEmpty) return;
+    final a = me;
     _pushT?.cancel();
-    _pushT = Timer(const Duration(seconds: 2), pushShared);
+    _pushT = Timer(const Duration(seconds: 2), () {
+      if (a.uid == uid && a.url == url) pushShared(); // bu arada profil değiştiyse yanlış hesaba yazma
+    });
   }
 
-  Future<void> pushShared() async {
-    try {
-      final d = await get('$_dpPath&userId=$uid');
-      final m = d is Map ? Map<String, dynamic>.from(d) : <String, dynamic>{};
-      final cp = Map<String, dynamic>.from((m['CustomPrefs'] as Map?) ?? const {});
-      for (final k in _shared.keys) {
-        final v = prefs.get(k);
-        if (v != null) cp['p_$k'] = '$v';
-      }
-      cp['p_at'] = '${DateTime.now().millisecondsSinceEpoch}';
-      m
-        ..['CustomPrefs'] = cp
-        ..['Id'] = m['Id'] ?? 'poyraz'
-        ..['Client'] = 'poyraz';
-      await post('$_dpPath&userId=$uid', m);
-    } catch (_) {}
+  /// Özel değerler Jellyfin'de tek parça durur: oku, değiştir, tamamını geri yaz. Açılışta birkaç yer
+  /// (bildirim kaydı, cihaz listesi, ayarlar) aynı anda yazınca biri öbürünün yazdığını siliyordu;
+  /// bu yüzden değişiklikler sıraya girer.
+  Future<void> _dpQueue = Future.value();
+  Future<void> _editCustom(Account a, bool Function(Map<String, dynamic> cp) change) {
+    final job = _dpQueue.then((_) async {
+      try {
+        final d = await getAs(a, '$_dpPath&userId=${a.uid}');
+        final m = d is Map ? Map<String, dynamic>.from(d) : <String, dynamic>{};
+        final cp = Map<String, dynamic>.from((m['CustomPrefs'] as Map?) ?? const {});
+        if (!change(cp)) return;
+        m
+          ..['CustomPrefs'] = cp
+          ..['Id'] = m['Id'] ?? 'poyraz'
+          ..['Client'] = 'poyraz';
+        await postAs(a, '$_dpPath&userId=${a.uid}', m);
+      } catch (_) {}
+    });
+    _dpQueue = job;
+    return job;
   }
+
+  Future<void> pushShared() => _editCustom(me, (cp) {
+        for (final k in _shared.keys) {
+          final v = prefs.get(k);
+          if (v != null) cp['p_$k'] = '$v';
+        }
+        cp['p_at'] = '${DateTime.now().millisecondsSinceEpoch}';
+        return true;
+      });
 
   /// Hesaptaki tek bir özel değeri yaz (null → sil). Diğer ayarlara dokunmaz.
-  Future<void> setCustomPref(String key, String? value) async {
-    try {
-      final d = await get('$_dpPath&userId=$uid');
-      final m = d is Map ? Map<String, dynamic>.from(d) : <String, dynamic>{};
-      final cp = Map<String, dynamic>.from((m['CustomPrefs'] as Map?) ?? const {});
-      if (value == null) {
-        if (!cp.containsKey(key)) return;
-        cp.remove(key);
-      } else {
-        if (cp[key] == value) return;
+  /// [on]: şu anki değil, kayıtlı başka bir hesap (ör. bu telefondan kaldırılan profil)
+  Future<void> setCustomPref(String key, String? value, {Account? on}) => _editCustom(on ?? me, (cp) {
+        if (value == null) return cp.remove(key) != null;
+        if (cp[key] == value) return false;
         cp[key] = value;
-      }
-      m
-        ..['CustomPrefs'] = cp
-        ..['Id'] = m['Id'] ?? 'poyraz'
-        ..['Client'] = 'poyraz';
-      await post('$_dpPath&userId=$uid', m);
-    } catch (_) {}
-  }
+        return true;
+      });
 
   /// Girişte: hesaptaki ayarları al. Hesapta hiç yoksa bu cihazdakileri yükle.
   Future<void> pullShared() async {
     try {
+      // okunmuş / silinmiş bildirimler hesaba özeldir: başka profilinki bu hesaba geçmesin
+      final who = '$url|$uid', prev = prefs.getString('sharedWho');
+      if (prev != who) {
+        if (prev != null) {
+          await prefs.remove('nseen');
+          await prefs.remove('nhide');
+        }
+        await prefs.setString('sharedWho', who);
+      }
       final d = await get('$_dpPath&userId=$uid');
       final cp = (d is Map ? d['CustomPrefs'] as Map? : null) ?? const {};
       if (!cp.keys.any((k) => '$k'.startsWith('p_'))) {

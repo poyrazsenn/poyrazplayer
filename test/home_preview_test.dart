@@ -87,6 +87,32 @@ bool freshToday = false;
 /// Duyurulan bir film bugün açıldı mı
 bool releasedToday = false;
 
+/// Detay sayfasında bütün düğmeler: fragman, yarım kalmış film, bölümlü dizi
+bool fullDetail = false;
+
+/// Sunucu bu adreslere hata versin (yenileme sırasında kopma)
+bool Function(Uri)? broken;
+
+/// Özel bölümü de olan dizi: 1. sezon izlendi, 2. sezonun 2. bölümü yarım
+List<J> kuzeyEps() => [
+      for (final (s, e, n, seen, pct) in [
+        (0, 1, 'Kamera arkası', false, 0.0),
+        (1, 1, 'Hat', true, 0.0),
+        (1, 2, 'Makas', true, 0.0),
+        (2, 1, 'Kar', true, 0.0),
+        (2, 2, 'Tipi', false, 52.0),
+        (2, 3, 'İstasyon', false, 0.0),
+      ])
+        episode('kuzey', s, e, n, pct)
+          ..addAll({'Id': 'kuzey-s${s}e$e', 'Overview': 'Bölümün kısa özeti.'})
+          ..['UserData'] = {
+            'Played': seen,
+            'PlayedPercentage': pct,
+            'PlaybackPositionTicks': (46 * 60 * 10000000 * pct / 100).round(),
+            if (seen || pct > 0) 'LastPlayedDate': '2026-12-${10 + s}T2$e:00:00Z',
+          },
+    ];
+
 Object? answer(Uri u) {
   final p = u.path, q = u.queryParameters;
   if (p.startsWith('/api/v1/discover/')) {
@@ -125,7 +151,8 @@ Object? answer(Uri u) {
       {'Id': 'a2', 'Title': 'Kar Yolu', 'Kind': 'tv', 'TmdbId': 8, 'Date': day(11), 'PrevDate': day(4), 'BackdropPath': '/kar-l.jpg', 'PosterPath': '/kar-p.jpg'},
     ];
   }
-  if (names.containsKey(p.split('/').last) && p.contains('/Items/')) return item(p.split('/').last)..addAll({'Overview': 'Kasabaya gelen son trenin yolcuları, istasyonun yirmi yıldır kapalı olduğunu öğrenir.', 'CommunityRating': 7.8});
+  if (p == '/Shows/kuzey/Episodes' && fullDetail) return {'Items': kuzeyEps()};
+  if (names.containsKey(p.split('/').last) && p.contains('/Items/')) return item(p.split('/').last, pct: fullDetail && p.endsWith('/tren') ? 64 : 0)..addAll({if (fullDetail) 'RemoteTrailers': [{'Url': 'https://www.youtube.com/watch?v=deneme12345'}]})..addAll({'Overview': 'Kasabaya gelen son trenin yolcuları, istasyonun yirmi yıldır kapalı olduğunu öğrenir.', 'CommunityRating': 7.8});
   if (p.endsWith('/Items')) {
     if (q['Filters'] == 'IsFavorite') return {'Items': [item('tuz'), item('liman'), item('kuzey'), item('kar')]};
     if (q['IncludeItemTypes'] == 'Movie' && q['SortBy'] == 'DateCreated') return {'Items': [if (freshToday) item('mavi', days: 0), item('tren', days: 5)]};
@@ -163,7 +190,11 @@ void main() {
       srv.listen((r) async {
         await r.drain<void>();
         r.response.headers.contentType = ContentType.json;
-        r.response.write(jsonEncode(answer(r.uri)));
+        if (broken?.call(r.uri) ?? false) {
+          r.response.statusCode = 500;
+        } else {
+          r.response.write(jsonEncode(answer(r.uri)));
+        }
         await r.response.close();
       });
       final text = File('build/preview_font.ttf');
@@ -227,6 +258,32 @@ void main() {
       await shot('$t-telefon', t, const Size(375, 667), top: 20);
       await shot('$t-ipad', t, const Size(1024, 1366), top: 24);
     }
+
+    // yenileme sırasında sunucu koparsa ana sayfadaki satırlar kalmalı
+    await tester.pumpWidget(CupertinoApp(
+      theme: const CupertinoThemeData(
+        brightness: Brightness.dark,
+        textTheme: CupertinoTextThemeData(textStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, color: Color(0xFFF5F5F7))),
+      ),
+      home: const HomeScreen(),
+    ));
+    Future<void> settle(int n) async {
+      for (var i = 0; i < n; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+    }
+
+    await tester.runAsync(() => Supporter.I.setHome('cam'));
+    await settle(25);
+    expect(find.text('İzlemeye devam et'), findsOneWidget);
+    broken = (u) => !u.path.endsWith('/Views');
+    refreshBus.value++;
+    await settle(20);
+    expect(find.text('İzlemeye devam et'), findsOneWidget, reason: 'istek düşünce satır kaybolmamalı');
+    broken = null;
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 25));
 
     final top = await tester.runAsync(() => Discover.I.top10());
     expect(top!.movies.length, 10);
@@ -347,7 +404,8 @@ void main() {
     await who('kim-ipad-yatay', const Size(1366, 1024), 3, [2300], top: 24);
     await who('kim-almanca', const Size(390, 844), 3, [2300], lang: 'de');
     await who('kim-bos', const Size(390, 844), 2, [2300], wall: false);
-    // detay: Top 10 sırası
+    // detay: Top 10 sırası, bütün düğmeler
+    fullDetail = true;
     for (final (name, id, size, lang) in [
       ('detay-film', 'tren', const Size(390, 844), 'tr'),
       ('detay-dizi', 'kuzey', const Size(375, 667), 'de'),
@@ -386,6 +444,38 @@ void main() {
         final b = await img.toByteData(format: ui.ImageByteFormat.png);
         File('build/preview/$name.png').writeAsBytesSync(b!.buffer.asUint8List());
       });
+      if (name == 'detay-film') {
+        // altı düğme telefona sığmaz: şerit kaydırılınca sonuncuya da ulaşılmalı
+        expect(find.byType(ActionStrip), findsOneWidget);
+        await tester.drag(find.byType(ActionStrip), const Offset(-400, 0));
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(seconds: 2));
+        final r = tester.getRect(find.text('Birlikte izle'));
+        expect(r.right <= size.width && r.left > 0, isTrue, reason: '$r ekran dışında');
+        await tester.runAsync(() async {
+          final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+          final b = await img.toByteData(format: ui.ImageByteFormat.png);
+          File('build/preview/$name-serit.png').writeAsBytesSync(b!.buffer.asUint8List());
+        });
+      }
+      if (name == 'detay-dizi') {
+        expect(find.textContaining('Tipi'), findsWidgets, reason: 'özel bölüm değil, yarım kalan bölüm sürmeli');
+      }
+      if (name == 'detay-ipad') {
+        for (final t in ['Listem', 'Watch together'].map(tx)) {
+          expect(tester.getRect(find.text(t).first).right <= size.width, isTrue, reason: t);
+        }
+      }
+      // açık sayfa, yenileme başarısız olunca hata ekranına dönmemeli
+      broken = (_) => true;
+      refreshBus.value++;
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      expect(find.byType(ErrorView), findsNothing);
+      expect(find.byType(TopRank), findsOneWidget);
+      broken = null;
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 25));
     }

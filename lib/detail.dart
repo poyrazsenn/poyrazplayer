@@ -83,20 +83,14 @@ class _DetailScreenState extends State<DetailScreen> {
       final x = await api.item(id);
       final r = await Future.wait<List<J>>([
         x['Type'] == 'Series'
-            ? safe(api.items('/Shows/$id/Episodes?UserId=$u&Fields=Overview'))
+            ? safe(api.items('/Shows/$id/Episodes?UserId=$u&IsMissing=false&Fields=Overview'))
             : Future.value(<J>[]),
         safe(api.items('/Items/$id/Similar?UserId=$u&Limit=40&Fields=$kFields')),
         localTrailers(id),
         specialFeatures(id),
       ]);
       final e = r[0];
-      J p = x;
-      if (e.isNotEmpty) {
-        bool played(J v) => v['UserData']?['Played'] == true;
-        num pos(J v) => (v['UserData']?['PlaybackPositionTicks'] as num?) ?? 0;
-        p = e.firstWhere((v) => pos(v) > 0 && !played(v),
-            orElse: () => e.firstWhere((v) => !played(v), orElse: () => e.first));
-      }
+      final J p = nextToPlay(e) ?? x;
       if (!mounted) return;
       setState(() {
         it = x;
@@ -138,7 +132,8 @@ class _DetailScreenState extends State<DetailScreen> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => err = tf('Yüklenemedi.\n{e}', {'e': e}));
+      // sessiz yenileme başarısız olduysa açık sayfa hata ekranına dönmesin
+      if (mounted && it == null) setState(() => err = tf('Yüklenemedi.\n{e}', {'e': e}));
     }
   }
 
@@ -346,7 +341,7 @@ class _DetailScreenState extends State<DetailScreen> {
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0x8CF5F5F7))),
         ),
     ];
-    final actionsW = Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+    final actionsW = ActionStrip([
         _act(fav ? CupertinoIcons.checkmark : CupertinoIcons.add, 'Listem', () => flag('fav', !fav)),
         _act(seen ? CupertinoIcons.eye_fill : CupertinoIcons.eye, seen ? 'İzlendi' : 'İzlenmedi', () => flag('seen', !seen)),
         if (trailerId != null || tr != null)
@@ -395,7 +390,7 @@ class _DetailScreenState extends State<DetailScreen> {
             Semantics(
               button: true,
               selected: tab == t[0],
-              label: t[1],
+              label: tx(t[1]),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
@@ -608,14 +603,17 @@ class _DetailScreenState extends State<DetailScreen> {
   /// Simge + altında yazı (Listem, İzlendi, Fragman, Sezonu indir…)
   Widget _act(IconData i, String label, VoidCallback onTap) => Semantics(
         button: true,
-        label: label,
+        label: tx(label),
+        excludeSemantics: true,
+        onTap: onTap,
         child: Pressable(
           onTap: () {
             HapticFeedback.selectionClick();
             onTap();
           },
-          child: SizedBox(
-            width: 78,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 62, maxWidth: 112),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(i, size: 28, color: const Color(0xFFF5F5F7)),
               const SizedBox(height: 6),
@@ -772,7 +770,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 onTap: () => openItem(context, o.box),
                 child: Row(children: [
                   Expanded(
-                    child: T('${o.box['Name'] ?? ''} · ${o.items.length} yapım · çıkış sırasıyla',
+                    child: Text('${o.box['Name'] ?? ''} · ${tf('{n} yapım', {'n': o.items.length})} · ${tx('çıkış sırasıyla')}',
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0x99F5F5F7))),
                   ),
                   const T('Tümü', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -855,7 +853,7 @@ class _DetailScreenState extends State<DetailScreen> {
               child: RingProgress(value: b.frac == 0 ? null : b.frac, strokeWidth: 2, color: kBlue)),
         Semantics(
           button: true,
-          label: b.label,
+          label: tx(b.label),
           child: Pressable(
             onTap: () => d == null ? askDownload(c, [e]) : dlActions(c, d),
             child: SizedBox(

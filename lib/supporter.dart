@@ -162,6 +162,7 @@ class Supporter {
           await Api.I.prefs.setBool('sup', true);
           unlocked.value = true;
           busy.value = false;
+          error.value = '';
           final r = _restore;
           if (r != null && !r.isCompleted) r.complete(true);
         case PurchaseStatus.error:
@@ -170,7 +171,9 @@ class Supporter {
         case PurchaseStatus.canceled:
           busy.value = false;
         case PurchaseStatus.pending:
-          break;
+          // "Satın Almak İçin İste": aile yöneticisi onaylayınca akıştan 'purchased' gelir; düğme dönüp durmasın
+          busy.value = false;
+          error.value = tx('Satın alma onay bekliyor; onaylanınca kendiliğinden açılır.');
       }
       if (p.pendingCompletePurchase) {
         try {

@@ -13,7 +13,12 @@ import 'l10n.dart';
 
 /// Önizlenebilir mi? (gerçek Jellyfin öğesi: film, dizi, bölüm)
 bool canPreview(J x) =>
-    ['Movie', 'Series', 'Episode'].contains(x['Type']) && x['_img'] == null && x['_seerr'] == null && x['Id'] != null;
+    ['Movie', 'Series', 'Episode'].contains(x['Type']) &&
+    x['_img'] == null &&
+    x['_seerr'] == null &&
+    x['_soon'] == null &&
+    x['LocationType'] != 'Virtual' &&
+    x['Id'] != null;
 
 /// iPhone'daki gibi: karta basılı tutunca kart büyür, arka plan bulanıklaşır, altında eylem menüsü açılır.
 Future<void> showPreview(BuildContext context, J x) {
@@ -175,7 +180,7 @@ class _Preview extends StatelessWidget {
                         if (i > 0) const Hairline(height: 1, thickness: .5, color: Color(0x26FFFFFF)),
                         Semantics(
                           button: true,
-                          label: actions[i].$2,
+                          label: tx(actions[i].$2),
                           child: HighlightTap(
                             onTap: () {
                               HapticFeedback.selectionClick();

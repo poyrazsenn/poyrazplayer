@@ -157,6 +157,61 @@ String backdrop(J it, {int w = 1600}) {
 
 const kFields = 'Overview,Genres,OfficialRating,Tags';
 
+/// [a] ile [b] arasındaki gün sayısı (takvim günü). Yerel saatle hesaplanırsa yaz saatine geçilen
+/// 23 saatlik günde bir gün eksik çıkıyordu; bu yüzden tarihler UTC gün olarak karşılaştırılır.
+int dayDiff(DateTime a, DateTime b) =>
+    DateTime.utc(a.year, a.month, a.day).difference(DateTime.utc(b.year, b.month, b.day)).inDays;
+
+/// Dizide "Oynat" hangi bölümü açsın?
+///  1. En son bırakılan yarım bölüm (birden çok yarım bölüm varsa sıradaki ilk değil, en son izlenen)
+///  2. Son izlenen bölümden sonraki izlenmemiş bölüm
+///  3. İlk izlenmemiş bölüm; hepsi izlendiyse son izlenenin ardı ya da baştan
+/// Özel bölümler (sezon 0) listede en başta gelir ama yalnızca yarım bırakıldıysa açılır.
+/// Dosyası olmayan (yayınlanmamış) bölümler hiç açılmaz.
+J? nextToPlay(List<J> eps) {
+  Map ud(J e) => (e['UserData'] as Map?) ?? const {};
+  bool played(J e) => ud(e)['Played'] == true;
+  bool half(J e) => !played(e) && ((ud(e)['PlaybackPositionTicks'] as num?) ?? 0) > 0;
+  String at(J e) => '${ud(e)['LastPlayedDate'] ?? ''}';
+  J? latest(Iterable<J> l) {
+    J? best;
+    for (final e in l) {
+      if (!played(e) && !half(e)) continue;
+      if (best == null || at(e).compareTo(at(best)) >= 0) best = e;
+    }
+    return best;
+  }
+
+  final all = eps.where((e) => e['LocationType'] != 'Virtual').toList();
+  if (all.isEmpty) return null;
+  final any = latest(all);
+  if (any != null && half(any)) return any;
+  final regular = all.where((e) => (e['ParentIndexNumber'] as num?) != 0).toList();
+  final l = regular.isEmpty ? all : regular;
+  final last = latest(l);
+  if (last != null && half(last)) return last;
+  final i = last == null ? -1 : l.indexOf(last);
+  for (final e in l.skip(i + 1)) {
+    if (!played(e)) return e;
+  }
+  for (final e in l) {
+    if (!played(e)) return e;
+  }
+  return i >= 0 && i + 1 < l.length ? l[i + 1] : l.first;
+}
+
+/// Yan dosya altyazıyı sunucudan kendi biçiminde iste: SRT'ye çevrilemeyen ASS/VTT/PGS da açılsın.
+String subExt(Map s) {
+  final c = '${s['Codec'] ?? ''}'.toLowerCase();
+  return switch (c) {
+    'ass' => 'ass',
+    'ssa' => 'ssa',
+    'webvtt' || 'vtt' => 'vtt',
+    'pgssub' || 'pgs' || 'sup' => 'sup',
+    _ => 'srt',
+  };
+}
+
 const kTrDays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 const kTrMonths = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 

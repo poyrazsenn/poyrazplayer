@@ -53,14 +53,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
     super.initState();
     if (widget.extra.contains('IsFavorite')) sort = 'DateCreated|Descending';
     if (widget.sort != null) sort = widget.sort!;
-    WidgetsBinding.instance.addPostFrameCallback((_) => load(true));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) load(true);
+    });
     sc.addListener(() {
       if (sc.position.pixels > sc.position.maxScrollExtent - 600) load(false);
     });
     refreshBus.addListener(_refresh);
   }
 
-  void _refresh() => load(true);
+  /// Film izleyip dönünce: aşağıya inilmişse yer kaybolmasın, liste aynı uzunlukta yenilensin
+  void _refresh() => load(true, keep: true);
 
   @override
   void dispose() {
@@ -69,9 +72,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
     super.dispose();
   }
 
-  Future<void> load(bool reset) async {
+  Future<void> load(bool reset, {bool keep = false}) async {
     if (!reset && (loading || list.length >= total)) return;
-    final my = ++tok;
+    if (keep && list.length > 300) return; // çok uzun liste her dönüşte baştan indirilmesin
+    final my = ++tok, limit = keep && list.length > 60 ? list.length : 60;
     setState(() {
       loading = true;
       if (reset) err = '';
@@ -82,7 +86,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         '${widget.extra}&SortBy=${s[0]}&SortOrder=${s[1]}${unplayed ? '&Filters=IsUnplayed' : ''}'
         '${genres.isEmpty ? '' : '&GenreIds=${genres.join('|')}'}$_years'
         '${quality == '4k' ? '&Is4K=true' : quality == 'hd' ? '&IsHD=true' : ''}'
-        '&StartIndex=$start&Limit=60&Fields=$kFields,MediaSources&EnableTotalRecordCount=true';
+        '&StartIndex=$start&Limit=$limit&Fields=$kFields,MediaSources&EnableTotalRecordCount=true';
     try {
       final r = await api.get(p);
       if (my != tok || !mounted) return;
@@ -98,7 +102,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
       setState(() {
         loading = false;
         first = false;
-        err = tf('Yüklenemedi.\n{e}', {'e': e});
+        // dolu listenin üstüne hata ekranı gelmesin; yarım kalan sayfa kaydırınca yeniden istenir
+        if (list.isEmpty) err = tf('Yüklenemedi.\n{e}', {'e': e});
       });
     }
   }
@@ -135,7 +140,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     iosToast(context, ok ? 'Tarama başladı. Yeni dosyalar birkaç dakika içinde görünür.' : 'Tarama başlatılamadı.');
     if (ok) {
       Future.delayed(const Duration(seconds: 25), () {
-        if (mounted) load(true);
+        if (mounted) _refresh();
       });
     }
   }
@@ -299,7 +304,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Widget _pill({required Widget child, required VoidCallback onTap, String? label}) => Semantics(
         button: true,
-        label: label,
+        label: label == null ? null : tx(label),
         child: Pressable(
           onTap: onTap,
           child: Container(
@@ -339,7 +344,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   Expanded(
                     child: Semantics(
                       button: true,
-                      label: '${widget.title}, kütüphane değiştir',
+                      label: '${tx(widget.title)}, ${tx('kütüphane değiştir')}',
                       child: GestureDetector(
                         onTap: _switchLibrary,
                         behavior: HitTestBehavior.opaque,
@@ -375,7 +380,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 T(first ? ' ' : (total > 0 ? tf('{n} içerik', {'n': total}) : 'Sonuç yok'), style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 14)),
                 const SizedBox(height: 12),
                 _pill(
-                  label: 'Sırala: ${sorts[sort]}',
+                  label: '${tx('Sırala')}: ${tx(sorts[sort]!)}',
                   onTap: _sortSheet,
                   child: Row(children: [
                     T(sorts[sort]!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
@@ -435,7 +440,7 @@ class LibPoster extends StatelessWidget {
     final q = quality(x);
     return Semantics(
       button: true,
-      label: '${x['Name'] ?? ''}${q != null ? ', $q' : ''}${seen ? ', izlendi' : ''}',
+      label: '${x['Name'] ?? ''}${q != null ? ', $q' : ''}${seen ? ', ${tx('İzlendi')}' : ''}',
       child: Pressable(
         onTap: () => openItem(context, x),
         onLongPress: canPreview(x) ? () => showPreview(context, x) : null,

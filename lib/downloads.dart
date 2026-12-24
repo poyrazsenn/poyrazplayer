@@ -110,6 +110,8 @@ class Downloads extends ChangeNotifier {
   Dl? _cur;
   final Set<String> _justWatched = {}; // bu oturumda bitirilenler ("izleyince sil" sadece bunları siler)
   final Map<String, Completer<TaskStatus>> _bgWait = {};
+  Timer? _retryT;
+  int _retryWait = 45; // sn; her başarısızlıkta uzar
   DateTime _lastBgNotify = DateTime(0);
 
   static String _tid(String id) => 'jp_$id';
@@ -128,12 +130,9 @@ class Downloads extends ChangeNotifier {
     final base = await getApplicationSupportDirectory();
     root = Directory('${base.path}/downloads');
     await root.create(recursive: true);
-    try {
-      final l = jsonDecode(api.prefs.getString('dl') ?? '[]') as List;
-      list
-        ..clear()
-        ..addAll(l.map((e) => Dl.fromJson(J.from(e as Map))));
-    } catch (_) {}
+    list
+      ..clear()
+      ..addAll(parseList(api.prefs.getString('dl') ?? '[]'));
     await _bgInit();
     for (final d in list) {
       if (d.state == DlState.running && !d.bg) d.state = DlState.queued;
@@ -145,6 +144,41 @@ class Downloads extends ChangeNotifier {
     _ready = true;
     await _save();
   }
+
+  /// Kayıtlı liste. Okunamayan tek bir satır ötekileri götürmesin (önceden kalanı listeden düşüyordu).
+  static List<Dl> parseList(String raw) {
+    final out = <Dl>[];
+    try {
+      for (final e in jsonDecode(raw) as List) {
+        try {
+          final d = Dl.fromJson(J.from(e as Map));
+          d.item = slim(d.item);
+          out.add(d);
+        } catch (_) {}
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  /// İnternetsiz oynatmada kullanılmayan ağır alanlar: oyuncular, bölüm işaretleri, sahne önizlemesi…
+  /// Liste, izlerken 10 saniyede bir kaydediliyor; yüzlerce indirmede megabaytlarca yazılıyordu.
+  static const _heavy = {
+    'People', 'Chapters', 'ImageBlurHashes', 'MediaStreams', 'ExternalUrls', 'RemoteTrailers', 'Trickplay', 'Studios', 'GenreItems', //
+    'LockedFields', 'ProductionLocations', 'Taglines', 'MediaAttachments', 'Formats', 'RequiredHttpHeaders',
+  };
+  static J slim(J item) => {
+        for (final e in item.entries)
+          if (!_heavy.contains(e.key))
+            e.key: e.key == 'MediaSources' && e.value is List
+                ? [
+                    for (final m in (e.value as List).whereType<Map>())
+                      <String, dynamic>{
+                        for (final f in m.entries)
+                          if (f.key == 'MediaStreams' || !_heavy.contains(f.key)) '${f.key}': f.value,
+                      }
+                  ]
+                : e.value,
+      };
 
   // ---------- iOS arka plan indirmesi ----------
   Future<void> _bgInit() async {
@@ -204,6 +238,7 @@ class Downloads extends ChangeNotifier {
     d.got = await f.exists() ? await f.length() : d.got;
     d.total = d.got;
     d.state = DlState.done;
+    _retryWait = 45;
     if (!d.isEpisode) syncBoxes(); // koleksiyonu internetsiz gruplamak için
     await _save();
     notifyListeners();
@@ -235,6 +270,8 @@ class Downloads extends ChangeNotifier {
     }
   }
 
+  bool _wanted(Dl d) => list.contains(d) && d.state == DlState.running;
+
   /// null: arka plan kullanılamadı → uygulama içi motor denensin.
   Future<bool?> _runBg(Dl d, String url, bool small, J ms) async {
     final f = File(path(d));
@@ -263,6 +300,14 @@ class Downloads extends ChangeNotifier {
       _bgWait.remove(task.taskId);
       return null;
     }
+    if (!_wanted(d)) {
+      // sıraya alınırken silindi ya da duraklatıldı
+      _bgWait.remove(task.taskId);
+      try {
+        await FileDownloader().cancelTaskWithId(task.taskId);
+      } catch (_) {}
+      return true;
+    }
     d.bg = true;
     await _save();
     notifyListeners();
@@ -287,14 +332,52 @@ class Downloads extends ChangeNotifier {
     }
   }
 
-  Future<void> _save() async {
-    await api.prefs.setString('dl', jsonEncode(list.map((d) => d.toJson()).toList()));
+  Future<void>? _saving;
+  bool _dirty = false;
+
+  /// Art arda gelen kayıt istekleri birleşir; dönen iş bittiğinde son hâl yazılmıştır.
+  Future<void> _save() {
+    _dirty = true;
+    return _saving ??= () async {
+      while (_dirty) {
+        _dirty = false;
+        await api.prefs.setString('dl', jsonEncode(list.map((d) => d.toJson()).toList()));
+      }
+    }()
+        .whenComplete(() {
+      _saving = null;
+      if (_dirty) _save();
+    });
   }
 
   // ---------- sorgular ----------
   String path(Dl d) => '${root.path}/${d.file}';
   String? abs(String? rel) => rel == null ? null : '${root.path}/$rel';
-  String subPath(Dl d, int idx) => '${root.path}/${d.subs['$idx']}';
+
+  /// Altyazının telefondaki dosyası; inmediyse null
+  String? subPath(Dl d, int idx) => abs(d.subs['$idx']);
+
+  /// İndirmeden sonra telefona eklenen altyazıların sıra numarası buradan başlar (sunucudakilerle karışmasın)
+  static const localSub = 1000;
+
+  /// Oynatıcıda bulunan yeni altyazıyı indirilmiş dosyanın yanına koyar; akış numarasını döner (inmezse null).
+  Future<int?> addSub(Dl d, String msId, J stream) async {
+    final srcs = (d.item['MediaSources'] as List?) ?? const [];
+    if (srcs.isEmpty || !list.contains(d)) return null;
+    final idx = localSub + d.subs.keys.where((k) => (int.tryParse(k) ?? 0) >= localSub).length;
+    final ext = subExt(stream), rel = '${d.id}/sub_$idx.$ext';
+    try {
+      await _fetch('${api.url}/Videos/${d.id}/$msId/Subtitles/${stream['Index']}/0/Stream.$ext?ApiKey=${api.token}', File('${root.path}/$rel'));
+    } catch (_) {
+      return null;
+    }
+    d.subs['$idx'] = rel;
+    final ms = J.from(srcs.first as Map);
+    ms['MediaStreams'] = [...((ms['MediaStreams'] as List?) ?? const []), {...stream, 'Index': idx, 'IsExternal': true}];
+    d.item['MediaSources'] = [ms, ...srcs.skip(1)];
+    await _save();
+    return idx;
+  }
 
   Dl? of(String id) {
     for (final d in list) {
@@ -354,12 +437,14 @@ class Downloads extends ChangeNotifier {
       }
       if (d.audio != null) ms['DefaultAudioStreamIndex'] = d.audio;
     } else {
-      // dış altyazılar sadece indirildiyse; resim altyazılar çevrimdışı gömülemez
-      st = st
-          .where((s) =>
-              s['Type'] != 'Subtitle' ||
-              (s['IsExternal'] == true ? have(s) : s['IsTextSubtitleStream'] == true))
-          .toList();
+      // dış altyazılar sadece indirildiyse. Dosyanın içindeki resim altyazılar internetsiz gösterilemez ama
+      // listeden çıkarılmaz: oynatıcı parçaları sırayla eşliyor, çıkarılınca sonraki altyazılar kayıyor ve
+      // seçilen yerine başkası (çoğu zaman boş görünen resim altyazı) açılıyordu.
+      st = [
+        for (final s in st)
+          if (s['Type'] != 'Subtitle' || s['IsExternal'] != true || have(s))
+            if (s['Type'] == 'Subtitle' && s['IsExternal'] != true && s['IsTextSubtitleStream'] != true) {...s, '_hide': true} else s,
+      ];
     }
     ms['MediaStreams'] = st;
     it['MediaSources'] = [ms];
@@ -368,8 +453,9 @@ class Downloads extends ChangeNotifier {
 
   // ---------- kuyruk ----------
   /// [items] film ya da bölümler (MediaSources olmasa da olur; indirme başlarken tam hâli alınır).
-  void add(List<J> items, String quality) {
-    api.prefs.setString('dlq', quality);
+  /// [remember]: seçilen kalite bir dahaki sefere hazır gelsin (başka cihazdan gönderilende değil)
+  void add(List<J> items, String quality, {bool remember = true}) {
+    if (remember) api.prefs.setString('dlq', quality);
     for (final it in items) {
       final id = '${it['Id']}';
       final old = of(id);
@@ -495,6 +581,7 @@ class Downloads extends ChangeNotifier {
     if (movies.isEmpty) return;
     try {
       final m = await Discover.I.boxesFor(movies.map((d) => d.id));
+      if (m == null) return; // koleksiyonlar okunamadı (internet yok): eldeki bilgi kalsın
       var changed = false;
       for (final d in movies) {
         final b = m[d.id];
@@ -579,7 +666,8 @@ class Downloads extends ChangeNotifier {
       if (((d.item['MediaSources'] as List?) ?? const []).isEmpty || d.item['_full'] != true) {
         final full = await api.item(d.id);
         full['_full'] = true;
-        d.item = full;
+        if (d.item['_box'] != null) full['_box'] = d.item['_box'];
+        d.item = slim(full);
       }
       final srcs = (d.item['MediaSources'] as List?) ?? const [];
       if (srcs.isEmpty) throw Exception('Bu içerik indirilemiyor (medya kaynağı yok)');
@@ -616,13 +704,19 @@ class Downloads extends ChangeNotifier {
         if (s['Type'] != 'Subtitle' || s['IsTextSubtitleStream'] != true) continue;
         if (!small && s['IsExternal'] != true) continue;
         final idx = (s['Index'] as num).toInt();
-        if (d.subs.containsKey('$idx')) continue;
-        try {
-          await _fetch('${api.url}/Videos/${d.id}/$msId/Subtitles/$idx/0/Stream.srt?ApiKey=${api.token}',
-              File('${dir.path}/sub_$idx.srt'));
-          d.subs['$idx'] = '${d.id}/sub_$idx.srt';
-        } catch (_) {}
+        if (d.subs.containsKey('$idx') || !_wanted(d)) continue;
+        // önce kendi biçiminde: sunucu her ASS/VTT'yi SRT'ye çeviremiyor
+        for (final ext in {subExt(s), 'srt'}) {
+          try {
+            await _fetch('${api.url}/Videos/${d.id}/$msId/Subtitles/$idx/0/Stream.$ext?ApiKey=${api.token}',
+                File('${dir.path}/sub_$idx.$ext'));
+            d.subs['$idx'] = '${d.id}/sub_$idx.$ext';
+            break;
+          } catch (_) {}
+        }
       }
+      // hazırlık sürerken silindi ya da duraklatıldı: video hiç başlamasın
+      if (!_wanted(d)) throw _Cancelled();
       await _save();
 
       // video
@@ -639,7 +733,7 @@ class Downloads extends ChangeNotifier {
       if (bgOn && !d.noBg) {
         final r = await _runBg(d, url, small, ms);
         if (r != null) return r;
-        if (!list.contains(d) || d.state != DlState.running) return true;
+        if (!_wanted(d)) return true;
       }
       var start = 0;
       if (await f.exists()) {
@@ -654,6 +748,18 @@ class Downloads extends ChangeNotifier {
       final c = http.Client();
       _client = c;
       final r = await c.send(req);
+      if (r.statusCode == 416 && start > 0) {
+        // dosyanın sonundan ötesi istendi: ya zaten tamam (bittiği kaydedilemeden uygulama kapanmış) ya da bozuk
+        c.close();
+        _client = null;
+        if (start == (ms['Size'] as num?)?.toInt()) {
+          await _bgDone(d);
+          return true;
+        }
+        await f.delete();
+        d.state = DlState.queued;
+        return true;
+      }
       if (r.statusCode >= 400) throw ApiError(r.statusCode);
       if (start > 0 && r.statusCode != 206) start = 0;
       final len = r.contentLength ?? 0;
@@ -682,11 +788,18 @@ class Downloads extends ChangeNotifier {
       if (len > 0 && d.got < start + len) throw const SocketException('eksik');
       d.total = d.got;
       d.state = DlState.done;
+      _retryWait = 45;
       if (!d.isEpisode) syncBoxes(); // koleksiyonu internetsiz gruplamak için
       await _save();
       notifyListeners();
       return true;
     } on _Cancelled {
+      if (!list.contains(d)) {
+        // silme sırasında yazılmış birkaç küçük dosya kalmasın
+        try {
+          await dir.delete(recursive: true);
+        } catch (_) {}
+      }
       await _save();
       notifyListeners();
       return true;
@@ -697,7 +810,18 @@ class Downloads extends ChangeNotifier {
       }
       final net = e is SocketException || e is TimeoutException || e is http.ClientException;
       d.state = DlState.failed;
-      d.err = net ? 'Bağlantı kesildi; uygulama açıkken kendiliğinden devam eder' : '$e';
+      final full = e is FileSystemException && e.osError?.errorCode == 28;
+      d.err = net
+          ? 'Bağlantı kesildi; uygulama açıkken kendiliğinden devam eder'
+          : full
+              ? 'Telefonda yeterli yer yok; yer açıp yeniden dene'
+              : '$e';
+      if (net) {
+        // Wi-Fi hiç kopmadan sunucu yeniden başladıysa ağ olayı gelmez: ara ara kendin dene
+        _retryT?.cancel();
+        _retryT = Timer(Duration(seconds: _retryWait), retryFailed);
+        if (_retryWait < 300) _retryWait *= 2;
+      }
       await _save();
       notifyListeners();
       return !net;
@@ -738,7 +862,8 @@ class Downloads extends ChangeNotifier {
       d.item['UserData'] = ud;
     }
     final p = _pending;
-    p[id] = {'t': played ? 0 : posTicks, 'p': played, 'at': DateTime.now().toUtc().toIso8601String()};
+    // hesabıyla birlikte: internet gelmeden başka profile geçilirse onun geçmişine yazılmasın
+    p['${api.uid}|$id'] = {'t': played ? 0 : posTicks, 'p': played, 'at': DateTime.now().toUtc().toIso8601String()};
     api.prefs.setString('dlpend', jsonEncode(p));
     _save();
   }
@@ -758,10 +883,15 @@ class Downloads extends ChangeNotifier {
   Future<void> sync() async {
     if (_syncing || !api.loggedIn) return;
     _syncing = true;
+    var sent = 0;
     try {
-      final p = _pending;
-      for (final id in p.keys.toList()) {
-        final e = J.from(p[id] as Map);
+      final p = _pending, me = api.uid;
+      for (final key in p.keys.toList()) {
+        // "hesap|öğe"; eski sürümün hesapsız kayıtları şu anki hesabın sayılır
+        final cut = key.indexOf('|'), id = key.substring(cut + 1);
+        if (cut >= 0 && key.substring(0, cut) != me) continue;
+        if (api.uid != me) break; // bu arada profil değişti
+        final e = J.from(p[key] as Map);
         try {
           final cur = await api.item(id);
           final last = DateTime.tryParse('${(cur['UserData'] as Map?)?['LastPlayedDate'] ?? ''}');
@@ -781,12 +911,11 @@ class Downloads extends ChangeNotifier {
               if (e['p'] == true) await api.post('/Users/${api.uid}/PlayedItems/$id');
             }
           }
-          p.remove(id);
-          await api.prefs.setString('dlpend', jsonEncode(p));
+          sent++;
+          await _forget(key, e);
         } on ApiError catch (x) {
           if (x.code == 404) {
-            p.remove(id); // öğe sunucudan silinmiş
-            await api.prefs.setString('dlpend', jsonEncode(p));
+            await _forget(key, e); // öğe sunucudan silinmiş
           } else {
             break;
           }
@@ -794,10 +923,19 @@ class Downloads extends ChangeNotifier {
           break; // çevrimdışı
         }
       }
-      if (p.isEmpty) refreshBus.value++;
+      // yalnızca bir şey yazıldıysa: önceden her geri dönüşte bütün ekranlar boş yere yenileniyordu
+      if (sent > 0) refreshBus.value++;
     } finally {
       _syncing = false;
     }
+  }
+
+  /// Gönderilen kaydı sil; gönderilirken izlemeye devam edilip yenisi yazıldıysa ona dokunma
+  Future<void> _forget(String key, J sent) async {
+    final p = _pending;
+    if ((p[key] as Map?)?['at'] != sent['at']) return;
+    p.remove(key);
+    await api.prefs.setString('dlpend', jsonEncode(p));
   }
 }
 

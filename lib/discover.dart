@@ -152,6 +152,18 @@ class Discover {
     return _lib!;
   }
 
+  /// Sunucundaki film ya da dizinin kimliği, TMDB numarasıyla. Dizinde yoksa (yeni eklenmiş olabilir) dizin tazelenir.
+  Future<String?> idOf(String kind, String tmdb) async {
+    for (var i = 0; i < 2; i++) {
+      for (final x in await _library()) {
+        if ((x['Type'] == 'Series') == (kind == 'tv') && '${(x['ProviderIds'] as Map?)?['Tmdb'] ?? ''}' == tmdb) return '${x['Id']}';
+      }
+      if (DateTime.now().difference(_libAt).inMinutes < 1) break;
+      _lib = null;
+    }
+    return null;
+  }
+
   static Set<String> _genres(J j) => ((j['Genres'] as List?) ?? const []).map((g) => '$g'.toLowerCase().trim()).toSet();
   static bool _anim(Set<String> g) => g.any((x) => x.startsWith('anim'));
 
@@ -271,14 +283,71 @@ class Discover {
 
   static String _norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9çğıöşü]'), '');
 
-  final Map<String, (DateTime, J?)> _next = {}; // dizi id → (ne zaman alındı, sıradaki bölüm)
+  /// dizi id → (ne zaman alındı, hangi dilde, sıradaki bölüm). Telefonda saklanır: her açılışta bütün diziler
+  /// için takvime yeniden bakılmasın.
+  late final Map<String, (DateTime, String, J?)> _next = _readNext();
 
-  final Map<String, int?> _maze = {}; // dizi id → TVmaze id
+  Map<String, (DateTime, String, J?)> _readNext() {
+    final out = <String, (DateTime, String, J?)>{};
+    try {
+      (jsonDecode(api.prefs.getString('nextep') ?? '{}') as Map).forEach((k, v) {
+        final at = DateTime.fromMillisecondsSinceEpoch((v[0] as num).toInt());
+        if (DateTime.now().difference(at).inHours < 6) out['$k'] = (at, '${v[1]}', v[2] == null ? null : J.from(v[2] as Map));
+      });
+    } catch (_) {}
+    return out;
+  }
 
+  void _putNext(String sid, J? ep) {
+    _next[sid] = (DateTime.now(), L.lang, ep);
+    _next.removeWhere((_, v) => DateTime.now().difference(v.$1).inHours >= 6);
+    api.prefs.setString('nextep', jsonEncode({for (final e in _next.entries) e.key: [e.value.$1.millisecondsSinceEpoch, e.value.$2, e.value.$3]}));
+  }
+
+  /// 6 saat geçerli; bölüm bugün yarın çıkacaksa sunucuya her an düşebilir, o zaman yarım saat
+  static bool _fresh((DateTime, String, J?) c) {
+    final age = DateTime.now().difference(c.$1), d = c.$3 == null ? null : premiere(c.$3!);
+    if (c.$2 != L.lang) return false;
+    return d != null && dayDiff(d, DateTime.now()) <= 1 ? age.inMinutes < 30 : age.inHours < 6;
+  }
+
+  /// dizi id → TVmaze id (null: TVmaze'de yok). Bulunanlar telefonda saklanır.
+  late final Map<String, int?> _maze = () {
+    try {
+      return <String, int?>{for (final e in (jsonDecode(api.prefs.getString('maze') ?? '{}') as Map).entries) '${e.key}': (e.value as num).toInt()};
+    } catch (_) {
+      return <String, int?>{};
+    }
+  }();
+
+  final _mazeAt = <DateTime>[];
+
+  /// TVmaze 10 saniyede 20 isteğe izin verir; sınıra gelince sırasını bekler
+  Future<void> _mazeSlot(int cost) async {
+    while (true) {
+      final now = DateTime.now();
+      _mazeAt.removeWhere((t) => now.difference(t) > const Duration(seconds: 10));
+      if (_mazeAt.length + cost <= 18) {
+        for (var i = 0; i < cost; i++) {
+          _mazeAt.add(now);
+        }
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 10100) - now.difference(_mazeAt.first));
+    }
+  }
+
+  /// null: gerçekten yok (404). Sınır aşımı ya da ağ hatası istisna fırlatır; önceden ikisi de "yok" sayılıp
+  /// akılda tutuluyor, çok dizili kütüphanede bazı diziler "Yakında"da hiç çıkmıyordu.
   Future<dynamic> _mazeGet(String path) async {
-    final r = await http.get(Uri.parse('https://api.tvmaze.com$path')).timeout(const Duration(seconds: 15));
-    if (r.statusCode != 200) return null;
-    return jsonDecode(utf8.decode(r.bodyBytes));
+    for (var i = 0;; i++) {
+      await _mazeSlot(path.startsWith('/lookup') ? 2 : 1); // aramada bir de yönlendirme var
+      final r = await http.get(Uri.parse('https://api.tvmaze.com$path')).timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) return jsonDecode(utf8.decode(r.bodyBytes));
+      if (r.statusCode == 404) return null;
+      if (r.statusCode != 429 || i >= 2) throw ApiError(r.statusCode);
+      await Future<void>.delayed(const Duration(seconds: 5));
+    }
   }
 
   /// TVmaze: yayın günleri platforma göre doğru (ör. Paramount+ Cuma); anahtar gerekmez.
@@ -298,6 +367,7 @@ class Discover {
         }
       }
       _maze[sid] = id;
+      api.prefs.setString('maze', jsonEncode({for (final e in _maze.entries) if (e.value != null) e.key: e.value}));
     }
     final id = _maze[sid];
     if (id == null) return null;
@@ -310,7 +380,7 @@ class Discover {
   Future<J?> nextEpisode(J series) async {
     final sid = '${series['Id']}';
     final c = _next[sid];
-    if (c != null && DateTime.now().difference(c.$1).inHours < 6) return c.$2;
+    if (c != null && _fresh(c)) return c.$3;
     final tmdb = (series['ProviderIds'] as Map?)?['Tmdb'];
     final today = DateTime.now();
     final start = DateTime(today.year, today.month, today.day);
@@ -320,7 +390,11 @@ class Discover {
       final l = await api.items('/Shows/$sid/Episodes?UserId=${api.uid}&IsMissing=false&Fields=');
       for (final e in l) {
         if (e['LocationType'] == 'Virtual') continue;
-        have.add('${e['ParentIndexNumber']}x${e['IndexNumber']}');
+        // tek dosyada iki bölüm (S01E01-E02) olabilir
+        final a = (e['IndexNumber'] as num?)?.toInt(), b = (e['IndexNumberEnd'] as num?)?.toInt() ?? a;
+        for (var n = a ?? 0; n <= (b ?? 0) && n - (a ?? 0) < 20; n++) {
+          have.add('${e['ParentIndexNumber']}x$n');
+        }
       }
     } catch (_) {}
 
@@ -389,19 +463,35 @@ class Discover {
         'ParentIndexNumber': sn,
         'IndexNumber': en,
         'PremiereDate': when,
+        '_soon': true, // henüz sunucuda yok: önizleyip oynatılamaz
         'ImageTags': {if ((series['ImageTags'] as Map?)?['Thumb'] != null) 'Thumb': series['ImageTags']['Thumb']},
         'BackdropImageTags': series['BackdropImageTags'] ?? const [],
         'SeriesPrimaryImageTag': (series['ImageTags'] as Map?)?['Primary'],
         if (still != null) '_img': still,
       };
     }
-    _next[sid] = (DateTime.now(), out);
+    _putNext(sid, out);
     return out;
   }
 
+  Future<List<J>>? _upJob;
+  String _upWho = '';
+
   /// Kütüphanendeki devam eden dizilerin çıkacak bölümleri.
   /// Tarihler TVmaze'den (yoksa Seerr/TMDB'den) gelir; Jellyfin'in bildiği gelecek bölümler de eklenir.
-  Future<List<J>> upcoming() async {
+  /// Süren bir tarama varsa onu bekler (ana sayfa açılışta iki kez yenilenebiliyor).
+  Future<List<J>> upcoming() {
+    final who = '${api.url}|${api.uid}', old = _upJob;
+    if (old != null && _upWho == who) return old;
+    _upWho = who;
+    late final Future<List<J>> job;
+    job = _upcoming().whenComplete(() {
+      if (identical(_upJob, job)) _upJob = null;
+    });
+    return _upJob = job;
+  }
+
+  Future<List<J>> _upcoming() async {
     final u = api.uid;
     final today = DateTime.now();
     final start = DateTime(today.year, today.month, today.day);
@@ -412,8 +502,7 @@ class Discover {
           .catchError((_) => <J>[]),
       api
           .items('/Users/$u/Items?IncludeItemTypes=Series&Recursive=true&SeriesStatus=Continuing'
-              '&Fields=ProviderIds,$kFields&EnableImageTypes=Primary,Backdrop,Thumb&ImageTypeLimit=1')
-          .catchError((_) => <J>[]),
+              '&Fields=ProviderIds,$kFields&EnableImageTypes=Primary,Backdrop,Thumb&ImageTypeLimit=1'), // alınamazsa hata: eldeki satır kalsın
     ]);
     final fromSeerr = <J>[];
     final shows = r[1];
@@ -433,14 +522,24 @@ class Discover {
     return all..sort((a, b) => premiere(a)!.compareTo(premiere(b)!));
   }
 
-  static DateTime? premiere(J e) => DateTime.tryParse('${e['PremiereDate'] ?? ''}')?.toLocal();
+  /// Yayın günü. Jellyfin saati bilmez, günü gece yarısı (UTC) olarak verir; yerel saate çevrilince
+  /// Amerika'da bir gün erken görünüyordu. TVmaze'den gelenler gerçek saatlidir, onlar çevrilir.
+  static DateTime? premiere(J e) {
+    final s = '${e['PremiereDate'] ?? ''}';
+    final d = DateTime.tryParse(s);
+    if (d == null) return null;
+    return RegExp(r'T00:00:00(\.0+)?Z$').hasMatch(s) ? DateTime(d.year, d.month, d.day) : d.toLocal();
+  }
 
   // ---------- seri sırası ----------
   Map<String, String>? _boxOf; // film id → koleksiyon id
   Map<String, J> _boxes = {};
   Future<void>? _indexing;
 
+  bool _boxPartial = false; // bazı koleksiyonların içi okunamadı
+
   Future<void> _index() async {
+    var partial = false;
     final u = api.uid;
     final boxes = await api.items('/Users/$u/Items?IncludeItemTypes=BoxSet&Recursive=true&Limit=500');
     final map = <String, String>{};
@@ -454,9 +553,12 @@ class Discover {
           for (final k in kids) {
             map.putIfAbsent('${k['Id']}', () => bid);
           }
-        } catch (_) {}
+        } catch (_) {
+          partial = true;
+        }
       }));
     }
+    _boxPartial = partial;
     _boxOf = map;
     _indexedAt = DateTime.now();
   }
@@ -464,8 +566,10 @@ class Discover {
   DateTime _indexedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Verilen filmlerin koleksiyonları: film id → (koleksiyon id, adı). İndirilenleri gruplamak için.
-  Future<Map<String, ({String id, String name})>> boxesFor(Iterable<String> ids) async {
+  /// Koleksiyonların tamamı okunamadıysa null: eksik bilgiyle "koleksiyonu yok" denmesin.
+  Future<Map<String, ({String id, String name})>?> boxesFor(Iterable<String> ids) async {
     await seriesOrder(''); // dizini hazırla / eskiyse tazele
+    if (_boxOf == null || _boxPartial) return null;
     final out = <String, ({String id, String name})>{};
     for (final id in ids) {
       final bid = _boxOf?[id];
@@ -784,9 +888,9 @@ const _months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz
 
 String dayLabel(DateTime d, {bool short = false}) {
   final now = DateTime.now();
-  final t = DateTime(now.year, now.month, now.day);
   final x = DateTime(d.year, d.month, d.day);
-  final diff = x.difference(t).inDays;
+  final diff = dayDiff(x, now);
+  if (diff < 0) return 'Yakında'; // günü geçmiş duyuru: "Cuma" yazınca önümüzdeki cuma sanılıyordu
   if (diff == 0) return 'Bugün';
   if (diff == 1) return 'Yarın';
   if (short && diff < 7) return _days[x.weekday - 1];
@@ -961,99 +1065,6 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
   }
 }
 
-// =================== Seri sırası (detay sayfası) ===================
-class SeriesOrderShelf extends StatelessWidget {
-  final J box;
-  final List<J> items;
-  final String current;
-  const SeriesOrderShelf({super.key, required this.box, required this.items, required this.current});
-
-  @override
-  Widget build(BuildContext context) {
-    final pad = hPad(context);
-    final cw = MediaQuery.sizeOf(context).width > 700 ? 220.0 : 168.0;
-    final at = items.indexWhere((e) => '${e['Id']}' == current);
-    final ctl = ScrollController(initialScrollOffset: at > 1 ? (at - 1) * (cw + 12) : 0);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(
-        padding: EdgeInsets.fromLTRB(pad + 4, 6, pad, 0),
-        child: Pressable(
-          onTap: () => openItem(context, box),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const T('Seri sırası', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-            const Icon(CupertinoIcons.chevron_right, size: 24, color: Color(0x99F5F5F7)),
-          ]),
-        ),
-      ),
-      Padding(
-        padding: EdgeInsets.fromLTRB(pad + 4, 2, pad, 0),
-        child: T('${box['Name'] ?? ''} · ${items.length} yapım · çıkış sırasıyla',
-            style: const TextStyle(fontSize: 12, color: _muted)),
-      ),
-      SizedBox(
-        height: cw * 9 / 16 + 62,
-        child: ListView.separated(
-          controller: ctl,
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(pad, 12, pad, 8),
-          itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 12),
-          itemBuilder: (c, i) {
-            final e = items[i];
-            final me = '${e['Id']}' == current;
-            final seen = e['UserData']?['Played'] == true;
-            return SizedBox(
-              width: cw,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Stack(children: [
-                  Opacity(
-                    opacity: me ? 1 : .92,
-                    child: WideCard(e, width: cw, onTap: me ? () {} : () => openItem(c, e)),
-                  ),
-                  if (me)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14), border: Border.all(color: kBlue, width: 2)),
-                        ),
-                      ),
-                    ),
-                  Positioned(
-                    left: 8,
-                    top: 8,
-                    child: Container(
-                      height: 24,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                          color: me ? kBlue : const Color(0xB3000000), borderRadius: BorderRadius.circular(12)),
-                      child: T(me ? tf('{n} · Bu film', {'n': i + 1}) : '${i + 1}',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: me ? kInk : Color(0xFFFFFFFF))),
-                    ),
-                  ),
-                  if (seen)
-                    const Positioned(
-                      right: 8,
-                      top: 8,
-                      child: Icon(CupertinoIcons.checkmark_circle_fill, size: 22, color: Color(0xFFFFFFFF)),
-                    ),
-                ]),
-                const SizedBox(height: 7),
-                T('${e['Name'] ?? ''}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                T('${e['ProductionYear'] ?? ''}', style: const TextStyle(fontSize: 11, color: _muted)),
-              ]),
-            );
-          },
-        ),
-      ),
-      const SizedBox(height: 10),
-    ]);
-  }
-}
-
 /// Dizi sayfası: "Yeni bölüm · Cuma, 27 Kasım"
 class NextEpisodeRow extends StatelessWidget {
   final J ep;
@@ -1062,9 +1073,7 @@ class NextEpisodeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = Discover.premiere(ep)!;
-    final days = DateTime(d.year, d.month, d.day)
-        .difference(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day))
-        .inDays;
+    final days = dayDiff(d, DateTime.now());
     final when = dayLabel(d);
     final left = days >= 2 ? tf('{n} gün sonra', {'n': days}) : '';
     return Container(
@@ -1109,7 +1118,7 @@ class PosterTile extends StatelessWidget {
     final seen = x['UserData']?['Played'] == true;
     return Semantics(
       button: true,
-      label: '${n != null ? '$n. ' : ''}${x['Name'] ?? ''}${current ? ', şu an açık' : ''}',
+      label: '${n != null ? '$n. ' : ''}${x['Name'] ?? ''}${current ? ', ${tx('şu an açık')}' : ''}',
       child: Pressable(
         onTap: current ? null : () => openItem(context, x),
         onLongPress: canPreview(x) ? () => showPreview(context, x) : null,
@@ -1215,7 +1224,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => err = tf('Koleksiyon yüklenemedi.\n{e}', {'e': e}));
+      // yenileme başarısızsa açık sayfa kalsın
+      if (mounted && items == null) setState(() => err = tf('Koleksiyon yüklenemedi.\n{e}', {'e': e}));
     }
   }
 

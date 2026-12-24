@@ -72,9 +72,16 @@ class SyncPlay {
     _ws = ws;
     ws.listen(_onMsg, onDone: () => _closed(ws), onError: (_) => _closed(ws), cancelOnError: true);
     _keep = Timer.periodic(const Duration(seconds: 25), (_) => _send('KeepAlive'));
-    await _syncClock();
+    _marks.clear();
+    for (var i = 0; i < 4; i++) {
+      if (!await _syncClock()) break;
+    }
+    if (!identical(_ws, ws)) throw const SocketException('bağlantı açılır açılmaz kapandı');
     _clock = Timer.periodic(const Duration(seconds: 60), (_) => _syncClock());
   }
+
+  /// Son ölçümler: (gidiş dönüş, fark)
+  final _marks = <(Duration, Duration)>[];
 
   void _closed(WebSocket ws) {
     if (!identical(ws, _ws)) return; // eski bağlantı
@@ -84,8 +91,20 @@ class SyncPlay {
     if (active) _reconnect();
   }
 
+  bool _reconnecting = false;
+
   /// Odadayken bağlantı koptu: yeniden bağlan ve odaya geri gir
   Future<void> _reconnect() async {
+    if (_reconnecting) return;
+    _reconnecting = true;
+    try {
+      await _rejoin();
+    } finally {
+      _reconnecting = false;
+    }
+  }
+
+  Future<void> _rejoin() async {
     while (active && _ws == null) {
       if (++_retries > 5) {
         _info.add(tx('Odayla bağlantı koptu.'));
@@ -99,8 +118,21 @@ class SyncPlay {
         await _connect();
         await _a.post('/SyncPlay/Join', {'GroupId': id});
         _retries = 0;
-      } catch (_) {}
+      } catch (_) {
+        // bağlandı ama odaya giremedi: açık kalan bağlantı "odadayım" sanılmasın, baştan dene
+        _drop();
+      }
     }
+  }
+
+  void _drop() {
+    _keep?.cancel();
+    _clock?.cancel();
+    final ws = _ws;
+    _ws = null;
+    try {
+      ws?.close();
+    } catch (_) {}
   }
 
   void _send(String type, [Object? data]) {
@@ -109,18 +141,24 @@ class SyncPlay {
     } catch (_) {}
   }
 
-  /// Sunucu saatiyle aradaki fark (NTP benzeri)
-  Future<void> _syncClock() async {
+  /// Sunucu saatiyle aradaki fark (NTP benzeri). Ölçülemezse false.
+  Future<bool> _syncClock() async {
     try {
       final t0 = DateTime.now().toUtc();
       final r = await _a.get('/GetUtcTime');
       final t3 = DateTime.now().toUtc();
       final t1 = DateTime.parse('${r['RequestReceptionTime']}').toUtc();
       final t2 = DateTime.parse('${r['ResponseTransmissionTime']}').toUtc();
-      _offset = Duration(microseconds: ((t1.difference(t0).inMicroseconds + t2.difference(t3).inMicroseconds) / 2).round());
+      // Tek ölçüm mobil veride yüzlerce ms yanılabiliyor. Son 8 ölçümden en hızlı gidip geleni en doğrusudur.
+      _marks.add((t3.difference(t0), Duration(microseconds: ((t1.difference(t0).inMicroseconds + t2.difference(t3).inMicroseconds) / 2).round())));
+      if (_marks.length > 8) _marks.removeAt(0);
+      _offset = _marks.reduce((a, b) => b.$1 < a.$1 ? b : a).$2;
       final ping = t3.difference(t0).inMilliseconds;
       unawaited(_a.post('/SyncPlay/Ping', {'Ping': ping}).catchError((_) => null));
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   DateTime serverNow() => DateTime.now().toUtc().add(_offset);
@@ -175,10 +213,13 @@ class SyncPlay {
     final i = (q['PlayingItemIndex'] as num?)?.toInt() ?? 0;
     if (list.isEmpty || i < 0 || i >= list.length) return;
     final itemId = '${list[i]['ItemId']}'.replaceAll('-', '');
-    playlistItemId = '${list[i]['PlaylistItemId']}';
+    final slot = '${list[i]['PlaylistItemId']}', same = slot == playlistItemId;
+    playlistItemId = slot;
     final changed = itemId != this.itemId;
     this.itemId = itemId;
     final start = (q['StartPositionTicks'] as num?)?.toInt() ?? 0;
+    // odadaki biri sıraya bir şey ekledi ya da tekrar/karışık ayarını değiştirdi: oynayan aynı, durdurup sarma
+    if (_player != null && !changed && same && !const {'NewPlaylist', 'SetCurrentItem', 'null'}.contains('${q['Reason']}')) return;
     if (_player != null && !changed) {
       // aynı yapım, yeni sıra: konuma git ve yeniden hazır de
       _cmds.add(SyncCmd('Requeue', DateTime.now(), start, playlistItemId));
@@ -220,13 +261,7 @@ class SyncPlay {
     _pushing = false;
     _retries = 0;
     _seq++;
-    _keep?.cancel();
-    _clock?.cancel();
-    final ws = _ws;
-    _ws = null;
-    try {
-      ws?.close();
-    } catch (_) {}
+    _drop();
   }
 
   // ───────── oda işlemleri ─────────

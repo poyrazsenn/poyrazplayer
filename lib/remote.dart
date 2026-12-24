@@ -311,7 +311,7 @@ class _RemoteControlScreenState extends State<RemoteControlScreen> {
 
   Widget _btn(IconData i, String label, VoidCallback onTap, {double size = 56, double icon = 26, bool fill = false}) => Semantics(
         button: true,
-        label: label,
+        label: tx(label),
         child: Pressable(
           onTap: onTap,
           child: Container(

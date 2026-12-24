@@ -21,6 +21,7 @@ class Notes {
   final unread = ValueNotifier<int>(0);
   DateTime? _at;
   Timer? _timer;
+  String _who = ''; // listedekiler hangi hesabın
 
   void start() {
     _timer ??= Timer.periodic(const Duration(minutes: 15), (_) => refresh());
@@ -34,15 +35,23 @@ class Notes {
   }
 
   Future<void> refresh({bool force = false}) async {
+    final api = Api.I, who = '${Api.I.url}|${Api.I.uid}';
+    if (who != _who) {
+      // profil değişti: öncekinin bildirimleri görünmesin, yenileri hemen gelsin
+      _who = who;
+      _at = null;
+      items.value = [];
+      unread.value = 0;
+    }
     if (!force && _at != null && DateTime.now().difference(_at!).inMinutes < 2) return;
+    if (api.uid.isEmpty || api.token.isEmpty) return;
     _at = DateTime.now();
-    final api = Api.I;
-    if (api.uid.isEmpty) return;
     try {
       final since = DateTime.now().subtract(const Duration(days: 30)).toUtc().toIso8601String();
       final r = await api.items('/Users/${api.uid}/Items?Recursive=true&IncludeItemTypes=Movie,Episode'
           '&SortBy=DateCreated&SortOrder=Descending&Limit=120&MinDateCreated=$since'
           '&Fields=DateCreated,SeriesPrimaryImageTag,ParentIndexNumber,IndexNumber&EnableUserData=false');
+      if (who != _who) return; // istek sürerken profil değişti
       final hidden = api.notesHidden;
       final out = <Note>[];
       final bySeries = <String, Note>{};
@@ -67,7 +76,9 @@ class Notes {
       final list = out.where((n) => !hidden.contains(n.id)).take(60).toList();
       items.value = list;
       unread.value = list.where((n) => n.at.isAfter(seen)).length;
-    } catch (_) {}
+    } catch (_) {
+      if (who == _who) _at = null; // ulaşılamadı: 2 dakika bekleme
+    }
   }
 
   void markAllRead() {
@@ -119,7 +130,7 @@ class BellButton extends StatelessWidget {
       valueListenable: Notes.I.unread,
       builder: (_, n, __) => Semantics(
         button: true,
-        label: n > 0 ? 'Bildirimler, $n okunmamış' : 'Bildirimler',
+        label: n > 0 ? '${tx('Bildirimler')}, ${tf('{n} okunmamış', {'n': n})}' : tx('Bildirimler'),
         child: Pressable(
           haptic: true,
           onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const NotificationsScreen())),
@@ -174,10 +185,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   String _group(DateTime d) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(d.year, d.month, d.day);
-    final diff = today.difference(day).inDays;
+    final diff = dayDiff(DateTime.now(), d);
     if (diff <= 0) return 'Bugün';
     if (diff == 1) return 'Dün';
     if (diff < 7) return 'Bu hafta';

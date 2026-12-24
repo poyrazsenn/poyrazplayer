@@ -44,6 +44,7 @@ class MyDevices {
     }
     await _announce();
     await check();
+    others().ignore(); // "İndir" sayfası hazır bulsun
   }
 
   /// Bu cihazı listeye yaz (6 saatte bir yeter)
@@ -57,8 +58,24 @@ class MyDevices {
     await p.setString('dv_uid', Api.I.uid);
   }
 
-  /// Hesaptaki diğer cihazlar (son 60 günde açılmış), en son açılan önce
+  List<({String key, String name, DateTime seen})>? _others;
+  DateTime _othersAt = DateTime(2000);
+  String _othersWho = '';
+
+  /// Hesaptaki diğer cihazlar (son 60 günde açılmış), en son açılan önce. 10 dakika saklanır:
+  /// "İndir"e basınca sayfa sunucuyu beklemesin.
   Future<List<({String key, String name, DateTime seen})>> others() async {
+    final who = '${Api.I.url}|${Api.I.uid}';
+    final c = _others;
+    if (c != null && _othersWho == who && DateTime.now().difference(_othersAt).inMinutes < 10) return c;
+    final l = await _readOthers();
+    _others = l;
+    _othersWho = who;
+    _othersAt = DateTime.now();
+    return l;
+  }
+
+  Future<List<({String key, String name, DateTime seen})>> _readOthers() async {
     final cp = await _prefs();
     final out = <({String key, String model, DateTime seen})>[];
     final limit = DateTime.now().subtract(const Duration(days: 60));
@@ -129,7 +146,7 @@ class MyDevices {
           final items = await Api.I.items('/Users/${Api.I.uid}/Items?Ids=$ids&Fields=$kFields,MediaSources');
           final fresh = items.where((it) => Downloads.I.of('${it['Id']}') == null).toList();
           if (fresh.isNotEmpty) {
-            Downloads.I.add(fresh, entry.key);
+            Downloads.I.add(fresh, entry.key, remember: false);
             n += fresh.length;
           }
         }

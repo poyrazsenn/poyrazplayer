@@ -55,6 +55,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void initState() {
     super.initState();
     reload();
+    Seerr.I.changed.addListener(reload); // Ayarlar'dan bağlanınca bu sekme de dolsun
+    L.changed.addListener(reload); // adlar uygulamanın dilinde gelir
+  }
+
+  @override
+  void dispose() {
+    Seerr.I.changed.removeListener(reload);
+    L.changed.removeListener(reload);
+    super.dispose();
   }
 
   Future<void> reload() async {
@@ -62,22 +71,28 @@ class _ExploreScreenState extends State<ExploreScreen> {
       setState(() {});
       return;
     }
+    final my = ++_gen;
     for (final r in rows) {
       r.items = [];
       r.page = 0;
       r.pages = 1;
+      r.busy = false;
     }
     err = '';
     started = true;
     final ok = await Future.wait(rows.map(more));
-    if (mounted && ok.every((x) => !x)) setState(() => err = 'Seerr\'e ulaşılamadı.');
+    if (mounted && my == _gen && ok.every((x) => !x)) setState(() => err = 'Seerr\'e ulaşılamadı.');
   }
+
+  int _gen = 0; // yenilemeden önce istenmiş sayfalar yeni listeye karışmasın
 
   Future<bool> more(_Row r) async {
     if (r.busy || r.page >= r.pages) return true;
     r.busy = true;
+    final my = _gen;
     try {
       final d = await Seerr.I.discover(r.path, page: r.page + 1);
+      if (my != _gen) return true;
       final seen = r.items.map((e) => '${e['mediaType']}${e['id']}').toSet();
       r.items.addAll(d.items.where((e) => seen.add('${e['mediaType']}${e['id']}')));
       r.page++;
@@ -86,7 +101,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     } catch (_) {
       return false;
     } finally {
-      r.busy = false;
+      if (my == _gen) r.busy = false;
       if (mounted) setState(() {});
     }
   }
@@ -110,10 +125,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
               const T('Trendler, popülerler ve yakında çıkacaklar Seerr üzerinden gelir. Bağlayınca buradan istek de yapabilirsin.',
                   textAlign: TextAlign.center, style: TextStyle(color: _muted, height: 1.4)),
               const SizedBox(height: 18),
-              PillButton('Seerr\'i bağla', onTap: () async {
-                await Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const SeerrSettingsScreen()));
-                reload();
-              }),
+              PillButton('Seerr\'i bağla',
+                  onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const SeerrSettingsScreen()))),
             ]),
           ),
         ),
@@ -265,7 +278,7 @@ class SeerrPoster extends StatelessWidget {
     final sub = upcoming && _dayMonth(_date(x)).isNotEmpty ? _dayMonth(_date(x)) : [tx(x['mediaType'] == 'tv' ? 'Dizi' : 'Film'), if (_year(x).isNotEmpty) _year(x)].join(' · ');
     return Semantics(
       button: true,
-      label: '${_title(x)}${st >= 4 ? ', sunucunda var' : st >= 2 ? ', istendi' : ''}',
+      label: '${_title(x)}${st >= 4 ? ', ${tx('sunucunda var')}' : st >= 2 ? ', ${tx('istendi')}' : ''}',
       child: Pressable(
         onTap: () => openSeerr(context, x),
         child: SizedBox(
@@ -353,7 +366,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
 
   Future<void> _findAnn() async {
     final id = int.tryParse(widget.id);
-    final a = (await Announce.upcoming()).where((e) => e['TmdbId'] == id && (e['Kind'] == 'tv') == (widget.type == 'tv')).firstOrNull;
+    final a = (await Announce.upcoming() ?? const <J>[]).where((e) => e['TmdbId'] == id && (e['Kind'] == 'tv') == (widget.type == 'tv')).firstOrNull;
     if (a != null && mounted) setState(() => annSeed = Announce.seed(a));
   }
 
@@ -385,30 +398,21 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     }
   }
 
-  /// Sunucundaki kopyayı aç: önce Seerr'in bildiği Jellyfin kimliği, yoksa ad + yıl
+  /// Sunucundaki kopyayı aç
   Future<void> play() async {
     final v = x!;
-    final api = Api.I;
     setState(() => busy = true);
     try {
-      J? it;
-      final jid = '${(v['mediaInfo'] as Map?)?['jellyfinMediaId'] ?? ''}';
-      if (jid.isNotEmpty) {
-        try {
-          it = await api.item(jid);
-        } catch (_) {}
-      }
-      if (it == null) {
-        final l = await api.items('/Users/${api.uid}/Items?searchTerm=${Uri.encodeQueryComponent(_title(v))}'
-            '&Recursive=true&IncludeItemTypes=${widget.type == 'tv' ? 'Series' : 'Movie'}&Limit=6&Fields=$kFields');
-        if (l.isNotEmpty) it = l.firstWhere((e) => '${e['ProductionYear'] ?? ''}' == _year(v), orElse: () => l.first);
-      }
+      final it = await Seerr.I.findMine(
+          type: widget.type, title: _title(v), tmdb: widget.id, year: _year(v), jellyfinId: '${(v['mediaInfo'] as Map?)?['jellyfinMediaId'] ?? ''}');
       if (!mounted) return;
       if (it == null) {
         iosToast(context, 'Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.');
         return;
       }
       await openItem(context, it);
+    } catch (_) {
+      if (mounted) iosToast(context, 'Yapılamadı, tekrar dene.');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -469,7 +473,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
             const SizedBox(width: 8),
-            T(when != null
+            T(when != null && !(annDate != null && dayDiff(annDate, DateTime.now()) < 0)
                     ? tf(_postponed ? 'Ertelendi · {d}' : 'Sunucuna geliyor · {d}', {'d': '${when.day} ${tx(_months[when.month - 1])}'})
                     : tx('Sunucuna geliyor'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: kAccent)),

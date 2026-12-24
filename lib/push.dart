@@ -130,6 +130,25 @@ class Push {
   Future<void> remove() async {
     if (!supported || Api.I.token.isEmpty) return;
     await Api.I.setCustomPref(_key, null);
+    await Api.I.prefs.remove('push_who');
+  }
+
+  /// Bu telefondan kaldırılan profil: bildirimleri artık buraya gelmesin
+  Future<void> removeFrom(Account a) async {
+    if (!supported || a.token.isEmpty) return;
+    await Api.I.setCustomPref(_key, null, on: a);
+  }
+
+  /// Bu cihazın kaydı tek hesapta dursun. "Profil ekle" ile girilince ya da uygulama geçiş sırasında kapanınca
+  /// önceki hesapta kalabiliyordu; o zaman iki hesabın bildirimi birden geliyordu.
+  Future<void> _onlyHere() async {
+    final p = Api.I.prefs, now = '${Api.I.url}|${Api.I.uid}', old = p.getString('push_who');
+    if (old == now) return;
+    if (old != null) {
+      final a = Api.I.accounts.where((x) => '${x.url}|${x.uid}' == old).firstOrNull;
+      if (a != null) await removeFrom(a);
+    }
+    await p.setString('push_who', now);
   }
 
   /// Geçitteki kaydı sil (bildirimler kapatıldı): bu cihazın anahtarı artık hiçbir sunucuda işe yaramaz.
@@ -230,10 +249,14 @@ class Push {
     // kimlik.anahtar|gün|dil — dil: bildirimler bu cihaza hangi dilde gelsin (Poyraz Tema okur)
     // son alan: saat dilimi (dakika) — yaklaşan bölüm bildiriminde saat telefonun saatine göre yazılsın
     final v = '$cred|${DateTime.now().millisecondsSinceEpoch ~/ 86400000}|${L.lang}|${DateTime.now().timeZoneOffset.inMinutes}';
-    await Api.I.setCustomPref(_key, v);
-    await Api.I.setCustomPref(_legacyKey, null);
-    // girişteki ayar eşitlemesiyle çakışıp silindiyse birkaç saniye sonra yeniden yaz
-    Future.delayed(const Duration(seconds: 8), () => Api.I.setCustomPref(_key, v));
+    final a = Api.I.me;
+    await Api.I.setCustomPref(_key, v, on: a);
+    await Api.I.setCustomPref(_legacyKey, null, on: a);
+    await _onlyHere();
+    // başka bir cihaz aynı anda yazıp sildiyse birkaç saniye sonra yeniden yaz (bu arada profil değiştiyse değil)
+    Future.delayed(const Duration(seconds: 8), () {
+      if (enabled && Api.I.uid == a.uid && Api.I.url == a.url && Api.I.token.isNotEmpty) Api.I.setCustomPref(_key, v, on: a);
+    });
   }
 
   void _open(dynamic a) {

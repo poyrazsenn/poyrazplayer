@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart' as http;
 
 import 'api.dart';
+import 'discover.dart' show Discover;
 import 'nav.dart';
 import 'util.dart';
 import 'widgets.dart';
@@ -38,6 +39,32 @@ class Seerr {
   String get key => api.prefs.getString('seerrkey') ?? '';
   set key(String v) => api.prefs.setString('seerrkey', v.trim());
   bool get on => key.isNotEmpty && url.isNotEmpty;
+
+  /// Bağlantı ayarı değişti: açık duran Keşfet ve ana sayfa yenilensin
+  final changed = ValueNotifier<int>(0);
+
+  /// Seerr'deki bir yapımın sunucundaki karşılığı: Seerr'in bildiği Jellyfin kimliği, yoksa TMDB kimliği,
+  /// kimliksiz dosyalarda ad ve yıl. Emin olunamazsa null; önceden aramanın ilk sonucu, yani bazen
+  /// adı benzeyen bambaşka bir yapım açılıyordu.
+  Future<J?> findMine({required String type, required String title, String tmdb = '', String year = '', String jellyfinId = ''}) async {
+    if (jellyfinId.isNotEmpty) {
+      try {
+        return await api.item(jellyfinId);
+      } catch (_) {}
+    }
+    if (tmdb.isNotEmpty) {
+      try {
+        final id = await Discover.I.idOf(type, tmdb);
+        if (id != null) return await api.item(id);
+      } catch (_) {}
+    }
+    if (title.isEmpty) return null;
+    final l = await api.items('/Users/${api.uid}/Items?searchTerm=${Uri.encodeQueryComponent(title)}&Recursive=true'
+        '&IncludeItemTypes=${type == 'tv' ? 'Series' : 'Movie'}&Limit=12&Fields=$kFields,ProviderIds');
+    String no(J e) => '${(e['ProviderIds'] as Map?)?['Tmdb'] ?? ''}';
+    return l.where((e) => tmdb.isNotEmpty && no(e) == tmdb).firstOrNull ??
+        l.where((e) => (tmdb.isEmpty || no(e).isEmpty) && year.isNotEmpty && '${e['ProductionYear'] ?? ''}' == year).firstOrNull;
+  }
 
   Future<dynamic> _req(String m, String p, [Object? body]) async {
     final u = Uri.parse('$url/api/v1$p');
@@ -310,19 +337,19 @@ class _RequestsScreenState extends State<RequestsScreen> {
   Future<void> open(J x) async {
     final t = '${x['_title'] ?? ''}';
     if (t.isEmpty) return;
-    final api = Api.I;
+    final m = (x['media'] as Map?) ?? const {};
     try {
-      final r = await api.items(
-          '/Users/${api.uid}/Items?searchTerm=${Uri.encodeQueryComponent(t)}&Recursive=true&IncludeItemTypes=Movie,Series&Limit=5&Fields=$kFields');
+      final it = await Seerr.I.findMine(
+          type: '${m['mediaType'] ?? x['type']}', title: t, tmdb: '${m['tmdbId'] ?? ''}', year: '${x['_year'] ?? ''}', jellyfinId: '${m['jellyfinMediaId'] ?? ''}');
       if (!mounted) return;
-      if (r.isEmpty) {
+      if (it == null) {
         iosToast(context, 'Jellyfin\'de henüz görünmüyor; kütüphane taraması bitince gelir.');
         return;
       }
-      final y = '${x['_year'] ?? ''}';
-      final pick = r.firstWhere((e) => '${e['ProductionYear'] ?? ''}' == y, orElse: () => r.first);
-      await openItem(context, pick);
-    } catch (_) {}
+      await openItem(context, it);
+    } catch (_) {
+      if (mounted) iosToast(context, 'Yapılamadı, tekrar dene.');
+    }
   }
 
   @override
@@ -446,6 +473,7 @@ class _SeerrSettingsScreenState extends State<SeerrSettingsScreen> {
     Seerr.I.url = u.text;
     Seerr.I.key = k.text;
     final e = await Seerr.I.test();
+    Seerr.I.changed.value++;
     if (!mounted) return;
     setState(() {
       busy = false;

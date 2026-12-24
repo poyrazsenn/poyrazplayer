@@ -198,7 +198,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final s = _activeSeg();
     if (s != null && api.autoSkip && !s.done && ready) {
       s.done = true;
-      player.seek(s.b);
+      // birlikte izlerken tek başına atlamak odayı koparır: yalnızca odayı açanın ayarı geçerli, herkes birlikte atlar
+      if (!_sync || SyncPlay.I.host) _seekTo(s.b);
     }
     _checkCountdown(s);
     // ekranı en fazla ~4 kez/sn yenile; kontroller gizliyken hiç yenileme (pil)
@@ -228,9 +229,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
+  int _startTok = 0;
+
   Future<void> _start(J base, {bool restart = false, int? syncTicks}) async {
+    // art arda iki seçim (ya da geri sayımla bitiş aynı anda): yalnızca sonuncusu açılsın
+    final tok = ++_startTok;
+    ended = true;
     await _stopCurrent();
-    if (!mounted) return;
+    if (!mounted || tok != _startTok) return;
     cdT?.cancel();
     cdT = null;
     setState(() {
@@ -264,7 +270,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         full = base;
       }
     }
-    if (!mounted) return;
+    if (!mounted || tok != _startTok) return;
     final sources = (full['MediaSources'] as List?) ?? const [];
     if (sources.isEmpty) {
       setState(() => err = 'Bu içerik oynatılamıyor (medya kaynağı yok).');
@@ -283,7 +289,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         : restart ? Duration.zero : ticks((full['UserData'] as Map?)?['PlaybackPositionTicks'] ?? 0);
     if (!_ext) _setupTrickplay();
     await _open(startAt);
-    if (_ext) return;
+    if (_ext || !mounted || tok != _startTok) return;
     _loadSegments();
     _loadEpisodes();
     // Netflix/Disney+ tarzı yaş kartı
@@ -352,7 +358,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (!transcode) await _applyAudio();
     await _applySub();
     await _applyDelay();
-    await player.setRate(speed);
+    await player.setRate(_sync ? 1 : speed); // odada herkes aynı hızda
+    if (!mounted || tok != openTok) return;
+    // mpv'nin açılışta verdiği ölümcül olmayan hata ("ses aygıtı", "altyazı") oynayan videonun üstünü kapatmasın
+    if (err.isNotEmpty) setState(() => err = '');
     if (_sync) {
       // birlikte izle: herkes hazır olunca sunucu "oynat" der
       await player.pause();
@@ -362,7 +371,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       await player.play();
       ready = true;
     }
-    _report('');
+    _report('', at: startAt); // sarma bitmemiş olabilir: konum 0 diye kaydedilmesin
     repT?.cancel();
     repT = Timer.periodic(const Duration(seconds: 10), (_) => _report('/Progress'));
     _armHide();
@@ -396,18 +405,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
-  /// Sunucudan yan dosya altyazıyı kendi biçiminde iste: SRT'ye çevrilemeyen ASS/VTT/PGS da açılsın
-  static String _subExt(Map s) {
-    final c = '${s['Codec'] ?? ''}'.toLowerCase();
-    return switch (c) {
-      'ass' => 'ass',
-      'ssa' => 'ssa',
-      'webvtt' || 'vtt' => 'vtt',
-      'pgssub' || 'pgs' || 'sup' => 'sup',
-      _ => 'srt',
-    };
-  }
-
   Future<void> _applySub() async {
     if (burn || subIdx == null) {
       await player.setSubtitleTrack(SubtitleTrack.no());
@@ -419,9 +416,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (s['IsExternal'] == true) {
       // yan dosya altyazı: indirildiyse telefondan, yoksa sunucudan
       await player.setSubtitleTrack(SubtitleTrack.uri(
-        loc != null
-            ? Downloads.I.subPath(loc!, subIdx!)
-            : '${api.url}/Videos/${it!['Id']}/${ms!['Id']}/Subtitles/$subIdx/0/Stream.${_subExt(s)}?ApiKey=${api.token}',
+        (loc == null ? null : Downloads.I.subPath(loc!, subIdx!)) ??
+            '${api.url}/Videos/${it!['Id']}/${ms!['Id']}/Subtitles/$subIdx/0/Stream.${subExt(s)}?ApiKey=${api.token}',
         title: '${s['DisplayTitle'] ?? s['Title'] ?? 'Altyazı'}',
         language: '${s['Language'] ?? ''}',
       ));
@@ -489,36 +485,36 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final v = _video, m = ms;
     final a = streams.where((s) => s['Index'] == audioIdx).toList();
     final src = [
-      if (hw.isNotEmpty) 'Çözücü: ${hw == 'no' ? 'yazılım' : 'donanım ($hw)'}',
+      if (hw.isNotEmpty) '${tx('Çözücü')}: ${hw == 'no' ? tx('Yazılım') : tf('Donanım ({h})', {'h': hw})}',
       '${m?['Container'] ?? '?'}'.toUpperCase(),
       '${v?['Codec'] ?? '?'}'.toUpperCase(),
       if (v?['Width'] != null) '${v?['Width']}×${v?['Height']}',
       if (v?['VideoRangeType'] != null) '${v?['VideoRangeType']}',
-      if (a.isNotEmpty) 'Ses: ${'${a.first['Codec'] ?? ''}'.toUpperCase()} ${a.first['Channels'] ?? ''}ch',
+      if (a.isNotEmpty) '${tx('Ses')}: ${'${a.first['Codec'] ?? ''}'.toUpperCase()} ${a.first['Channels'] ?? ''}ch',
     ].join(' • ');
     final how = loc != null
-        ? 'İndirilen dosya (${loc!.quality == 'small' ? 'küçük kopya' : 'orijinal'}, internet gerekmez)'
-        : transcode
-            ? 'Sunucu resim altyazıyı videoya gömüyor (HLS)'
-            : 'Doğrudan oynatma (mpv, sunucuda dönüştürme yok)';
-    return 'Kaynak: $src\nOynatma: $how'
-        '\nGörüntü: ${player.state.width ?? 0}×${player.state.height ?? 0}';
+        ? '${tx('İndirilen dosya')}${loc!.quality == 'small' ? ' (${tx('küçük kopya')})' : ''}'
+        : tx(transcode ? 'Sunucuda dönüştürülüyor' : 'Doğrudan oynatma');
+    return '${tx('Dosya')}: $src\n${tx('Oynatma')}: $how'
+        '\n${tx('Ekranda')}: ${player.state.width ?? 0}×${player.state.height ?? 0}';
   }
 
-  Future<void> _report(String kind) async {
+  Future<void> _report(String kind, {Duration? at}) async {
     final i = it;
     if (i == null || !ready || _ext) return;
-    if (loc != null) Downloads.I.progress('${i['Id']}', player.state.position.inMicroseconds * 10);
+    final ticks = (at ?? player.state.position).inMicroseconds * 10;
+    if (loc != null) Downloads.I.progress('${i['Id']}', ticks);
     final body = <String, dynamic>{
       'ItemId': i['Id'],
       'MediaSourceId': ms?['Id'],
       'PlaySessionId': sid,
-      'PositionTicks': player.state.position.inMicroseconds * 10,
+      'PositionTicks': ticks,
       'IsPaused': !player.state.playing,
       'CanSeek': true,
       'PlayMethod': transcode ? 'Transcode' : 'DirectPlay',
       if (audioIdx != null) 'AudioStreamIndex': audioIdx,
-      if (subIdx != null) 'SubtitleStreamIndex': subIdx,
+      // telefona sonradan inen altyazının sırası sunucuda yok
+      if (subIdx != null && subIdx! < Downloads.localSub) 'SubtitleStreamIndex': subIdx,
     };
     try {
       await api.post('/Sessions/Playing$kind', body);
@@ -528,11 +524,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _stopCurrent() async {
     repT?.cancel();
     if (it == null) return;
-    await _report('/Stopped');
+    // konum, video durmadan önce okunur; sonrası sunucuyu en fazla 2 saniye bekler. Önceden sunucuya
+    // ulaşılamadığında (internetsiz indirilen izlerken) kapat düğmesi 8–20 saniye tepkisiz kalıyordu.
+    final told = _report('/Stopped');
+    ready = false;
+    try {
+      await player.pause();
+    } catch (_) {}
+    await told.timeout(const Duration(seconds: 2), onTimeout: () {});
     if (transcode) {
       api.delete('/Videos/ActiveEncodings?DeviceId=${api.deviceId}&PlaySessionId=$sid').catchError((_) {});
     }
-    ready = false;
     try {
       await player.stop();
     } catch (_) {}
@@ -541,7 +543,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Sunucu tarafı gömme açılıp kapanınca akışı kaldığı yerden yeniden aç
   Future<void> _reopen() async {
     final at = player.state.position;
-    await _report('/Stopped');
+    await _report('/Stopped').timeout(const Duration(seconds: 2), onTimeout: () {});
     if (transcode) {
       api.delete('/Videos/ActiveEncodings?DeviceId=${api.deviceId}&PlaySessionId=$sid').catchError((_) {});
     }
@@ -634,7 +636,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final i = it!;
     if (i['Type'] != 'Episode' || i['SeriesId'] == null) return;
     try {
-      final a = await api.items('/Shows/${i['SeriesId']}/Episodes?UserId=${api.uid}&Fields=Overview');
+      final a = (await api.items('/Shows/${i['SeriesId']}/Episodes?UserId=${api.uid}&IsMissing=false&Fields=Overview'))
+          .where((e) => e['LocationType'] != 'Virtual')
+          .toList();
       final k = a.indexWhere((e) => e['Id'] == i['Id']);
       if (mounted && it?['Id'] == i['Id']) {
         setState(() {
@@ -725,6 +729,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _checkCountdown(_Seg? seg) {
     final n = nextEp, i = it;
     if (n == null || i == null || !ready || dur <= Duration.zero) return;
+    if (_sync && !SyncPlay.I.host) return; // sonraki bölümü odayı açan başlatır; ötekilerde sayaç boşuna dönüyordu
     final left = dur - pos;
     final want = seg?.type == 'Outro' || left < const Duration(seconds: 15);
     if (!want) {
@@ -913,7 +918,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// A · Cam: kapsülün altında açılan iki sütunlu cam menü (Ses | Altyazı)
   Widget _tracksPanel() {
     final auds = streams.where((s) => s['Type'] == 'Audio').toList();
-    final subs = streams.where((s) => s['Type'] == 'Subtitle').toList();
+    final subs = streams.where((s) => s['Type'] == 'Subtitle' && s['_hide'] != true).toList();
     String lbl(J s) => '${s['DisplayTitle'] ?? s['Language'] ?? tf('Parça {n}', {'n': s['Index']})}';
     const head = TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1, color: Color(0x80F5F5F7));
     const div = Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Hairline(height: 1, thickness: 1, color: Color(0x14FFFFFF)));
@@ -944,7 +949,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // basılı tutunca tekrar eder (büyük kaymaları hızla düzeltmek için)
     Widget step(IconData i, String l, VoidCallback f) => Semantics(
           button: true,
-          label: l,
+          label: tx(l),
           child: GestureDetector(
             onLongPressStart: (_) {
               _repeat?.cancel();
@@ -1010,7 +1015,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           }),
                         if (auds.isEmpty) row(val('Tek ses parçası')),
                         div,
-                        row(const T('Hız', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                        if (!_sync) row(const T('Hız', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                             right: val('${_num(speed)}×'), onTap: () {
                           final k = _speeds.indexOf(speed);
                           speed = _speeds[(k + 1) % _speeds.length];
@@ -1157,17 +1162,31 @@ class _PlayerScreenState extends State<PlayerScreen> {
             // yeni altyazı akışını görmek için öğeyi tazele (oynatmayı kesmeden)
             final full = await api.item(id);
             final srcs = (full['MediaSources'] as List?) ?? const [];
-            if (mounted && srcs.isNotEmpty) {
+            final src = srcs.isEmpty ? null : J.from(srcs.first as Map);
+            var idx = (r['StreamIndex'] as num?)?.toInt();
+            final d = loc;
+            if (d != null) {
+              // indirilmiş film dosyadan oynuyor: altyazı da telefona insin (internetsiz de dursun)
+              final st = ((src?['MediaStreams'] as List?) ?? const []).whereType<Map>().where((s) => s['Index'] == idx).firstOrNull;
+              idx = st == null ? null : await Downloads.I.addSub(d, '${src!['Id']}', J.from(st));
+              if (idx != null && mounted && '${it?['Id']}' == id) {
+                final ud = it?['UserData'];
+                setState(() {
+                  it = Downloads.I.localItem(d)..['UserData'] = ud;
+                  ms = J.from((it!['MediaSources'] as List).first as Map);
+                });
+              }
+            } else if (mounted && src != null && '${it?['Id']}' == id) {
               setState(() {
                 it = full;
-                ms = J.from(srcs.first as Map);
+                ms = src;
               });
             }
             if (c.mounted) Navigator.pop(c);
-            final idx = (r['StreamIndex'] as num?)?.toInt();
             if (idx != null) await _selectSub(idx);
             if (mounted) {
-              iosToast(context, 'Altyazı indirildi ve açıldı.', duration: const Duration(seconds: 2));
+              iosToast(context, idx != null ? 'Altyazı indirildi ve açıldı.' : 'Altyazı indirildi; listeden seçebilirsin.',
+                  duration: const Duration(seconds: 2));
             }
           } catch (e) {
             if (c.mounted) {
@@ -1432,7 +1451,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                   const SizedBox(width: 52),
                                   Semantics(
                                     button: true,
-                                    label: playing ? 'Duraklat' : 'Oynat',
+                                    label: tx(playing ? 'Duraklat' : 'Oynat'),
                                     child: Pressable(
                                       haptic: true,
                                       onTap: _togglePlay,
@@ -1534,7 +1553,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   // =================== 3.0 oynatıcı parçaları ===================
   Widget _capBtn(Object i, String label, VoidCallback f, {bool on = false}) => Semantics(
         button: true,
-        label: label,
+        label: tx(label),
         child: Pressable(
           onTap: () {
             HapticFeedback.selectionClick();
@@ -1580,7 +1599,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   Widget _seekBtn(int s) => Semantics(
         button: true,
-        label: s < 0 ? '10 saniye geri' : '10 saniye ileri',
+        label: tx(s < 0 ? '10 saniye geri' : '10 saniye ileri'),
         child: Pressable(
           onTap: () {
             HapticFeedback.selectionClick();

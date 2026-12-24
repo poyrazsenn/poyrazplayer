@@ -22,12 +22,19 @@ class _SearchScreenState extends State<SearchScreen> {
   Timer? deb;
   int tok = 0;
   bool busy = false;
+  bool fail = false; // sunucuya ulaşılamadı ("sonuç yok" ile karışmasın)
   List<String> genres = [];
   List<J> results = [], people = [], seerr = [];
 
   @override
   void initState() {
     super.initState();
+    _genres();
+    refreshBus.addListener(_genres); // internetsiz açıldıysa türler sonradan gelsin
+  }
+
+  void _genres() {
+    if (genres.isNotEmpty) return;
     api
         .items('/Genres?UserId=${api.uid}&IncludeItemTypes=Movie,Series&Recursive=true&SortBy=SortName')
         .then((g) {
@@ -37,6 +44,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
+    refreshBus.removeListener(_genres);
     deb?.cancel();
     q.dispose();
     super.dispose();
@@ -55,6 +63,7 @@ class _SearchScreenState extends State<SearchScreen> {
         people = [];
         seerr = [];
         busy = false;
+        fail = false;
       });
       return;
     }
@@ -71,9 +80,16 @@ class _SearchScreenState extends State<SearchScreen> {
         results = r[0];
         people = r[1];
         busy = false;
+        fail = false;
       });
     } catch (_) {
-      if (my == tok && mounted) setState(() => busy = false);
+      if (my != tok || !mounted) return;
+      setState(() {
+        results = [];
+        people = [];
+        busy = false;
+        fail = true;
+      });
     }
   }
 
@@ -202,7 +218,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     if (searching)
                       Semantics(
                         button: true,
-                        label: 'Temizle',
+                        label: tx('Temizle'),
                         child: Pressable(
                           onTap: () {
                             q.clear();
@@ -257,11 +273,12 @@ class _SearchScreenState extends State<SearchScreen> {
               if (busy && results.isEmpty && people.isEmpty)
                 const SliverFillRemaining(hasScrollBody: false, child: Center(child: CupertinoActivityIndicator(radius: 13))),
               if (!busy && results.isEmpty && people.isEmpty && seerr.isEmpty)
-                const SliverFillRemaining(
+                SliverFillRemaining(
                   hasScrollBody: false,
                   child: Padding(
-                    padding: EdgeInsets.only(bottom: 120),
-                    child: Center(child: T('Sonuç bulunamadı.', style: TextStyle(color: _muted, fontSize: 15))),
+                    padding: const EdgeInsets.only(bottom: 120),
+                    child: Center(
+                        child: T(fail ? 'Sunucuya ulaşılamadı.' : 'Sonuç bulunamadı.', style: const TextStyle(color: _muted, fontSize: 15))),
                   ),
                 ),
               if (results.isNotEmpty) ...[

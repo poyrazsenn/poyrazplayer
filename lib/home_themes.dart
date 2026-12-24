@@ -65,15 +65,8 @@ J? newest(List<List<J>> lat) {
 String _addedLine(J x) {
   final d = _added(x)?.toLocal();
   if (d == null) return tx('Yeni eklendi');
-  final now = DateTime.now();
-  final n = DateTime(now.year, now.month, now.day).difference(DateTime(d.year, d.month, d.day)).inHours / 24;
-  final days = n.round();
+  final days = dayDiff(DateTime.now(), d);
   return days <= 0 ? tx('Bugün eklendi') : days == 1 ? tx('Dün eklendi') : tf('{n} gün önce eklendi', {'n': days});
-}
-
-int _daysTo(DateTime d) {
-  final now = DateTime.now();
-  return (DateTime(d.year, d.month, d.day).difference(DateTime(now.year, now.month, now.day)).inHours / 24).round();
 }
 
 /// Kütüphanelerin "son eklenenler" listelerini sırayla iç içe karıştır (bir film, bir dizi…), tekrarları at.
@@ -388,7 +381,7 @@ class AnnounceRow extends StatelessWidget {
                   width: 248,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const SizedBox(height: 9),
-                    _line(d == null ? tx('Yakında') : _longDay(d), _t1),
+                    _line(d == null || Announce.overdue(a) ? tx('Yakında') : _longDay(d), _t1),
                     const SizedBox(height: 2),
                     _line(
                         [
@@ -656,10 +649,10 @@ class TodayFeed extends StatelessWidget {
 
   Widget _announce(BuildContext c, J a, bool wide) {
     final d = Announce.date(a);
-    final n = d == null ? null : _daysTo(d);
-    final title = n == null || n > 6
+    final n = d == null ? null : dayDiff(d, DateTime.now());
+    final title = n == null || n > 6 || n < 0
         ? tx('Yakında sunucunda')
-        : n <= 0
+        : n == 0
             ? tx('Bugün sunucunda')
             : n == 1
                 ? tx('Yarın sunucunda')

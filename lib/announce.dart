@@ -15,24 +15,29 @@ import 'youtube.dart';
 class Announce {
   Announce._();
 
-  static Future<List<J>> upcoming() async {
+  /// Sunucuya ulaşılamazsa null (boş liste "duyuru yok" demek).
+  static Future<List<J>?> upcoming() async {
     try {
       final r = await Api.I.get('/PoyrazTema/Announce/Upcoming');
       return r is List ? r.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <J>[];
+    } on ApiError catch (e) {
+      return e.code >= 500 ? null : <J>[];
     } catch (_) {
-      return <J>[];
+      return null;
     }
   }
 
   /// Bugün açılan duyurular, sunucundaki öğeler olarak ("Bugün yayında"). Poyraz Tema 1.13+; eskisinde boş gelir.
-  static Future<List<J>> today() async {
+  static Future<List<J>?> today() async {
     try {
       final r = await Api.I.get('/PoyrazTema/Announce/Today');
       final ids = [if (r is List) for (final e in r) if (e is Map && '${e['ItemId'] ?? ''}'.isNotEmpty) '${e['ItemId']}'];
       if (ids.isEmpty) return <J>[];
       return await Api.I.items('/Users/${Api.I.uid}/Items?Ids=${ids.join(',')}&Fields=$kFields,DateCreated');
+    } on ApiError catch (e) {
+      return e.code >= 500 ? null : <J>[];
     } catch (_) {
-      return <J>[];
+      return null;
     }
   }
 
@@ -68,6 +73,12 @@ class Announce {
 
   static DateTime? date(J a) => DateTime.tryParse('${a['Date'] ?? ''}');
 
+  /// Günü geçti ama yapım sunucuya hâlâ eklenmedi (eklenti 30 gün daha listede tutar): tarih gösterilmez
+  static bool overdue(J a) {
+    final d = date(a);
+    return d != null && dayDiff(d, DateTime.now()) < 0;
+  }
+
   /// Tarihi ileri alındı mı (Poyraz Tema 1.10.3+)
   static bool late(J a) {
     final d = date(a), prev = DateTime.tryParse('${a['PrevDate'] ?? ''}');
@@ -77,8 +88,8 @@ class Announce {
   /// Bildirimden: yalnızca TMDB kimliği ve tür gelir
   static Future<void> openTmdb(BuildContext c, int tmdb, String mt) async {
     // duyuru hâlâ duruyorsa onun bilgileriyle (fragman dahil) aç
-    final a = (await upcoming().timeout(const Duration(seconds: 4), onTimeout: () => <J>[]))
-        .where((x) => x['TmdbId'] == tmdb)
+    final a = (await upcoming().timeout(const Duration(seconds: 4), onTimeout: () => null) ?? const <J>[])
+        .where((x) => x['TmdbId'] == tmdb && (x['Kind'] == 'tv') == (mt == 'tv')) // film ve dizi kimlikleri çakışabilir
         .firstOrNull;
     if (!c.mounted) return;
     await Navigator.of(c).push(CupertinoPageRoute(
@@ -209,7 +220,7 @@ class AnnounceShelf extends StatelessWidget {
                         height: w * 1.5,
                         child: img.isEmpty
                             ? const ColoredBox(color: Color(0xFF1C1C21))
-                            : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1C1C21))),
+                            : netImg(img, error: const ColoredBox(color: Color(0xFF1C1C21))),
                       ),
                     ),
                     if (d != null)

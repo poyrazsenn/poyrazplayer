@@ -12,12 +12,17 @@ class ThemeMusic {
 
   VideoPlayerController? _c;
   String? owner, songId;
+
+  /// Müziği istenen son sayfa. Şarkı sorulurken sayfadan çıkılırsa boşalır; yoksa müzik kapanmış sayfa için
+  /// çalmaya başlıyor ve durduracak kimse kalmıyordu.
+  String? _want;
   Timer? _fade;
   static const double volume = .35;
 
   /// Şarkı varsa true döner (çalmasa bile — kullanıcı kapatmış olabilir).
   Future<bool> start(String ownerId) async {
     final api = Api.I;
+    _want = ownerId;
     List<J> r;
     try {
       r = await api.items('/Items/$ownerId/ThemeSongs?UserId=${api.uid}&InheritFromParent=true');
@@ -25,14 +30,15 @@ class ThemeMusic {
       return false;
     }
     if (r.isEmpty) return false;
-    if (!api.themeOn) return true;
+    if (!api.themeOn || _want != ownerId) return true;
     final id = '${r.first['Id']}';
     if (songId == id && _c != null) {
       owner = ownerId;
       _fadeTo(volume, 800);
       return true;
     }
-    await stop(hard: true);
+    await stop(hard: true, keepWant: true);
+    if (_want != ownerId) return true;
     owner = ownerId;
     songId = id;
     final c = VideoPlayerController.networkUrl(
@@ -72,7 +78,8 @@ class ThemeMusic {
   }
 
   /// [ifOwner] verilirse sadece o sayfanın müziğiyse durdurur.
-  Future<void> stop({bool hard = false, String? ifOwner, int fadeMs = 700}) async {
+  Future<void> stop({bool hard = false, String? ifOwner, int fadeMs = 700, bool keepWant = false}) async {
+    if (!keepWant && (ifOwner == null || _want == ifOwner)) _want = null;
     if (ifOwner != null && owner != ifOwner) return;
     final c = _c;
     owner = null;
