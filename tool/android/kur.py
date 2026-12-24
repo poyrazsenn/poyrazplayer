@@ -183,34 +183,60 @@ kok_gradle.write_text(s.replace(isaret, ek.strip() + "\n\n" + isaret, 1))
 """)
 
 # ---------- ana ekrandan dönünce kumanda ----------
-# Flutter, uygulama arkaya geçince kendi görünümünü gizliyor; geri gelince Android'in odağı boşta kalıyor ve kumandanın
-# orta tuşu uygulamaya hiç ulaşmıyordu (film duraklatılmış kalıyordu). Tuş geldiğinde odak Flutter'da değilse önce oraya alınır.
+# Android TV 16'da uygulama arkaya gidip dönünce yön tuşları ve orta tuş uygulamaya ulaşmıyordu (geri tuşu ulaşıyordu):
+# tuşlar önce ekran klavyesine sorulur, klavye kapalıyken bile onları tutuyor. Yazı yazılmıyorken bu tuşlar klavyeye
+# sorulmadan Flutter'a verilir. Günlük yalnızca denemede yazılır: adb shell setprop log.tag.PoyrazTV VERBOSE
 et = app / "src/main/kotlin/com/poyrazsenn/jellyplus/MainActivity.kt"
 assert "FlutterActivity" in et.read_text(), "MainActivity beklenen yerde değil"
 et.write_text("""package com.poyrazsenn.jellyplus
 
+import android.content.Context
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
 import io.flutter.embedding.android.FlutterActivity
 
+private fun yaz(ne: () -> String) {
+    if (Log.isLoggable("PoyrazTV", Log.VERBOSE)) Log.v("PoyrazTV", ne())
+}
+
 class MainActivity : FlutterActivity() {
-    private fun odakla(neden: String) {
+    override fun setContentView(view: View?) {
+        super.setContentView(TusKutusu(this).apply { addView(view) })
+    }
+
+    // Flutter arkaya geçerken görünümünü gizler; dönüşte Android'in odağı boşta kalmasın
+    private fun odakla() {
         val v = findViewById<View>(FLUTTER_VIEW_ID) ?: return
-        val vardi = v.hasFocus()
-        if (!vardi) v.requestFocus()
-        // yalnızca denemede (adb shell setprop log.tag.PoyrazTV VERBOSE)
-        if (Log.isLoggable("PoyrazTV", Log.VERBOSE)) Log.v("PoyrazTV", "$neden odak=$vardi>${v.hasFocus()} dokunma=${v.isInTouchMode}")
+        if (!v.hasFocus()) v.requestFocus()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        odakla("tuş ${event.keyCode}/${event.action}")
+        yaz { "etkinlik ${event.keyCode}/${event.action}" }
+        odakla()
         return super.dispatchKeyEvent(event)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) odakla("pencere")
+        yaz { "pencere $hasFocus" }
+        if (hasFocus) odakla()
+    }
+}
+
+class TusKutusu(c: Context) : FrameLayout(c) {
+    private val klavye = c.getSystemService(InputMethodManager::class.java)
+
+    override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {
+        val yaziyor = klavye.isAcceptingText
+        yaz { "klavyeden önce ${event.keyCode}/${event.action} yazıyor=$yaziyor" }
+        if (!yaziyor && event.keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_CENTER) {
+            dispatchKeyEvent(event)
+            return true
+        }
+        return super.dispatchKeyEventPreIme(event)
     }
 }
 """)

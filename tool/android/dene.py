@@ -268,9 +268,9 @@ def ana_ekrana_gidip_don(tok, ad):
     tus("ok"); time.sleep(4)
     h = oturum(tok)
     if not check("dönünce ilk basışta sürüyor", h and h[2] is False, (h, odaktaki())):
-        print("\n".join(x.strip()[:160] for x in adb("shell", "dumpsys", "input_method").splitlines()
-                        if re.search(r"mInputShown|mImeWindowVis|mServedInput|mCurFocusedWindow=|mCurClient=", x))[:900])
-        print("\n".join(x.strip()[:160] for x in adb("shell", "dumpsys", "activity", PKT).splitlines() if re.search(r"FlutterView|mFocused|TouchMode", x))[:900])
+        print("klavye", adb("shell", "settings", "get", "secure", "default_input_method").strip())
+        print("\n".join(x.strip()[:200] for x in adb("shell", "dumpsys", "input").splitlines() if re.search(r"FocusedWindows|FocusRequest|name='.*(poyraz|ActivityRecordInput)", x))[:1500])
+        print("\n".join(x[:220] for x in adb("logcat", "-d").splitlines()[-400:] if re.search(r"InputDispatcher|WindowManager|InputMethod|KeyEvent|inputmethod", x))[-3000:])
         tus("ok"); time.sleep(4)
         check("dönünce ikinci basışta sürüyor", (oturum(tok) or (0, 0, 1))[2] is False, (oturum(tok), odaktaki()))
     goruntu("dönünce görüntü çıkıyor", cek(ad, 5))
