@@ -1,11 +1,12 @@
 #version 460 core
 // Açılış filminin sonu: ışıklı sis ortadan dışa doğru dağılır, altından uygulama görünür.
-// Çıktı filmin saydamlığıdır (ShaderMask, BlendMode.dstIn).
+// uIs 0: filmin saydamlığı (ShaderMask, BlendMode.dstIn); uIs 1: açılan yere vuran sıcak ışık (BlendMode.plus).
 #include <flutter/runtime_effect.glsl>
 precision highp float;
 
 uniform vec2 uSize;
 uniform float uT; // 0: film, 1: uygulama
+uniform float uIs;
 out vec4 fragColor;
 
 float h(vec2 p) {
@@ -28,5 +29,7 @@ void main() {
   float m = n(q * 2.6) * 1.1 + n(q * 5.3 + 7.1) * .5 + n(q * 11. + 3.7) * .18;
   float a = clamp(uT * 2.75 - .62 - r * .95 - m * .22, 0., 1.);
   a = a * a * (3. - 2. * a);
-  fragColor = vec4(1. - a);
+  // sis ışık gibi karışsın (doğrusal ışıkta karışımın karşılığı): koyu uygulama ortada kara leke gibi belirmesin
+  float g = .30 * a * (1. - uT);
+  fragColor = uIs < .5 ? vec4(pow(1. - a, .4545)) : vec4(vec3(1., .66, .32) * g, g);
 }

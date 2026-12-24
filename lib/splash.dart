@@ -144,7 +144,7 @@ class SplashView extends StatefulWidget {
 class _SplashViewState extends State<SplashView> with SingleTickerProviderStateMixin {
   late SplashStyle style = widget.style;
   late final a = AnimationController(vsync: this);
-  ui.FragmentShader? shader, mist;
+  ui.FragmentShader? shader, mist, glow;
   ui.Image? glyphs;
   VideoPlayerController? film;
   final _filmKey = GlobalKey();
@@ -212,7 +212,9 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     final c = VideoPlayerController.file(File(f.video), videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
     var snd = false;
     try {
-      mist = (await ui.FragmentProgram.fromAsset('shaders/acilis_sis.frag')).fragmentShader();
+      final p = await ui.FragmentProgram.fromAsset('shaders/acilis_sis.frag');
+      mist = p.fragmentShader();
+      glow = p.fragmentShader();
       await c.initialize().timeout(const Duration(milliseconds: 2000));
       await c.setVolume(0); // ses ayrı çalar: telefon sessizdeyken susar, başka uygulamanın müziğini kesmez
       if (Splash.sound && f.sound.isNotEmpty) {
@@ -256,14 +258,10 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
       child: SizedBox.fromSize(size: c.value.size, child: VideoPlayer(c)),
     );
     if (v <= 0) return ColoredBox(color: kBg, child: SizedBox.expand(child: w));
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (r) => mist!
-        ..setFloat(0, r.width)
-        ..setFloat(1, r.height)
-        ..setFloat(2, v),
-      child: SizedBox.expand(child: w),
-    );
+    return Stack(fit: StackFit.expand, children: [
+      ShaderMask(blendMode: BlendMode.dstIn, shaderCallback: (r) => _mist(mist!, r.size, v, false), child: SizedBox.expand(child: w)),
+      if (v < 1) CustomPaint(painter: _GlowPainter(glow!, v)),
+    ]);
   }
 
   Future<void> _load() async {
@@ -311,6 +309,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     a.dispose();
     shader?.dispose();
     mist?.dispose();
+    glow?.dispose();
     film?.dispose();
     glyphs?.dispose();
     super.dispose();
@@ -344,6 +343,27 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
           );
         },
       );
+}
+
+ui.FragmentShader _mist(ui.FragmentShader s, Size z, double t, bool light) => s
+  ..setFloat(0, z.width)
+  ..setFloat(1, z.height)
+  ..setFloat(2, t)
+  ..setFloat(3, light ? 1 : 0);
+
+/// Filmin sonunda, sisin açıldığı yere vuran sıcak ışık
+class _GlowPainter extends CustomPainter {
+  final ui.FragmentShader shader;
+  final double t;
+  _GlowPainter(this.shader, this.t);
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..shader = _mist(shader, size, t, true));
+  @override
+  bool shouldRepaint(covariant _GlowPainter o) => o.t != t;
 }
 
 /// Shader'ı uygun çözünürlükte bir resme çizip ekrana büyütür: 3x ekranlarda her pikseli hesaplamak
