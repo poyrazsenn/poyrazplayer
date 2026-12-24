@@ -455,6 +455,9 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
 
     // duyurudan açıldıysa: yönetici ekleyecek, İste gerekmez
     final ann = _s?['_ann'] == true;
+    final coming = ann && (code < 4 || future);
+    // yalnızca yeni bölümleri duyurulan dizi: eskileri sunucunda, şimdiden izlenebilir
+    final mine = ann && _s?['_series'] is String ? _s!['_series'] as String : null;
     // fragman: duyurudaki (Seerr'den alınmış) ya da Seerr ayrıntılarındaki ilk YouTube fragmanı
     final local = _s?['_local'] is String ? _s!['_local'] as String : null;
     String? trailer = '${_s?['_trailer'] ?? ''}'.startsWith('https://www.youtube.com/watch?v=') ? '${_s!['_trailer']}' : null;
@@ -465,7 +468,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     }
 
     Widget action() {
-      if (ann && (code < 4 || future)) {
+      if (coming) {
         return Container(
           height: 50,
           alignment: Alignment.center,
@@ -474,7 +477,8 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
             Icon(CupertinoIcons.calendar, size: 20, color: kAccent),
             const SizedBox(width: 8),
             T(when != null && !(annDate != null && dayDiff(annDate, DateTime.now()) < 0)
-                    ? tf(_postponed ? 'Ertelendi · {d}' : 'Sunucuna geliyor · {d}', {'d': '${when.day} ${tx(_months[when.month - 1])}'})
+                    ? tf(_postponed ? 'Ertelendi · {d}' : mine != null ? 'Yeni bölümler · {d}' : 'Sunucuna geliyor · {d}',
+                        {'d': '${when.day} ${tx(_months[when.month - 1])}'})
                     : tx('Sunucuna geliyor'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: kAccent)),
           ]),
@@ -495,6 +499,26 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
       }
       return PillButton('İste', icon: CupertinoIcons.add, height: 50, expand: true, busy: busy, onTap: ask);
     }
+
+    Widget side(String label, IconData icon, VoidCallback onTap) => Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Pressable(
+              onTap: onTap,
+              child: Container(
+                height: 50,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: const Color(0x1EFFFFFF), borderRadius: BorderRadius.circular(25)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(icon, size: 20),
+                  const SizedBox(width: 8),
+                  T(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                ]),
+              ),
+            ),
+          ),
+        );
 
     return CupertinoPageScaffold(
       backgroundColor: kBg,
@@ -543,27 +567,10 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
               ],
               const SizedBox(height: 18),
               ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: action()),
-              if (trailer != null || local != null) ...[
-                const SizedBox(height: 10),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Pressable(
-                    onTap: () => local != null
-                        ? openAnnounceTrailer(context, local, title: _title(v))
-                        : openTrailer(context, trailer!, title: _title(v)),
-                    child: Container(
-                      height: 50,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: const Color(0x1EFFFFFF), borderRadius: BorderRadius.circular(25)),
-                      child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(CupertinoIcons.film, size: 20),
-                        SizedBox(width: 8),
-                        T('Fragmanı izle', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                      ]),
-                    ),
-                  ),
-                ),
-              ],
+              if (coming && mine != null) side('Diziyi aç', CupertinoIcons.play, () => openItem(context, {'Id': mine, 'Type': 'Series'})),
+              if (trailer != null || local != null)
+                side('Fragmanı izle', CupertinoIcons.film,
+                    () => local != null ? openAnnounceTrailer(context, local, title: _title(v)) : openTrailer(context, trailer!, title: _title(v))),
               if (code < 2 && !ann)
                 const Padding(
                   padding: EdgeInsets.only(top: 8),

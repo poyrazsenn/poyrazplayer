@@ -273,10 +273,16 @@ public class AnnounceController : ControllerBase
             return Ok(Array.Empty<object>());
         }
 
+        // yalnızca yeni bölümleri duyurulan dizinin sunucudaki kaydı: uygulama "Diziyi aç" düğmesi koyar
+        var user = _users.GetUserById(uid);
+        string? Series(Announcement a) => user == null || a.Open.Count == 0 ? null
+            : AnnounceLock.Find(_library, a).FirstOrDefault(i => i.IsVisibleStandalone(user))?.Id.ToString("N");
+
         var list = AnnouncementStore.All()
             .Where(a => !a.Done && a.ItemId.Length == 0 && a.VisibleTo(uid))
             .OrderBy(a => a.Date)
-            .Select(a => new { a.Id, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Overview, a.Date, a.PrevDate, a.Note, a.TrailerUrl, a.HasTrailer });
+            .Select(a => new { a.Id, a.TmdbId, a.Kind, a.Title, a.Year, a.PosterPath, a.BackdropPath, a.Overview, a.Date, a.PrevDate, a.Note, a.TrailerUrl, a.HasTrailer, SeriesId = Series(a) })
+            .ToList();
         return Ok(list);
     }
 

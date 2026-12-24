@@ -59,6 +59,8 @@ class Announce {
       if ('${a['TrailerUrl'] ?? ''}'.isNotEmpty) '_trailer': a['TrailerUrl'],
       // fragman sunucuya indirildiyse bizim oynatıcıda oynar
       if (a['HasTrailer'] == true) '_local': a['Id'],
+      // yalnızca yeni bölümleri duyurulan, sunucunda zaten olan dizi (Poyraz Tema 1.14+)
+      if ('${a['SeriesId'] ?? ''}'.isNotEmpty) '_series': a['SeriesId'],
     };
   }
 

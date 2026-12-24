@@ -8,9 +8,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jellyplus/announce.dart';
 import 'package:jellyplus/api.dart';
 import 'package:jellyplus/detail.dart';
 import 'package:jellyplus/discover.dart';
+import 'package:jellyplus/explore.dart';
 import 'package:jellyplus/home.dart';
 import 'package:jellyplus/home_themes.dart';
 import 'package:jellyplus/l10n.dart';
@@ -131,6 +133,19 @@ Object? answer(Uri u) {
     return {
       'totalPages': 1,
       'results': [for (var i = 0; i < 20; i++) seerr(tv ? 'tv' : 'movie', i)..remove('mediaType')]
+    };
+  }
+  if (p == '/api/v1/tv/8') {
+    return {
+      'id': 8,
+      'name': 'Kar Yolu',
+      'overview': 'Kapanan dağ yolunda mahsur kalan bir köyün ilk kışı.',
+      'firstAirDate': '2024-11-02',
+      'numberOfSeasons': 2,
+      'genres': [{'name': 'Gizem'}],
+      'backdropPath': '/kar-l.jpg',
+      'mediaInfo': {'status': 5},
+      'relatedVideos': [{'type': 'Trailer', 'url': 'https://www.youtube.com/watch?v=deneme12345'}],
     };
   }
   if (p.endsWith('/Items/Resume')) return {'Items': [episode('kuzey', 2, 4, 'Tipi', 52), item('tren', pct: 64), episode('kar', 1, 1, 'Yola çıkış', 6)]};
@@ -479,6 +494,55 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 25));
     }
+    // sunucuda olan dizinin yeni sezonu duyuruldu: tarih, altında diziyi açan düğme
+    for (final (name, lang, id) in [('duyuru-yeni-sezon', 'tr', 'kar'), ('duyuru-yeni-sezon-de', 'de', 'kar'), ('duyuru-kilitli-dizi', 'tr', '')]) {
+      debugPrint('· $name');
+      L.lang = lang;
+      tester.view.physicalSize = const Size(390, 844) * 2;
+      final day = DateTime.now().add(const Duration(days: 11)).toIso8601String().split('T').first;
+      await tester.pumpWidget(RepaintBoundary(
+        key: key,
+        child: CupertinoApp(
+          key: ValueKey(name),
+          debugShowCheckedModeBanner: false,
+          theme: CupertinoThemeData(
+            brightness: Brightness.dark,
+            primaryColor: kAccent,
+            scaffoldBackgroundColor: kBg,
+            textTheme: const CupertinoTextThemeData(
+              textStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7)),
+            ),
+          ),
+          home: SeerrDetailScreen(
+              type: 'tv',
+              id: '8',
+              seed: Announce.seed({'Id': 'a2', 'Kind': 'tv', 'TmdbId': 8, 'Title': 'Kar Yolu', 'Date': day, 'Note': '3. sezon', if (id.isNotEmpty) 'SeriesId': id})),
+        ),
+      ));
+      for (var i = 0; i < 15; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      await tester.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+        final b = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('build/preview/$name.png').writeAsBytesSync(b!.buffer.asUint8List());
+      });
+      expect(find.text(tx('Diziyi aç')), id.isEmpty ? findsNothing : findsOneWidget);
+      expect(find.text(tx('Oynat')), findsNothing);
+      if (id.isNotEmpty) {
+        expect(find.textContaining(lang == 'de' ? 'Neue Folgen · ' : 'Yeni bölümler · '), findsOneWidget);
+        await tester.tap(find.text(tx('Diziyi aç')));
+        for (var i = 0; i < 12; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+          await tester.pump(const Duration(milliseconds: 60));
+        }
+        expect(find.byType(DetailScreen), findsOneWidget, reason: 'dizinin sayfası açılmalı');
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 25));
+    }
+    L.lang = 'tr';
     // listede olmayan yapımda sıra çıkmamalı
     expect(await tester.runAsync(() => Discover.I.rank({'Type': 'Movie', 'Id': 'baska', 'ProviderIds': {'Tmdb': '424242'}})), isNull);
     await tester.runAsync(() => srv.close(force: true));

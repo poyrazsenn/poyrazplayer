@@ -359,6 +359,8 @@ def sezon():
     check("gizli bölüm doğrudan da açılamaz", code(lambda: K("izleyen", "GET", f"/Users/{kids['izleyen'][1]}/Items/{hid}")) in (403, 404))
     nu = [x["Id"] for x in K("izleyen", "GET", f"/Shows/NextUp?userId={kids['izleyen'][1]}&Limit=50")["Items"]]
     check("Sıradaki gizli bölümü önermiyor", hid not in nu, nu)
+    soon = {x["TmdbId"]: x.get("SeriesId") for x in K("izleyen", "GET", "/PoyrazTema/Announce/Upcoming")}
+    check("uygulama eski bölümleri olan diziyi açabilir, kilitliyi açamaz", soon.get(920002) == ids["920002"] and 920004 in soon and not soon[920004], soon)
     check("yepyeni dizi hiç görünmüyor", "920004" not in series("izleyen") and "920004" in series())
     A("POST", "/PoyrazTema/Announce", {"TmdbId": 920003, "Kind": "tv", "Title": "Bekleyen Dizi", "Year": 2016, "Date": today, "Note": "2. sezon"})
     time.sleep(200)  # yeni bölüm bildiriminin gidebileceği süre

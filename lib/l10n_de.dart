@@ -495,6 +495,7 @@ const Map<String, String> kDe = {
   'Bildirimlerde afiş': 'Poster in Mitteilungen',
   'Duyuru bildirimlerinde yapımın afişi de görünür.': 'Ankündigungen zeigen das Poster des Titels.',
   'Sunucuna geliyor · {d}': 'Kommt auf deinen Server · {d}',
+  'Yeni bölümler · {d}': 'Neue Folgen · {d}',
   'Sunucuna geliyor': 'Kommt auf deinen Server',
   'Fragmanı izle': 'Trailer ansehen',
   'Duyurularda fragman': 'Trailer in Ankündigungen',

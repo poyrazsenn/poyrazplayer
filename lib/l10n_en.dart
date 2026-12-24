@@ -495,6 +495,7 @@ const Map<String, String> kEn = {
   'Bildirimlerde afiş': 'Posters in notifications',
   'Duyuru bildirimlerinde yapımın afişi de görünür.': 'Announcement notifications show the title\'s poster.',
   'Sunucuna geliyor · {d}': 'Coming to your server · {d}',
+  'Yeni bölümler · {d}': 'New episodes · {d}',
   'Sunucuna geliyor': 'Coming to your server',
   'Fragmanı izle': 'Watch trailer',
   'Duyurularda fragman': 'Trailers in announcements',

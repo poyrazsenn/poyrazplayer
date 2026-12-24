@@ -407,9 +407,9 @@
                     var box = page.querySelector('#anList'); box.textContent = '';
                     if (!list.length) { box.appendChild(el('div', 'opacity:.7', 'Henüz duyuru yok.')); return; }
                     list.forEach(function (a) {
-                        var row = el('div', 'display:flex;gap:.8em;align-items:center;padding:.6em 0;border-top:1px solid rgba(255,255,255,.08)' + (a.Done ? ';opacity:.5' : ''));
+                        var row = el('div', 'display:flex;flex-wrap:wrap;gap:.6em .8em;align-items:center;padding:.6em 0;border-top:1px solid rgba(255,255,255,.08)' + (a.Done ? ';opacity:.5' : ''));
                         var im = el('img', 'width:40px;height:60px;object-fit:cover;border-radius:4px;background:#222'); if (a.PosterPath) im.src = img(a.PosterPath); row.appendChild(im);
-                        var t = el('div', 'flex:1');
+                        var t = el('div', 'flex:1 1 13em');
                         t.appendChild(el('div', 'font-weight:600', a.Title + (a.Year ? ' (' + a.Year + ')' : '')));
                         t.appendChild(el('div', 'opacity:.7;font-size:.9em', a.Date + (a.Note ? ' · ' + a.Note : '') + ' · ' + (a.Users.length ? a.Users.length + ' kullanıcı' : 'herkes') + (a.Open && a.Open.length && !a.Done ? ' · yalnızca yeni bölümler' : '') +
                             (a.Done ? '' : a.HasTrailer ? ' · fragman indirildi' : a.TrailerTries >= 3 ? ' · fragman bulunamadı' + (a.TrailerError ? ' (' + a.TrailerError + ')' : '') : a.TrailerError ? ' · fragman yeniden denenecek (' + a.TrailerError + ')' : ' · fragman indiriliyor') + (a.Done ? ' · kapandı' : a.Announced ? ' · duyuruldu' : ' · duyurulacak')));
@@ -432,6 +432,7 @@
                     });
                 });
             }
+            var seasonName = function (n) { return n > 0 ? n + '. sezon' : n === 0 ? 'Özel bölümler' : 'Sezonu bilinmeyenler'; };
             // Dizi sunucudaysa: şimdiki bölümler açık kalır, yeni gelenler gizlenir. Önceden yüklenmiş yeni sezon da seçilebilir.
             function anSeasons(x) {
                 var box = page.querySelector('#anSeasons'); box.style.display = 'none'; box.textContent = '';
@@ -439,13 +440,14 @@
                 if (x.Kind !== 'tv') return;
                 anGet('/Seasons?tmdbId=' + x.TmdbId + '&title=' + encodeURIComponent(x.Title) + (x.Year ? '&year=' + x.Year : '')).then(function (l) {
                     if (anPick !== x || !l.length) return;
-                    note.placeholder = 'ör. ' + (Math.max.apply(null, l.map(function (s) { return s.Number; })) + 1) + '. sezon';
+                    var last = l.reduce(function (a, b) { return b.Number > a.Number ? b : a; });
+                    note.placeholder = 'ör. ' + (Math.max(last.Number, 0) + (last.Fresh ? 0 : 1)) + '. sezon';
                     box.appendChild(el('div', 'margin-bottom:.5em', 'Bu dizi sunucunda var. Şu anki bölümler açık kalır; bundan sonra ekleyeceklerin yayın gününe kadar gizlenir. Yeni sezonu önceden yüklediysen onu da işaretle:'));
                     l.forEach(function (s) {
                         var lb = el('label', 'display:block;margin:.35em 0');
                         var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = s.Number; cb.checked = s.Fresh; cb.className = 'anSeason';
                         lb.appendChild(cb);
-                        lb.appendChild(document.createTextNode(' ' + (s.Number === 0 ? 'Özel bölümler' : s.Number < 0 ? 'Sezonu bilinmeyenler' : s.Number + '. sezon') + ' (' + s.Episodes + ' bölüm)' + (s.Fresh ? ' · yeni eklenmiş' : '')));
+                        lb.appendChild(document.createTextNode(' ' + seasonName(s.Number) + ' (' + s.Episodes + ' bölüm)' + (s.Fresh ? ' · yeni eklenmiş' : '')));
                         box.appendChild(lb);
                     });
                     box.style.display = '';
@@ -510,7 +512,7 @@
                         var s = r.HiddenSeasons || [];
                         Dashboard.alert('Duyuru eklendi. Bildirim bir dakika içinde gider.'
                             + (!r.InLibrary ? '' : !r.Open ? ' Bu yapım zaten sunucunda: o güne kadar yöneticiler dışında herkesten gizlenecek.'
-                                : ' Dizinin şu anki ' + r.Open + ' bölümü açık kalır; ' + (s.length ? s.map(function (n) { return n ? n + '. sezon' : 'özel bölümler'; }).join(', ') + ' ve ' : '')
+                                : ' Dizinin şu anki ' + r.Open + ' bölümü açık kalır; ' + (s.length ? s.map(seasonName).join(', ') + ' ve ' : '')
                                     + 'yeni ekleyeceklerin o güne kadar gizlenir.'));
                     })
                     .catch(function (r) { why(r, 'Eklenemedi. Tarih geçmişte olabilir.'); });
