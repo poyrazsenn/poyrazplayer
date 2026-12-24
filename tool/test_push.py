@@ -1,0 +1,390 @@
+"""Eklentinin uçtan uca denemesi: bildirimler, misafir hesabı, tema/fragman ve temizlik.
+
+Gerçek bir Jellyfin (docker, localhost:8096) + eklentinin deneme derlemesi kullanılır. Bildirimler gerçek geçide değil
+buradaki sahte geçide gelir; yt-dlp yerine de küçük bir sahte betik çalışır. Yalnızca CI'da, geçici sunucuda çalışır.
+İlk hatada durmaz: bütün denetimleri yapar, sonda özetler."""
+import collections
+import datetime as dt
+import glob
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+U = "http://localhost:8096"
+M = "/tmp/jfmedya"
+CRED = {"izleyen": "i" * 22 + "." + "b" * 43, "kisitli": "k" * 22 + "." + "b" * 43, "eski": "e" * 22 + "." + "b" * 43}
+WHO = {v: k for k, v in CRED.items()}
+got = []  # (kim, bildirim) — geçidin kabul ettikleri
+tried = []  # geçit kapalıyken gelen denemeler
+down = threading.Event()
+fails = []
+
+
+class Gate(BaseHTTPRequestHandler):
+    def do_POST(s):
+        b = json.loads(s.rfile.read(int(s.headers["Content-Length"])))
+        who = WHO.get(s.headers.get("Authorization", "")[7:], "?")
+        code = 503 if down.is_set() else 410 if who == "eski" else 200
+        (got if code == 200 else tried).append((who, b))
+        print(f"   [{code}] {who}: {b['title']} | {b['body']}", flush=True)
+        s.send_response(code)
+        s.send_header("Content-Length", "0")
+        s.end_headers()
+
+    def log_message(s, *a):
+        pass
+
+
+threading.Thread(target=ThreadingHTTPServer(("0.0.0.0", 9099), Gate).serve_forever, daemon=True).start()
+
+
+def req(m, p, tok="", dev="kurulum", body=None):
+    a = f'MediaBrowser Client="Poyraz Player", Device="iPhone", DeviceId="{dev}", Version="4"' + (f', Token="{tok}"' if tok else "")
+    r = urllib.request.Request(U + p.replace(" ", "%20"), method=m, data=None if body is None else json.dumps(body).encode(),
+                               headers={"Authorization": a, "Content-Type": "application/json"})
+    with urllib.request.urlopen(r, timeout=60) as x:
+        raw = x.read()
+        try:
+            return json.loads(raw) if raw else None
+        except ValueError:
+            return raw.decode(errors="replace")
+
+
+def code(f):
+    try:
+        f()
+        return 200
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
+def wait(what, f, sec=150, must=True):
+    v, end = None, time.time() + sec
+    while time.time() < end:
+        try:
+            v = f()
+            if v:
+                print("✓", what, flush=True)
+                return v
+        except Exception as e:
+            v = repr(e)
+        time.sleep(2)
+    if must:
+        sys.exit(f"DURDU: {what} — {v}")
+    return None
+
+
+def check(name, ok, info=""):
+    print(("✓ " if ok else "✗ HATA: ") + name + ("" if ok else f" — {str(info)[:600]}"), flush=True)
+    if not ok:
+        fails.append(name)
+
+
+def sh(c):
+    return subprocess.run(c, shell=True, capture_output=True, text=True)
+
+
+def logs():
+    return sh("docker logs jf 2>&1").stdout
+
+
+def video(path, age=None):
+    """Küçük video; age: dosya kaç saat önce yazılmış görünsün"""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    if age is not None:
+        sh(f"cp /tmp/ornek.mp4 '{tmp}' && touch -d '{age} hours ago' '{tmp}' && mv '{tmp}' '{path}'")
+    else:
+        sh(f"cp /tmp/ornek.mp4 '{tmp}' && touch '{tmp}' && mv '{tmp}' '{path}'")
+
+
+def film(root, name, age=None):
+    video(f"{M}/{root}/{name}/{name}.mp4", age)
+
+
+def titles(who, since=0):
+    """Bu kişiye giden bildirimler: 'başlık | metin'"""
+    return [f"{b['title']} | {b['body']}" for w, b in got[since:] if w == who]
+
+
+# ---------------- kurulum ----------------
+sh("ffmpeg -loglevel error -y -f lavfi -i testsrc=s=320x180:r=10 -t 60 -pix_fmt yuv420p /tmp/ornek.mp4")
+film("filmler", "Ilk Film (2019) [tmdbid-910000]")
+film("kapali", "Kapali Ilk (2018) [tmdbid-910010]")
+DIZI = f"{M}/diziler/Takip Dizi (2020) [tmdbid-920001]/Season 01"
+video(f"{DIZI}/Takip Dizi S01E01.mp4")
+sh(f"docker run -d --name jf -p 8096:8096 -v /tmp/jfcfg:/config -v {M}:/medya jellyfin/jellyfin:latest")
+
+wait("sunucu açıldı", lambda: (req("GET", "/System/Info/Public") or {}).get("Version"))
+print("Jellyfin", req("GET", "/System/Info/Public")["Version"])
+wait("ilk kullanıcı", lambda: req("GET", "/Startup/User"))
+req("POST", "/Startup/Configuration", body={"UICulture": "en-US", "MetadataCountryCode": "US", "PreferredMetadataLanguage": "en"})
+req("POST", "/Startup/User", body={"Name": "ev", "Password": "deneme123"})
+req("POST", "/Startup/RemoteAccess", body={"EnableRemoteAccess": True, "EnableAutomaticPortMapping": False})
+req("POST", "/Startup/Complete")
+
+
+def login(n, pw="deneme123"):
+    r = req("POST", "/Users/AuthenticateByName", dev=n, body={"Username": n, "Pw": pw})
+    return r["AccessToken"], r["User"]["Id"]
+
+
+tok, uid = login("ev")
+A = lambda m, p, b=None: req(m, p, tok, "ev", b)
+print("eklenti:", [p["Version"] for p in A("GET", "/Plugins") if "Poyraz" in p["Name"]] or sys.exit("DURDU: eklenti yüklenmedi"))
+
+for n, t in (("Filmler", "movies"), ("Kapali", "movies"), ("Diziler", "tvshows")):
+    A("POST", f"/Library/VirtualFolders?name={n}&collectionType={t}&refreshLibrary=false",
+      {"LibraryOptions": {"PathInfos": [{"Path": "/medya/" + n.lower()}], "EnableInternetProviders": False, "EnableRealtimeMonitor": False}})
+A("POST", "/Library/Refresh")
+
+kids = {}
+for n in ("izleyen", "kisitli"):
+    A("POST", "/Users/New", {"Name": n, "Password": "deneme123"})
+    kids[n] = login(n)
+K = lambda n, m, p, b=None: req(m, p, kids[n][0], n, b)
+
+
+def items(kind="Movie", n=None):
+    q = f"/Items?Recursive=true&IncludeItemTypes={kind}&Fields=DateCreated,ProviderIds,Tags,Path"
+    return (K(n, "GET", q + f"&userId={kids[n][1]}") if n else A("GET", q + f"&userId={uid}"))["Items"]
+
+
+def idle():
+    return all(t["State"] == "Idle" for t in A("GET", "/ScheduledTasks") if t["Key"] == "RefreshLibrary")
+
+
+def scan():
+    A("POST", "/Library/Refresh")
+    time.sleep(3)
+    wait("tarama bitti", idle)
+
+
+wait("ilk içerik kütüphanede", lambda: len(items()) == 2 and len(items("Episode")) == 1)
+wait("ilk tarama bitti", idle)
+
+# "kisitli" Kapali kütüphanesini göremez
+libs = {f["Name"]: f["ItemId"] for f in A("GET", "/Library/VirtualFolders")}
+pol = A("GET", f"/Users/{kids['kisitli'][1]}")["Policy"]
+pol.update(EnableAllFolders=False, EnabledFolders=[libs["Filmler"], libs["Diziler"]])
+A("POST", f"/Users/{kids['kisitli'][1]}/Policy", pol)
+assert len(items(n="kisitli")) == 1 and len(items(n="izleyen")) == 2
+
+# "izleyen" diziyi takip ediyor
+e1 = items("Episode")[0]
+K("izleyen", "POST", f"/UserPlayedItems/{e1['Id']}?userId={kids['izleyen'][1]}")
+
+# bildirim cihazları: yerel saati öğle olan bir saat dilimi ("Sunucuna eklendi" 09:00'dan önce gitmez)
+tz = (12 - dt.datetime.now(dt.timezone.utc).hour) * 60
+
+
+def prefs(n):
+    p = f"/DisplayPreferences/poyraz?client=poyraz&userId={kids[n][1]}"
+    return p, K(n, "GET", p)
+
+
+def device(n, **keys):
+    p, d = prefs(n)
+    d["CustomPrefs"] = {**(d.get("CustomPrefs") or {}), **keys}
+    d["Client"] = "poyraz"
+    K(n, "POST", p, d)
+
+
+for n in kids:
+    device(n, g_deneme=f"{CRED[n]}|1|tr|{tz}")
+
+wait("bildirim servisi hazır", lambda: "Poyraz Push açık" in logs(), 200)
+DATA = os.path.dirname(wait("eklentinin veri klasörü", lambda: sh("sudo find /tmp/jfcfg -name push-state.json").stdout.strip(), 90))
+today = sh("docker exec jf date +%F").stdout.strip()
+tomorrow = str(dt.date.fromisoformat(today) + dt.timedelta(days=1))
+
+# ---------------- misafir ----------------
+print("\n— misafir hesabı —")
+g = A("POST", "/PoyrazTema/Guest", {"Hours": 1})
+check("misafir verilen şifreyle girebiliyor", code(lambda: login(g["Name"], g["Password"])) == 200)
+check("misafir hesabına şifresiz girilemiyor", code(lambda: login(g["Name"], "")) in (401, 403))
+u = A("GET", f"/Users/{g['UserId']}")
+check("misafir gizli, yönetici değil, indiremez",
+      u["Policy"]["IsHidden"] and not u["Policy"]["IsAdministrator"] and not u["Policy"]["EnableContentDownloading"], u["Policy"])
+check("misafir duyurulan filmi göremez (engellenen etiket)", "PoyrazYakinda" in u["Policy"].get("BlockedTags", []), u["Policy"].get("BlockedTags"))
+A("DELETE", f"/PoyrazTema/Guest/{g['UserId']}")
+check("silinen misafir sunucudan da gitti", not any(x["Id"] == g["UserId"] for x in A("GET", "/Users")))
+
+# ---------------- yeni eklenenler ----------------
+print("\n— yeni eklenenler —")
+device("izleyen", g_eski=f"{CRED['eski']}|1|tr|{tz}")
+film("filmler", "Taze (2024) [tmdbid-910001]")
+film("filmler", "Gecikmis (2023) [tmdbid-910002]", age=5)
+film("filmler", "Eski Dosya (2010) [tmdbid-910003]", age=24 * 700)
+film("kapali", "Kapali Film (2022) [tmdbid-910004]")
+for e in (2, 3, 4, 5):
+    video(f"{DIZI}/Takip Dizi S01E0{e}.mp4")
+    scan()
+    time.sleep(8)
+wait("yeni içerik kütüphanede", lambda: len(items()) == 6 and len(items("Episode")) == 5)
+wait("ilk bildirim geldi", lambda: any("Taze" in t for t in titles("izleyen")), 300, must=False)
+time.sleep(100)  # geç kalan ya da yinelenen olmasın
+iz, ki = titles("izleyen"), titles("kisitli")
+one = lambda l, s: sum(s in t for t in l) == 1
+check("yeni film iki kullanıcıya da bir kez", one(iz, "Taze") and one(ki, "Taze"), (iz, ki))
+check("dosyası 5 saat önce yazılmış film de bildiriliyor", one(iz, "Gecikmis") and one(ki, "Gecikmis"), (iz, ki))
+check("iki yıllık dosya 'yeni' sayılmıyor", not any("Eski Dosya" in t for t in iz + ki), iz)
+check("görülemeyen kütüphanedeki film yalnızca görebilene", one(iz, "Kapali Film") and not any("Kapali" in t for t in ki), (iz, ki))
+eps = [t for t in iz if "bölüm" in t]
+check("art arda gelen bölümler tek bildirimde", len(eps) == 1 and "4 yeni bölüm" in eps[0], eps)
+check("takip etmeyene bölüm bildirimi yok", not any("bölüm" in t for t in ki), ki)
+check("eklenti kurulurken var olan filmler bildirilmiyor", not any("Ilk" in t for t in iz + ki), iz)
+check("geçersiz cihaz kaydı (410) silindi", "g_eski" not in prefs("izleyen")[1]["CustomPrefs"] and "g_deneme" in prefs("izleyen")[1]["CustomPrefs"],
+      list(prefs("izleyen")[1]["CustomPrefs"]))
+
+# ---------------- yeniden adlandırma + geçit kesintisi ----------------
+print("\n— yeniden adlandırma, geçit kesintisi —")
+mark = len(got)
+os.rename(f"{M}/filmler/Taze (2024) [tmdbid-910001]", f"{M}/filmler/Taze Yeni Ad (2024) [tmdbid-910001]")
+sh(f"mv '{M}/filmler/Taze Yeni Ad (2024) [tmdbid-910001]/Taze (2024) [tmdbid-910001].mp4' '{M}/filmler/Taze Yeni Ad (2024) [tmdbid-910001]/Taze Yeni Ad (2024) [tmdbid-910001].mp4'")
+down.set()
+film("filmler", "Kesinti (2021) [tmdbid-910005]")
+# TMDB'de film ve dizi numaraları ayrı sayılır: aynı numaralı dizi duyurusu filmi susturmamalı
+A("POST", "/PoyrazTema/Announce", {"TmdbId": 910006, "Kind": "tv", "Title": "Bambaska Dizi", "Year": 2026, "Date": tomorrow})
+film("filmler", "Ayni Numara (2020) [tmdbid-910006]")
+scan()
+wait("geçit kapalıyken denendi", lambda: any("Kesinti" in b["title"] for _, b in tried), 300, must=False)
+time.sleep(30)
+check("geçit kapalıyken hiçbir bildirim gitti sayılmadı", len(got) == mark, got[mark:])
+down.clear()
+wait("geçit açılınca geldi", lambda: one(titles("izleyen", mark), "Kesinti") and one(titles("kisitli", mark), "Kesinti"), 420, must=False)
+time.sleep(75)
+iz, ki = titles("izleyen", mark), titles("kisitli", mark)
+check("kesintide biriken film bildirimi kaybolmadı, bir kez geldi", one(iz, "Kesinti") and one(ki, "Kesinti"), (iz, ki))
+check("aynı numaralı dizi duyurusu filmi susturmadı", one(iz, "Ayni Numara"), iz)
+check("adı değişen film yeniden 'yeni' sayılmadı", not any("Taze" in t for t in iz + ki), iz)
+check("kesintide duyuru bildirimi de kaybolmadı", one(iz, "Bambaska Dizi"), iz)
+
+# ---------------- duyuru ----------------
+print("\n— duyuru —")
+mark = len(got)
+check("aynı yapım ikinci kez duyurulamıyor",
+      code(lambda: A("POST", "/PoyrazTema/Announce", {"TmdbId": 910006, "Kind": "tv", "Title": "Bambaska Dizi", "Year": 2026, "Date": tomorrow})) == 400)
+A("POST", "/PoyrazTema/Announce", {"TmdbId": 910010, "Kind": "movie", "Title": "Kapali Ilk", "Year": 2018, "Date": today})
+A("POST", "/PoyrazTema/Announce", {"TmdbId": 910000, "Kind": "movie", "Title": "Ilk Film", "Year": 2019, "Date": tomorrow})
+wait("duyurulan film gizlendi", lambda: not any(x["Name"].startswith("Ilk Film") for x in items(n="izleyen")), 90, must=False)
+wait("duyuru günü bildirimi", lambda: any(t.startswith("Sunucuna eklendi") for t in titles("izleyen", mark)), 200, must=False)
+time.sleep(70)
+iz, ki = titles("izleyen", mark), titles("kisitli", mark)
+check("günü gelen film görebilene bildirildi", one(iz, "Sunucuna eklendi | Kapali Ilk"), iz)
+check("kütüphanesini göremeyene bildirilmedi", not any("Sunucuna eklendi" in t for t in ki), ki)
+check("'Bugün yayında' da kütüphane iznine uyuyor",
+      len(K("izleyen", "GET", "/PoyrazTema/Announce/Today")) == 1 and K("kisitli", "GET", "/PoyrazTema/Announce/Today") == [],
+      K("kisitli", "GET", "/PoyrazTema/Announce/Today"))
+
+store = f"{DATA}/announcements.json"
+before = len(A("GET", "/PoyrazTema/Announce"))
+sh(f"echo -n '[{{\"Id\":' | sudo tee '{store}'")  # yarım yazılmış dosya
+A("POST", "/Library/Refresh")
+time.sleep(75)
+check("duyuru dosyası bozulsa da film kilitli kalıyor", not any(x["Name"].startswith("Ilk Film") for x in items(n="izleyen")), [x["Name"] for x in items(n="izleyen")])
+code(lambda: A("POST", "/PoyrazTema/Announce", {"TmdbId": 910020, "Kind": "movie", "Title": "Sonradan", "Year": 2026, "Date": tomorrow}))
+check("bozuk dosya öteki duyuruları götürmedi", len(A("GET", "/PoyrazTema/Announce")) == before + 1, (before, [a["Title"] for a in A("GET", "/PoyrazTema/Announce")]))
+
+# ---------------- tema ve fragman ----------------
+print("\n— tema, fragman, temizlik —")
+FAKE = r'''#!/bin/sh
+echo "=== ÇAĞRI" >> /config/ytdlp.log
+for a in "$@"; do printf '%s\n' "$a" >> /config/ytdlp.log; done
+out=""; prev=""; search=""; ext=mp4
+for a in "$@"; do
+  [ "$prev" = "-o" ] && out="$a"
+  [ "$a" = "-x" ] && ext=mp3
+  case "$a" in ytsearch*) search="$a";; esac
+  prev="$a"
+done
+if [ -n "$search" ]; then cat /config/ytdlp.sonuc; exit 0; fi
+if [ -f /config/ytdlp.hata ]; then
+  echo yarim > "$(printf '%s' "$out" | sed 's/%(ext)s/f137.mp4.part/')"
+  echo "ERROR: deneme hatasi" >&2; exit 1
+fi
+echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
+'''
+open("/tmp/sahte-ytdlp", "w").write(FAKE)
+rows = [
+    {"id": "fanyapimi01", "title": "Gecikmis - Concept Trailer (Fan Made)", "duration": 100, "view_count": 9000000, "channel": "x"},
+    {"id": "devamfilmi1", "title": "Gecikmis 2 | Official Trailer (2025)", "duration": 130, "view_count": 8000000, "channel": "x"},
+    {"id": "dogruvideo1", "title": "GECİKMİŞ | OFFICIAL TRAILER (2023)", "duration": 120, "view_count": 500000, "channel": "x"},
+]
+open("/tmp/ytdlp.sonuc", "w").write("\n".join(json.dumps(r) for r in rows) + "\n")
+sh(f"sudo mkdir -p '{DATA}/bin' && sudo cp /tmp/sahte-ytdlp '{DATA}/bin/yt-dlp' && sudo chmod 755 '{DATA}/bin/yt-dlp' && sudo cp /tmp/ytdlp.sonuc /tmp/jfcfg/ytdlp.sonuc")
+calls = lambda: sh("sudo cat /tmp/jfcfg/ytdlp.log").stdout
+
+nfo = f"{M}/filmler/Tuzak (2019)"
+video(f"{nfo}/Tuzak (2019).mp4", age=24 * 700)
+open(f"{nfo}/movie.nfo", "w").write("<movie><title>Tuzak</title><year>2019</year><trailer>--exec=touch /config/sizinti;youtube.com</trailer></movie>")
+own = f"{M}/filmler/100% Kurt (2020)"
+video(f"{own}/100% Kurt (2020).mp4", age=24 * 700)
+os.makedirs(f"{own}/theme-music")
+open(f"{own}/theme-music/theme.mp3", "w").write("kullanıcının kendi dosyası")
+scan()
+by = {x["Name"]: x["Id"] for x in items()}
+late = next(v for k, v in by.items() if k.startswith("Gecikmis"))
+
+r = A("POST", f"/PoyrazTema/Trailers/Find?itemId={late}")
+check("fragman aramasında doğru video seçiliyor", r.get("Status") == "found" and "dogruvideo1" in (r.get("Url") or ""), r)
+check("fragman trailers/trailer.mp4 olarak kondu", os.path.exists(f"{M}/filmler/Gecikmis (2023) [tmdbid-910002]/trailers/trailer.mp4"))
+trap = by.get("Tuzak")
+A("POST", f"/PoyrazTema/Trailers/Find?itemId={trap}")
+opts = [part.split("\n--\n")[0] for part in calls().split("=== ÇAĞRI\n")]
+check("NFO'daki fragman satırı yt-dlp'ye seçenek olarak geçmiyor", not any("--exec=touch" in o for o in opts), calls()[-800:])
+check("adres olmayan bağlantı kabul edilmiyor", code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={trap}&url=--exec=id")) == 400
+      and "--exec=id" not in calls())
+kurt = next(v for k, v in by.items() if "Kurt" in k)
+r = A("POST", f"/PoyrazTema/Trailers/Set?itemId={kurt}&url=https://youtu.be/abcdefghijk") if kurt else None
+check("adında % olan filme de fragman iniyor", os.path.exists(f"{own}/trailers/trailer.mp4") and "%(ext)" not in "".join(os.listdir(own)), os.listdir(own))
+
+sh("sudo touch /tmp/jfcfg/ytdlp.hata")
+c = code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={late}&url=https://youtu.be/abcdefghijk"))
+d = f"{M}/filmler/Gecikmis (2023) [tmdbid-910002]"
+check("yarım kalan indirme eski fragmanı silmiyor, artık bırakmıyor", c == 400 and os.listdir(f"{d}/trailers") == ["trailer.mp4"], (c, os.listdir(f"{d}/trailers") if os.path.isdir(f"{d}/trailers") else "yok"))
+code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={trap}&url=https://youtu.be/abcdefghijk"))
+check("başarısız indirme film klasöründe iz bırakmıyor", not os.path.exists(f"{nfo}/trailers"), os.listdir(nfo))
+sh("sudo rm /tmp/jfcfg/ytdlp.hata")
+
+
+def ours(name, make):
+    p = f"{M}/filmler/{name}"
+    os.makedirs(f"{p}/trailers", exist_ok=True)
+    make(p)
+    open(f"{p}/theme.mp3", "w").write("tema")
+    open(f"{p}/trailers/trailer.mp4", "w").write("fragman")
+    return p
+
+
+os.makedirs(f"{M}/filmler/.depo", exist_ok=True)
+sh(f"cp /tmp/ornek.mp4 {M}/filmler/.depo/asil.mp4")
+link = ours("Bagli Film (2016)", lambda p: os.symlink("../.depo/asil.mp4", f"{p}/Bagli Film (2016).mp4"))
+strm = ours("Akis (2017)", lambda p: open(f"{p}/Akis (2017).strm", "w").write("http://localhost/x.mp4"))
+dvd = ours("Eski Dvd (2003)", lambda p: (os.makedirs(f"{p}/VIDEO_TS"), sh(f"cp /tmp/ornek.mp4 '{p}/VIDEO_TS/VTS_01_1.VOB'")))
+dead = ours("Silinmis (2015)", lambda p: None)
+sh(f"sudo chmod -R a+rwX {M}")
+task = next(t for t in A("GET", "/ScheduledTasks") if t["Key"] == "PoyrazTemaCleanup")
+A("POST", f"/ScheduledTasks/Running/{task['Id']}")
+wait("temizlik bitti", lambda: "temizlik bitti" in logs(), 60, must=False)
+full = lambda p: os.path.exists(f"{p}/theme.mp3") and os.path.exists(f"{p}/trailers/trailer.mp4")
+check("bağlantı (symlink) olan filmin teması duruyor", full(link))
+check(".strm filmin teması duruyor", full(strm))
+check("DVD klasörünün teması duruyor", full(dvd))
+check("kullanıcının theme-music klasörüne dokunulmuyor", os.path.exists(f"{own}/theme-music/theme.mp3"))
+check("filmi silinmiş klasör temizlendi", not os.path.exists(dead), os.listdir(dead) if os.path.exists(dead) else "")
+
+# ---------------- son ----------------
+log = logs()
+check("arka plan hizmetlerinden hata sızmadı", "BackgroundService failed" not in log and "Hosting failed" not in log)
+big = [b for _, b in got if len(json.dumps(b, ensure_ascii=False).encode()) > 2048]
+check("hiçbir bildirim geçidin 2 KB sınırını aşmıyor", not big)
+print("\nKişi başına bildirim:", dict(collections.Counter(w for w, _ in got)))
+print(f"\n{'TAMAM' if not fails else str(len(fails)) + ' HATA:'}", *fails, sep="\n  ")
+sys.exit(1 if fails else 0)

@@ -1,4 +1,4 @@
-name: Duyuru günü denemesi (gerçek Jellyfin)
+name: Eklenti denemesi (gerçek Jellyfin)
 
 on:
   workflow_dispatch: {}
@@ -6,6 +6,7 @@ on:
     paths:
       - 'server-plugin/**/*.cs'
       - 'tool/test_announce.py'
+      - 'tool/test_push.py'
       - '.github/workflows/announce_test.yml'
 
 permissions:
@@ -41,3 +42,27 @@ jobs:
       - name: Sunucu günlüğü
         if: always()
         run: docker logs jf 2>&1 | grep -i "poyraz\|error\|exception" | tail -60
+
+  bildirim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Eklentiyi sahte bildirim geçidiyle derle
+        run: |
+          F=server-plugin/Jellyfin.Plugin.PoyrazTema/PushService.cs
+          sed -i 's|return u.StartsWith("https://", StringComparison.Ordinal) ? u : string.Empty;|return "http://172.17.0.1:9099";|' $F
+          grep -q '172.17.0.1:9099' $F
+          dotnet publish server-plugin/Jellyfin.Plugin.PoyrazTema/Jellyfin.Plugin.PoyrazTema.csproj -c Release -o out
+      - name: Dene
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          mkdir -p /tmp/jfmedya/filmler /tmp/jfmedya/kapali /tmp/jfmedya/diziler /tmp/jfcfg/plugins/PoyrazTema
+          cp out/Jellyfin.Plugin.PoyrazTema.dll /tmp/jfcfg/plugins/PoyrazTema/
+          python3 -u tool/test_push.py
+      - name: Sunucu günlüğü
+        if: always()
+        run: docker logs jf 2>&1 | grep -i "poyraz\|error\|exception\|fail" | tail -80
