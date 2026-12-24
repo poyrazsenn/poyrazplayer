@@ -20,7 +20,25 @@ class FilmWindow {
 
   /// Kare başına [ölçek, x, y]: film pikseli = (ölçek·x + x0, −ölçek·y + y0)
   final List<List<double>> path;
-  const FilmWindow({required this.shape, required this.center, required this.radius, required this.t0, required this.fps, required this.path});
+  FilmWindow({required this.shape, required this.center, required this.radius, required this.t0, required this.fps, required this.path});
+
+  /// Kenar ışığının iskeleti: yuvarlatılmış köşeler tek noktada birleşir, ışık köşelerde katlanmaz
+  late final List<Offset> outline = () {
+    final n = shape.length;
+    Offset p(int i) => shape[i % n];
+    final long = [for (var i = 0; i < n; i++) if ((p(i + 1) - p(i)).distance > radius * .12) i];
+    if (long.length < 3) return shape;
+    return [
+      for (var k = 0; k < long.length; k++)
+        () {
+          final i = long[k], j = long[(k + 1) % long.length];
+          if ((i + 1) % n == j) return p(j);
+          // araya kısa kenarlar girmiş: iki uzun kenarın kesiştiği yer
+          final a = p(i), u = p(i + 1) - a, b = p(j), v = p(j + 1) - b, d = u.dx * v.dy - u.dy * v.dx;
+          return d.abs() < 1e-9 ? b : a + u * (((b.dx - a.dx) * v.dy - (b.dy - a.dy) * v.dx) / d);
+        }()
+    ];
+  }();
 
   List<double> at(double t) {
     final f = ((t - t0) * fps).clamp(0.0, path.length - 1.0), i = math.min(f.floor(), path.length - 2), k = f - i;

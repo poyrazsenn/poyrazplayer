@@ -348,13 +348,13 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
 
 /// Filmdeki pencerenin bir andaki hali (ekran koordinatlarında)
 class FilmWindowView {
-  final List<Offset> points;
+  final List<Offset> outline;
   final Path path;
   final Offset center;
 
   /// radius: iç yarıçap; solid: ışığın doluluğu; open: uygulamanın görünürlüğü; edge: kenar ışığı; flash: parlama
   final double radius, solid, open, edge, flash;
-  FilmWindowView(this.points, this.center, this.radius, this.solid, this.open, this.edge, this.flash) : path = Path()..addPolygon(points, true);
+  FilmWindowView(List<Offset> points, this.outline, this.center, this.radius, this.solid, this.open, this.edge, this.flash) : path = Path()..addPolygon(points, true);
 
   static double _s(double a, double b, double x) {
     final q = ((x - a) / (b - a)).clamp(0.0, 1.0);
@@ -368,7 +368,7 @@ class FilmWindowView {
     final v = ((t - f.dive) / (f.ms / 1000 - .11 - f.dive)).clamp(0.0, 1.0);
     final m = f.window.at(t), open = _s(.20, .56, v);
     Offset at(Offset p) => origin + Offset(m[0] * p.dx + m[1], m[2] - m[0] * p.dy) * k;
-    return FilmWindowView([for (final p in f.window.shape) at(p)], at(f.window.center), f.window.radius * m[0] * k,
+    return FilmWindowView([for (final p in f.window.shape) at(p)], [for (final p in f.window.outline) at(p)], at(f.window.center), f.window.radius * m[0] * k,
         fill * math.pow(1 - open, .6), open, 1 - _s(.62, .98, v), math.exp(-math.max(t - f.light, 0) * 4.5));
   }
 }
@@ -414,7 +414,7 @@ class _WindowPainter extends CustomPainter {
     if (e < .003) return;
     // Kenar ışığı: bulanık çizgi yerine rengi dışa ve içe doğru sönen üçgen şeridi. Bulanıklık, pencere ekrandan
     // büyüdükçe ekran kartını yoruyordu; bunun yükü sabit.
-    final p = w.points, n = p.length, u = math.min(r / 130, 1.0);
+    final p = w.outline, n = p.length, u = math.min(r / 130, 1.0);
     var area = 0.0;
     for (var i = 0; i < n; i++) {
       final a = p[i], b = p[(i + 1) % n];
@@ -429,7 +429,7 @@ class _WindowPainter extends CustomPainter {
     for (var i = 0; i < n; i++) {
       final a = normal(p[(i + n - 1) % n], p[i]), b = normal(p[i], p[(i + 1) % n]);
       final m = a + b, l = math.max(m.distance, .2), dir = m / l;
-      out.add(dir / math.max(dir.dx * a.dx + dir.dy * a.dy, .5));
+      out.add(dir / math.max(dir.dx * a.dx + dir.dy * a.dy, .42));
     }
     final pos = <Offset>[], col = <Color>[], idx = <int>[];
     for (var j = 0; j < _rings.length; j++) {

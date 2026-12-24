@@ -216,6 +216,12 @@ void main() {
         await save(tester, key, 'film-gecis-${kareler[i]}', ratio: 2);
       }
       expect(done, 0);
+      // ışığın iskeleti: üç köşe ve karın kıvrımları, birbirine çok yakın nokta yok
+      final o = film.window.outline;
+      expect(o.length, lessThan(film.window.shape.length));
+      for (var i = 0; i < o.length; i++) {
+        expect((o[(i + 1) % o.length] - o[i]).distance, greaterThan(film.window.radius * .1));
+      }
       // pencere kapanmadan bütün ekranı kaplamış olmalı
       final w = FilmWindowView.of(film, 5.05, Offset.zero, 390 / 1080)!;
       for (final c in const [Offset.zero, Offset(390, 0), Offset(0, 844), Offset(390, 844)]) {
