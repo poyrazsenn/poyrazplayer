@@ -51,7 +51,9 @@ class PlayerScreen extends StatefulWidget {
 /// için sunucu altyazıyı videoya gömer (HLS).
 class _PlayerScreenState extends State<PlayerScreen> {
   final api = Api.I;
-  late final Player player = Player(configuration: PlayerConfiguration(bufferSize: 64 * 1024 * 1024));
+  static const _mpvLog = bool.fromEnvironment('MPVLOG'); // yalnızca deneme derlemesi
+  late final Player player =
+      Player(configuration: PlayerConfiguration(bufferSize: 64 * 1024 * 1024, logLevel: _mpvLog ? MPVLogLevel.v : MPVLogLevel.error));
   late final VideoController vctl = VideoController(
     player,
     configuration: const VideoControllerConfiguration(enableHardwareAcceleration: true),
@@ -120,6 +122,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         });
       }));
     }
+    if (_mpvLog) subs.add(player.stream.log.listen((l) => debugPrint('mpv ${l.prefix} ${l.level}: ${l.text}')));
     subs.addAll([
       player.stream.position.listen((p) {
         pos = p;
@@ -1088,6 +1091,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     const div = Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Hairline(height: 1, thickness: 1, color: Color(0x14FFFFFF)));
     Widget h(String t) => Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), child: T(t, style: head));
     Widget row(Widget left, {Widget? right, VoidCallback? onTap}) => Pressable(
+          inside: true,
           onTap: onTap == null
               ? null
               : () {
@@ -1151,12 +1155,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final w = min(440.0, scr.width - 32);
     return Positioned(
       right: scr.width > 700 ? 52 : 16,
-      top: MediaQuery.paddingOf(context).top + 74,
+      top: MediaQuery.paddingOf(context).top + (kTv ? 92 : 74),
       width: w,
       child: GestureDetector(
         onTap: () {},
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: scr.height - MediaQuery.paddingOf(context).top - 90),
+          constraints: BoxConstraints(maxHeight: scr.height - MediaQuery.paddingOf(context).top - (kTv ? 130 : 90)),
           child: Container(
             decoration: const BoxDecoration(
               borderRadius: BorderRadius.all(Radius.circular(22)),
@@ -1187,20 +1191,28 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           setState(() {});
                         }),
                         row(const T('Gece modu', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                            onTap: kTv ? () => _setNight(!night) : null, // TV'de bütün satır basılır
                             right: SizedBox(
                               height: 28,
                               child: FittedBox(
-                                child: CupertinoSwitch(value: night, activeColor: const Color(0xFF34C759), onChanged: _setNight),
+                                child: ExcludeFocus(
+                                  excluding: kTv,
+                                  child: CupertinoSwitch(value: night, activeColor: const Color(0xFF34C759), onChanged: _setNight),
+                                ),
                               ),
                             )),
                         row(const T('Giriş/jenerik atla', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                            onTap: kTv ? () => setState(() => api.autoSkip = !api.autoSkip) : null,
                             right: SizedBox(
                               height: 28,
                               child: FittedBox(
-                                child: CupertinoSwitch(
-                                    value: api.autoSkip,
-                                    activeColor: const Color(0xFF34C759),
-                                    onChanged: (v) => setState(() => api.autoSkip = v)),
+                                child: ExcludeFocus(
+                                  excluding: kTv,
+                                  child: CupertinoSwitch(
+                                      value: api.autoSkip,
+                                      activeColor: const Color(0xFF34C759),
+                                      onChanged: (v) => setState(() => api.autoSkip = v)),
+                                ),
                               ),
                             )),
                         const SizedBox(height: 8),
@@ -1581,7 +1593,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 ),
                 child: SafeArea(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    padding: kTv ? const EdgeInsets.fromLTRB(44, 26, 44, 30) : const EdgeInsets.fromLTRB(16, 8, 16, 8),
                     child: Column(children: [
                       Row(children: [
                         GlassIcon(CupertinoIcons.xmark, tooltip: 'Kapat', onTap: _close),
@@ -1842,7 +1854,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               T(fmt(dragging ? Duration(milliseconds: (dragV * 1000).round()) : pos),
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xCCF5F5F7))),
-              T('-${fmt(dur - pos)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xCCF5F5F7))),
+              T('-${fmt(dur - (dragging ? Duration(milliseconds: (dragV * 1000).round()) : pos))}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xCCF5F5F7))),
             ]),
           ]),
           if (dragging && tp != null)

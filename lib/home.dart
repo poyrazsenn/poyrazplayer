@@ -11,6 +11,7 @@ import 'nav.dart';
 import 'notifications.dart';
 import 'seerr.dart';
 import 'supporter.dart';
+import 'tv.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -187,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
           : CupertinoIcons.folder;
 
   Widget _pill(String label, IconData? icon, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.only(right: kTv ? 12 : 8),
         child: Pressable(
           onTap: onTap,
           child: Container(

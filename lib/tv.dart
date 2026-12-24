@@ -144,11 +144,15 @@ bool tvMove(TraversalDirection d) {
     ];
     if (l.isNotEmpty) {
       final near = l.map((x) => gap(x.$2)).reduce(math.min);
-      double side(Rect r) => r.left <= cur.center.dx && r.right >= cur.center.dx
-          ? 0
-          : math.min((r.left - cur.center.dx).abs(), (r.right - cur.center.dx).abs());
+      // geniş bir satırdan (Oynat düğmesi, ayar satırı) çıkarken ortası değil sol başı esas alınır
+      final from = cur.width > screen.width * .35 ? cur.left + 40 : cur.center.dx;
+      double side(Rect r) => r.left <= from && r.right >= from ? 0 : math.min((r.left - from).abs(), (r.right - from).abs());
       for (final x in l) {
         if (gap(x.$2) > near + 26) continue; // daha uzaktaki satır
+        if (x.$1 is _TvNode && (x.$1 as _TvNode).prefer) {
+          best = x; // satırdaki seçili sekme ya da sezon
+          break;
+        }
         if (best == null || side(x.$2) < side(best.$2)) best = x;
       }
     }
@@ -203,6 +207,8 @@ void tvReveal(BuildContext c) {
     var to = p.pixels;
     if (to < trail) to = trail;
     if (to > lead) to = lead;
+    // sayfanın en üstünden de rahat görünüyorsa oraya dön (vitrin ve başlık resmi yarım kalmasın)
+    if (!wide && trail <= p.minScrollExtent) to = p.minScrollExtent;
     to = to.clamp(p.minScrollExtent, p.maxScrollExtent);
     if ((to - p.pixels).abs() > 1) {
       p.animateTo(to, duration: const Duration(milliseconds: 240), curve: Curves.easeOutCubic);
@@ -224,7 +230,7 @@ RenderAbstractViewport? _viewportOf(RenderObject target, ScrollableState s) {
 // ======================= Odaklanabilen yer =======================
 
 class _TvNode extends FocusNode {
-  bool first = false;
+  bool first = false, prefer = false;
   _TvNode() : super(debugLabel: 'tv');
 }
 
@@ -237,28 +243,33 @@ class TvFocus extends StatelessWidget {
   /// Sayfa açılınca odak buraya gelsin (Oynat gibi asıl düğme)
   final bool first;
 
+  /// Satıra yukarıdan ya da aşağıdan gelince odak buraya gelsin (seçili sekme, seçili sezon)
+  final bool prefer;
+
   /// Kenarları kırpılan satırlar (ayarlar, menüler): çerçeve içeride kalır, büyümez
   final bool inside;
   final double? radius;
   final ValueChanged<bool>? onFocus;
   final FocusNode? node;
-  const TvFocus({super.key, required this.child, this.onTap, this.onLongPress, this.first = false, this.inside = false, this.radius, this.onFocus, this.node});
+  const TvFocus(
+      {super.key, required this.child, this.onTap, this.onLongPress, this.first = false, this.prefer = false, this.inside = false, this.radius, this.onFocus, this.node});
 
   @override
   Widget build(BuildContext context) => !kTv || (onTap == null && onLongPress == null)
       ? child
       : _TvFocus(
-          onTap: onTap, onLongPress: onLongPress, first: first, inside: inside, radius: radius, onFocus: onFocus, node: node, child: child);
+          onTap: onTap, onLongPress: onLongPress, first: first, prefer: prefer, inside: inside, radius: radius, onFocus: onFocus, node: node, child: child);
 }
 
 class _TvFocus extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap, onLongPress;
-  final bool first, inside;
+  final bool first, prefer, inside;
   final double? radius;
   final ValueChanged<bool>? onFocus;
   final FocusNode? node;
-  const _TvFocus({required this.child, this.onTap, this.onLongPress, required this.first, required this.inside, this.radius, this.onFocus, this.node});
+  const _TvFocus(
+      {required this.child, this.onTap, this.onLongPress, required this.first, required this.prefer, required this.inside, this.radius, this.onFocus, this.node});
   @override
   State<_TvFocus> createState() => _TvFocusState();
 }
@@ -274,12 +285,14 @@ class _TvFocusState extends State<_TvFocus> {
   void initState() {
     super.initState();
     _own.first = widget.first;
+    _own.prefer = widget.prefer;
   }
 
   @override
   void didUpdateWidget(_TvFocus old) {
     super.didUpdateWidget(old);
     _own.first = widget.first;
+    _own.prefer = widget.prefer;
   }
 
   @override
@@ -316,8 +329,8 @@ class _TvFocusState extends State<_TvFocus> {
     if (v && s == null) WidgetsBinding.instance.addPostFrameCallback((_) => mounted && on ? _focus(true) : null);
     setState(() {
       on = v;
-      // küçük düğme belirgin, geniş satır azıcık büyür (en uzun kenar yaklaşık 12 nokta)
-      grow = v && !widget.inside && s != null && !s.isEmpty ? 1 + math.min(.09, 12 / s.longestSide) : 1;
+      // kart belirgin, küçük düğme ve geniş satır azıcık büyür: yanındakinin üstüne binmesin
+      grow = v && !widget.inside && s != null && !s.isEmpty ? 1 + math.min(.05, (s.height > 64 ? 12 : 5) / s.longestSide) : 1;
     });
     widget.onFocus?.call(v);
   }

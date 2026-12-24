@@ -112,11 +112,13 @@ class _RowState extends State<_Row> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(children: [
           if (widget.lead != null) ...[widget.lead!, const SizedBox(width: 14)],
-          Expanded(
+          // değer varsa yazı en çok yarı yeri alır, değer sağa yaslanır (önceden ortada kalıyordu)
+          Flexible(
+            fit: widget.value == null ? FlexFit.tight : FlexFit.loose,
             child: T(widget.label, style: TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7))),
           ),
           if (widget.value != null)
-            Flexible(
+            Expanded(
               child: T(widget.value!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -167,7 +169,13 @@ class _IosPage extends StatelessWidget {
             previousPageTitle: back && !kTv ? 'Geri' : null,
             trailing: trailing,
           ),
-          SliverList.list(children: [...children, const SizedBox(height: 40)]),
+          if (!kTv)
+            SliverList.list(children: [...children, const SizedBox(height: 40)])
+          else
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: (MediaQuery.sizeOf(context).width - 780) / 2),
+              sliver: SliverList.list(children: [...children, const SizedBox(height: 60)]),
+            ),
         ]),
       );
 }

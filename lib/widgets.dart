@@ -106,7 +106,7 @@ class Glass extends StatelessWidget {
       return Container(
         padding: padding,
         decoration: BoxDecoration(
-          color: color.withAlpha(0xD9),
+          color: kTv && color.r > .6 ? Color.alphaBlend(color, const Color(0xE626262C)) : color.withAlpha(0xD9),
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: Color(0xFFFFFFFF).withAlpha(30)),
         ),
@@ -139,10 +139,11 @@ class Pressable extends StatefulWidget {
   final bool haptic;
 
   /// TV: sayfa açılınca odak buraya gelsin; [inside] kenarı kırpılan satırlar; [ring] çerçevenin köşesi
-  final bool first, inside;
+  final bool first, prefer, inside;
   final double? ring;
   final FocusNode? node;
-  const Pressable({super.key, required this.child, this.onTap, this.onLongPress, this.haptic = false, this.first = false, this.inside = false, this.ring, this.node});
+  const Pressable(
+      {super.key, required this.child, this.onTap, this.onLongPress, this.haptic = false, this.first = false, this.prefer = false, this.inside = false, this.ring, this.node});
   @override
   State<Pressable> createState() => _PressableState();
 }
@@ -152,7 +153,7 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) => kTv
       ? TvFocus(
-          onTap: widget.onTap, onLongPress: widget.onLongPress, first: widget.first, inside: widget.inside, radius: widget.ring, node: widget.node, child: _touch())
+          onTap: widget.onTap, onLongPress: widget.onLongPress, first: widget.first, prefer: widget.prefer, inside: widget.inside, radius: widget.ring, node: widget.node, child: _touch())
       : _touch();
 
   Widget _touch() => GestureDetector(
@@ -266,6 +267,7 @@ class PillButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
         haptic: true,
         first: first,
+        ring: height / 2,
         // TV: beklerken düğme odağını yitirmesin
         onTap: busy ? (kTv ? () {} : null) : onTap,
         child: Container(
@@ -451,13 +453,15 @@ class Shelf extends StatelessWidget {
     final cw = resume ? (sw > 700 ? cardWidth(context) * 1.25 : sw * .56) : cardWidth(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
-        padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 2),
+        padding: EdgeInsets.fromLTRB(pad + 4 - (kTv ? 10 : 0), 22, pad, 2),
         child: Pressable(
           onTap: more,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
+          child: Padding(
+            padding: kTv ? const EdgeInsets.symmetric(horizontal: 10, vertical: 2) : EdgeInsets.zero,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
             T(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
             if (more != null) const Icon(CupertinoIcons.chevron_right, size: 24, color: Color(0x99F5F5F7)),
-          ]),
+          ])),
         ),
       ),
       SizedBox(

@@ -711,8 +711,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 // sayfalar, üst çubuğun altından başlasın diye üst boşluk büyütülür
                 MediaQuery(
                   data: mq.copyWith(
-                    padding: mq.padding.copyWith(top: mq.padding.top + 60),
-                    viewPadding: mq.viewPadding.copyWith(top: mq.viewPadding.top + 60),
+                    padding: mq.padding.copyWith(top: mq.padding.top + (kTv ? 72 : 60)),
+                    viewPadding: mq.viewPadding.copyWith(top: mq.viewPadding.top + (kTv ? 72 : 60)),
                   ),
                   child: TvKeys(onEdge: _toBar, child: stack),
                 ),
@@ -721,7 +721,22 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   right: 0,
                   top: 0,
                   child: kTv
-                      ? FocusScope(node: _bar, child: TvKeys(onEdge: _toPage, child: _topBar(context)))
+                      ? FocusScope(
+                          node: _bar,
+                          child: TvKeys(
+                            onEdge: _toPage,
+                            child: DecoratedBox(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [Color(0xF20B0B0D), Color(0xB30B0B0D), Color(0x000B0B0D)],
+                                    stops: [0, .62, 1]),
+                              ),
+                              child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 34), child: _topBar(context)),
+                            ),
+                          ),
+                        )
                       : _topBar(context),
                 ),
               ])

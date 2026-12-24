@@ -400,6 +400,7 @@ class _DetailScreenState extends State<DetailScreen> {
               selected: tab == t[0],
               label: tx(t[1]),
               child: TvFocus(
+                prefer: tab == t[0],
                 onTap: () => setState(() => tab = t[0]),
                 // TV: sekmenin üstüne gelince içeriği hemen görünsün
                 onFocus: (on) {
@@ -675,8 +676,9 @@ class _DetailScreenState extends State<DetailScreen> {
                   children: [
                     for (final s in seasons)
                       Padding(
-                        padding: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.only(right: kTv ? 12 : 8),
                         child: Pressable(
+                          prefer: s == season,
                           onTap: () {
                             HapticFeedback.selectionClick();
                             setState(() => season = s);

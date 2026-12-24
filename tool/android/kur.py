@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Android (TV) projesini kurar. iOS'taki gibi android/ klasörü depoda durmaz; her derlemede Flutter'ın o günkü
 şablonundan üretilir, burada TV'ye göre düzenlenir. Kullanım (CI): python3 tool/android/kur.py [yalnız-proje]"""
+import os
 import pathlib
 import re
 import shutil
@@ -45,6 +46,9 @@ gradle = next(x for x in (app / "build.gradle.kts", app / "build.gradle") if x.e
 s = gradle.read_text()
 s, n = re.subn(r'applicationId\s*=?\s*"[^"]+"', f'applicationId = "{PAKET}"', s)
 assert n == 1, "applicationId bulunamadı"
+if os.environ.get("TV_ABI") == "arm":
+    # televizyonlar ARM; bazı paketlerin tek tük x86 dosyası, Intel kutuda uygulamanın yanlış kurulmasına yol açar
+    s += '\nandroid { packaging { jniLibs { excludes += listOf("lib/x86/**", "lib/x86_64/**") } } }\n'
 gradle.write_text(s)
 
 # ---------- eski derleme düzeyinde kalmış paketler (screen_brightness): hepsi güncel Android arayüzüyle derlensin ----------
@@ -103,6 +107,8 @@ kok_gradle.write_text(s.replace(isaret, ek.strip() + "\n\n" + isaret, 1))
             </intent-filter>
         </activity>
         <meta-data android:name="flutterEmbedding" android:value="2"/>
+        <!-- eski TV kutularının ekran kartlarında daha dayanıklı olan çizim motoru -->
+        <meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false"/>
     </application>
     <queries>
         <intent>
