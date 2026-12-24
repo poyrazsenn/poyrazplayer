@@ -1,5 +1,5 @@
 // Açılış filmini gerçek iOS oynatıcısıyla dener (simülatör, .github/workflows/acilis_sim.yml).
-// Film, ses ve örnek ana ekran "film-deneme" dalından assets/acilis/_* olarak kopyalanır; kayıt "film-sonuc" dalına yazılır.
+// Film, ses ve örnek ana ekran "film-2028" dalından assets/acilis/_* olarak kopyalanır; kayıt "film-sonuc" dalına yazılır.
 import 'dart:convert';
 import 'dart:io';
 

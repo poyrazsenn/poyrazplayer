@@ -30,10 +30,10 @@ jobs:
           if [ ! -d ios ]; then flutter create --platforms=ios --org com.jellyplus --project-name jellyplus .; fi
           rm -f test/widget_test.dart
           python3 tool/gen_whats_new.py
-          git clone -q --depth 1 -b film-deneme https://github.com/${{ github.repository }} /tmp/film
-          cp /tmp/film/film.mp4 assets/acilis/_film.mp4
+          git clone -q --depth 1 -b film-2028 https://github.com/${{ github.repository }} /tmp/film
+          cp /tmp/film/tr.mp4 assets/acilis/_film.mp4
           cp /tmp/film/ses.m4a assets/acilis/_ses.m4a
-          cp /tmp/film/ev.jpg assets/acilis/_ev.jpg
+          cp test/acilis_ev.jpg assets/acilis/_ev.jpg
           flutter pub get
       - name: Simülatör için derle
         run: flutter build ios --simulator --debug -t tool/sim/acilis_sim.dart
