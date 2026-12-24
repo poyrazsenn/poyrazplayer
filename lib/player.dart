@@ -114,6 +114,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       HardwareKeyboard.instance.addHandler(_anyKey);
       // ana ekran tuşuna basılınca film arkada çalmaya devam etmesin
       _life = AppLifecycleListener(
+        onStateChange: (s) {
+          if (_mpvLog) debugPrint('tuş yaşam=$s oynuyor=${player.state.playing} odak=${FocusManager.instance.primaryFocus}');
+        },
         onHide: () {
           if (player.state.playing) _togglePlay();
         },
