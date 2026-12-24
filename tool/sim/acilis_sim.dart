@@ -27,21 +27,34 @@ Future<void> main() async {
   await SplashFilms.I.init();
   final f = SplashFilms.I.ready.value;
   debugPrint('SIM film: ${f?.video} ses: ${f?.sound}');
-  // kare süreleri: takılma var mı
-  var n = 0, slow = 0;
-  SchedulerBinding.instance.addTimingsCallback((l) {
-    for (final t in l) {
-      n++;
-      if (t.totalSpan.inMilliseconds > 34) slow++;
+  // kare süreleri: takılma var mı, dalışta kaç kare çiziliyor
+  final w = Stopwatch(), all = <(int, FrameTiming)>[];
+  SchedulerBinding.instance.addTimingsCallback((l) => all.addAll([for (final t in l) (w.elapsedMilliseconds, t)]));
+  String ozet(int from, int to) {
+    final l = [for (final (at, t) in all) if (at >= from && at < to) t];
+    int p(Iterable<int> x, double q) {
+      final s = x.toList()..sort();
+      return s.isEmpty ? -1 : s[((s.length - 1) * q).round()];
     }
-  });
-  final w = Stopwatch();
+
+    return '${l.length} kare, çizim ms p50 ${p(l.map((t) => t.rasterDuration.inMilliseconds), .5)} p90 ${p(l.map((t) => t.rasterDuration.inMilliseconds), .9)}, '
+        'hazırlık p90 ${p(l.map((t) => t.buildDuration.inMilliseconds), .9)}';
+  }
+
   runApp(CupertinoApp(
     debugShowCheckedModeBanner: false,
     home: Builder(
       builder: (context) => Stack(fit: StackFit.expand, children: [
         Image.asset('assets/acilis/_ev.jpg', fit: BoxFit.cover),
-        if (f != null) _Play(film: f, watch: w, onDone: (key) => debugPrint('SIM bitti: ${w.elapsedMilliseconds} ms, oynayan: $key, kare $n, yavaş $slow')),
+        if (f != null) _Play(film: f, watch: w, onDone: (key) {
+            final e = w.elapsedMilliseconds;
+            Future<void>.delayed(const Duration(milliseconds: 1500), () {
+              debugPrint('SIM bitti: $e ms, oynayan: $key');
+              debugPrint('SIM önce (2 sn): ${ozet(e - 3600, e - 1600)}');
+              debugPrint('SIM dalış (1,1 sn): ${ozet(e - 1100, e + 60)}');
+              all.clear();
+            });
+          }),
       ]),
     ),
   ));
@@ -86,4 +99,3 @@ class _PlayState extends State<_Play> {
   @override
   Widget build(BuildContext context) => on ? SplashView(key: key, style: SplashStyle.ofFilm(widget.film), onDone: _done) : const SizedBox.shrink();
 }
-

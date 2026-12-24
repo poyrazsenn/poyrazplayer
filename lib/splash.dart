@@ -348,12 +348,13 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
 
 /// Filmdeki pencerenin bir andaki hali (ekran koordinatlarında)
 class FilmWindowView {
+  final List<Offset> points;
   final Path path;
   final Offset center;
 
   /// radius: iç yarıçap; solid: ışığın doluluğu; open: uygulamanın görünürlüğü; edge: kenar ışığı; flash: parlama
   final double radius, solid, open, edge, flash;
-  FilmWindowView(this.path, this.center, this.radius, this.solid, this.open, this.edge, this.flash);
+  FilmWindowView(this.points, this.center, this.radius, this.solid, this.open, this.edge, this.flash) : path = Path()..addPolygon(points, true);
 
   static double _s(double a, double b, double x) {
     final q = ((x - a) / (b - a)).clamp(0.0, 1.0);
@@ -367,7 +368,7 @@ class FilmWindowView {
     final v = ((t - f.dive) / (f.ms / 1000 - .11 - f.dive)).clamp(0.0, 1.0);
     final m = f.window.at(t), open = _s(.20, .56, v);
     Offset at(Offset p) => origin + Offset(m[0] * p.dx + m[1], m[2] - m[0] * p.dy) * k;
-    return FilmWindowView(Path()..addPolygon([for (final p in f.window.shape) at(p)], true), at(f.window.center), f.window.radius * m[0] * k,
+    return FilmWindowView([for (final p in f.window.shape) at(p)], at(f.window.center), f.window.radius * m[0] * k,
         fill * math.pow(1 - open, .6), open, 1 - _s(.62, .98, v), math.exp(-math.max(t - f.light, 0) * 4.5));
   }
 }
@@ -411,17 +412,50 @@ class _WindowPainter extends CustomPainter {
     }
     final e = w.open * w.edge;
     if (e < .003) return;
-    void line(double width, double blur, double o) => canvas.drawPath(
-        w.path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
-          ..strokeJoin = StrokeJoin.round
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur)
-          ..blendMode = BlendMode.plus
-          ..color = const Color(0xFFFFD39A).withOpacity(o * e));
-    line(math.min(r * .17, 22), math.min(r * .12, 16), .44);
-    line(math.min(r * .045, 5), math.min(r * .035, 4), .40);
+    // Kenar ışığı: bulanık çizgi yerine rengi dışa ve içe doğru sönen üçgen şeridi. Bulanıklık, pencere ekrandan
+    // büyüdükçe ekran kartını yoruyordu; bunun yükü sabit.
+    final p = w.points, n = p.length, u = math.min(r / 130, 1.0);
+    var area = 0.0;
+    for (var i = 0; i < n; i++) {
+      final a = p[i], b = p[(i + 1) % n];
+      area += a.dx * b.dy - b.dx * a.dy;
+    }
+    Offset normal(Offset a, Offset b) {
+      final d = b - a, l = math.max(d.distance, .001);
+      return Offset(d.dy, -d.dx) / (area > 0 ? l : -l);
+    }
+
+    final out = <Offset>[];
+    for (var i = 0; i < n; i++) {
+      final a = normal(p[(i + n - 1) % n], p[i]), b = normal(p[i], p[(i + 1) % n]);
+      final m = a + b, l = math.max(m.distance, .2), dir = m / l;
+      out.add(dir / math.max(dir.dx * a.dx + dir.dy * a.dy, .5));
+    }
+    final pos = <Offset>[], col = <Color>[], idx = <int>[];
+    for (var j = 0; j < _rings.length; j++) {
+      final (d, o) = _rings[j];
+      final c = const Color(0xFFFFD39A).withOpacity(o * e);
+      for (var i = 0; i < n; i++) {
+        pos.add(p[i] + out[i] * (d * u));
+        col.add(c);
+        if (j == 0) continue;
+        final k = (i + 1) % n, x = (j - 1) * n, y = j * n;
+        idx.addAll([x + i, x + k, y + i, x + k, y + k, y + i]);
+      }
+    }
+    canvas.drawVertices(ui.Vertices(ui.VertexMode.triangles, pos, colors: col, indices: idx), BlendMode.dst, Paint()..blendMode = BlendMode.plus);
+  }
+
+  /// Kenardan uzaklık (pt) ve ışığın gücü: iki yumuşak çizginin (dar ve geniş) toplamı
+  static final _rings = [
+    for (final d in const [-46.0, -37.0, -29.0, -22.0, -16.0, -11.0, -7.0, -4.0, -2.0, 0.0, 2.0, 4.0, 7.0, 11.0, 16.0, 22.0, 29.0, 37.0, 46.0])
+      (d, d.abs() > 45 ? 0.0 : .40 * _band(d, 5, 4) + .44 * _band(d, 22, 16))
+  ];
+
+  /// width genişliğindeki çizginin sigma kadar bulanıkken d uzaklığındaki değeri
+  static double _band(double d, double width, double sigma) {
+    double cdf(double x) => 1 / (1 + math.exp(-1.702 * x));
+    return cdf((d + width / 2) / sigma) - cdf((d - width / 2) / sigma);
   }
 
   @override
