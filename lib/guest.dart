@@ -49,7 +49,7 @@ class _GuestScreenState extends State<GuestScreen> {
   Future<void> _create() async {
     final hours = await showCupertinoModalPopup<int>(
       context: context,
-      builder: (c) => CupertinoActionSheet(
+      builder: (c) => PickSheet(
         title: const T('Misafir hesabı ne kadar açık kalsın?'),
         message: const T('Süre dolunca hesap kendiliğinden silinir.'),
         actions: [
@@ -74,7 +74,7 @@ class _GuestScreenState extends State<GuestScreen> {
   Future<void> _delete(J g) async {
     final ok = await showCupertinoDialog<bool>(
       context: context,
-      builder: (c) => CupertinoAlertDialog(
+      builder: (c) => AskBox(
         title: Text(tf('{n} silinsin mi?', {'n': '${g['Name']}'})),
         content: const T('Hesap hemen kapanır, misafir artık giriş yapamaz.'),
         actions: [

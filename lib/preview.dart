@@ -35,7 +35,7 @@ Future<void> showPreview(BuildContext context, J x) {
     pageBuilder: (c, _, __) => DefaultTextStyle.merge(
       style: const TextStyle(decoration: TextDecoration.none),
       child: DefaultTextStyle(
-        style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 14, decoration: TextDecoration.none),
+        style: const TextStyle(fontFamily: kTv ? 'Inter' : null, color: Color(0xFFF5F5F7), fontSize: 14, decoration: TextDecoration.none),
         child: _Preview(x, origin: context),
       ),
     ),
@@ -141,7 +141,7 @@ class _Preview extends StatelessWidget {
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AspectRatio(
-                    aspectRatio: 16 / 9,
+                    aspectRatio: kTv ? 2.6 : 16 / 9, // TV'de menü de ekrana sığsın
                     child: Stack(fit: StackFit.expand, children: [
                       netImg(wi.url, align: wi.poster ? const Alignment(0, -.5) : Alignment.center),
                       if (pr > 0 && pr < 100)

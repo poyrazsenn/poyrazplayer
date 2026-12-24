@@ -733,10 +733,10 @@ class _DetailScreenState extends State<DetailScreen> {
             ),
           ),
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(pad, 8, pad, 0),
+            padding: EdgeInsets.fromLTRB(pad - (kTv ? 9 : 0), 8, pad - (kTv ? 9 : 0), 0),
             sliver: SliverList.separated(
               itemCount: list.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 14),
+              separatorBuilder: (_, __) => const SizedBox(height: kTv ? 2 : 14),
               itemBuilder: (c, i) => _episode(c, list[i]),
             ),
           ),
@@ -747,7 +747,8 @@ class _DetailScreenState extends State<DetailScreen> {
         }
         return [
           if (similar.isEmpty)
-            const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(20), child: T('Sunucunda benzer yapım yok.', style: TextStyle(color: kMuted))))
+            SliverToBoxAdapter(
+                child: Padding(padding: EdgeInsets.symmetric(horizontal: kTv ? pad : 20, vertical: 20), child: const T('Sunucunda benzer yapım yok.', style: TextStyle(color: kMuted))))
           else ...[const SliverToBoxAdapter(child: SizedBox(height: 6)), posterGrid(similar, pad, w)],
           if (simMissing.isNotEmpty)
             SliverToBoxAdapter(
@@ -812,8 +813,12 @@ class _DetailScreenState extends State<DetailScreen> {
         ? api.image(e['Id'], 'Primary', tag: e['ImageTags']['Primary'], w: 400)
         : backdrop(e, w: 400);
     return Pressable(
+      inside: true,
+      ring: 18,
       onTap: () => openPlayer(c, e),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Padding(
+        padding: kTv ? const EdgeInsets.all(9) : EdgeInsets.zero,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(
           width: 150,
           child: AspectRatio(
@@ -852,7 +857,7 @@ class _DetailScreenState extends State<DetailScreen> {
           ]),
         ),
         if (!kTv) _epDl(c, e),
-      ]),
+      ])),
     );
   }
 

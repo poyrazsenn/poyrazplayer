@@ -27,7 +27,7 @@ jobs:
         with: {channel: stable, cache: true}
       - run: pip install --quiet pillow
       - run: TV_ABI=arm python3 tool/android/kur.py
-      - run: python3 tool/gen_whats_new.py && flutter pub get
+      - run: python3 tool/gen_whats_new.py && flutter pub get && python3 tool/android/kur.py yama
       - run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=TV=true --build-name=4.0.0 --build-number=${{ github.run_number }}
       - name: Taslak sürüme koy
         env:
@@ -39,10 +39,18 @@ jobs:
           gh release view tv-deneme -R ${{ github.repository }} >/dev/null 2>&1 || gh release create tv-deneme -R ${{ github.repository }} --draft --prerelease --title "Android TV denemesi" --notes "Deneme"
           gh release upload tv-deneme "$F" --clobber -R ${{ github.repository }}
 
-  # Benzetici + gerçek Jellyfin: kumanda tuşlarıyla gezer, ekran görüntüsü alır
+  # Benzetici + gerçek Jellyfin: kumanda tuşlarıyla gezer, ekran görüntüsü alır.
+  # "tv" gerçek Android TV sistemi; "goruntu" aynı turu, oynatıcının görüntüyü çizebildiği telefon sisteminde yapar.
   dene:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {ad: tv, api: 36, hedef: android-tv, dal: tv-ekran}
+          - {ad: goruntu, api: 34, hedef: google_apis, dal: tv-goruntu}
+    name: dene-${{ matrix.ad }}
     steps:
       - uses: actions/checkout@v4
       - name: KVM
@@ -55,7 +63,7 @@ jobs:
         with: {channel: stable, cache: true}
       - run: pip install --quiet pillow
       - run: python3 tool/android/kur.py
-      - run: python3 tool/gen_whats_new.py && flutter pub get
+      - run: python3 tool/gen_whats_new.py && flutter pub get && python3 tool/android/kur.py yama
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter build apk --release --target-platform android-x64 --dart-define=TV=true --dart-define=MPVLOG=true
       - name: Jellyfin
@@ -64,8 +72,8 @@ jobs:
           python3 -u tool/android/dene.py sunucu
       - uses: ReactiveCircus/android-emulator-runner@v2
         with:
-          api-level: 36 # 64 bit x86 TV sistemi yalnızca bunda var
-          target: android-tv
+          api-level: ${{ matrix.api }} # 64 bit x86 TV sistemi yalnızca 36'da var
+          target: ${{ matrix.hedef }}
           arch: x86_64
           profile: tv_1080p
           cores: 4
@@ -73,9 +81,9 @@ jobs:
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: false
-          script: python3 -u tool/android/dene.py gez
-      # görüntüler tek commit'lik "tv-ekran" dalına yazılır
+          script: GORUNTU=${{ matrix.ad }} python3 -u tool/android/dene.py gez
+      # görüntüler tek commit'lik dala yazılır
       - if: always()
         run: |
-          mkdir -p /tmp/ekran && cd /tmp/ekran && git init -q -b tv-ekran && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q --allow-empty -m "TV ekranları"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tv-ekran
+          mkdir -p /tmp/ekran && cd /tmp/ekran && git init -q -b ${{ matrix.dal }} && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q --allow-empty -m "TV ekranları"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ${{ matrix.dal }}

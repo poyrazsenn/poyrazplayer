@@ -60,6 +60,8 @@ Future<void> allowAppOrientations() => SystemChrome.setPreferredOrientations(kTv
 class JellyPlus extends StatelessWidget {
   const JellyPlus({super.key});
 
+  static final _observers = [if (kTv) TvPopups()];
+
   @override
   Widget build(BuildContext context) {
     final a = Api.I;
@@ -73,6 +75,7 @@ class JellyPlus extends StatelessWidget {
     }
     return CupertinoApp(
       navigatorKey: navKey,
+      navigatorObservers: _observers,
       title: 'Poyraz Player',
       debugShowCheckedModeBanner: false,
       theme: CupertinoThemeData(
@@ -468,6 +471,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       keys[i].currentState?.popUntil((r) => r.isFirst);
     } else {
       ThemeMusic.I.stop();
+      tvScrolled.value = false;
       setState(() => tab = i);
       if (i == 4 && Api.I.admin) Scanner.I.check(); // web'den başlatılmış bir tarama sürüyor mu
     }
@@ -714,7 +718,18 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     padding: mq.padding.copyWith(top: mq.padding.top + (kTv ? 72 : 60)),
                     viewPadding: mq.viewPadding.copyWith(top: mq.viewPadding.top + (kTv ? 72 : 60)),
                   ),
-                  child: TvKeys(onEdge: _toBar, child: stack),
+                  child: TvKeys(
+                    onEdge: _toBar,
+                    child: !kTv
+                        ? stack
+                        : NotificationListener<ScrollUpdateNotification>(
+                            onNotification: (n) {
+                              if (n.metrics.axis == Axis.vertical) tvScrolled.value = n.metrics.pixels > 24;
+                              return false;
+                            },
+                            child: stack,
+                          ),
+                  ),
                 ),
                 Positioned(
                   left: 0,
@@ -725,15 +740,23 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                           node: _bar,
                           child: TvKeys(
                             onEdge: _toPage,
-                            child: DecoratedBox(
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [Color(0xF20B0B0D), Color(0xB30B0B0D), Color(0x000B0B0D)],
-                                    stops: [0, .62, 1]),
+                            child: ValueListenableBuilder<bool>(
+                              valueListenable: tvScrolled,
+                              builder: (_, on, bar) => AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                padding: const EdgeInsets.fromLTRB(12, 10, 12, 34),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: on
+                                          ? const [Color(0xFF0B0B0D), Color(0xF20B0B0D), Color(0x000B0B0D)]
+                                          : const [Color(0xCC0B0B0D), Color(0x800B0B0D), Color(0x000B0B0D)],
+                                      stops: const [0, .66, 1]),
+                                ),
+                                child: bar,
                               ),
-                              child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 34), child: _topBar(context)),
+                              child: _topBar(context),
                             ),
                           ),
                         )

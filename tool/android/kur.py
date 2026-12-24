@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Android (TV) projesini kurar. iOS'taki gibi android/ klasörü depoda durmaz; her derlemede Flutter'ın o günkü
-şablonundan üretilir, burada TV'ye göre düzenlenir. Kullanım (CI): python3 tool/android/kur.py [yalnız-proje]"""
+şablonundan üretilir, burada TV'ye göre düzenlenir. Kullanım (CI):
+  python3 tool/android/kur.py        projeyi kurar
+  python3 tool/android/kur.py yama   (flutter pub get'ten sonra) görüntü yüzeyi ekran çözünürlüğünü aşmasın"""
+import json
 import os
 import pathlib
 import re
 import shutil
 import subprocess
+import sys
+import urllib.parse
 import urllib.request
 
 from PIL import Image
@@ -25,6 +30,51 @@ def degistir(yol, eski, yeni):
     assert eski in s, f"{yol}: {eski!r} yok"
     yol.write_text(s.replace(eski, yeni))
 
+
+def yama():
+    """media_kit, 4K filmi 4K'lık bir yüzeye çizer; televizyonda arayüz (ve o yüzey) 1080p gösterildiği için kutunun
+    ekran kartı dört kat boşuna çalışır. Yüzey, ekranın kendi çözünürlüğüyle sınırlanır."""
+    paketler = json.loads((kok / ".dart_tool/package_config.json").read_text())["packages"]
+    yer = next(p["rootUri"] for p in paketler if p["name"] == "media_kit_video")
+    yol = pathlib.Path(urllib.parse.unquote(urllib.parse.urlparse(yer).path)) / "lib/src/video_controller/android_video_controller/real.dart"
+    s = yol.read_text()
+    if "tvYuzey" in s:
+        return print("yama zaten var:", yol)
+    eski = """        final int width;
+        final int height;
+        if (event.rotate == 0 || event.rotate == 180) {
+          width = event.dw ?? 0;
+          height = event.dh ?? 0;
+        } else {
+          // width & height are swapped for 90 or 270 degrees rotation.
+          width = event.dh ?? 0;
+          height = event.dw ?? 0;
+        }
+"""
+    yeni = """        // tvYuzey: ekrandan büyük çizme (tool/android/kur.py yama)
+        final turned = !(event.rotate == 0 || event.rotate == 180);
+        int width = (turned ? event.dh : event.dw) ?? 0;
+        int height = (turned ? event.dw : event.dh) ?? 0;
+        final tvEkran = tvui.PlatformDispatcher.instance.views.first.physicalSize;
+        if (width > 0 && height > 0 && !tvEkran.isEmpty) {
+          double k = 1;
+          if (width * k > tvEkran.width) k = tvEkran.width / width;
+          if (height * k > tvEkran.height) k = tvEkran.height / height;
+          if (k < 1) {
+            width = (width * k).round();
+            height = (height * k).round();
+          }
+        }
+"""
+    assert s.count(eski) == 1, f"{yol}: beklenen kod yok, paket değişmiş"
+    ilk = s.index("import '")
+    yol.write_text(s[:ilk] + "import 'dart:ui' as tvui;\n" + s[ilk:].replace(eski, yeni))
+    print("yamalandı:", yol)
+
+
+if sys.argv[1:] == ["yama"]:
+    yama()
+    sys.exit()
 
 shutil.rmtree(kok / "android", ignore_errors=True)
 calistir("flutter", "create", "--platforms=android", "--org", "com.poyrazsenn", "--project-name", "jellyplus", ".")

@@ -86,6 +86,10 @@ def sunucu():
            "-metadata:s:a:0 language=tur -metadata:s:a:1 language=eng -metadata:s:s:0 language=tur -metadata:s:s:1 language=eng /tmp/ornek.mkv")
     assert r.returncode == 0, r.stderr
     print("örnek video", os.path.getsize("/tmp/ornek.mkv") // 1024, "KB")
+    # 4K örnek: yüzey ekran çözünürlüğüne iniyor mu (benzetici yazılımla çözüyor, kare hızı düşük tutulur)
+    r = sh("ffmpeg -loglevel error -y -f lavfi -i testsrc2=s=3840x2160:r=6 -f lavfi -i sine=440 -t 180 -map 0 -map 1 "
+           "-c:v libx264 -preset ultrafast -crf 34 -g 12 -pix_fmt yuv420p -c:a aac -b:a 96k /tmp/ornek4k.mkv")
+    assert r.returncode == 0, r.stderr
 
     def art(k, d):
         for a, b in (("p.jpg", "poster.jpg"), ("l.jpg", "backdrop.jpg"), ("logo.png", "logo.png")):
@@ -95,7 +99,7 @@ def sunucu():
     for k, (ad, yil, tur, konu) in FILM.items():
         d = M / "filmler" / f"{ad} ({yil})"
         d.mkdir(parents=True)
-        sh(f"cp --reflink=auto /tmp/ornek.mkv '{d}/{ad} ({yil}).mkv'")
+        sh(f"cp --reflink=auto /tmp/ornek{'4k' if k == 'fener' else ''}.mkv '{d}/{ad} ({yil}).mkv'")
         nfo(d / f"{ad} ({yil}).nfo", "movie", title=ad, year=yil, plot=konu, genre=tur, mpaa="13+", rating="7.4")
         art(k, d)
     for k, (ad, yil, tur, konu, sez) in DIZI.items():
@@ -176,6 +180,20 @@ def cek(ad, bekle=1.0):
     return p
 
 
+def renkli(p):
+    """Ortadaki alanın ne kadarı canlı renkte (örnek video renk çubuklarıdır; siyah ekran 0 verir)"""
+    from PIL import Image
+    im = Image.open(p).convert("RGB").resize((96, 54)).crop((8, 12, 60, 38))
+    px = list(im.getdata())
+    return round(sum(max(q) - min(q) > 90 for q in px) / len(px), 2)
+
+
+def goruntu(ad, p):
+    # Android TV sisteminin benzeticisi oynatıcıya çizim yüzeyi vermiyor: orada yalnızca yazılır
+    v = renkli(p)
+    check(ad, v > .3, v) if os.environ.get("GORUNTU") == "goruntu" else print("görüntü", ad, v)
+
+
 def yazilar():
     """Ekrandaki yazılar (erişilebilirlik ağacından)"""
     adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
@@ -197,6 +215,9 @@ def gez():
     print(adb("shell", "getprop", "ro.build.version.release").strip(), adb("shell", "wm", "size").strip(), adb("shell", "wm", "density").strip())
     print(adb("install", "-r", "build/app/outputs/flutter-apk/app-release.apk").strip())
     print(adb("shell", "cmd", "locale", "set-app-locales", PKT, "--locales", "tr-TR").strip())
+    print("çizim", {k: adb("shell", "getprop", k).strip() for k in ("ro.hardware.egl", "ro.hardware.vulkan", "ro.product.model")},
+          re.findall(r"GLES: .*", adb("shell", "dumpsys", "SurfaceFlinger"))[:1])
+    adb("logcat", "-G", "8M")
     adb("logcat", "-c")
     adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity")
     cek("acilis", 1.2)
@@ -245,7 +266,7 @@ def gez():
     tus("ok")
     o = wait("oynatma başladı", lambda: oturum(tok), 60, must=False)
     print("oturum", o)
-    cek("oynatici", 4)
+    goruntu("görüntü çıkıyor", cek("oynatici", 6))
     if o:
         a = oturum(tok)
         tus("ok"); time.sleep(2)
@@ -261,7 +282,9 @@ def gez():
         tus("ok"); cek("oynatici-ses-altyazi")
         tus("asagi*2"); cek("oynatici-ses-asagi")
         tus("sag"); cek("oynatici-altyazi")
+        tus("yukari*3"); tus("asagi"); tus("ok"); cek("oynatici-altyazi-secildi", 1.5)
         tus("geri"); cek("oynatici-geri-1")
+        cek("oynatici-altyazili", 5)
         tus("asagi"); time.sleep(1); tus("asagi"); cek("oynatici-bolumler", 2)
         tus("sag"); cek("oynatici-bolumler-sag")
         tus("geri"); cek("oynatici-geri-2")
@@ -278,20 +301,37 @@ def gez():
     tus("asagi"); cek("profil-asagi")
     tus("asagi*3"); cek("profil-asagi-4")
     tus("ok"); cek("altyazi-gorunumu", 2)
+    tus("asagi"); tus("sag"); tus("ok*2"); cek("altyazi-boyutu")
+    tus("asagi"); tus("sag"); tus("ok"); cek("altyazi-rengi")
     tus("geri"); tus("geri"); tus("geri"); cek("ana-sayfaya-donus", 2)
     # kütüphane, basılı tutma, filtre, film sayfası
     tus("asagi"); tus("asagi"); tus("sag"); tus("ok"); cek("kutuphane", 4)
     tus("sag"); cek("kutuphane-sag")
     adb("shell", "input", "keyevent", "--longpress", "KEYCODE_DPAD_CENTER"); cek("basili-tut", 2)
     tus("geri"); tus("yukari"); cek("kutuphane-yukari")
-    tus("ok"); cek("filtre-ya-da-sirala", 2)
-    tus("geri"); tus("asagi"); tus("ok"); cek("film", 4)
+    tus("ok"); cek("sirala", 2)
+    tus("asagi"); cek("sirala-asagi")
+    tus("geri"); tus("yukari"); tus("sag*3"); cek("kutuphane-sag-ust")
+    tus("ok"); cek("filtreler", 3)
+    tus("geri"); time.sleep(1); tus("asagi*2"); tus("sol*5"); tus("ok"); cek("film", 4)
     tus("sag"); cek("film-sag")
+    tus("sol"); tus("ok")
+    if wait("4K film başladı", lambda: oturum(tok), 60, must=False):
+        goruntu("4K görüntü çıkıyor", cek("film-4k", 10))
+        for _ in range(4):
+            if not oturum(tok):
+                break
+            tus("geri"); time.sleep(3)
+    cek("filme-donus", 2)
     tus("geri"); tus("geri"); tus("geri"); tus("geri"); time.sleep(2)
     cek("cikis", 2)
     print("en üstteki uygulama:", adb("shell", "dumpsys", "activity", "activities").split("topResumedActivity=")[-1].splitlines()[0][:120])
     log = adb("logcat", "-d", "-s", "flutter:V", "AndroidRuntime:E", "DEBUG:E")
     (OUT / "logcat.txt").write_text(log)
+    cizim = [x for x in adb("logcat", "-d").splitlines() if re.search(r"egl|gles|angle|gfxstream|rcCreateContext|HostConnection", x, re.I) and " mpv " not in x]
+    (OUT / "cizim.txt").write_text("\n".join(cizim))
+    print("--- çizim katmanı")
+    print("\n".join(x[:220] for x in cizim[-40:]))
     satir = [x for x in log.splitlines() if " mpv " not in x]
     print("--- uygulama günlüğü (mpv dışı, son 60 satır)")
     print("\n".join(satir[-60:]))

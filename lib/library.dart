@@ -113,11 +113,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
     HapticFeedback.selectionClick();
     final v = await showCupertinoModalPopup<String>(
       context: context,
-      builder: (c) => CupertinoActionSheet(
+      builder: (c) => PickSheet(
         title: const T('Sırala'),
         actions: [
           for (final e in sorts.entries)
             CupertinoActionSheetAction(
+              isDefaultAction: e.key == sort,
               onPressed: () => Navigator.pop(c, e.key),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 T(e.value, style: TextStyle(fontWeight: e.key == sort ? FontWeight.w600 : FontWeight.w400)),
@@ -158,14 +159,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (!mounted) return;
     final pick = await showCupertinoModalPopup<(String, String)>(
       context: context,
-      builder: (c) => CupertinoActionSheet(
+      builder: (c) => PickSheet(
         actions: [
           for (final v in views)
             CupertinoActionSheetAction(
+              isDefaultAction: widget.extra.contains('${v['Id']}'),
               onPressed: () => Navigator.pop(c, ('${v['Name']}', '&ParentId=${v['Id']}')),
               child: T('${v['Name']}', style: TextStyle(fontWeight: widget.extra.contains('${v['Id']}') ? FontWeight.w700 : FontWeight.w400)),
             ),
           CupertinoActionSheetAction(
+            isDefaultAction: widget.extra.contains('IsFavorite'),
             onPressed: () => Navigator.pop(c, ('Listem', '&IsFavorite=true')),
             child: T('Listem', style: TextStyle(fontWeight: widget.extra.contains('IsFavorite') ? FontWeight.w700 : FontWeight.w400)),
           ),

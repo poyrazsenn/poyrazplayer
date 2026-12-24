@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -112,13 +114,13 @@ class _RowState extends State<_Row> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(children: [
           if (widget.lead != null) ...[widget.lead!, const SizedBox(width: 14)],
-          // değer varsa yazı en çok yarı yeri alır, değer sağa yaslanır (önceden ortada kalıyordu)
-          Flexible(
-            fit: widget.value == null ? FlexFit.tight : FlexFit.loose,
+          Expanded(
             child: T(widget.label, style: TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7))),
           ),
+          // değer sağa yaslanır (iki esnek parça satırı ortadan bölüyor, değer satırın ortasında kalıyordu)
           if (widget.value != null)
-            Expanded(
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: min(MediaQuery.sizeOf(context).width * .5, 380)),
               child: T(widget.value!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -595,7 +597,26 @@ class _SubStylePage extends StatefulWidget {
 class _SubStylePageState extends State<_SubStylePage> {
   Widget _seg(List<String> opts, int cur, ValueChanged<int> f) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: SizedBox(
+        child: kTv
+            ? Row(children: [
+                for (var i = 0; i < opts.length; i++)
+                  Expanded(
+                    child: TvFocus(
+                      inside: true,
+                      prefer: i == cur,
+                      onTap: () => setState(() => f(i)),
+                      child: Container(
+                        height: 42,
+                        alignment: Alignment.center,
+                        margin: const EdgeInsets.all(3),
+                        decoration:
+                            BoxDecoration(color: i == cur ? const Color(0xFF636366) : const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(11)),
+                        child: T(opts[i], style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F7))),
+                      ),
+                    ),
+                  ),
+              ])
+            : SizedBox(
           width: double.infinity,
           child: CupertinoSlidingSegmentedControl<int>(
             groupValue: cur,
@@ -614,6 +635,19 @@ class _SubStylePageState extends State<_SubStylePage> {
               setState(() => f(v));
             },
           ),
+        ),
+      );
+
+  /// TV: kaydırma çubuğu yerine küçült / büyüt düğmeleri
+  Widget _sizeKey(double by) => Pressable(
+        ring: 19,
+        onTap: () => setState(() => Api.I.subSize = (Api.I.subSize + by).clamp(.7, 1.8)),
+        child: Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: Color(0x24FFFFFF), shape: BoxShape.circle),
+          child: Icon(by < 0 ? CupertinoIcons.minus : CupertinoIcons.plus, size: 18, color: const Color(0xFFF5F5F7)),
         ),
       );
 
@@ -642,7 +676,15 @@ class _SubStylePageState extends State<_SubStylePage> {
       _group([
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          child: Row(children: [
+          child: kTv
+              ? Row(children: [
+                  _sizeKey(-.1),
+                  const SizedBox(width: 16),
+                  Expanded(child: LinearBar(value: (api.subSize - .7) / 1.1, color: const Color(0xFFF5F5F7))),
+                  const SizedBox(width: 16),
+                  _sizeKey(.1),
+                ])
+              : Row(children: [
             const T('A', style: TextStyle(fontSize: 13, color: Color(0xB3F5F5F7))),
             Expanded(
               child: CupertinoSlider(

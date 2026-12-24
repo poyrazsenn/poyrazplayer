@@ -1241,6 +1241,107 @@ class _SeekBarState extends State<SeekBar> {
       });
 }
 
+/// Seçenek listesi: iPhone'da alttan açılan iOS listesi, TV'de ortada kumandayla gezilen kutu
+/// (geri tuşu kapattığı için orada "Vazgeç" yok).
+class PickSheet extends StatelessWidget {
+  final Widget? title, message;
+  final List<CupertinoActionSheetAction> actions;
+  final CupertinoActionSheetAction? cancelButton;
+  const PickSheet({super.key, this.title, this.message, required this.actions, this.cancelButton});
+
+  @override
+  Widget build(BuildContext context) => !kTv
+      ? CupertinoActionSheet(title: title, message: message, actions: actions, cancelButton: cancelButton)
+      : _TvBox(title: title, message: message, rows: [
+          for (final a in actions) (a.child, a.onPressed, a.isDestructiveAction, a.isDefaultAction),
+        ]);
+}
+
+/// Soru kutusu: iPhone'da iOS uyarısı, TV'de aynı kutu
+class AskBox extends StatelessWidget {
+  final Widget? title, content;
+  final List<CupertinoDialogAction> actions;
+  const AskBox({super.key, this.title, this.content, required this.actions});
+
+  @override
+  Widget build(BuildContext context) => !kTv
+      ? CupertinoAlertDialog(title: title, content: content, actions: actions)
+      : _TvBox(title: title, message: content, rows: [
+          for (final a in actions) (a.child, a.onPressed, a.isDestructiveAction, a.isDefaultAction),
+        ]);
+}
+
+class _TvBox extends StatelessWidget {
+  final Widget? title, message;
+
+  /// (yazı, basınca, silme gibi geri dönüşsüz iş mi, şu an seçili olan mı)
+  final List<(Widget, VoidCallback?, bool, bool)> rows;
+  const _TvBox({this.title, this.message, required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    final base = CupertinoTheme.of(context).textTheme.textStyle;
+    final at = rows.indexWhere((r) => r.$4);
+    return Center(
+      child: Container(
+        width: 440,
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .8),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: const Color(0xFF222226),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 40, offset: Offset(0, 16))],
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (title != null || message != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 6),
+              child: Column(children: [
+                if (title != null)
+                  DefaultTextStyle(
+                      style: base.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: const Color(0xFFF5F5F7), decoration: TextDecoration.none),
+                      textAlign: TextAlign.center,
+                      child: title!),
+                if (message != null) ...[
+                  const SizedBox(height: 4),
+                  DefaultTextStyle(
+                      style: base.copyWith(fontSize: 14, color: const Color(0x99F5F5F7), decoration: TextDecoration.none),
+                      textAlign: TextAlign.center,
+                      child: message!),
+                ],
+              ]),
+            ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                for (var i = 0; i < rows.length; i++)
+                  TvFocus(
+                    first: i == (at < 0 ? 0 : at),
+                    inside: true,
+                    onTap: rows[i].$2,
+                    child: Container(
+                      height: 48,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: DefaultTextStyle(
+                        style: base.copyWith(
+                            fontSize: 17, color: rows[i].$3 ? const Color(0xFFFF6961) : const Color(0xFFF5F5F7), decoration: TextDecoration.none),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        child: rows[i].$1,
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
 /// Alttan açılan iOS sayfası (showModalBottomSheet yerine): yuvarlak köşe, tutamaç, aşağı çekince kapanır.
 Future<T?> showIosSheet<T>(BuildContext context,
     {required WidgetBuilder builder, double maxWidth = 640, double maxHeightFactor = .92}) {

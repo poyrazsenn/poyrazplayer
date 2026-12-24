@@ -341,6 +341,22 @@ class _PlayerScreenState extends State<PlayerScreen> {
     try {
       await (player.platform as dynamic).setProperty('audio-channels', const ['auto-safe', '5.1,stereo,mono', 'stereo'][api.audioCh.clamp(0, 2)]);
     } catch (_) {}
+    if (kTv) {
+      // televizyonların ekran kartı telefonunkinden zayıf: ağır ölçekleme süzgeçleri kapalı
+      for (final e in const {
+        'scale': 'bilinear',
+        'cscale': 'bilinear',
+        'dscale': 'bilinear',
+        'correct-downscaling': 'no',
+        'linear-downscaling': 'no',
+        'sigmoid-upscaling': 'no',
+        'hdr-compute-peak': 'no',
+      }.entries) {
+        try {
+          await (player.platform as dynamic).setProperty(e.key, e.value);
+        } catch (_) {}
+      }
+    }
     try {
       await player.open(Media(url), play: false);
     } catch (e) {
@@ -1385,7 +1401,29 @@ class _PlayerScreenState extends State<PlayerScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const T('Altyazı ara', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22, letterSpacing: -.5)),
               const SizedBox(height: 12),
-              CupertinoSearchTextField(
+              if (kTv)
+                TvField(
+                  builder: (_, node, editing, on, done) => TvHint(
+                    on: on,
+                    child: CupertinoTextField(
+                      controller: q,
+                      focusNode: node,
+                      readOnly: !editing,
+                      showCursor: editing,
+                      placeholder: tx('Başlık (boş bırak: otomatik bulur)'),
+                      style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 16),
+                      placeholderStyle: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(color: const Color(0x1AFFFFFF), borderRadius: BorderRadius.circular(12)),
+                      onEditingComplete: () {
+                        done();
+                        search();
+                        tvMove(TraversalDirection.down);
+                      },
+                    ),
+                  ),
+                )
+              else CupertinoSearchTextField(
                 controller: q,
                 placeholder: 'Başlık (boş bırak: otomatik bulur)',
                 style: const TextStyle(color: Color(0xFFF5F5F7)),
@@ -1398,8 +1436,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 child: ListView(scrollDirection: Axis.horizontal, children: [
                   for (final e in _langs.entries)
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: kTv ? 12 : 8),
                       child: Pressable(
+                        first: lang == e.key,
+                        prefer: lang == e.key,
                         onTap: () {
                           HapticFeedback.selectionClick();
                           lang = e.key;
@@ -1442,10 +1482,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
                     final me = loadingId == '${x['Id']}';
                     return Pressable(
+                      inside: true,
                       onTap: loadingId == null ? () => download(x) : null,
                       child: Container(
                         color: Color(0x00000000),
-                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: kTv ? 14 : 0),
                         child: Row(children: [
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1886,7 +1927,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final s = epsSeason ?? (it?['ParentIndexNumber'] as num?);
     final list = eps.where((e) => e['ParentIndexNumber'] == s).toList();
     return SizedBox(
-      height: 196,
+      height: kTv ? 212 : 196,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SizedBox(height: 8),
         SizedBox(
@@ -1917,6 +1958,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             // TV: şerit oynayan bölümden açılsın
             controller: kTv ? (_epsScroll ??= ScrollController(initialScrollOffset: max(0, list.indexWhere((e) => e['Id'] == it?['Id']) - 1) * 188.0)) : null,
             clipBehavior: kTv ? Clip.none : Clip.hardEdge,
+            padding: kTv ? const EdgeInsets.fromLTRB(7, 6, 7, 10) : null, // çerçeve kırpılmasın
             scrollDirection: Axis.horizontal,
             itemCount: list.length,
             separatorBuilder: (_, __) => const SizedBox(width: 12),
@@ -2149,7 +2191,7 @@ Widget subtitleText(String text, {double scale = 1}) {
     text,
     textAlign: TextAlign.center,
     style: TextStyle(
-      fontSize: 21 * api.subSize * scale,
+      fontSize: (kTv ? 28 : 21) * api.subSize * scale, // televizyona uzaktan bakılır
       fontWeight: FontWeight.w600,
       color: api.subColor == 1 ? const Color(0xFFFFE14D) : Color(0xFFFFFFFF),
       height: 1.25,

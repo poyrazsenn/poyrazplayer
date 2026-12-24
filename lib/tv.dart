@@ -45,6 +45,23 @@ class TvFrame extends StatelessWidget {
   }
 }
 
+/// Açık sayfa kaydırılmış mı: üst çubuğun zemini koyulaşır, altından geçen yazılar logoya karışmaz
+final tvScrolled = ValueNotifier<bool>(false);
+
+/// Açılan kutularda (filtreler, altyazı arama) ilk düğme kendiliğinden seçili gelsin
+class TvPopups extends NavigatorObserver {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is! PopupRoute) return;
+    Future.delayed(const Duration(milliseconds: 350), () {
+      final c = route.isCurrent ? route.subtreeContext : null;
+      if (c == null || !c.mounted) return;
+      final s = FocusScope.of(c, createDependency: false);
+      if (s.focusedChild == null) tvFocusFirst(s);
+    });
+  }
+}
+
 // ======================= Yön tuşları =======================
 
 final _arrows = {
@@ -323,6 +340,10 @@ class _TvFocusState extends State<_TvFocus> {
   void _focus(bool v) {
     if (!mounted) return;
     if (!v) held = false;
+    if (v) {
+      final p = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
+      if (p != null && p.hasPixels) tvScrolled.value = p.pixels > 24;
+    }
     // sayfa açılırken odak, ölçüler daha hesaplanmadan gelebilir: büyüme bir kare sonra
     final r = context.findRenderObject();
     final s = r is RenderBox && r.hasSize ? r.size : null;
