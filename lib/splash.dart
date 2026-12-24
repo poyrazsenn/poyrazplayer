@@ -446,10 +446,11 @@ class _WindowPainter extends CustomPainter {
     canvas.drawVertices(ui.Vertices(ui.VertexMode.triangles, pos, colors: col, indices: idx), BlendMode.dst, Paint()..blendMode = BlendMode.plus);
   }
 
-  /// Kenardan uzaklık (pt) ve ışığın gücü: iki yumuşak çizginin (dar ve geniş) toplamı
+  /// Kenardan uzaklık (pt, içeri eksi) ve ışığın gücü: iki yumuşak çizginin (dar ve geniş) toplamı. İçeride daha
+  /// çabuk söner; köşelerde şerit kendi üstüne katlanmaz.
   static final _rings = [
-    for (final d in const [-46.0, -37.0, -29.0, -22.0, -16.0, -11.0, -7.0, -4.0, -2.0, 0.0, 2.0, 4.0, 7.0, 11.0, 16.0, 22.0, 29.0, 37.0, 46.0])
-      (d, d.abs() > 45 ? 0.0 : .40 * _band(d, 5, 4) + .44 * _band(d, 22, 16))
+    for (final d in const [-26.0, -21.0, -16.5, -12.5, -9.0, -6.0, -3.5, -1.5, 0.0, 2.0, 4.0, 7.0, 11.0, 16.0, 22.0, 29.0, 37.0, 46.0])
+      (d, d > 45 ? 0.0 : (.40 * _band(d, 5, 4) + .44 * _band(d, 22, 16)) * (d < 0 ? 1 - d * d / 676 : 1))
   ];
 
   /// width genişliğindeki çizginin sigma kadar bulanıkken d uzaklığındaki değeri
