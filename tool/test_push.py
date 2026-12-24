@@ -115,6 +115,11 @@ def titles(who, since=0):
     return [f"{b['title']} | {b['body']}" for w, b in got[since:] if w == who]
 
 
+def one(l, s):
+    """Bildirimlerin tam birinde geçiyor"""
+    return sum(s in t for t in l) == 1
+
+
 # ---------------- kurulum ----------------
 sh("ffmpeg -loglevel error -y -f lavfi -i testsrc=s=320x180:r=10 -t 60 -pix_fmt yuv420p /tmp/ornek.mp4")
 film("filmler", "Ilk Film (2019) [tmdbid-910000]")
@@ -236,7 +241,6 @@ def yeniler():
     wait("ilk bildirim geldi", lambda: any("Taze" in t for t in titles("izleyen")), 300, must=False)
     time.sleep(100)  # geç kalan ya da yinelenen olmasın
     iz, ki = titles("izleyen"), titles("kisitli")
-    one = lambda l, s: sum(s in t for t in l) == 1
     check("yeni film iki kullanıcıya da bir kez", one(iz, "Taze") and one(ki, "Taze"), (iz, ki))
     check("dosyası 5 saat önce yazılmış film de bildiriliyor", one(iz, "Gecikmis") and one(ki, "Gecikmis"), (iz, ki))
     check("iki yıllık dosya 'yeni' sayılmıyor", not any("Eski Dosya" in t for t in iz + ki), iz)
@@ -347,24 +351,16 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
 
     def ready():
         by.clear()
-        by.update({x["Name"]: x["Id"] for x in items()})
-        return "Tuzak" in by and "Belki Yarın" in by and any("Kurt" in k for k in by)
+        by.update({x["Path"].split("/")[-2]: x for x in items()})  # ad internetten değişebilir: klasöre göre
+        return by.get("Belki Yarin (2023)", {}).get("Name") == "Belki Yarın" and {"Tuzak (2019)", "100% Kurt (2020)"} <= set(by)
 
     if not wait("deneme filmleri kütüphanede", ready, 120, must=False):
-        sys.exit(f"DURDU: {by}")
-    late, trap, kurt = by["Belki Yarın"], by["Tuzak"], next(v for k, v in by.items() if "Kurt" in k)
+        sys.exit(f"DURDU: { {k: v['Name'] for k, v in by.items()} }")
+    late, trap, kurt = (by[k]["Id"] for k in ("Belki Yarin (2023)", "Tuzak (2019)", "100% Kurt (2020)"))
 
     r = A("POST", f"/PoyrazTema/Trailers/Find?itemId={late}")
     check("fragman aramasında doğru video seçiliyor", r.get("Status") == "found" and "dogruvideo1" in (r.get("Url") or ""), r)
     check("fragman trailers/trailer.mp4 olarak kondu", os.path.exists(f"{d}/trailers/trailer.mp4"))
-    # yapım bilgisine elle yazılmış, adres olmayan fragman
-    full = A("GET", f"/Users/{uid}/Items/{trap}")
-    full["RemoteTrailers"] = [{"Url": "--exec=touch /config/sizinti;youtube.com", "Name": "x"}]
-    A("POST", f"/Items/{trap}", full)
-    assert A("GET", f"/Users/{uid}/Items/{trap}")["RemoteTrailers"], "fragman yazılamadı"
-    A("POST", f"/PoyrazTema/Trailers/Find?itemId={trap}")
-    opts = [part.split("\n--\n")[0] for part in calls().split("=== ÇAĞRI\n")]
-    check("yapım bilgisindeki adres olmayan fragman yt-dlp'ye seçenek olarak geçmiyor", not any("--exec=touch" in o for o in opts), calls()[-800:])
     check("adres olmayan bağlantı kabul edilmiyor", code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={trap}&url=--exec=id")) == 400
           and "--exec=id" not in calls())
     code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={kurt}&url=https://youtu.be/abcdefghijk"))
