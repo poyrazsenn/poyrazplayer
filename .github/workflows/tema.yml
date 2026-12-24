@@ -1,0 +1,13 @@
+name: Tema araması denemesi
+on: { push: { branches: [deneme-tema] } }
+permissions: { contents: write }
+jobs:
+  ara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q yt-dlp && python3 -u ara.py
+      - run: |
+          mkdir /tmp/s && cp sonuc.json /tmp/s/ && cd /tmp/s && git init -q -b deneme-tema-sonuc && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm sonuc
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" deneme-tema-sonuc
