@@ -16,7 +16,7 @@ concurrency:
 jobs:
   # Televizyona kurulacak APK. Taslak sürüme eklenir (herkese görünmez).
   apk:
-    if: ${{ !contains(github.event.head_commit.message, '[yalnız deneme]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[yalnız d') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -81,7 +81,7 @@ jobs:
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: false
-          script: python3 -u tool/android/dene.py gez
+          script: python3 -u tool/android/dene.py ${{ contains(github.event.head_commit.message, '[yalnız dönüş]') && 'donus' || 'gez' }}
       # görüntüler tek commit'lik dala yazılır
       - if: always()
         run: |

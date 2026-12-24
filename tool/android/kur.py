@@ -182,6 +182,39 @@ kok_gradle.write_text(s.replace(isaret, ek.strip() + "\n\n" + isaret, 1))
 </manifest>
 """)
 
+# ---------- ana ekrandan dönünce kumanda ----------
+# Flutter, uygulama arkaya geçince kendi görünümünü gizliyor; geri gelince Android'in odağı boşta kalıyor ve kumandanın
+# orta tuşu uygulamaya hiç ulaşmıyordu (film duraklatılmış kalıyordu). Tuş geldiğinde odak Flutter'da değilse önce oraya alınır.
+et = app / "src/main/kotlin/com/poyrazsenn/jellyplus/MainActivity.kt"
+assert "FlutterActivity" in et.read_text(), "MainActivity beklenen yerde değil"
+et.write_text("""package com.poyrazsenn.jellyplus
+
+import android.util.Log
+import android.view.KeyEvent
+import android.view.View
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity() {
+    private fun odakla(neden: String) {
+        val v = findViewById<View>(FLUTTER_VIEW_ID) ?: return
+        val vardi = v.hasFocus()
+        if (!vardi) v.requestFocus()
+        // yalnızca denemede (adb shell setprop log.tag.PoyrazTV VERBOSE)
+        if (Log.isLoggable("PoyrazTV", Log.VERBOSE)) Log.v("PoyrazTV", "$neden odak=$vardi>${v.hasFocus()} dokunma=${v.isInTouchMode}")
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        odakla("tuş ${event.keyCode}/${event.action}")
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) odakla("pencere")
+    }
+}
+""")
+
 # ---------- açılış zemini koyu: beyaz parlama olmasın ----------
 res = app / "src/main/res"
 # Android 12+ uygulama açılırken kendi ekranını gösterir: beyaz daire yerine koyu zeminde P

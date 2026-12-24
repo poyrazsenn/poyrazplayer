@@ -1,6 +1,7 @@
 """Android TV derlemesini benzeticide, gerçek bir Jellyfin'le ve yalnızca kumanda tuşlarıyla dener (CI).
 
   dene.py sunucu  → docker'da Jellyfin; tool/preview/img'deki uydurma yapımlarla kütüphane kurar
+  dene.py donus   → yalnızca ana ekrana gidip dönme (commit iletisinde [yalnız dönüş])
   dene.py gez     → APK'yı kurar, tuşlarla gezer; ekran görüntülerini /tmp/ekran'a yazar, oynatmayı Jellyfin'in
                     oturum bilgisinden doğrular"""
 import json
@@ -209,13 +210,15 @@ def oturum(tok):
     return None
 
 
-def gez():
+def basla():
+    """APK'yı kurar, açar, kodla giriş yapar"""
     tok, uid = giris()
     print(adb("shell", "getprop", "ro.build.version.release").strip(), adb("shell", "wm", "size").strip(), adb("shell", "wm", "density").strip())
     print(adb("install", "-r", "build/app/outputs/flutter-apk/app-release.apk").strip())
     print(adb("shell", "cmd", "locale", "set-app-locales", PKT, "--locales", "tr-TR").strip())
     print("çizim", {k: adb("shell", "getprop", k).strip() for k in ("ro.hardware.egl", "ro.hardware.vulkan", "ro.product.model")},
           re.findall(r"GLES: .*", adb("shell", "dumpsys", "SurfaceFlinger"))[:1])
+    adb("shell", "setprop", "log.tag.PoyrazTV", "VERBOSE")
     adb("logcat", "-G", "8M")
     adb("logcat", "-c")
     adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity")
@@ -244,7 +247,63 @@ def gez():
     cek("ana-sayfa", 4)
     if not wait("giriş yapıldı", lambda: any(s.get("Client") == "Poyraz Player" for s in req("GET", "/Sessions", tok)), 20, must=False):
         fails.append("giriş")
-        return son()
+        son()
+    return tok
+
+
+def odaktaki():
+    return next((x.strip()[-90:] for x in adb("shell", "dumpsys", "window").splitlines() if "mCurrentFocus" in x), "")
+
+
+def ana_ekrana_gidip_don(tok, ad):
+    """Oynatırken ana ekran tuşu: film arkada sürmesin; dönünce görüntü ve kumanda çalışsın"""
+    tus("HOME")
+    wait("ana ekrana geçti", lambda: odaktaki() and PKT not in odaktaki(), 30, must=False)
+    # sistem, arkada kalan uygulamayı ancak ana ekran çizilince durdurur (yavaş benzeticide saniyeler sürer)
+    t0 = time.time()
+    check("ana ekran tuşu duraklattı", wait("arkada duraklatılmış", lambda: oturum(tok)[2], 25, must=False), (oturum(tok), odaktaki()))
+    print("duraklama", round(time.time() - t0, 1), "sn")
+    adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity")
+    wait("uygulama öne geldi", lambda: PKT in odaktaki(), 30, must=False); time.sleep(3)
+    tus("ok"); time.sleep(4)
+    h = oturum(tok)
+    if not check("dönünce ilk basışta sürüyor", h and h[2] is False, (h, odaktaki())):
+        print("\n".join(x.strip()[:160] for x in adb("shell", "dumpsys", "input_method").splitlines()
+                        if re.search(r"mInputShown|mImeWindowVis|mServedInput|mCurFocusedWindow=|mCurClient=", x))[:900])
+        print("\n".join(x.strip()[:160] for x in adb("shell", "dumpsys", "activity", PKT).splitlines() if re.search(r"FlutterView|mFocused|TouchMode", x))[:900])
+        tus("ok"); time.sleep(4)
+        check("dönünce ikinci basışta sürüyor", (oturum(tok) or (0, 0, 1))[2] is False, (oturum(tok), odaktaki()))
+    goruntu("dönünce görüntü çıkıyor", cek(ad, 5))
+
+
+def cik(tok):
+    for _ in range(4):
+        if not oturum(tok):
+            break
+        tus("geri"); time.sleep(3)
+
+
+def donus():
+    """Kısa deneme: yalnızca oynatırken ana ekrana gidip dönme (iki kez)"""
+    tok = basla()
+    tus("asagi*2"); cek("devam-karti")
+    tus("ok")
+    wait("oynatma başladı", lambda: oturum(tok), 60, must=False)
+    goruntu("görüntü çıkıyor", cek("oynatici", 6))
+    for i in (1, 2):
+        ana_ekrana_gidip_don(tok, f"donus-{i}")
+    cik(tok)
+    cek("oynaticidan-cikis", 2)
+    # sayfadayken gidip dönme: odak yerinde mi
+    tus("HOME"); time.sleep(6)
+    adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity")
+    wait("uygulama öne geldi", lambda: PKT in odaktaki(), 30, must=False); time.sleep(2)
+    cek("sayfaya-donus"); tus("sag"); cek("sayfaya-donus-sag"); tus("ok"); cek("sayfaya-donus-ok", 3)
+    son()
+
+
+def gez():
+    tok = basla()
     tus("sag"); cek("ana-sag")
     tus("sag*2"); cek("ana-sonraki-film", 1.5)
     tus("asagi"); cek("ana-asagi-1")
@@ -326,26 +385,8 @@ def gez():
     tus("sol"); tus("ok")
     if wait("4K film başladı", lambda: oturum(tok), 60, must=False):
         goruntu("4K görüntü çıkıyor", cek("film-4k", 10))
-        # ana ekran tuşu: film arkada sürmesin; dönünce görüntü geri gelsin
-        on = lambda: next((x.strip()[-90:] for x in adb("shell", "dumpsys", "window").splitlines() if "mCurrentFocus" in x), "")
-        tus("HOME")
-        wait("ana ekrana geçti", lambda: on() and PKT not in on(), 30, must=False)
-        # sistem, arkada kalan uygulamayı ancak ana ekran çizilince durdurur (yavaş benzeticide saniyeler sürer)
-        t0 = time.time()
-        check("ana ekran tuşu duraklattı", wait("arkada duraklatılmış", lambda: oturum(tok)[2], 25, must=False), (oturum(tok), on()))
-        print("duraklama", round(time.time() - t0, 1), "sn")
-        adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity")
-        wait("uygulama öne geldi", lambda: PKT in on(), 30, must=False); time.sleep(3)
-        tus("ok"); time.sleep(4)
-        h = oturum(tok)
-        if not check("dönünce ilk basışta sürüyor", h and h[2] is False, (h, on())):
-            tus("ok"); time.sleep(4)
-            check("dönünce ikinci basışta sürüyor", (oturum(tok) or (0, 0, 1))[2] is False, (oturum(tok), on()))
-        goruntu("dönünce görüntü çıkıyor", cek("film-4k-donus", 5))
-        for _ in range(4):
-            if not oturum(tok):
-                break
-            tus("geri"); time.sleep(3)
+        ana_ekrana_gidip_don(tok, "film-4k-donus")
+        cik(tok)
     cek("filme-donus", 2)
     tus("geri"); tus("geri"); tus("geri"); tus("geri"); time.sleep(2)
     cek("cikis", 2)
@@ -355,15 +396,15 @@ def gez():
 
 def son():
     print("en üstteki uygulama:", adb("shell", "dumpsys", "activity", "activities").split("topResumedActivity=")[-1].splitlines()[0][:120])
-    log = adb("logcat", "-d", "-s", "flutter:V", "AndroidRuntime:E", "DEBUG:E")
+    log = adb("logcat", "-d", "-s", "flutter:V", "AndroidRuntime:E", "DEBUG:E", "PoyrazTV:V")
     (OUT / "logcat.txt").write_text(log)
     cizim = [x for x in adb("logcat", "-d").splitlines() if re.search(r"egl|gles|angle|gfxstream|rcCreateContext|HostConnection", x, re.I) and " mpv " not in x]
     (OUT / "cizim.txt").write_text("\n".join(cizim))
     print("--- çizim katmanı")
     print("\n".join(x[:220] for x in cizim[-40:]))
     print("--- oynatıcıdaki son tuşlar")
-    print("\n".join([x.split("flutter : ")[-1][:200] for x in log.splitlines() if "tuş " in x][-24:]))
-    satir = [x for x in log.splitlines() if " mpv " not in x and "tuş " not in x]
+    print("\n".join([x[6:18] + " " + x[33:240] for x in log.splitlines() if "tuş " in x or "PoyrazTV" in x][-60:]))
+    satir = [x for x in log.splitlines() if " mpv " not in x and "tuş " not in x and "PoyrazTV" not in x]
     print("--- uygulama günlüğü (mpv dışı, ilk 60 satır)")
     print("\n".join(satir[:60]))
     hata = [x.split("flutter : ")[-1] for x in satir if re.search(r"exception|is not a subtype|Null check|overflowed|was not laid out|Error:", x, re.I)]
@@ -375,4 +416,4 @@ def son():
     sys.exit(1 if fails else 0)
 
 
-{"sunucu": sunucu, "gez": gez}[sys.argv[1]]()
+{"sunucu": sunucu, "gez": gez, "donus": donus}[sys.argv[1]]()
