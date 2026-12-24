@@ -402,9 +402,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Container(
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 26),
-              alignment: Alignment.center,
               decoration: BoxDecoration(color: const Color(0x24FF453A), borderRadius: BorderRadius.circular(22)),
-              child: const T('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961))),
+              child: const Center(
+                  widthFactor: kTv ? 1 : null,
+                  child: T('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961)))),
             ),
           ),
         ),
@@ -412,6 +413,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const Center(child: PMark(size: 26)),
         const SizedBox(height: 6),
         const Center(child: T('Poyraz Player $kVersion', style: TextStyle(color: Color(0x66F5F5F7), fontSize: 12))),
+        if (kTv) const Center(child: T('Android TV denemesi', style: TextStyle(color: Color(0x66F5F5F7), fontSize: 12))),
         const SizedBox(height: 4),
         const Center(
           child: T('Oynatma ve altyazı ayarların Jellyfin hesabına kaydedilir; iPad\'de ve yeni kurulumda aynı gelir.',
@@ -540,7 +542,7 @@ class _LangPageState extends State<_LangPage> {
       _group([
         for (final e in L.langs.entries)
           _Row(
-            label: e.key == 'auto' ? '${tx('Otomatik')} · ${tx('Telefonun dili')}' : e.value,
+            label: e.key == 'auto' ? '${tx('Otomatik')} · ${tx(kTv ? 'Televizyonun dili' : 'Telefonun dili')}' : e.value,
             chevron: false,
             trailing: e.key == L.choice ? Icon(CupertinoIcons.checkmark, size: 20, color: kAccent) : null,
             onTap: () async {

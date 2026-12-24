@@ -204,7 +204,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final pad = hPad(context);
-    return CupertinoPageScaffold(
+    final mq = MediaQuery.of(context);
+    return MediaQuery(
+        // TV: bu sayfa sekme çubuğunun üstüne açılır; başlık ekranın kenarına yapışmasın
+        data: kTv ? mq.copyWith(padding: mq.padding.copyWith(top: 20)) : mq,
+        child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: ValueListenableBuilder<List<Note>>(
         valueListenable: Notes.I.items,
@@ -220,7 +224,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ));
               last = g;
             }
-            rows.add(_row(n, pad));
+            rows.add(_row(n, pad, first: identical(n, list.first)));
           }
           return CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -256,10 +260,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           );
         },
       ),
-    );
+    ));
   }
 
-  Widget _row(Note n, double pad) {
+  Widget _row(Note n, double pad, {bool first = false}) {
     final isNew = n.at.isAfter(seenAtOpen);
     final img = n.image;
     return Dismissible(
@@ -279,6 +283,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         padding: EdgeInsets.symmetric(horizontal: kTv ? pad - 16 : 0),
         child: Pressable(
         inside: true,
+        first: first,
         onTap: () => openItem(context, n.target),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: kTv ? 16 : pad, vertical: 8),

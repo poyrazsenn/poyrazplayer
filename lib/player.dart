@@ -113,9 +113,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (kTv) {
       HardwareKeyboard.instance.addHandler(_anyKey);
       // ana ekran tuşuna basılınca film arkada çalmaya devam etmesin
-      _life = AppLifecycleListener(onHide: () {
-        if (player.state.playing) _togglePlay();
-      });
+      _life = AppLifecycleListener(
+        onHide: () {
+          if (player.state.playing) _togglePlay();
+        },
+        // dönünce odak boşta kalabiliyor: orta tuş yine oynatsın
+        onResume: () => Future.delayed(const Duration(milliseconds: 250), () {
+          if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+          final f = FocusManager.instance.primaryFocus;
+          if (f == null || f is FocusScopeNode) _root.requestFocus();
+        }),
+      );
     }
     if (_sync) {
       SyncPlay.I.playerOpened(this);
@@ -841,6 +849,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   /// Kumandaya dokunuldukça kontroller ekranda kalsın
   bool _anyKey(KeyEvent e) {
+    if (_mpvLog) debugPrint('tuş ${e.logicalKey.keyLabel} ${e.runtimeType} odak=${FocusManager.instance.primaryFocus}');
     if (mounted && ui && (ModalRoute.of(context)?.isCurrent ?? true)) _armHide();
     return false;
   }

@@ -706,6 +706,8 @@ const Map<String, String> kEn = {
   'Yeni sezon duyuruları': 'New season announcements',
   'Arşivindeki bir dizinin yeni sezonu duyurulunca eski bölümler izlenmeye devam eder, yalnızca yeni bölümler gününü bekler. Duyuru sayfasındaki "Diziyi aç" ile eskilere geçebilirsin. Sunucuda Poyraz Tema 1.14 gerekir.': 'When a new season of a show in your library is announced, you can keep watching the older episodes; only the new ones wait for their day. "Open show" on the announcement page takes you to the older ones. Needs Poyraz Tema 1.14 on the server.',
   'Telefonla gir': 'Sign in with your phone',
+  'Televizyonun dili': 'TV language',
+  'Android TV denemesi': 'Android TV trial',
   'Şifre bir daha gösterilmez.': 'The password won\'t be shown again.',
   'Şifre yazmadan: ekrandaki kodu telefonda onayla.': 'No typing: confirm the code on your phone.',
   'Kod al': 'Get a code',

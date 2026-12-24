@@ -331,10 +331,16 @@ def gez():
         tus("HOME"); time.sleep(3)
         h = oturum(tok)
         check("ana ekran tuşu duraklattı", h and h[2], h)
-        adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity"); time.sleep(3)
+        adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity")
+        on = lambda: next((x.strip() for x in adb("shell", "dumpsys", "window").splitlines() if "mCurrentFocus" in x), "")
+        t0 = time.time()
+        wait("uygulama öne geldi", lambda: PKT in on(), 30, must=False)
+        print(round(time.time() - t0, 1), "sn;", on()); time.sleep(2)
         tus("ok"); time.sleep(4)
         h = oturum(tok)
-        check("dönünce sürüyor", h and h[2] is False, h)
+        if not check("dönünce ilk basışta sürüyor", h and h[2] is False, (h, on())):
+            tus("ok"); time.sleep(4)
+            check("dönünce ikinci basışta sürüyor", (oturum(tok) or (0, 0, 1))[2] is False, (oturum(tok), on()))
         goruntu("dönünce görüntü çıkıyor", cek("film-4k-donus", 5))
         for _ in range(4):
             if not oturum(tok):
@@ -355,7 +361,9 @@ def son():
     (OUT / "cizim.txt").write_text("\n".join(cizim))
     print("--- çizim katmanı")
     print("\n".join(x[:220] for x in cizim[-40:]))
-    satir = [x for x in log.splitlines() if " mpv " not in x]
+    print("--- oynatıcıdaki son tuşlar")
+    print("\n".join([x.split("flutter : ")[-1][:200] for x in log.splitlines() if "tuş " in x][-24:]))
+    satir = [x for x in log.splitlines() if " mpv " not in x and "tuş " not in x]
     print("--- uygulama günlüğü (mpv dışı, ilk 60 satır)")
     print("\n".join(satir[:60]))
     hata = [x.split("flutter : ")[-1] for x in satir if re.search(r"exception|is not a subtype|Null check|overflowed|was not laid out|Error:", x, re.I)]

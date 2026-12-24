@@ -675,6 +675,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       _online();
       Notes.I.refresh();
       if (mounted) checkRequired(context);
+      // TV: odak boşta kaldıysa kaldığı yere
+      if (kTv) {
+        Future.delayed(const Duration(milliseconds: 250), () {
+          final f = FocusManager.instance.primaryFocus;
+          if (mounted && (ModalRoute.of(context)?.isCurrent ?? false) && (f == null || f is FocusScopeNode)) _toPage(TraversalDirection.down);
+        });
+      }
     }
   }
 
