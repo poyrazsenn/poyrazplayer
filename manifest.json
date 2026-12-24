@@ -3,6 +3,14 @@
     "guid": "5eacc010-65b0-4df5-b3de-6958a110efcb",
     "versions": [
       {
+        "version": "1.14.0.0",
+        "changelog": "Poyraz Tema 1.14.0.0: sunucuda olan bir dizi duyurulunca yalnızca yeni bölümleri gizlenir, eskiler açık kalır; güvenlik düzeltmesi: misafir hesapları şifresiz kalabiliyordu (şifresiz kalanlar kendiliğinden silinir); geçide ulaşılamayınca bildirimler kaybolmaz, geç eklenen dosyalar da bildirilir; fragman ve tema müziğinde yanlış yapım seçilmesi düzeltildi",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.14.0.0/poyraz-tema_1.14.0.0.zip",
+        "checksum": "b6d8e5076e94cb2f7d058ad8ba4732ce",
+        "timestamp": "2026-12-24T17:51:16Z"
+      },
+      {
         "version": "1.13.0.0",
         "changelog": "Poyraz Tema 1.13.0.0: duyuru günü gelen film yeni eklenmiş sayılır (dosya önceden yüklenmiş olsa da), Bugün yayında bölümüne geçer ve \"Sunucuna eklendi\" bildirimi gider",
         "targetAbi": "12.0.0.0",
@@ -33,14 +41,6 @@
         "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.11.0.0/poyraz-tema_1.11.0.0.zip",
         "checksum": "596186cd74e3ff23bf650bd84976ff20",
         "timestamp": "2026-12-21T14:51:55Z"
-      },
-      {
-        "version": "1.10.3.0",
-        "changelog": "Poyraz Tema 1.10.3.0: duyurulan yapım önceden sunucuya eklenirse duyuru gününe kadar kilitli kalır (yalnızca yöneticiler görür), o gün açılır; duyurunun tarihi değiştirilebilir, kullanıcılara ertelendi / öne alındı bildirimi gider",
-        "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.10.3.0/poyraz-tema_1.10.3.0.zip",
-        "checksum": "545f86261590b5dbd9a698b0c11ed14a",
-        "timestamp": "2026-12-20T23:10:22Z"
       }
     ],
     "name": "Poyraz Tema",
