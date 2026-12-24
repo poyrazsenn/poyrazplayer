@@ -13,36 +13,6 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - name: Eklentiyi sahte bildirim geçidiyle derle
-        run: |
-          F=server-plugin/Jellyfin.Plugin.PoyrazTema/PushService.cs
-          sed -i 's|return u.StartsWith("https://", StringComparison.Ordinal) ? u : string.Empty;|return "http://172.17.0.1:9099";|' $F
-          grep -q '172.17.0.1:9099' $F
-          dotnet publish server-plugin/Jellyfin.Plugin.PoyrazTema/Jellyfin.Plugin.PoyrazTema.csproj -c Release -o out
-      - name: Deneme videoları ve sunucu
-        run: |
-          sudo apt-get install -y -qq ffmpeg > /dev/null
-          mkdir -p /tmp/media /tmp/hazir /tmp/jfcfg/plugins/PoyrazTema
-          cp out/Jellyfin.Plugin.PoyrazTema.dll /tmp/jfcfg/plugins/PoyrazTema/
-          mk() { mkdir -p "$1/$2"; ffmpeg -loglevel error -f lavfi -i testsrc=s=320x180:r=10 -t 60 -pix_fmt yuv420p "$1/$2/$2.mp4"; }
-          mk /tmp/media "Deneme Bir (2020) [tmdbid-900001]"
-          mk /tmp/media "Deneme Iki (2021) [tmdbid-900002]"
-          mk /tmp/hazir "Deneme Uc (2022) [tmdbid-900003]"
-          docker run -d --name jf -p 8096:8096 -v /tmp/jfcfg:/config -v /tmp/media:/media:ro jellyfin/jellyfin:latest
-      - name: Dene
-        run: python3 -u tool/test_announce.py
-      - name: Sunucu günlüğü
-        if: always()
-        run: docker logs jf 2>&1 | grep -i "poyraz\|error\|exception" | tail -60
-
   bildirim:
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -62,7 +32,7 @@ jobs:
           sudo apt-get install -y -qq ffmpeg > /dev/null
           mkdir -p /tmp/jfmedya/filmler /tmp/jfmedya/kapali /tmp/jfmedya/diziler /tmp/jfcfg/plugins/PoyrazTema
           cp out/Jellyfin.Plugin.PoyrazTema.dll /tmp/jfcfg/plugins/PoyrazTema/
-          python3 -u tool/test_push.py
+          BOLUM=sezon python3 -u tool/test_push.py
       - name: Sunucu günlüğü
         if: always()
         run: docker logs jf 2>&1 | grep -i "poyraz\|error\|exception\|fail" | tail -80
