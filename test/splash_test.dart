@@ -162,26 +162,30 @@ void main() {
 
   group('yılın filmi', () {
     const film = SplashFilm(year: 2028, ms: 5200, hit: 1.5, dive: 4.4, video: '/tmp/film.mp4', sound: '/tmp/ses.m4a');
-    final kare = Image.file(File('test/acilis_son.jpg'), fit: BoxFit.fill);
+
+    Future<ui.Image> img(String f) async {
+      final c = await ui.instantiateImageCodec(File(f).readAsBytesSync());
+      return (await c.getNextFrame()).image;
+    }
 
     Future<_FakeVideo> run(WidgetTester tester, GlobalKey key, VoidCallback onDone, {bool fail = false, Size size = const Size(390, 844)}) async {
       await setup(tester);
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
       addTearDown(tester.view.reset);
-      final v = _FakeVideo(kare, fail: fail);
+      late ui.Image kare, ev;
+      await tester.runAsync(() async {
+        kare = await img('test/acilis_son.jpg');
+        ev = await img('test/acilis_ev.jpg');
+      });
+      final v = _FakeVideo(RawImage(image: kare, fit: BoxFit.fill), fail: fail);
       VideoPlayerPlatform.instance = v;
       await tester.pumpWidget(app(
           key,
           Stack(children: [
-            Positioned.fill(child: Image.file(File('test/acilis_ev.jpg'), fit: BoxFit.cover)),
+            Positioned.fill(child: RawImage(image: ev, fit: BoxFit.cover)),
             Positioned.fill(child: SplashView(style: SplashStyle.ofFilm(film), onDone: onDone)),
           ])));
-      await tester.runAsync(() async {
-        for (final f in ['test/acilis_son.jpg', 'test/acilis_ev.jpg']) {
-          await precacheImage(FileImage(File(f)), key.currentContext!);
-        }
-      });
       await settle(tester);
       // film, konumu ilerleyince başlar (sahte saatle beklenir)
       for (var i = 0; i < 12; i++) {
