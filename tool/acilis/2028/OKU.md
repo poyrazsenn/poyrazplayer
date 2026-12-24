@@ -1,15 +1,16 @@
-# 2028 yılbaşı açılışı: folyo balonlar (demo, uygulamada değil)
+# 2028 yılbaşı açılışı: gece yarısı (demo, uygulamada değil)
 
-Sabah güneşi vuran duvarın önünde 2027 balonları yükselir, 7 patlar, yerine altın 8 şişer; Poyraz Player balonları gelir,
-P'nin üçgeni patlar ve kamera oradan uygulamaya girer. Süre 4,4 sn. Hedef sürüm: 5.2.
+Bulutların üstünde karlı bir P, arkasında ay saati. Yelkovan 12'ye gelince çan vurur, P'nin üçgeninde ışık yanar,
+havai fişekler patlar; "MUTLU YILLAR 2028" ve "POYRAZ PLAYER" belirir, kamera ışığın içinden uygulamaya girer.
+Süre 5 sn, gece yarısı 1,50. sn, dalış 4,02. sn. Hedef sürüm: 5.2.
 
-Önceden çizilmiş filmdir (Blender Cycles), gölgelendirici değildir. Üretim sırası, bir çalışma klasöründe:
+Önceden çizilmiş filmdir. Bulut, ışık ve metal harfleri `bulut.c` çizer (kendi hacimsel çizicimiz), sahneyi `kare.py`,
+kamerayı ve zamanlamayı `film.py`, ay saatini `aysaat.py`, harfleri `sdf.py`, sesi `ses.py`, filmi `birles.py` kurar.
 
-1. `gcc -O3 -march=native -ffast-math -shared -fPIC sim.c -o sim.so -lm` (balon fiziği)
-2. Yazı tipi: Google Fonts Fredoka, wght 700 → `font/fredoka-b.ttf`
-3. `uret.py` harfleri şişirir, `patla.py` patlayan parçaları hesaplar
-4. `ciz.py gok2 720 1558 5 son "range(0,NK)"` kareleri çizer (`pip install bpy`)
-5. `ses.py` sesi, `birles.py` filmi üretir
+1. `gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC bulut.c -o bulut.so -lm`
+2. Yazı tipleri (Google Fonts, OFL): `font/limelight.ttf` (başlıklar), `font/cinzel.ttf` (saat rakamları)
+3. `python3 sdf.py`, sonra `python3 film.py 720 1558 82 son "range(150)"`, `python3 ses.py`, `python3 birles.py cikti.mp4`
 
-Kareler saydamdır: P'nin deliğinde alfa 0 olur, uygulama oradan görünür. Dosyalardaki yollar üretim makinesine göredir.
-Uygulamaya alınırken: 60 kare/sn ve tam çözünürlükte yeniden çiz, alfa kanallı HEVC olarak paketle, yıl sayısı filme gömülüdür.
+Gürültü temizleme için `pip install bpy` içindeki OpenImageDenoise kullanılır. Yollar üretim makinesine göredir.
+Uygulamaya alınırken: 60 kare/sn yeniden çiz, sondaki ana sayfa yerine üçgeni saydam bırak (`DELIK`), "MUTLU YILLAR" yazısını
+İngilizce ve Almanca için de çiz (`dilek`).
