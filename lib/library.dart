@@ -224,7 +224,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         return DefaultTextStyle.merge(
           style: const TextStyle(decoration: TextDecoration.none),
           child: Container(
-            constraints: BoxConstraints(maxHeight: h * .78),
+            constraints: BoxConstraints(maxHeight: h * .78, maxWidth: kTv ? 640 : double.infinity),
             decoration: const BoxDecoration(
               color: Color(0xFF1C1C1F),
               borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -240,18 +240,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     const T('Filtreler', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F7))),
                     const Spacer(),
                     if (activeFilters > 0)
-                      CupertinoButton(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        onPressed: () => upd(() {
+                      _textButton(
+                        () => upd(() {
                           type = '';
                           quality = '';
                           unplayed = false;
                           genres.clear();
                           decade = '';
                         }),
-                        child: T('Temizle', style: TextStyle(color: kAccent, fontSize: 15)),
+                        T('Temizle', style: TextStyle(color: kAccent, fontSize: 15)),
                       ),
-                    CupertinoButton(
+                    // TV: kumandanın geri tuşu kapatır
+                    if (!kTv) CupertinoButton(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       onPressed: () => Navigator.pop(c),
                       child: const T('Bitti', style: TextStyle(color: Color(0xFFF5F5F7), fontWeight: FontWeight.w600, fontSize: 15)),
@@ -305,6 +305,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
     load(true);
   }
+
+  Widget _textButton(VoidCallback tap, Widget label) => kTv
+      ? Pressable(onTap: tap, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6), child: label))
+      : CupertinoButton(padding: const EdgeInsets.symmetric(horizontal: 10), onPressed: tap, child: label);
 
   Widget _titleTap(Widget row) => kTv
       ? Align(alignment: Alignment.centerLeft, child: TvFocus(onTap: _switchLibrary, radius: 12, child: row))

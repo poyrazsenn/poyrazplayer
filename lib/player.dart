@@ -52,6 +52,7 @@ class PlayerScreen extends StatefulWidget {
 class _PlayerScreenState extends State<PlayerScreen> {
   final api = Api.I;
   static const _mpvLog = bool.fromEnvironment('MPVLOG'); // yalnızca deneme derlemesi
+  AppLifecycleListener? _life; // yalnızca TV
   late final Player player =
       Player(configuration: PlayerConfiguration(bufferSize: 64 * 1024 * 1024, logLevel: _mpvLog ? MPVLogLevel.v : MPVLogLevel.error));
   late final VideoController vctl = VideoController(
@@ -109,7 +110,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     WakelockPlus.enable();
-    if (kTv) HardwareKeyboard.instance.addHandler(_anyKey);
+    if (kTv) {
+      HardwareKeyboard.instance.addHandler(_anyKey);
+      // ana ekran tuşuna basılınca film arkada çalmaya devam etmesin
+      _life = AppLifecycleListener(onHide: () {
+        if (player.state.playing) _togglePlay();
+      });
+    }
     if (_sync) {
       SyncPlay.I.playerOpened(this);
       subs.add(SyncPlay.I.commands.listen(_onSyncCmd));
@@ -175,6 +182,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void dispose() {
     if (kTv) HardwareKeyboard.instance.removeHandler(_anyKey);
+    _life?.dispose();
     _scrubT?.cancel();
     _root.dispose();
     _panel.dispose();
@@ -351,6 +359,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
         'linear-downscaling': 'no',
         'sigmoid-upscaling': 'no',
         'hdr-compute-peak': 'no',
+        // yalnızca deneme derlemesi: benzeticinin çizim katmanı, mpv'nin istediği bağlamı bu bayrak olmadan açmıyor
+        if (_mpvLog) 'gpu-debug': 'yes',
       }.entries) {
         try {
           await (player.platform as dynamic).setProperty(e.key, e.value);
@@ -1075,7 +1085,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   /// Altyazının alttan uzaklığı. "Siyah bant": geniş ekran filmlerde altyazı görüntünün altındaki siyah banda iner.
   double _subBottom(BuildContext context) {
-    if (ui) return 110;
+    if (ui) return kTv && epsOpen ? 300 : 110; // TV: bölüm şeridinin arkasında kalmasın
     final l = api.subLift.clamp(0, 3);
     if (l < 3) return 30 + const [0.0, 50.0, 100.0][l];
     final sz = MediaQuery.sizeOf(context);

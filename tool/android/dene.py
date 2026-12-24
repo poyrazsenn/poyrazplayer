@@ -222,7 +222,8 @@ def gez():
     adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity")
     cek("acilis", 1.2)
     cek("giris", 9)
-    # sunucu adresi: orta tuş klavyeyi açar
+    # sunucu adresi: orta tuş klavyeyi açar (telefon sistemi ilk yön tuşunu dokunmatik kipten çıkmak için yutar)
+    tus("yukari")
     tus("ok")
     cek("klavye", 2)
     yaz("10.0.2.2:8096")
@@ -320,6 +321,15 @@ def gez():
     tus("sol"); tus("ok")
     if wait("4K film başladı", lambda: oturum(tok), 60, must=False):
         goruntu("4K görüntü çıkıyor", cek("film-4k", 10))
+        # ana ekran tuşu: film arkada sürmesin; dönünce görüntü geri gelsin
+        tus("HOME"); time.sleep(3)
+        h = oturum(tok)
+        check("ana ekran tuşu duraklattı", h and h[2], h)
+        adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity"); time.sleep(3)
+        tus("ok"); time.sleep(4)
+        h = oturum(tok)
+        check("dönünce sürüyor", h and h[2] is False, h)
+        goruntu("dönünce görüntü çıkıyor", cek("film-4k-donus", 5))
         for _ in range(4):
             if not oturum(tok):
                 break

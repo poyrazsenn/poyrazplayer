@@ -186,10 +186,9 @@ class _GuestScreenState extends State<GuestScreen> {
                               style: const TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
                         ]),
                       ),
-                      CupertinoButton(
-                        padding: const EdgeInsets.all(8),
-                        onPressed: () => _delete(x),
-                        child: const Icon(CupertinoIcons.trash, size: 20, color: Color(0xFFFF6961)),
+                      Pressable(
+                        onTap: () => _delete(x),
+                        child: const Padding(padding: EdgeInsets.all(8), child: Icon(CupertinoIcons.trash, size: 20, color: Color(0xFFFF6961))),
                       ),
                     ]),
                   ),
