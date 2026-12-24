@@ -92,8 +92,9 @@ public class PoyrazPushPlugin: NSObject, FlutterPlugin, UNUserNotificationCenter
     let s = AVAudioSession.sharedInstance()
     splashEnd()
     if s.secondaryAudioShouldBeSilencedHint || s.isOtherAudioPlaying { return false }
-    guard let key = assetPath?(asset), let path = Bundle.main.path(forResource: key, ofType: nil),
-          let p = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: path)) else { return false }
+    // "/" ile başlayan: telefona indirilmiş dosya (yılın açılış filmi); öteki uygulamanın içinden
+    let file = asset.hasPrefix("/") ? asset : assetPath?(asset).flatMap { Bundle.main.path(forResource: $0, ofType: nil) }
+    guard let path = file, let p = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: path)) else { return false }
     oldSession = (s.category, s.mode, s.categoryOptions)
     do { try s.setCategory(.ambient, mode: .default, options: []) } catch { oldSession = nil; return false }
     p.delegate = self

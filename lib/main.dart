@@ -21,6 +21,7 @@ import 'notifications.dart';
 import 'devices.dart';
 import 'push.dart';
 import 'splash.dart';
+import 'splash_film.dart';
 import 'supporter.dart';
 import 'seerr.dart';
 import 'theme_music.dart';
@@ -37,6 +38,7 @@ Future<void> main() async {
   await Api.I.init();
   await L.init(Api.I.prefs);
   await Supporter.I.init();
+  await SplashFilms.I.init();
   try {
     await Downloads.I.init();
   } catch (_) {}
@@ -239,6 +241,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         unawaited(Push.I.start());
         unawaited(MyDevices.I.start());
         if (await checkRequired(context)) return; // eski sürüm: geçilemeyen güncelleme sayfası
+        unawaited(SplashFilms.I.sync(RemoteConfig.I.data)); // yılbaşı yaklaştıysa yılın açılış filmi
         await Splash.done; // yenilikler penceresi animasyonun altında açılmasın
         if (!mounted) return;
         await showWhatsNew(context);

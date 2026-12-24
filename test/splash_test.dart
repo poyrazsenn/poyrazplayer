@@ -1,4 +1,5 @@
 // Açılış animasyonlarını gerçek uygulama koduyla çizer. Çıktı: build/preview/acilis-*.png
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -6,12 +7,55 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:jellyplus/api.dart';
 import 'package:jellyplus/l10n.dart';
 import 'package:jellyplus/splash.dart';
+import 'package:jellyplus/splash_film.dart';
 import 'package:jellyplus/supporter.dart';
 import 'package:jellyplus/util.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
+
+/// Test makinesinde video oynatılamaz: filmin yerine tek karesi gösterilir
+class _FakeVideo extends VideoPlayerPlatform {
+  _FakeVideo(this.frame, {this.fail = false});
+  final Widget frame;
+  final bool fail;
+  final log = <String>[];
+  @override
+  Future<void> init() async {}
+  @override
+  Future<int?> create(DataSource d) async => 7;
+  @override
+  Future<int?> createWithOptions(VideoCreationOptions o) async => 7;
+  @override
+  Stream<VideoEvent> videoEventsFor(int id) => fail
+      ? Stream.error(PlatformException(code: 'VideoError', message: 'açılamadı'))
+      : Stream.value(VideoEvent(eventType: VideoEventType.initialized, duration: const Duration(milliseconds: 5200), size: const Size(1080, 2338)));
+  @override
+  Future<void> play(int id) async => log.add('play');
+  @override
+  Future<void> pause(int id) async {}
+  @override
+  Future<Duration> getPosition(int id) async => Duration(milliseconds: log.contains('play') ? 24 : 0);
+  @override
+  Future<void> setVolume(int id, double v) async => log.add('ses $v');
+  @override
+  Future<void> setLooping(int id, bool v) async {}
+  @override
+  Future<void> setPlaybackSpeed(int id, double v) async {}
+  @override
+  Future<void> setMixWithOthers(bool v) async => log.add('karış $v');
+  @override
+  Future<void> dispose(int id) async => log.add('dispose');
+  @override
+  Widget buildView(int id) => frame;
+  @override
+  Widget buildViewWithOptions(VideoViewOptions o) => frame;
+}
 
 void main() {
   final calls = <String>[];
@@ -114,6 +158,142 @@ void main() {
     await tester.tapAt(const Offset(100, 100));
     expect(taps, 1);
     await tester.pump(const Duration(seconds: 12));
+  });
+
+  group('yılın filmi', () {
+    const film = SplashFilm(year: 2028, ms: 5200, hit: 1.5, dive: 4.4, video: '/tmp/film.mp4', sound: '/tmp/ses.m4a');
+    final kare = Image.file(File('test/acilis_son.jpg'), fit: BoxFit.fill);
+
+    Future<_FakeVideo> run(WidgetTester tester, GlobalKey key, VoidCallback onDone, {bool fail = false, Size size = const Size(390, 844)}) async {
+      await setup(tester);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      final v = _FakeVideo(kare, fail: fail);
+      VideoPlayerPlatform.instance = v;
+      await tester.pumpWidget(app(
+          key,
+          Stack(children: [
+            Positioned.fill(child: Image.file(File('test/acilis_ev.jpg'), fit: BoxFit.cover)),
+            Positioned.fill(child: SplashView(style: SplashStyle.ofFilm(film), onDone: onDone)),
+          ])));
+      await tester.runAsync(() async {
+        for (final f in ['test/acilis_son.jpg', 'test/acilis_ev.jpg']) {
+          await precacheImage(FileImage(File(f)), key.currentContext!);
+        }
+      });
+      await settle(tester);
+      // film, konumu ilerleyince başlar (sahte saatle beklenir)
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 5));
+      }
+      return v;
+    }
+
+    testWidgets('oynar, sonunda sis dağılır ve uygulama görünür', (tester) async {
+      final key = GlobalKey();
+      var done = 0;
+      final v = await run(tester, key, () => done++);
+      expect(calls, containsAllInOrder(['splashPrep', 'splashPlay']));
+      expect(v.log, containsAllInOrder(['ses 0.0', 'play']));
+      // settle() animasyon saatini de ilerletir: baştan say
+      final st = tester.state(find.byType(SplashView)) as dynamic;
+      final double at0 = st.sec as double;
+      var at = at0;
+      for (final t in [4.30, 4.55, 4.70, 4.85, 5.00]) {
+        await tester.pump(Duration(milliseconds: ((t - at) * 1000).round()));
+        at = t;
+        await save(tester, key, 'film-gecis-${(t * 100).round()}');
+      }
+      expect(done, 0);
+      await tester.pump(const Duration(milliseconds: 260));
+      expect(done, 1);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 12));
+      expect(done, 1);
+      expect(v.log, contains('dispose'));
+    });
+
+    testWidgets('dokununca geçilir', (tester) async {
+      var done = 0;
+      await run(tester, GlobalKey(), () => done++);
+      await tester.tapAt(const Offset(100, 100));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump();
+      expect(done, 1);
+      expect(calls, contains('splashStop'));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 12));
+    });
+
+    for (final (ad, fail, size) in [('açılamazsa', true, const Size(390, 844)), ('iPad ekranında', false, const Size(820, 1180))]) {
+      testWidgets('$ad uygulamanın kendi animasyonu oynar', (tester) async {
+        final key = GlobalKey();
+        var done = 0;
+        await run(tester, key, () => done++, fail: fail, size: size);
+        expect(find.byType(CustomPaint), findsWidgets);
+        expect((tester.state(find.byType(SplashView)) as dynamic).style.key, kNewYearSplash.key);
+        await tester.pump(Duration(milliseconds: kNewYearSplash.ms));
+        await tester.pump();
+        expect(done, 1);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 12));
+      });
+    }
+
+    test('ayardan seçilir, inince saklanır, yalnız kendi yılbaşında oynar', () async {
+      SharedPreferences.setMockInitialValues({'lang': 'tr'});
+      await Api.I.init();
+      await L.init(Api.I.prefs);
+      final dir = Directory.systemTemp.createTempSync('acilis');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final mp4 = [0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, ...List.filled(2000, 1)], jpg = [0xFF, 0xD8, ...List.filled(200, 1)];
+      final asked = <String>[];
+      final web = MockClient((r) async {
+        asked.add(r.url.pathSegments.last);
+        return http.Response.bytes(r.url.path.endsWith('.jpg') ? jpg : mp4, 200);
+      });
+      final cfg = {
+        'acilis': [
+          {
+            'yil': 2028, 'indir': '2027-12-10', 'yol': 'https://ornek.test/2028/', 'surum': 1, 'ms': 5200, 'vurus': 1.5, 'dalis': 4.4,
+            'film': {'tr': 'tr.mp4', 'en': 'en.mp4'}, 'ses': 'ses.m4a', 'kapak': 'kapak.jpg',
+          }
+        ]
+      };
+      final f = SplashFilms.I;
+      await f.init(dir: dir);
+      expect(f.ready.value, isNull);
+      await f.sync(cfg, now: DateTime(2027, 12, 1), client: web, wifi: () async => true);
+      expect(asked, isEmpty, reason: 'günü gelmedi');
+      await f.sync(cfg, now: DateTime(2027, 12, 11), client: web, wifi: () async => false);
+      expect(asked, isEmpty, reason: 'Wi-Fi yok');
+      await f.sync(cfg, now: DateTime(2027, 12, 11), client: web, wifi: () async => true);
+      expect(asked, ['tr.mp4', 'ses.m4a', 'kapak.jpg']);
+      expect(File(f.ready.value!.video).lengthSync(), mp4.length);
+      expect(Splash.current(DateTime(2027, 12, 20)).film, isNull);
+      expect(Splash.current(DateTime(2027, 12, 24)).film?.year, 2028);
+      expect(Splash.current(DateTime(2028, 1, 3)).film?.year, 2028);
+      expect(Splash.current(DateTime(2028, 12, 24)).key, 'yilbasi', reason: 'yeni film gelmediyse kendi animasyonumuz yeni yılla');
+      // ikinci kez inmez; uygulama yeniden açılınca bulunur
+      await f.sync(cfg, now: DateTime(2027, 12, 12), client: web, wifi: () async => true);
+      expect(asked.length, 3);
+      f.ready.value = null;
+      await f.init(dir: dir);
+      expect(f.ready.value?.dive, 4.4);
+      // bozuk dosya: eldeki kalır
+      final bad = MockClient((_) async => http.Response('yok', 404));
+      await f.sync({
+        'acilis': [
+          {...(cfg['acilis']!.first), 'surum': 2}
+        ]
+      }, now: DateTime(2027, 12, 13), client: bad, wifi: () async => true);
+      expect(f.ready.value?.year, 2028);
+      f.ready.value = null;
+      expect(jsonDecode(Api.I.prefs.getString('acilisFilm')!)['id'], '2028-tr-1');
+    });
   });
 
   test('yılbaşı günleri', () {

@@ -1,28 +1,35 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
+import 'package:video_player/video_player.dart';
 
 import 'api.dart';
 import 'l10n.dart';
+import 'splash_film.dart';
 import 'supporter.dart';
 import 'util.dart';
 import 'widgets.dart';
 
 /// Bir açılış animasyonu. Klasik dışındakiler shaders/acilis_<anahtar>.frag ile ekran kartında çizilir;
-/// sesi assets/acilis/<anahtar>.mp3.
+/// sesi assets/acilis/<anahtar>.mp3. Yılın filmi (film) ise önceden çizilmiş bir videodur, bkz. splash_film.dart.
 class SplashStyle {
   final String key, name;
   final int ms; // süre
   final double hit; // vuruş anı (sn): titreşim
   final double dive; // üçgene dalışın başı (sn)
   final bool free;
-  const SplashStyle(this.key, this.name, this.ms, this.hit, this.dive, {this.free = false});
+  final SplashFilm? film;
+  const SplashStyle(this.key, this.name, this.ms, this.hit, this.dive, {this.free = false, this.film});
+  SplashStyle.ofFilm(SplashFilm f) : this('film', '${tx('Yılbaşı')} ${f.year}', f.ms, f.hit, f.dive, free: true, film: f);
   bool get classic => key == 'klasik';
 }
 
+/// Uygulamanın içindeki yılbaşı animasyonunun ilk oynadığı yılbaşı
+const kNewYearFirst = 2027;
 const kNewYearSplash = SplashStyle('yilbasi', 'Yılbaşı', 4500, .86, 3.46, free: true);
 
 /// Seçilebilen animasyonlar. Yılbaşı ayrı: 24 Aralık – 3 Ocak arasında kendiliğinden oynar.
@@ -61,7 +68,11 @@ class Splash {
   /// Kutlanan yıl
   static int yearOf(DateTime d) => d.month >= 7 ? d.year + 1 : d.year;
 
-  static SplashStyle current(DateTime now) => newYear && isNewYear(now) ? kNewYearSplash : selected;
+  static SplashStyle current(DateTime now) {
+    if (!newYear || !isNewYear(now)) return selected;
+    final f = SplashFilms.I.of(yearOf(now));
+    return f == null ? kNewYearSplash : SplashStyle.ofFilm(f);
+  }
 }
 
 /// Uygulamanın üstünde açılış animasyonunu oynatır. Uygulama arkada yüklenmeye devam eder;
@@ -95,8 +106,11 @@ class _SplashGateState extends State<SplashGate> {
         Positioned.fill(
           child: ValueListenableBuilder<double>(
             valueListenable: dive,
-            // pencereden geçerken uygulama hafifçe yaklaşır
-            builder: (_, v, child) => Transform.scale(scale: done ? 1 : .9 + .1 * Curves.easeOutCubic.transform(v), child: child),
+            // pencereden geçerken uygulama hafifçe yaklaşır; filmin sonunda ise sisin içinden yerine oturur
+            builder: (_, v, child) {
+              final e = Curves.easeOutCubic.transform(v);
+              return Transform.scale(scale: done ? 1 : style.film != null ? 1.08 - .08 * e : .9 + .1 * e, child: child);
+            },
             child: widget.child,
           ),
         ),
@@ -105,11 +119,11 @@ class _SplashGateState extends State<SplashGate> {
 }
 
 /// Ayarlar'dan önizleme: aynı animasyon, sonunda açık olan sayfaya döner
-Future<void> previewSplash(BuildContext context, SplashStyle s) => Navigator.of(context, rootNavigator: true).push(PageRouteBuilder(
+Future<void> previewSplash(BuildContext context, SplashStyle s, {int? year}) => Navigator.of(context, rootNavigator: true).push(PageRouteBuilder(
       opaque: false,
       transitionDuration: const Duration(milliseconds: 180),
       reverseTransitionDuration: Duration.zero,
-      pageBuilder: (c, _, __) => SplashView(style: s, onDone: () => Navigator.of(c).pop()),
+      pageBuilder: (c, _, __) => SplashView(style: s, year: year, onDone: () => Navigator.of(c).pop()),
       transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
     ));
 
@@ -119,7 +133,10 @@ class SplashView extends StatefulWidget {
 
   /// Dalışın ilerlemesi (0–1)
   final ValueNotifier<double>? dive;
-  const SplashView({super.key, required this.style, required this.onDone, this.dive});
+
+  /// Yılbaşı animasyonundaki yıl (boşsa kutlanan yıl)
+  final int? year;
+  const SplashView({super.key, required this.style, required this.onDone, this.dive, this.year});
   @override
   State<SplashView> createState() => _SplashViewState();
 }
@@ -127,8 +144,10 @@ class SplashView extends StatefulWidget {
 class _SplashViewState extends State<SplashView> with SingleTickerProviderStateMixin {
   late SplashStyle style = widget.style;
   late final a = AnimationController(vsync: this);
-  ui.FragmentShader? shader;
+  ui.FragmentShader? shader, mist;
   ui.Image? glyphs;
+  VideoPlayerController? film;
+  final _filmKey = GlobalKey();
   bool started = false, over = false, buzzed = false, skipped = false;
   Timer? guard;
 
@@ -159,6 +178,11 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     if (!mounted) return;
     // "Hareketi Azalt" açıksa ışık patlaması olmayan sade animasyon
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) style = kSplashes[1];
+    if (style.film != null) {
+      if (await _startFilm(style.film!)) return;
+      if (!mounted || over) return;
+      style = kNewYearSplash; // film oynatılamadı: uygulamanın kendi yılbaşı animasyonu
+    }
     var snd = false;
     if (!style.classic) {
       try {
@@ -178,6 +202,68 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     a.duration = Duration(milliseconds: style.ms);
     setState(() => started = true);
     a.forward();
+  }
+
+  /// Yılın filmi. Görüntü akmaya başlayınca ses ve geçiş saati ona göre kurulur; oynamıyorsa false.
+  Future<bool> _startFilm(SplashFilm f) async {
+    // film dik telefon ekranına göre çizildi (iPad ve yatay ekran: kendi animasyonumuz)
+    final s = MediaQuery.sizeOf(context);
+    if (s.height < s.width * 1.6) return false;
+    final c = VideoPlayerController.file(File(f.video), videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+    var snd = false;
+    try {
+      mist = (await ui.FragmentProgram.fromAsset('shaders/acilis_sis.frag')).fragmentShader();
+      await c.initialize().timeout(const Duration(milliseconds: 2000));
+      await c.setVolume(0); // ses ayrı çalar: telefon sessizdeyken susar, başka uygulamanın müziğini kesmez
+      if (Splash.sound && f.sound.isNotEmpty) {
+        try {
+          snd = await Splash._ch.invokeMethod<bool>('splashPrep', f.sound) ?? false;
+        } catch (_) {}
+      }
+      await c.play();
+      var at = Duration.zero;
+      for (var i = 0; at <= Duration.zero; i++) {
+        if (i > 110) throw TimeoutException('film başlamadı');
+        await Future<void>.delayed(const Duration(milliseconds: 8));
+        at = await c.position ?? Duration.zero;
+      }
+      if (!mounted || over) {
+        if (snd) unawaited(Splash._ch.invokeMethod('splashStop').catchError((_) {}));
+        unawaited(c.dispose());
+        return true;
+      }
+      if (snd) unawaited(Splash._ch.invokeMethod('splashPlay').catchError((_) {}));
+      film = c;
+      a.duration = Duration(milliseconds: f.ms);
+      a.value = at.inMilliseconds / f.ms;
+      setState(() => started = true);
+      unawaited(a.forward());
+      return true;
+    } catch (e) {
+      debugPrint('açılış filmi oynatılamadı: $e');
+      unawaited(c.dispose());
+      return false;
+    }
+  }
+
+  Widget _filmView() {
+    final c = film!, v = _dive;
+    final w = FittedBox(
+      key: _filmKey,
+      fit: BoxFit.cover,
+      alignment: const Alignment(0, -.35), // kısa ekranlarda üstteki yazı kesilmesin
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox.fromSize(size: c.value.size, child: VideoPlayer(c)),
+    );
+    if (v <= 0) return ColoredBox(color: kBg, child: SizedBox.expand(child: w));
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => mist!
+        ..setFloat(0, r.width)
+        ..setFloat(1, r.height)
+        ..setFloat(2, v),
+      child: SizedBox.expand(child: w),
+    );
   }
 
   Future<void> _load() async {
@@ -224,6 +310,8 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     guard?.cancel();
     a.dispose();
     shader?.dispose();
+    mist?.dispose();
+    film?.dispose();
     glyphs?.dispose();
     super.dispose();
   }
@@ -246,9 +334,11 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                           color: kBg.withOpacity(1 - _seg(t, .80, 1, Curves.easeIn)),
                           child: Center(child: CustomPaint(size: const Size.square(110), painter: _IntroPainter(t))),
                         )
+                      : film != null
+                      ? _filmView()
                       : Stack(fit: StackFit.expand, children: [
                           CustomPaint(painter: SplashPainter(shader!, t, kAccent, MediaQuery.devicePixelRatioOf(context))),
-                          if (style.key == 'yilbasi') NewYearText(sec: sec, year: Splash.yearOf(DateTime.now())),
+                          if (style.key == 'yilbasi') NewYearText(sec: sec, year: widget.year ?? Splash.yearOf(DateTime.now())),
                         ]),
             ),
           );
@@ -351,16 +441,17 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _tap(SplashStyle s) async {
     HapticFeedback.selectionClick();
     final ok = s.free || Supporter.I.unlocked.value;
-    if (ok && s.key != kNewYearSplash.key) {
+    if (ok && s.key != kNewYearSplash.key && s.film == null) {
       await Splash.select(s);
       if (!mounted) return;
       setState(() {});
     }
-    await previewSplash(context, s);
+    // yılın filmi geldiyse uygulamanın içindeki animasyon 2027'nin hatırası
+    await previewSplash(context, s, year: SplashFilms.I.ready.value == null ? null : kNewYearFirst);
     if (!ok && mounted) iosToast(context, 'Bu seçenek Destekçi paketiyle açılır.');
   }
 
-  Widget _card(SplashStyle s, {required bool on, required bool lock, String? sub}) => Pressable(
+  Widget _card(SplashStyle s, {required bool on, required bool lock, String? sub, String? name}) => Pressable(
         onTap: () => _tap(s),
         child: Column(children: [
           Expanded(
@@ -375,8 +466,10 @@ class _SplashScreenState extends State<SplashScreen> {
                   border: Border.all(color: on ? kAccent : const Color(0x24FFFFFF), width: on ? 2.5 : 1),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: s.classic
+                child: s.classic || (s.film != null && s.film!.cover.isEmpty)
                     ? const Center(child: PMark(size: 44))
+                    : s.film != null
+                    ? Image.file(File(s.film!.cover), fit: BoxFit.cover)
                     : Image.asset('assets/acilis/${s.key}.jpg', fit: BoxFit.cover),
               ),
               if (sub != null)
@@ -412,7 +505,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ]),
           ),
           const SizedBox(height: 7),
-          T(s.name,
+          T(name ?? s.name,
               maxLines: 1,
               style: TextStyle(
                   fontSize: 13,
@@ -438,7 +531,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cur = Splash.selected.key;
+    final cur = Splash.selected.key, film = SplashFilms.I.ready.value;
     return ValueListenableBuilder<bool>(
       valueListenable: Supporter.I.unlocked,
       builder: (context, open, _) => CupertinoPageScaffold(
@@ -460,7 +553,12 @@ class _SplashScreenState extends State<SplashScreen> {
               physics: const NeverScrollableScrollPhysics(),
               children: [
                 for (final s in kSplashes) _card(s, on: s.key == cur, lock: !s.free && !open),
-                _card(kNewYearSplash, on: false, lock: false, sub: '24 Ara – 3 Oca'),
+                if (film == null)
+                  _card(kNewYearSplash, on: false, lock: false, sub: '24 Ara – 3 Oca')
+                else ...[
+                  _card(SplashStyle.ofFilm(film), on: false, lock: false, sub: '24 Ara – 3 Oca'),
+                  _card(kNewYearSplash, on: false, lock: false, name: '${tx('Yılbaşı')} $kNewYearFirst'),
+                ],
               ],
             ),
             const SizedBox(height: 10),
