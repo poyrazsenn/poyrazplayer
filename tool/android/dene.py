@@ -242,7 +242,9 @@ def gez():
         tus("ok"); yaz("poyraz"); tus("ENTER"); tus("ok"); yaz("deneme123"); tus("ENTER")
         time.sleep(9)
     cek("ana-sayfa", 4)
-    print("oturumlar", [(s.get("Client"), s.get("DeviceName"), s.get("UserName")) for s in req("GET", "/Sessions", tok)])
+    if not wait("giriş yapıldı", lambda: any(s.get("Client") == "Poyraz Player" for s in req("GET", "/Sessions", tok)), 20, must=False):
+        fails.append("giriş")
+        return son()
     tus("sag"); cek("ana-sag")
     tus("sag*2"); cek("ana-sonraki-film", 1.5)
     tus("asagi"); cek("ana-asagi-1")
@@ -325,6 +327,11 @@ def gez():
     cek("filme-donus", 2)
     tus("geri"); tus("geri"); tus("geri"); tus("geri"); time.sleep(2)
     cek("cikis", 2)
+    check("ana sayfada geri: uygulamadan çıktı", PKT not in adb("shell", "dumpsys", "activity", "activities").split("topResumedActivity=")[-1].splitlines()[0])
+    son()
+
+
+def son():
     print("en üstteki uygulama:", adb("shell", "dumpsys", "activity", "activities").split("topResumedActivity=")[-1].splitlines()[0][:120])
     log = adb("logcat", "-d", "-s", "flutter:V", "AndroidRuntime:E", "DEBUG:E")
     (OUT / "logcat.txt").write_text(log)
@@ -333,8 +340,10 @@ def gez():
     print("--- çizim katmanı")
     print("\n".join(x[:220] for x in cizim[-40:]))
     satir = [x for x in log.splitlines() if " mpv " not in x]
-    print("--- uygulama günlüğü (mpv dışı, son 60 satır)")
-    print("\n".join(satir[-60:]))
+    print("--- uygulama günlüğü (mpv dışı, ilk 60 satır)")
+    print("\n".join(satir[:60]))
+    hata = [x.split("flutter : ")[-1] for x in satir if re.search(r"exception|is not a subtype|Null check|overflowed|was not laid out|Error:", x, re.I)]
+    check("uygulama günlüğünde hata yok", not hata, hata[:8])
     print("--- oynatıcı motoru")
     print("\n".join([x.split("flutter : ")[-1] for x in log.splitlines() if " mpv " in x and any(k in x for k in ("vo", "gpu", "egl", "error", "fatal", "warn", "decoder", "hwdec"))][:120]))
     check("uygulama çökmedi", not re.search(r"FATAL EXCEPTION|SIGSEGV|SIGABRT", log), "günlükte çökme var")

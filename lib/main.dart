@@ -60,7 +60,7 @@ Future<void> allowAppOrientations() => SystemChrome.setPreferredOrientations(kTv
 class JellyPlus extends StatelessWidget {
   const JellyPlus({super.key});
 
-  static final _observers = [if (kTv) TvPopups()];
+  static final _observers = <NavigatorObserver>[if (kTv) TvPopups()];
 
   @override
   Widget build(BuildContext context) {
