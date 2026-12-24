@@ -161,24 +161,29 @@ void main() {
   });
 
   group('yılın filmi', () {
-    const film = SplashFilm(year: 2028, ms: 5200, hit: 1.5, dive: 4.4, video: '/tmp/film.mp4', sound: '/tmp/ses.m4a');
+    final film = SplashFilm.parse(File('test/acilis/film.json').readAsStringSync(), video: '/tmp/film.mp4', sound: '/tmp/ses.m4a')!;
+    const kareler = [240, 258, 266, 274, 282, 290]; // filmden örnek kareler (60 kare/sn)
 
     Future<ui.Image> img(String f) async {
       final c = await ui.instantiateImageCodec(File(f).readAsBytesSync());
       return (await c.getNextFrame()).image;
     }
 
-    Future<_FakeVideo> run(WidgetTester tester, GlobalKey key, VoidCallback onDone, {bool fail = false, Size size = const Size(390, 844)}) async {
+    Future<_FakeVideo> run(WidgetTester tester, GlobalKey key, VoidCallback onDone,
+        {bool fail = false, Size size = const Size(390, 844), ValueNotifier<int>? kare}) async {
       await setup(tester);
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
       addTearDown(tester.view.reset);
-      late ui.Image kare, ev;
+      final f = <ui.Image>[];
+      late ui.Image ev;
       await tester.runAsync(() async {
-        kare = await img('test/acilis_son.jpg');
-        ev = await img('test/acilis_ev.jpg');
+        for (final n in kareler) {
+          f.add(await img('test/acilis/$n.jpg'));
+        }
+        ev = await img('test/acilis/ev.jpg');
       });
-      final v = _FakeVideo(RawImage(image: kare, fit: BoxFit.fill), fail: fail);
+      final v = _FakeVideo(ValueListenableBuilder<int>(valueListenable: kare ?? ValueNotifier(0), builder: (_, i, __) => RawImage(image: f[i], fit: BoxFit.fill)), fail: fail);
       VideoPlayerPlatform.instance = v;
       await tester.pumpWidget(app(
           key,
@@ -195,23 +200,28 @@ void main() {
       return v;
     }
 
-    testWidgets('oynar, sonunda sis dağılır ve uygulama görünür', (tester) async {
-      final key = GlobalKey();
+    testWidgets('oynar, üçgen pencereye dönüşür ve içinden uygulama görünür', (tester) async {
+      final key = GlobalKey(), kare = ValueNotifier(0);
       var done = 0;
-      final v = await run(tester, key, () => done++);
+      final v = await run(tester, key, () => done++, kare: kare);
       expect(calls, containsAllInOrder(['splashPrep', 'splashPlay']));
       expect(v.log, containsAllInOrder(['ses 0.0', 'play']));
-      // settle() animasyon saatini de ilerletir: baştan say
       final st = tester.state(find.byType(SplashView)) as dynamic;
-      final double at0 = st.sec as double;
-      var at = at0;
-      for (final t in [4.30, 4.55, 4.70, 4.85, 5.00]) {
-        await tester.pump(Duration(milliseconds: ((t - at) * 1000).round()));
+      var at = st.sec as double;
+      for (var i = 0; i < kareler.length; i++) {
+        final t = kareler[i] / 60;
+        kare.value = i;
+        await tester.pump(Duration(microseconds: ((t - at) * 1e6).round()));
         at = t;
-        await save(tester, key, 'film-gecis-${(t * 100).round()}');
+        await save(tester, key, 'film-gecis-${kareler[i]}', ratio: 2);
       }
       expect(done, 0);
-      await tester.pump(const Duration(milliseconds: 260));
+      // pencere kapanmadan bütün ekranı kaplamış olmalı
+      final w = FilmWindowView.of(film, 5.05, Offset.zero, 390 / 1080)!;
+      for (final c in const [Offset.zero, Offset(390, 0), Offset(0, 844), Offset(390, 844)]) {
+        expect(w.path.contains(c), isTrue, reason: '$c');
+      }
+      await tester.pump(Duration(milliseconds: 5260 - (at * 1000).round()));
       expect(done, 1);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 12));
@@ -255,17 +265,17 @@ void main() {
       await L.init(Api.I.prefs);
       final dir = Directory.systemTemp.createTempSync('acilis');
       addTearDown(() => dir.deleteSync(recursive: true));
+      final bilgi = File('test/acilis/film.json').readAsBytesSync();
       final mp4 = [0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, ...List.filled(2000, 1)], jpg = [0xFF, 0xD8, ...List.filled(200, 1)];
       final asked = <String>[];
       final web = MockClient((r) async {
         asked.add(r.url.pathSegments.last);
-        return http.Response.bytes(r.url.path.endsWith('.jpg') ? jpg : mp4, 200);
+        return http.Response.bytes(r.url.path.endsWith('.jpg') ? jpg : r.url.path.endsWith('.json') ? bilgi : mp4, 200);
       });
       final cfg = {
         'acilis': [
           {
-            'yil': 2028, 'indir': '2027-12-10', 'yol': 'https://ornek.test/2028/', 'surum': 1, 'ms': 5200, 'vurus': 1.5, 'dalis': 4.4,
-            'film': {'tr': 'tr.mp4', 'en': 'en.mp4'}, 'ses': 'ses.m4a', 'kapak': {'tr': 'tr.jpg', 'en': 'en.jpg'},
+            'yil': 2028, 'indir': '2027-12-10', 'yol': 'https://ornek.test/2028/', 'surum': 1, 'diller': ['tr', 'en'],
           }
         ]
       };
@@ -277,7 +287,7 @@ void main() {
       await f.sync(cfg, now: DateTime(2027, 12, 11), client: web, wifi: () async => false);
       expect(asked, isEmpty, reason: 'Wi-Fi yok');
       await f.sync(cfg, now: DateTime(2027, 12, 11), client: web, wifi: () async => true);
-      expect(asked, ['tr.mp4', 'ses.m4a', 'tr.jpg']);
+      expect(asked, ['film.json', 'ses.m4a', 'tr.jpg', 'tr.mp4']);
       expect(File(f.ready.value!.video).lengthSync(), mp4.length);
       expect(Splash.current(DateTime(2027, 12, 20)).film, isNull);
       expect(Splash.current(DateTime(2027, 12, 24)).film?.year, 2028);
@@ -285,10 +295,10 @@ void main() {
       expect(Splash.current(DateTime(2028, 12, 24)).key, 'yilbasi', reason: 'yeni film gelmediyse kendi animasyonumuz yeni yılla');
       // ikinci kez inmez; uygulama yeniden açılınca bulunur
       await f.sync(cfg, now: DateTime(2027, 12, 12), client: web, wifi: () async => true);
-      expect(asked.length, 3);
+      expect(asked.length, 4);
       f.ready.value = null;
       await f.init(dir: dir);
-      expect(f.ready.value?.dive, 4.4);
+      expect(f.ready.value?.dive, film.dive);
       // bozuk dosya: eldeki kalır
       final bad = MockClient((_) async => http.Response('yok', 404));
       await f.sync({

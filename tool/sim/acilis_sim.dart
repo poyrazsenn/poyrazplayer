@@ -19,12 +19,11 @@ Future<void> main() async {
   await L.init(Api.I.prefs);
   await Supporter.I.init();
   final d = Directory('${(await getApplicationSupportDirectory()).path}/acilis')..createSync(recursive: true);
-  for (final n in ['film.mp4', 'ses.m4a']) {
+  for (final n in ['film.mp4', 'ses.m4a', 'film.json']) {
     final b = await rootBundle.load('assets/acilis/_$n');
-    File('${d.path}/$n').writeAsBytesSync(b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes));
+    File('${d.path}/deneme-$n').writeAsBytesSync(b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes));
   }
-  await Api.I.prefs.setString('acilisFilm',
-      jsonEncode({'id': 'x', 'lang': L.lang, 'year': 2028, 'ms': 5200, 'hit': 1.5, 'dive': 4.4, 'video': 'film.mp4', 'sound': 'ses.m4a'}));
+  await Api.I.prefs.setString('acilisFilm', jsonEncode({'id': 'deneme', 'lang': L.lang}));
   await SplashFilms.I.init();
   final f = SplashFilms.I.ready.value;
   debugPrint('SIM film: ${f?.video} ses: ${f?.sound}');

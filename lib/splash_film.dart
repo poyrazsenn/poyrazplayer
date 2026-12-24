@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
@@ -9,22 +11,76 @@ import 'package:path_provider/path_provider.dart';
 import 'api.dart';
 import 'l10n.dart';
 
+/// Filmde P'nin üçgen açıklığı: dalışta uygulamaya açılan pencere. Şekli sabittir (üstündeki kar dahil),
+/// kamera yaklaştıkça büyüyüp kayar; her karedeki ölçeği ve yeri çizimden çıkarılmıştır.
+class FilmWindow {
+  final List<Offset> shape;
+  final Offset center;
+  final double radius, t0, fps;
+
+  /// Kare başına [ölçek, x, y]: film pikseli = (ölçek·x + x0, −ölçek·y + y0)
+  final List<List<double>> path;
+  const FilmWindow({required this.shape, required this.center, required this.radius, required this.t0, required this.fps, required this.path});
+
+  List<double> at(double t) {
+    final f = ((t - t0) * fps).clamp(0.0, path.length - 1.0), i = math.min(f.floor(), path.length - 2), k = f - i;
+    return [for (var j = 0; j < 3; j++) path[i][j] + (path[i + 1][j] - path[i][j]) * k];
+  }
+
+  static FilmWindow? parse(dynamic m) {
+    if (m is! Map) return null;
+    double d(dynamic x) => (x as num).toDouble();
+    final path = [for (final x in m['yol'] as List) [for (final y in x as List) d(y)]];
+    final shape = [for (final x in m['sekil'] as List) Offset(d((x as List)[0]), d(x[1]))];
+    if (path.length < 2 || shape.length < 3 || path.any((x) => x.length != 3)) return null;
+    final c = m['orta'] as List;
+    return FilmWindow(shape: shape, center: Offset(d(c[0]), d(c[1])), radius: d(m['yaricap']), t0: d(m['t0']), fps: d(m['kare']), path: path);
+  }
+}
+
 /// Bir yılın açılış filmi (önceden çizilmiş video + ses). Dosyalar telefonda.
 class SplashFilm {
   final int year, ms;
-  final double hit, dive;
 
-  /// Telefondaki tam yollar; ses olmayabilir
+  /// Saniye: vuruş, açıklığın ışıkla dolması, dalış
+  final double hit, light, dive;
+  final Size size;
+  final FilmWindow window;
+
+  /// Telefondaki tam yollar; ses ve kapak olmayabilir
   final String video, sound, cover;
-  const SplashFilm({required this.year, required this.ms, required this.hit, required this.dive, required this.video, this.sound = '', this.cover = ''});
+  const SplashFilm(
+      {required this.year,
+      required this.ms,
+      required this.hit,
+      required this.light,
+      required this.dive,
+      required this.size,
+      required this.window,
+      required this.video,
+      this.sound = '',
+      this.cover = ''});
+
+  /// film.json (tool/acilis/2028/bilgi.py üretir)
+  static SplashFilm? parse(String json, {required String video, String sound = '', String cover = ''}) {
+    try {
+      final m = jsonDecode(json) as Map;
+      double d(String k) => (m[k] as num).toDouble();
+      final w = FilmWindow.parse(m['pencere']), ms = m['ms'] as int;
+      if (w == null || ms < 1500 || ms > 9000 || d('dalis') * 1000 >= ms - 300 || d('isik') > d('dalis') || d('en') <= 0 || d('boy') <= 0) return null;
+      return SplashFilm(
+          year: m['yil'] as int, ms: ms, hit: d('vurus'), light: d('isik'), dive: d('dalis'), size: Size(d('en'), d('boy')), window: w, video: video, sound: sound, cover: cover);
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 /// Yılbaşı filmleri uygulamanın içinde değil: GitHub'daki ayar dosyasında (config.json → "acilis") tanımlıdır ve
 /// günü yaklaşınca Wi-Fi'de sessizce indirilir. Uygulama büyümez, her yılın filmi güncelleme beklemeden gelir.
 ///
-/// "acilis": [{"yil": 2028, "indir": "2027-12-10", "yol": "https://…/acilis/2028/", "surum": 1, "ms": 5200,
-///   "vurus": 1.5, "dalis": 4.4, "film": {"tr": "tr.mp4", "en": "en.mp4", "de": "de.mp4"}, "ses": "ses.m4a",
-///   "kapak": {"tr": "tr.jpg", "en": "en.jpg", "de": "de.jpg"}}]
+/// "acilis": [{"yil": 2028, "indir": "2027-12-10", "yol": "https://…/acilis/2028/", "surum": 1, "diller": ["tr", "en", "de"]}]
+/// Klasörde: film.json, ses.m4a, <dil>.mp4, <dil>.jpg (Ayarlar'daki kapak).
 ///
 /// Film yoksa, inmediyse ya da oynatılamıyorsa uygulamanın kendi yılbaşı animasyonu yeni yılın numarasıyla oynar.
 class SplashFilms {
@@ -53,21 +109,12 @@ class SplashFilms {
   SplashFilm? of(int year) => ready.value?.year == year ? ready.value : null;
 
   SplashFilm? _read(Map m) {
-    final d = _dir;
-    if (d == null) return null;
-    // uygulama güncellenince klasörün yolu değişir: yalnız dosya adları saklanır
-    String p(String k) {
-      final n = '${m[k] ?? ''}';
-      if (n.isEmpty) return '';
-      final f = File('${d.path}/$n');
-      return f.existsSync() ? f.path : '';
-    }
-
-    final v = p('video');
-    final year = m['year'], ms = m['ms'], hit = m['hit'], dive = m['dive'];
-    if (v.isEmpty || year is! int || ms is! int || hit is! num || dive is! num) return null;
-    if (ms < 1500 || ms > 9000 || dive * 1000 >= ms - 200 || hit < 0) return null;
-    return SplashFilm(year: year, ms: ms, hit: hit.toDouble(), dive: dive.toDouble(), video: v, sound: p('sound'), cover: p('cover'));
+    final d = _dir, id = '${m['id'] ?? ''}';
+    if (d == null || id.isEmpty) return null;
+    // uygulama güncellenince klasörün yolu değişir: yalnız filmin adı saklanır
+    String p(String n) => File('${d.path}/$id-$n').existsSync() ? '${d.path}/$id-$n' : '';
+    final v = p('film.mp4'), j = p('film.json');
+    return v.isEmpty || j.isEmpty ? null : SplashFilm.parse(File(j).readAsStringSync(), video: v, sound: p('ses.m4a'), cover: p('kapak.jpg'));
   }
 
   /// Ayar dosyasında zamanı gelen yeni bir film varsa Wi-Fi'de indirir
@@ -88,39 +135,29 @@ class SplashFilms {
         if (pick == null || (x['yil'] as int) > (pick['yil'] as int)) pick = x;
       }
       if (pick == null) return;
-      final films = pick['film'], base = '${pick['yol'] ?? ''}';
-      if (films is! Map || !base.startsWith('https://')) return;
-      final lang = films.containsKey(L.lang) ? L.lang : 'en';
-      final file = films[lang];
-      if (file is! String) return;
-      final id = '${pick['yil']}-$lang-${pick['surum'] ?? 1}';
+      final langs = pick['diller'], base = '${pick['yol'] ?? ''}';
+      if (langs is! List || langs.isEmpty || !base.startsWith('https://')) return;
+      final lang = langs.contains(L.lang) ? L.lang : langs.contains('en') ? 'en' : '${langs.first}';
+      final id = '${pick['yil']}-$lang-${pick['surum'] is int ? pick['surum'] : 1}';
       final old = jsonDecode(Api.I.prefs.getString(_key) ?? '{}') as Map;
       if (old['id'] == id && old['lang'] == L.lang && ready.value != null) return;
       if (!await (wifi ?? _wifi)()) return;
 
-      final d = _dir!..createSync(recursive: true), kapak = pick['kapak'];
-      Future<String> get(String? name, String as, int max, bool Function(Uint8List) ok) async {
-        if (name == null || name.isEmpty) return '';
+      final d = _dir!..createSync(recursive: true);
+      Future<void> get(String name, String as, int max, bool Function(Uint8List) ok) async {
         final r = await c.get(Uri.parse('$base$name')).timeout(const Duration(minutes: 3));
         if (r.statusCode != 200 || r.bodyBytes.length > max || !ok(r.bodyBytes)) throw HttpException('$name: ${r.statusCode}');
         final f = File('${d.path}/$id-$as');
         await File('${f.path}.tmp').writeAsBytes(r.bodyBytes, flush: true);
         await File('${f.path}.tmp').rename(f.path);
-        return '$id-$as';
       }
 
       bool mp4(Uint8List b) => b.length > 1000 && b[4] == 0x66 && b[5] == 0x74 && b[6] == 0x79 && b[7] == 0x70; // "ftyp"
-      final m = {
-        'id': id,
-        'lang': L.lang,
-        'year': pick['yil'],
-        'ms': pick['ms'],
-        'hit': pick['vurus'],
-        'dive': pick['dalis'],
-        'video': await get(file, 'film.mp4', 40 << 20, mp4),
-        'sound': await get(pick['ses'] as String?, 'ses.m4a', 4 << 20, mp4),
-        'cover': await get(kapak is Map ? kapak[lang] as String? : kapak as String?, 'kapak.jpg', 2 << 20, (b) => b.length > 100 && b[0] == 0xFF && b[1] == 0xD8),
-      };
+      await get('film.json', 'film.json', 1 << 18, (b) => SplashFilm.parse(utf8.decode(b), video: '') != null);
+      await get('ses.m4a', 'ses.m4a', 4 << 20, mp4);
+      await get('$lang.jpg', 'kapak.jpg', 2 << 20, (b) => b.length > 100 && b[0] == 0xFF && b[1] == 0xD8);
+      await get('$lang.mp4', 'film.mp4', 40 << 20, mp4);
+      final m = {'id': id, 'lang': L.lang};
       final f = _read(m);
       if (f == null) return;
       await Api.I.prefs.setString(_key, jsonEncode(m));

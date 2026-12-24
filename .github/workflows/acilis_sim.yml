@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [acilis-2028]
-    paths: ['tool/sim/**', 'packages/poyraz_push/**', '.github/workflows/acilis_sim.yml']
+    paths: ['tool/sim/**', 'lib/splash.dart', 'lib/splash_film.dart', 'packages/poyraz_push/**', '.github/workflows/acilis_sim.yml']
 
 permissions:
   contents: write
@@ -33,7 +33,8 @@ jobs:
           git clone -q --depth 1 -b film-2028 https://github.com/${{ github.repository }} /tmp/film
           cp /tmp/film/tr.mp4 assets/acilis/_film.mp4
           cp /tmp/film/ses.m4a assets/acilis/_ses.m4a
-          cp test/acilis_ev.jpg assets/acilis/_ev.jpg
+          cp /tmp/film/film.json assets/acilis/_film.json
+          cp test/acilis/ev.jpg assets/acilis/_ev.jpg
           flutter pub get
       - name: Simülatör için derle
         run: flutter build ios --simulator --debug -t tool/sim/acilis_sim.dart

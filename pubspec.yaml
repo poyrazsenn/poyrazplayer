@@ -49,7 +49,6 @@ flutter:
     - shaders/acilis_altin.frag
     - shaders/acilis_blok.frag
     - shaders/acilis_yilbasi.frag
-    - shaders/acilis_sis.frag # yılın filminden uygulamaya geçiş
 
 flutter_launcher_icons:
   ios: true

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/cupertino.dart';
@@ -106,11 +107,8 @@ class _SplashGateState extends State<SplashGate> {
         Positioned.fill(
           child: ValueListenableBuilder<double>(
             valueListenable: dive,
-            // pencereden geçerken uygulama hafifçe yaklaşır; filmin sonunda ise sisin içinden yerine oturur
-            builder: (_, v, child) {
-              final e = Curves.easeOutCubic.transform(v);
-              return Transform.scale(scale: done ? 1 : style.film != null ? 1.08 - .08 * e : .9 + .1 * e, child: child);
-            },
+            // pencereden geçerken uygulama hafifçe yaklaşır
+            builder: (_, v, child) => Transform.scale(scale: done ? 1 : .9 + .1 * Curves.easeOutCubic.transform(v), child: child),
             child: widget.child,
           ),
         ),
@@ -144,14 +142,17 @@ class SplashView extends StatefulWidget {
 class _SplashViewState extends State<SplashView> with SingleTickerProviderStateMixin {
   late SplashStyle style = widget.style;
   late final a = AnimationController(vsync: this);
-  ui.FragmentShader? shader, mist, glow;
+  ui.FragmentShader? shader;
   ui.Image? glyphs;
   VideoPlayerController? film;
   final _filmKey = GlobalKey();
+  double skipAt = 0; // dokunulduğu an (0–1)
   bool started = false, over = false, buzzed = false, skipped = false;
   Timer? guard;
 
   double get sec => a.value * style.ms / 1000;
+  /// Filmde dokunup geçince: 0–1 (film silinir, uygulama yerine oturur)
+  double get _leave => skipped && style.film != null ? ((a.value - skipAt) / math.max(1 - skipAt, .001)).clamp(0.0, 1.0) : 0;
   double get _dive => ((sec - style.dive) / (style.ms / 1000 - .11 - style.dive)).clamp(0.0, 1.0);
 
   @override
@@ -162,7 +163,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
         buzzed = true;
         HapticFeedback.mediumImpact();
       }
-      widget.dive?.value = _dive;
+      widget.dive?.value = skipped && style.film != null ? math.max(_leave, _dive) : _dive;
     });
     // Bitişi durumdan dinle: dokunup geçince forward()'ın future'ı iptal olur ve hiç tamamlanmaz;
     // o zaman görünmez katman ekranda kalıp bütün dokunuşları yutuyordu.
@@ -212,9 +213,6 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     final c = VideoPlayerController.file(File(f.video), videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
     var snd = false;
     try {
-      final p = await ui.FragmentProgram.fromAsset('shaders/acilis_sis.frag');
-      mist = p.fragmentShader();
-      glow = p.fragmentShader();
       await c.initialize().timeout(const Duration(milliseconds: 2000));
       await c.setVolume(0); // ses ayrı çalar: telefon sessizdeyken susar, başka uygulamanın müziğini kesmez
       if (Splash.sound && f.sound.isNotEmpty) {
@@ -248,21 +246,25 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     }
   }
 
-  Widget _filmView() {
-    final c = film!, v = _dive;
-    final w = FittedBox(
-      key: _filmKey,
-      fit: BoxFit.cover,
-      alignment: const Alignment(0, -.35), // kısa ekranlarda üstteki yazı kesilmesin
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox.fromSize(size: c.value.size, child: VideoPlayer(c)),
-    );
-    if (v <= 0) return ColoredBox(color: kBg, child: SizedBox.expand(child: w));
-    return Stack(fit: StackFit.expand, children: [
-      ShaderMask(blendMode: BlendMode.dstIn, shaderCallback: (r) => _mist(mist!, r.size, v, false), child: SizedBox.expand(child: w)),
-      if (v < 1) CustomPaint(painter: _GlowPainter(glow!, v)),
-    ]);
-  }
+  Widget _filmView() => LayoutBuilder(builder: (context, box) {
+        final c = film!, f = style.film!, z = box.biggest, u = _leave;
+        // ekranı doldur; kısa ekranda üstteki yazı kesilmesin diye alttan kırp
+        const align = Alignment(0, -.35);
+        final k = math.max(z.width / f.size.width, z.height / f.size.height);
+        final w = FilmWindowView.of(f, skipped ? skipAt * f.ms / 1000 : sec, align.alongOffset(Offset(z.width - f.size.width * k, z.height - f.size.height * k)), k);
+        Widget view = FittedBox(
+          key: _filmKey,
+          fit: BoxFit.cover,
+          alignment: align,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox.fromSize(size: c.value.size, child: VideoPlayer(c)),
+        );
+        view = Stack(fit: StackFit.expand, children: [
+          ClipPath(clipper: _OutsideWindow(w != null && w.open > 0 ? w : null), child: view),
+          if (w != null) CustomPaint(painter: _WindowPainter(w)),
+        ]);
+        return u <= 0 ? view : Opacity(opacity: 1 - Curves.easeOut.transform(u), child: Transform.scale(scale: 1 + .14 * u, child: view));
+      });
 
   Future<void> _load() async {
     final p = await ui.FragmentProgram.fromAsset('shaders/acilis_${style.key}.frag');
@@ -296,11 +298,12 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
   void _skip() {
     if (over || skipped) return;
     skipped = true;
+    skipAt = a.value;
     Splash._ch.invokeMethod('splashStop').catchError((_) {});
     if (!started) return _finish();
     final d = style.dive * 1000 / style.ms;
-    if (!style.classic && a.value < d) a.value = d;
-    a.animateTo(1, duration: Duration(milliseconds: a.value > .9 ? 150 : 420));
+    if (style.film == null && !style.classic && a.value < d) a.value = d;
+    a.animateTo(1, duration: Duration(milliseconds: a.value > .9 ? 150 : style.film != null ? 340 : 420));
   }
 
   @override
@@ -308,8 +311,6 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     guard?.cancel();
     a.dispose();
     shader?.dispose();
-    mist?.dispose();
-    glow?.dispose();
     film?.dispose();
     glyphs?.dispose();
     super.dispose();
@@ -319,7 +320,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: a,
         builder: (context, _) {
-          final t = a.value, late = _dive > .6;
+          final t = a.value, late = _dive > .6 || _leave > .4;
           return IgnorePointer(
             // son kısımda uygulama görünmeye başlıyor: dokunuşlar artık ona gitsin
             ignoring: late,
@@ -345,25 +346,86 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
       );
 }
 
-ui.FragmentShader _mist(ui.FragmentShader s, Size z, double t, bool light) => s
-  ..setFloat(0, z.width)
-  ..setFloat(1, z.height)
-  ..setFloat(2, t)
-  ..setFloat(3, light ? 1 : 0);
+/// Filmdeki pencerenin bir andaki hali (ekran koordinatlarında)
+class FilmWindowView {
+  final Path path;
+  final Offset center;
 
-/// Filmin sonunda, sisin açıldığı yere vuran sıcak ışık
-class _GlowPainter extends CustomPainter {
-  final ui.FragmentShader shader;
-  final double t;
-  _GlowPainter(this.shader, this.t);
+  /// radius: iç yarıçap; solid: ışığın doluluğu; open: uygulamanın görünürlüğü; edge: kenar ışığı; flash: parlama
+  final double radius, solid, open, edge, flash;
+  FilmWindowView(this.path, this.center, this.radius, this.solid, this.open, this.edge, this.flash);
+
+  static double _s(double a, double b, double x) {
+    final q = ((x - a) / (b - a)).clamp(0.0, 1.0);
+    return q * q * (3 - 2 * q);
+  }
+
+  /// Öteki açılışlardaki "pencere" ile aynı düzen: önce ışık doldurur, dalışta içinden uygulama görünür
+  static FilmWindowView? of(SplashFilm f, double t, Offset origin, double k) {
+    final fill = _s(f.light - .13, f.light + .03, t);
+    if (fill <= 0) return null;
+    final v = ((t - f.dive) / (f.ms / 1000 - .11 - f.dive)).clamp(0.0, 1.0);
+    final m = f.window.at(t), open = _s(.20, .56, v);
+    Offset at(Offset p) => origin + Offset(m[0] * p.dx + m[1], m[2] - m[0] * p.dy) * k;
+    return FilmWindowView(Path()..addPolygon([for (final p in f.window.shape) at(p)], true), at(f.window.center), f.window.radius * m[0] * k,
+        fill * math.pow(1 - open, .6), open, 1 - _s(.62, .98, v), math.exp(-math.max(t - f.light, 0) * 4.5));
+  }
+}
+
+/// Filmi pencerenin dışında bırakır: içinden alttaki uygulama görünür
+class _OutsideWindow extends CustomClipper<Path> {
+  final FilmWindowView? w;
+  _OutsideWindow(this.w);
+
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..blendMode = BlendMode.plus
-        ..shader = _mist(shader, size, t, true));
+  Path getClip(Size size) {
+    final p = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size);
+    final v = w;
+    if (v == null) return p;
+    // kenarda çizgi kalmasın: bir piksel içeriden kes
+    final s = 1 - 1 / math.max(v.radius, 4), d = v.center * (1 - s);
+    return p..addPath(v.path, Offset.zero, matrix4: Float64List.fromList([s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1, 0, d.dx, d.dy, 0, 1]));
+  }
+
   @override
-  bool shouldRepaint(covariant _GlowPainter o) => o.t != t;
+  bool shouldReclip(covariant _OutsideWindow o) => o.w != null || w != null;
+}
+
+/// Pencereyi dolduran ışık ve kenarındaki parıltı (tool/acilis/2028/son.py içindeki "pencere" ile aynı)
+class _WindowPainter extends CustomPainter {
+  final FilmWindowView w;
+  _WindowPainter(this.w);
+
+  static Color _mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = w.radius;
+    if (w.solid > .003) {
+      final a = math.min(1.0, w.open * 1.7);
+      final c0 = _mix(_mix(const Color(0xFFFFF6DB), const Color(0xFFFFFFFF), w.flash * .6), const Color(0xFFFFAD52), a);
+      final c1 = _mix(const Color(0xFFFFCC80), const Color(0xFFFF7826), a);
+      canvas.drawPath(w.path, Paint()..shader = ui.Gradient.radial(w.center, r * 1.9, [c0.withOpacity(w.solid), c1.withOpacity(w.solid)]));
+    }
+    final e = w.open * w.edge;
+    if (e < .003) return;
+    void line(double width, double blur, double o) => canvas.drawPath(
+        w.path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..strokeJoin = StrokeJoin.round
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur)
+          ..blendMode = BlendMode.plus
+          ..color = const Color(0xFFFFD39A).withOpacity(o * e));
+    line(math.min(r * .17, 22), math.min(r * .12, 16), .44);
+    line(math.min(r * .045, 5), math.min(r * .035, 4), .40);
+  }
+
+  @override
+  bool shouldRepaint(covariant _WindowPainter o) => true;
 }
 
 /// Shader'ı uygun çözünürlükte bir resme çizip ekrana büyütür: 3x ekranlarda her pikseli hesaplamak
