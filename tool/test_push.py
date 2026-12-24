@@ -5,7 +5,6 @@ buradaki sahte geçide gelir; yt-dlp yerine de küçük bir sahte betik çalış
 İlk hatada durmaz: bütün denetimleri yapar, sonda özetler. BOLUM=tema gibi bir değerle yalnızca o bölüm çalışır."""
 import collections
 import datetime as dt
-import glob
 import json
 import os
 import subprocess
@@ -113,6 +112,15 @@ def film(root, name, age=None):
 def titles(who, since=0):
     """Bu kişiye giden bildirimler: 'başlık | metin'"""
     return [f"{b['title']} | {b['body']}" for w, b in got[since:] if w == who]
+
+
+def ls(p):
+    return sorted(os.listdir(p)) if os.path.isdir(p) else ["(klasör yok)"]
+
+
+def one(l, s):
+    """Bildirimlerin tam birinde geçiyor"""
+    return sum(s in t for t in l) == 1
 
 
 # ---------------- kurulum ----------------
@@ -236,7 +244,6 @@ def yeniler():
     wait("ilk bildirim geldi", lambda: any("Taze" in t for t in titles("izleyen")), 300, must=False)
     time.sleep(100)  # geç kalan ya da yinelenen olmasın
     iz, ki = titles("izleyen"), titles("kisitli")
-    one = lambda l, s: sum(s in t for t in l) == 1
     check("yeni film iki kullanıcıya da bir kez", one(iz, "Taze") and one(ki, "Taze"), (iz, ki))
     check("dosyası 5 saat önce yazılmış film de bildiriliyor", one(iz, "Gecikmis") and one(ki, "Gecikmis"), (iz, ki))
     check("iki yıllık dosya 'yeni' sayılmıyor", not any("Eski Dosya" in t for t in iz + ki), iz)
@@ -360,18 +367,17 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
     check("adres olmayan bağlantı kabul edilmiyor", code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={trap}&url=--exec=id")) == 400
           and "--exec=id" not in calls())
     code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={kurt}&url=https://youtu.be/abcdefghijk"))
-    check("adında % olan filme de fragman iniyor", os.path.exists(f"{own}/trailers/trailer.mp4") and "%(ext)" not in "".join(os.listdir(own)), os.listdir(own))
+    check("adında % olan filme de fragman iniyor", os.path.exists(f"{own}/trailers/trailer.mp4") and "%(ext)" not in "".join(ls(own)), ls(own))
 
     os.makedirs(f"{d}/trailers", exist_ok=True)
     sh(f"sudo chmod -R a+rwX '{d}'")
     open(f"{d}/trailers/trailer.mp4", "w").write("eldeki fragman")
     sh("sudo touch /tmp/jfcfg/ytdlp.hata")
     c = code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={late}&url=https://youtu.be/abcdefghijk"))
-    check("yarım kalan indirme eski fragmanı silmiyor, artık bırakmıyor", c == 400 and os.listdir(f"{d}/trailers") == ["trailer.mp4"], (c, os.listdir(f"{d}/trailers") if os.path.isdir(f"{d}/trailers") else "yok"))
+    check("yarım kalan indirme eski fragmanı silmiyor, artık bırakmıyor", c == 400 and ls(f"{d}/trailers") == ["trailer.mp4"], (c, ls(f"{d}/trailers")))
     code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={trap}&url=https://youtu.be/abcdefghijk"))
-    check("başarısız indirme film klasöründe iz bırakmıyor", not os.path.exists(f"{nfo}/trailers"), os.listdir(nfo))
+    check("başarısız indirme film klasöründe iz bırakmıyor", not os.path.exists(f"{nfo}/trailers"), ls(nfo) + ls(f"{nfo}/trailers"))
     sh("sudo rm /tmp/jfcfg/ytdlp.hata")
-
 
     def ours(name, make):
         p = f"{M}/filmler/{name}"
@@ -380,7 +386,6 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
         open(f"{p}/theme.mp3", "w").write("tema")
         open(f"{p}/trailers/trailer.mp4", "w").write("fragman")
         return p
-
 
     os.makedirs(f"{M}/filmler/.depo", exist_ok=True)
     sh(f"cp /tmp/ornek.mp4 {M}/filmler/.depo/asil.mp4")
@@ -397,7 +402,7 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
     check(".strm filmin teması duruyor", full(strm))
     check("DVD klasörünün teması duruyor", full(dvd))
     check("kullanıcının theme-music klasörüne dokunulmuyor", os.path.exists(f"{own}/theme-music/theme.mp3"))
-    check("filmi silinmiş klasör temizlendi", not os.path.exists(dead), os.listdir(dead) if os.path.exists(dead) else "")
+    check("filmi silinmiş klasör temizlendi", not os.path.exists(dead), ls(dead))
 
 
 for part in (misafir, yeniler, kesinti, duyuru, tema):
