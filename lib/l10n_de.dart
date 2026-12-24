@@ -495,7 +495,6 @@ const Map<String, String> kDe = {
   'Bildirimlerde afiş': 'Poster in Mitteilungen',
   'Duyuru bildirimlerinde yapımın afişi de görünür.': 'Ankündigungen zeigen das Poster des Titels.',
   'Sunucuna geliyor · {d}': 'Kommt auf deinen Server · {d}',
-  'Yeni bölümler · {d}': 'Neue Folgen · {d}',
   'Sunucuna geliyor': 'Kommt auf deinen Server',
   'Fragmanı izle': 'Trailer ansehen',
   'Duyurularda fragman': 'Trailer in Ankündigungen',
@@ -690,6 +689,7 @@ const Map<String, String> kDe = {
   'Dünyada bugün en çok konuşulan 10 film ve 10 dizi, arşivinde olmayanlarla birlikte. Arşivindekiler ✓ ile işaretli; olmayana dokununca sayfası açılır, oradan isteyebilirsin.': 'Die 10 Filme und 10 Serien, über die die Welt heute spricht, auch solche, die nicht in deiner Mediathek sind. Vorhandene sind mit ✓ markiert; tippe auf andere, um ihre Seite zu öffnen und sie anzufragen.',
   'Keşfet, arama ve isteklerdeki film ve dizi adları ile açıklamalar artık uygulamanın dilinde geliyor; önceden hep Türkçeydi.': 'Titel und Beschreibungen in Entdecken, Suche und Anfragen erscheinen jetzt in der Sprache der App; bisher waren sie immer auf Türkisch.',
   'İngilizce ve Almancada Türkçe kalan yazılar çevrildi: Film ve Dizi etiketleri, bölüm numaraları ve yüzdeler.': 'In Englisch und Deutsch verbliebene türkische Texte sind übersetzt: Film- und Serienangaben, Folgennummern und Prozentwerte.',
+  'Yeni bölümler · {d}': 'Neue Folgen · {d}',
   'Dosya': 'Datei',
   '{n} yapım': '{n} Titel|{n} Titel',
   'çıkış sırasıyla': 'in Erscheinungsreihenfolge',
@@ -703,4 +703,6 @@ const Map<String, String> kDe = {
   'Satın alma onay bekliyor; onaylanınca kendiliğinden açılır.': 'Dein Kauf wartet auf Genehmigung und wird danach automatisch freigeschaltet.',
   'SES': 'TON',
   'SUNUCU': 'SERVER',
+  'Yeni sezon duyuruları': 'Ankündigungen neuer Staffeln',
+  'Arşivindeki bir dizinin yeni sezonu duyurulunca eski bölümler izlenmeye devam eder, yalnızca yeni bölümler gününü bekler. Duyuru sayfasındaki "Diziyi aç" ile eskilere geçebilirsin. Sunucuda Poyraz Tema 1.14 gerekir.': 'Wird eine neue Staffel einer Serie aus deiner Mediathek angekündigt, kannst du die älteren Folgen weiter ansehen; nur die neuen warten auf ihren Tag. Über „Serie öffnen“ auf der Ankündigungsseite kommst du zu den älteren. Benötigt Poyraz Tema 1.14 auf dem Server.',
 };

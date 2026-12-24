@@ -495,7 +495,6 @@ const Map<String, String> kEn = {
   'Bildirimlerde afiş': 'Posters in notifications',
   'Duyuru bildirimlerinde yapımın afişi de görünür.': 'Announcement notifications show the title\'s poster.',
   'Sunucuna geliyor · {d}': 'Coming to your server · {d}',
-  'Yeni bölümler · {d}': 'New episodes · {d}',
   'Sunucuna geliyor': 'Coming to your server',
   'Fragmanı izle': 'Watch trailer',
   'Duyurularda fragman': 'Trailers in announcements',
@@ -690,6 +689,7 @@ const Map<String, String> kEn = {
   'Dünyada bugün en çok konuşulan 10 film ve 10 dizi, arşivinde olmayanlarla birlikte. Arşivindekiler ✓ ile işaretli; olmayana dokununca sayfası açılır, oradan isteyebilirsin.': 'The 10 movies and 10 shows the world is talking about today, including ones not in your library. Those you have are marked ✓; tap any other to open its page and request it.',
   'Keşfet, arama ve isteklerdeki film ve dizi adları ile açıklamalar artık uygulamanın dilinde geliyor; önceden hep Türkçeydi.': 'Movie and show titles and descriptions in Discover, search and requests now follow the app language; they were always in Turkish before.',
   'İngilizce ve Almancada Türkçe kalan yazılar çevrildi: Film ve Dizi etiketleri, bölüm numaraları ve yüzdeler.': 'Texts that were still in Turkish in English and German are now translated: movie and show labels, episode numbers and percentages.',
+  'Yeni bölümler · {d}': 'New episodes · {d}',
   'Dosya': 'File',
   '{n} yapım': '{n} title|{n} titles',
   'çıkış sırasıyla': 'in release order',
@@ -703,4 +703,6 @@ const Map<String, String> kEn = {
   'Satın alma onay bekliyor; onaylanınca kendiliğinden açılır.': 'Your purchase is awaiting approval; it unlocks by itself once approved.',
   'SES': 'AUDIO',
   'SUNUCU': 'SERVER',
+  'Yeni sezon duyuruları': 'New season announcements',
+  'Arşivindeki bir dizinin yeni sezonu duyurulunca eski bölümler izlenmeye devam eder, yalnızca yeni bölümler gününü bekler. Duyuru sayfasındaki "Diziyi aç" ile eskilere geçebilirsin. Sunucuda Poyraz Tema 1.14 gerekir.': 'When a new season of a show in your library is announced, you can keep watching the older episodes; only the new ones wait for their day. "Open show" on the announcement page takes you to the older ones. Needs Poyraz Tema 1.14 on the server.',
 };

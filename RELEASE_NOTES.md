@@ -1,3 +1,19 @@
+## Poyraz Player 4.0 — beta 14
+
+**Yenilikler**
+
+- **Yeni sezon duyuruları:** Arşivindeki bir dizinin yeni sezonu duyurulunca eski bölümler izlenmeye devam eder, yalnızca yeni bölümler gününü bekler. Duyuru sayfasındaki "Diziyi aç" ile eskilere geçebilirsin. Sunucuda Poyraz Tema 1.14 gerekir.
+
+**Düzeltmeler**
+
+- Dizi sayfasındaki "Oynat" en son kaldığın bölümü açıyor; özel bölümü olan dizilerde 1. sezon yerine özel bölüm açılabiliyordu.
+- Telefonda film ve dizi sayfasındaki düğmeler ekran dışında kalmıyor, yana kaydırabilirsin.
+- İndirilen filmde seçtiğin altyazının yerine başkası açılabiliyordu, düzeltildi. Oynatıcıda bulduğun altyazı da telefona iniyor.
+- Profil değiştirince önceki profilin bildirimleri ve internetsiz izledikleri yeni profile geçmiyor.
+- Sunucuya bir an ulaşılamayınca ana sayfadaki satırlar ve açık sayfalar kaybolmuyor.
+- Birlikte izlerken otomatik intro atlama odayı ayırmıyor, herkes birlikte atlıyor.
+- İnternetsiz izlerken oynatıcının kapat düğmesi takılmıyor.
+
 ## Poyraz Player 4.0 — beta 13
 
 **Yenilikler**
