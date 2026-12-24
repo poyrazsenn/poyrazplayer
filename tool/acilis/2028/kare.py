@@ -52,7 +52,9 @@ def yz(t,k,en=None,cap=None,tr=None):
 def ciz(w,h,z={},adim=150,seed=0,y0=0,y1=None):
     p={**Z0,**z};c,r,u,i=goz(p)
     pr=np.array([*c,*r,*u,*i,np.tan(np.radians(p['fov']/2)),*p['L'],p['lg'],p['mg'],*p['ruz'],p['puslu'],0.,p['kule'],p['ust'],p['ady'],p['isim'],p['golge']*(p['ad']>0)],np.float32)
-    K=kadran(p['dk'],p['sicak']);lib.ay(fp(K),K.shape[0],*[f(q) for q in p['ay']],f(p['ayr']),f(p['ayg']),*[f(q) for q in p['ayrenk']])
+    K=kadran(p['dk'],p['sicak'])
+    if p.get('ayduz',0)>0:K=np.ascontiguousarray(K*(1-p['ayduz'])+np.array([1.05,.93,.74],np.float32)*p['ayduz'],np.float32)
+    lib.ay(fp(K),K.shape[0],*[f(q) for q in p['ay']],f(p['ayr']),f(p['ayg']),*[f(q) for q in p['ayrenk']])
     b,L=fisek(p,w,h);La_=np.array(L,np.float32).reshape(-1,6);lib.fisek(fp(np.ascontiguousarray(La_)),len(La_))
     lib.sekil(0,fp(La),La.shape[1],La.shape[0],f(m[0]),f(m[1]+30/72),f(m[1]+.5),f(1.),f(0),f(.10),f(0),f(.085),f(.010),f(p['kar']),f(0),f(0),f(1),f(0),f(1));n=1
     if p['ad']>0:
