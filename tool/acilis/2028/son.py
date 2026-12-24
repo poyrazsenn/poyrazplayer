@@ -1,7 +1,6 @@
 # 2. geçiş: bulut katmanları + yüksek çözünürlükte katılar + son renk
 import sys,time
 from hacim import *
-from sahne import _dt,_dm
 W,H=1080,2338
 EV={l:cv2.resize(cv2.imread(D+f'ev/{l}.png')[...,::-1],(W,H),interpolation=cv2.INTER_AREA).astype(f32) for l in('tr','en','de')}
 _dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
@@ -64,24 +63,37 @@ def sahne(n,kat,dil='tr',yil='2028',w=W,h=H):
     o=np.zeros((h,w,3),f32);T=np.zeros((h,w),f32);lib.birlestir(w,h,fp(ct),fp(zm),fp(on),fp(kt),fp(o),fp(T));lib.yildizlar(fp(pr),w,h,fp(T),fp(o))
     if p['fis']:o+=fisek(p,w,h)*T[...,None]
     karyag(p,w,h,o,1. if d>.8 else 0.);return o,p
+def derin(t):return an(t)['cam'][2]
 def kare(n,kat,dil='tr',yil='2028',w=W,h=H):
-    t=n/FPS;o,p=sahne(n,kat,dil,yil,w,h);d=p['d'];mm=t-G0;u=float(np.clip((t-GEC)/.72,0,1))
+    t=n/FPS;o,p=sahne(n,kat,dil,yil,w,h);mm=t-G0
     o*=yu((t+.05)/.42)*(1.+.35*yu(mm/.12)*np.exp(-max(mm-.10,0)*4.5))
-    q=yu((.75-d)/.9);o=o*(1+.12*q)+q*np.array([1.,.70,.36],f32)*(.10+.12*q)
-    B=.0115;hiz=0. if t<D0 else abs(np.interp(t-D0+B,_dt,_dm)-np.interp(max(t-D0-B,0),_dt,_dm))/max(d,.28)
-    if hiz>.004:
-        x,y,_=izdus(p,HM[None],w,h) if d>.05 else ([w/2],[h/2],0);o=yakinlas(o,(float(np.clip(x[0],0,w)),float(np.clip(y[0],0,h))),min(hiz,.30)*.8)
-    im=isle(o,1.,.0055*(1-.6*u),n)
-    if u>0:im=cv2.warpAffine(im,cv2.getRotationMatrix2D((w/2,h*.47),0,1+.55*u*u),(w,h),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-    return np.clip(im,0,255)
+    a=np.log(derin(t-.010)/derin(t+.010)) if t>D0-.01 else 0.
+    if a>.004:x,y,_=izdus(p,TC[None],w,h);o=yakinlas(o,(float(x[0]),float(y[0])),min(a,.12))
+    return np.clip(isle(o,1.,.0055,n),0,255)
+# ── oynat üçgeni: ortada yanar, dalışta uygulamaya açılan pencere olur (shaders/acilis_pencere.frag ile aynı hesap)
+RENK=np.array([1.,.827,.603],f32)
+sst=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((x-a)/(b-a),0,1))
+ACIK=np.load(D+'acik.npy');ACIK=np.concatenate([ACIK,np.full((len(ACIK),1),-.085)],1);AO=ACIK[:,:2].mean(0) # pencerenin şekli: P'nin açıklığı, arka düzlemde
+OR=np.array([-.020,.258,-.085]);IR=.1035           # pencerenin ortası ve iç yarıçapı
+def sekli(t,w,h):x,y,_=izdus(an(t),ACIK,w,h);return np.stack([x,y],1)
+def cizgi(w,h,q,kal,bul):
+    """bulanık çizgi (Flutter: stroke + MaskFilter.blur)"""
+    kl=np.zeros((h,w),np.uint8);cv2.polylines(kl,[q],True,255,max(1,int(round(kal))),cv2.LINE_AA,4);K=max(1,int(bul/3));return cv2.resize(cv2.GaussianBlur(cv2.resize(kl.astype(f32)/255,(w//K,h//K),interpolation=cv2.INTER_AREA),(0,0),bul/K),(w,h),interpolation=cv2.INTER_LINEAR)[...,None]
+def pencere(film,uyg,t):
+    """film: kare, uyg: uygulamanın o anki görüntüsü (0-255). Işık açıklığı doldurur, sonra içinden uygulama görünür.
+    Uygulamadaki karşılığı: lib/splash.dart, _WindowPainter."""
+    dol=float(sst(TEP-.13,TEP+.03,t))
+    if dol<=0:return film
+    h,w=film.shape[:2];P=sekli(t,w,h);v=dal(t);p=an(t);ox,oy=[float(q[0]) for q in izdus(p,OR[None],w,h)[:2]];r=float(izdus(p,(OR+[IR,0,0])[None],w,h)[0][0])-ox;e=w/390
+    q=np.round(np.clip(P,-w*20,w*20)*16).astype(np.int32);ic=np.zeros((h,w),np.uint8);cv2.fillPoly(ic,[q],255,cv2.LINE_AA,4);ic=ic.astype(f32)[...,None]/255
+    g=float(np.exp(-max(t-TEP,0)*4.5));o=float(sst(.20,.56,v));sn=1-float(sst(.62,.98,v));dolu=dol*(1-o)**.6
+    y,x=np.mgrid[0:h,0:w].astype(f32);m=np.clip(np.hypot(x+.5-ox,y+.5-oy)/(r*1.9),0,1)[...,None]
+    a_=min(1.,o*1.7);c0=(np.array([1.,.965,.86],f32)*(1-g*.6)+g*.6)*(1-a_)+np.array([1.,.68,.32],f32)*a_;c1=np.array([1.,.80,.50],f32)*(1-a_)+np.array([1.,.47,.15],f32)*a_;k=c0*(1-m)+c1*m
+    isik=RENK*255*o*sn*(.40*cizgi(w,h,q,min(r*.045,5*e),min(r*.035,4*e))+.44*cizgi(w,h,q,min(r*.17,22*e),min(r*.12,16*e)))
+    return np.clip(film*(1-ic*max(dolu,1. if o>0 else 0.))+ic*np.asarray(uyg,f32)*(1-dolu if o>0 else 0)+ic*k*255*dolu+isik,0,255)
+def ana(t,dil='tr',w=W,h=H):
+    v=dal(t);s=.9+.1*(1-(1-v)**3);g=EV[dil] if (w,h)==(W,H) else cv2.resize(EV[dil],(w,h),interpolation=cv2.INTER_AREA);return cv2.warpAffine(g,cv2.getRotationMatrix2D((w/2,h/2),0,s),(w,h),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
 def acilis(im,n,dil='tr',w=W,h=H):
-    """filmin üstüne örnek ana sayfa: sis dağılır, uygulama netleşir (yalnız tanıtım videosu için)"""
-    t=n/FPS;u=float(np.clip((t-GEC)/.72,0,1))
-    if u<=0:return im
-    e=1-(1-np.clip((t-GEC-.06)/.84,0,1))**3;k=1.13-.13*e;g=EV[dil] if (w,h)==(W,H) else cv2.resize(EV[dil],(w,h),interpolation=cv2.INTER_AREA);g=cv2.warpAffine(g,cv2.getRotationMatrix2D((w/2,h/2),0,k),(w,h),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-    bl=(1-e)**2*w*.022
-    if bl>.6:g=cv2.GaussianBlur(g,(0,0),bl)
-    if u>=1:return np.clip(g,0,255)
-    r_,n_=sis(w,h,u);s_=u*2.35-.62;a=np.clip((s_-(r_*.95+n_*.10))/1.0,0,1);a=(a*a*(3-2*a))[...,None];L=lambda q:(np.clip(q,0,255)/255.)**2.2
-    x=L(g)*(a**.85)+L(im)*(1-a)*(1+.35*u);x=x+np.array([1.,.66,.32],f32)*(.16*(1-u)**2*a);return np.clip(x,0,1)**(1/2.2)*255
+    """tanıtım videosu: örnek ana sayfa pencerenin içinde"""
+    t=n/FPS;return pencere(im,ana(t,dil,w,h),t) if t<DE else ana(9.,dil,w,h)
 def yaz(y,im):cv2.imwrite(y+'.tmp.jpg',(im[...,::-1]+.5).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,97,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]);os.replace(y+'.tmp.jpg',y)

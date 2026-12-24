@@ -2,8 +2,9 @@
 from son import *
 import subprocess
 dil,tur=sys.argv[1:3];yil=sys.argv[3] if len(sys.argv)>3 else '2028'
+SONK=304   # bundan sonra pencere bütün ekranı kaplar
 def oku(n):
-    n=min(n,307);y=D+f'kare/{dil}'+('' if yil=='2028' else yil)+f'/{n:04d}.jpg'
+    n=min(n,SONK);y=D+f'kare/{dil}'+('' if yil=='2028' else yil)+f'/{n:04d}.jpg'
     if not os.path.exists(y):y=D+f'kare/tr/{n:04d}.jpg'   # yazının görünmediği kareler dillerde ortak
     return cv2.imread(y)[...,::-1]
 os.makedirs(D+'cikti',exist_ok=True);out=D+f'cikti/{dil}-{tur}{"" if yil=="2028" else yil}.mp4';v=D+f'cikti/{dil}-{tur}.v.mp4'
@@ -11,8 +12,7 @@ kod=['-c:v','libx264','-preset','slow','-crf','18.5','-profile:v','high','-maxra
 p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','60','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',*kod,'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-movflags','+faststart',v],stdin=subprocess.PIPE)
 son_=NK+96 if tur=='demo' else NK
 for n in range(son_):
-    if tur=='demo' and n>=NK-1:
-        if n==NK-1:b=EV[dil]
+    if tur=='demo' and n/FPS>=DE:b=EV[dil]
     else:
         b=oku(n).astype(f32)
         if tur=='demo':b=acilis(b,n,dil)

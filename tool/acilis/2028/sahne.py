@@ -13,12 +13,12 @@ AL,KI,GO,YE=(1.,.60,.18),(1.,.16,.16),(.35,.75,1.),(.30,1.,.55)
 FS=((G0+.10,-2.15,.85,-6.5,1.45,AL,1),(G0+.48,2.15,1.55,-7,1.6,KI,2),(G0+.86,-1.95,2.75,-8,1.15,GO,3),(G0+1.22,1.80,.60,-5.8,1.0,YE,4),(G0+1.55,2.35,3.0,-9,1.3,AL,5),(G0+1.86,-2.45,1.35,-7.5,1.45,KI,6),(G0+2.2,1.95,1.75,-7,1.35,GO,7),(G0+2.5,-2.1,2.9,-8.5,1.2,AL,8))
 DELIK=np.array([[43.2,25.2],[43.2,54.8],[71.6,40.]]);DELIK=np.stack([(DELIK[:,0]-52)/72,.10+(50-DELIK[:,1])/72,np.full(3,.085)],1);HM=DELIK.mean(0)
 AY=(0.,2.26,-14.);AYR=2.52;KAR=.042;YB='limelight.ttf'
-def _dalis():
-    n=2000;dt=2.2/n;d=4.57;o=[]
-    for i in range(n):
-        t=i*dt;o.append(d);d-=dt*yu(t/.75)*(3.55*max(d,0)+.62)
-    return np.arange(n)*dt,np.array(o)
-_dt,_dm=_dalis()
+# dalış: uygulamadaki öteki açılışlarla aynı kural (shaders/acilis_ortak.glsl, kamera ve pencere)
+D0=3.98;DE=SUR-.11;L_=3.25                        # dalışın başı, sonu, ln(yakınlaşma)
+TEP=3.84                                          # oynat üçgeninin yandığı an (ezginin vuruşu)
+TC=np.array([-.045,.260,0.])                      # kameranın gittiği nokta: pencerenin kenarları ekrandan birlikte çıkar
+dal=lambda t:float(np.clip((t-D0)/(DE-D0),0,1))
+dz=lambda v:v*v*(2.6-1.6*v)
 def an(t):
     z=dict(ayg=.95,ayduz=0.,dolu=0.);m_=t-G0
     dk=56.
@@ -26,15 +26,14 @@ def an(t):
         q=t-(G0-1.17+.39*k)
         if q>0:dk+=1-np.exp(-q*38)*np.cos(q*60)
     z['dk']=float(dk) if m_<.5 else 60.;z['sicak']=yu(m_/.45);w=yu(m_/.9);z['ayrenk']=tuple(np.array([.62,.80,1.])*(1-w)+np.array([.72,.82,.96])*w)
-    z['lg']=0. if m_<0 else 3.4*yu(m_/.26)*(1+1.2*np.exp(-max(m_-.12,0)*3.0))+2.6*yu((t-D0+.1)/.7);z['mg']=1.9-.55*w;z['puslu']=.075-.025*w;z['L']=(-.05,.17+.03*w,-.55-.07*w)
+    z['lg']=0. if m_<0 else 3.4*yu(m_/.26)*(1+1.2*np.exp(-max(m_-.12,0)*3.0));z['mg']=1.9-.55*w;z['puslu']=.075-.025*w;z['L']=(-.05,.17+.03*w,-.55-.07*w)
     e=y5((t+.35)/3.75);c=np.array([-.46,.02,3.55])*(1-e)+np.array([0,.12,4.75])*e;h=np.array([.02,.30,0])*(1-e)+np.array([0,.32,0])*e
-    c[2]-=.10*yu((t-3.0)/1.4);td=t-D0
-    if td>0:
-        ref=c[2]-HM[2];d0=float(np.interp(td,_dt,_dm))/_dm[0]*ref;zz=HM[2]+d0;pr=1-d0/ref;k=(1-yu(pr*1.12))
-        o=(HM[:2]-(c[:2]+(h[:2]-c[:2])*(c[2]-HM[2])/c[2]))/(c[2]-HM[2])*k;yon=(h-c)/np.linalg.norm(h-c);y2=np.array([0,yon[1]*k,-1.]);y2/=np.linalg.norm(y2);mer=HM[:2]-o*max(d0,0);c=np.array([mer[0]-y2[0]/-y2[2]*max(d0,0),mer[1]-y2[1]/-y2[2]*max(d0,0),zz]);h=c+y2
-        q=yu((.55-d0)/.6);z['lg']=z['lg']*(1-.74*q);z['mg']*=1-.35*q;z['ayduz']=yu((.95-d0)/.75);z['ayrenk']=tuple(np.array(z['ayrenk'])*(1-q)+np.array([1.,.80,.56])*q);z['ayg']=.95+.25*q
-        z['L']=tuple(np.array(z['L'])+np.array([0,.02,-1.5])*q);z['dolu']=yu((.62-d0)/.46)
-    z['d']=float(np.interp(max(td,0),_dt,_dm)) if td>0 else 9.
+    c[2]-=.10*yu((t-3.0)/1.4);v=dal(t)
+    if v>0:   # kamera üçgenin ortasına dalar; üçgen ekranın ortasına kayar
+        w0=c[2];dw=w0*np.exp(-L_*dz(v));yon=(h-c)/np.linalg.norm(h-c);k=1-yu(v*1.55);o=(TC[:2]-(c[:2]+yon[:2]/-yon[2]*w0))/w0
+        y2=np.array([yon[0]/-yon[2]*k,yon[1]/-yon[2]*k,-1.]);m2=TC[:2]-o*k*dw;c=np.array([m2[0]-y2[0]*dw,m2[1]-y2[1]*dw,dw]);h=c+y2
+    a_=t-TEP;z['lg']+=(1.6*yu((t-TEP+.10)/.14)+2.2*np.exp(-max(a_,0)*5.)*yu(a_/.095+1) if a_>-.10 else 0.)
+    z['d']=float(c[2]-.085)
     z['cam']=tuple(c);z['hed']=tuple(h);z['ruz']=(-.075+.016*t,0.,.004*t);z['ust']=-.42+.20*(1-yu((t+.1)/1.7))
     z['fis']=[(x,y,zz_,t-t0,R,cc,sd) for t0,x,y,zz_,R,cc,sd in FS if -.42<t-t0<1.62]
     z['b_dil']=y5((t-(G0+.55))/.85);z['b_yil']=y5((t-(G0+.80))/.95);z['b_ad']=y5((t-(G0+.72))/.90);z['t']=t+3.;z['karisik']=tuple(np.array([.12,.08,.03])*w)
