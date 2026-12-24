@@ -9,6 +9,7 @@ import 'nav.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
+import 'tv.dart';
 
 /// 4.0 bildirim merkezi (beta 2): sunucuya yeni eklenenler.
 /// Okundu bilgisi Jellyfin'deki ortak ayarlarda durur; iPhone'da okunan iPad'de de okunmuş olur.
@@ -228,7 +229,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 largeTitle: const T('Bildirimler', style: TextStyle(color: Color(0xFFF5F5F7))),
                 backgroundColor: const Color(0xCC0B0B0D),
                 border: null,
-                previousPageTitle: 'Geri',
+                automaticallyImplyLeading: !kTv,
+                previousPageTitle: kTv ? null : 'Geri',
               ),
               CupertinoSliverRefreshControl(onRefresh: () => Notes.I.refresh(force: true)),
               if (list.isEmpty)
@@ -273,10 +275,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         HapticFeedback.lightImpact();
         Notes.I.hide(n);
       },
-      child: Pressable(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: kTv ? pad - 16 : 0),
+        child: Pressable(
+        inside: true,
         onTap: () => openItem(context, n.target),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: pad, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: kTv ? 16 : pad, vertical: 8),
           child: Row(children: [
             SizedBox(
               width: 10,
@@ -301,7 +306,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             T(_time(n.at), style: const TextStyle(fontSize: 13, color: Color(0x73F5F5F7))),
           ]),
         ),
-      ),
+      )),
     );
   }
 }

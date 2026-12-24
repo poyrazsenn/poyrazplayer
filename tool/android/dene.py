@@ -189,9 +189,8 @@ def renkli(p):
 
 
 def goruntu(ad, p):
-    # Android TV sisteminin benzeticisi oynatıcıya çizim yüzeyi vermiyor: orada yalnızca yazılır
     v = renkli(p)
-    check(ad, v > .3, v) if os.environ.get("GORUNTU") == "goruntu" else print("görüntü", ad, v)
+    check(ad, v > .3, v)
 
 
 def yazilar():
@@ -306,7 +305,14 @@ def gez():
     tus("ok"); cek("altyazi-gorunumu", 2)
     tus("asagi"); tus("sag"); tus("ok*2"); cek("altyazi-boyutu")
     tus("asagi"); tus("sag"); tus("ok"); cek("altyazi-rengi")
-    tus("geri"); tus("geri"); tus("geri"); cek("ana-sayfaya-donus", 2)
+    tus("geri"); tus("asagi*7", ara=.5); cek("profil-birlikte")
+    tus("ok"); cek("birlikte-izle", 3)
+    tus("asagi"); tus("ok"); cek("misafir", 3)
+    tus("geri"); tus("geri"); tus("asagi"); cek("profil-alt")
+    tus("geri"); tus("geri"); cek("ana-sayfaya-donus", 2)
+    tus("sag*4"); tus("ok"); cek("bildirimler", 3)
+    tus("asagi"); cek("bildirimler-asagi")
+    tus("geri"); time.sleep(1); tus("sol*5", ara=.4); cek("bildirimlerden-donus")
     # kütüphane, basılı tutma, filtre, film sayfası
     tus("asagi"); tus("asagi"); tus("sag"); tus("ok"); cek("kutuphane", 4)
     tus("sag"); cek("kutuphane-sag")

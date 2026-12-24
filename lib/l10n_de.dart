@@ -706,6 +706,7 @@ const Map<String, String> kDe = {
   'Yeni sezon duyuruları': 'Ankündigungen neuer Staffeln',
   'Arşivindeki bir dizinin yeni sezonu duyurulunca eski bölümler izlenmeye devam eder, yalnızca yeni bölümler gününü bekler. Duyuru sayfasındaki "Diziyi aç" ile eskilere geçebilirsin. Sunucuda Poyraz Tema 1.14 gerekir.': 'Wird eine neue Staffel einer Serie aus deiner Mediathek angekündigt, kannst du die älteren Folgen weiter ansehen; nur die neuen warten auf ihren Tag. Über „Serie öffnen“ auf der Ankündigungsseite kommst du zu den älteren. Benötigt Poyraz Tema 1.14 auf dem Server.',
   'Telefonla gir': 'Mit dem Telefon anmelden',
+  'Şifre bir daha gösterilmez.': 'Das Passwort wird nicht erneut angezeigt.',
   'Şifre yazmadan: ekrandaki kodu telefonda onayla.': 'Ohne Tippen: den Code am Telefon bestätigen.',
   'Kod al': 'Code anfordern',
   'Telefonda Jellyfin\'i tarayıcıdan aç, profil menüsünden "Hızlı Bağlan"a gir ve bu kodu yaz. Onaylayınca burası kendiliğinden açılır.': 'Öffne Jellyfin im Browser deines Telefons, wähle im Profilmenü „Quick Connect“ und gib diesen Code ein. Nach der Bestätigung geht es hier von selbst weiter.',

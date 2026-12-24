@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -82,8 +83,19 @@ calistir("flutter", "create", "--platforms=android", "--org", "com.poyrazsenn", 
 
 # ---------- yazı tipi: iOS'taki San Francisco'ya en yakın açık yazı tipi; menü başlıkları da bunu kullansın ----------
 f = kok / "assets/inter.ttf"
-if not f.exists():
-    urllib.request.urlretrieve("https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf", f)
+for deneme in range(6):
+    if f.exists():
+        break
+    kaynak = ("https://raw.githubusercontent.com/google/fonts/main/", "https://cdn.jsdelivr.net/gh/google/fonts@main/")[deneme % 2]
+    try:
+        with urllib.request.urlopen(kaynak + "ofl/inter/Inter%5Bopsz,wght%5D.ttf", timeout=60) as r:
+            veri = r.read()
+        assert len(veri) > 500_000, "yazı tipi eksik indi"
+        f.write_bytes(veri)
+    except Exception as e:
+        print("yazı tipi inmedi, yeniden:", e)
+        time.sleep(5 * (deneme + 1))
+assert f.exists(), "yazı tipi indirilemedi"
 p = kok / "pubspec.yaml"
 s = p.read_text()
 if "family: Inter" not in s:

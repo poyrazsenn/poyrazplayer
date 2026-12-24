@@ -5,6 +5,7 @@ import 'api.dart';
 import 'l10n.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'tv.dart';
 
 /// Misafir hesabı (yönetici): sunucuda hesabı olmayan bir arkadaş için yalnızca izleyebilen,
 /// süresi dolunca kendiliğinden silinen geçici hesap. Sunucuda Poyraz Tema gerekir.
@@ -121,9 +122,10 @@ class _GuestScreenState extends State<GuestScreen> {
     final c = created;
     return CupertinoPageScaffold(
       backgroundColor: kBg,
-      navigationBar: const CupertinoNavigationBar(middle: T('Misafir hesabı'), previousPageTitle: 'Geri', border: null),
+      navigationBar: const CupertinoNavigationBar(
+          middle: T('Misafir hesabı'), previousPageTitle: kTv ? null : 'Geri', automaticallyImplyLeading: !kTv, border: null),
       child: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
+        child: ListView(padding: EdgeInsets.fromLTRB(formPad(context), 12, formPad(context), 40), children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 0, 4, 16),
             child: T(
@@ -147,13 +149,13 @@ class _GuestScreenState extends State<GuestScreen> {
                 _line(tx('Şifre'), '${c['Password']}'),
                 _line(tx('Geçerli'), tf('{t} tarihine kadar', {'t': _until('${c['Expires']}')})),
                 const SizedBox(height: 12),
-                PillButton('Davet metnini kopyala', icon: CupertinoIcons.doc_on_doc, height: 46, onTap: () {
+                if (!kTv) PillButton('Davet metnini kopyala', icon: CupertinoIcons.doc_on_doc, height: 46, onTap: () {
                   Clipboard.setData(ClipboardData(text: _invite(c)));
                   HapticFeedback.selectionClick();
                   iosToast(context, 'Kopyalandı. Arkadaşına mesajla gönder.');
                 }),
-                const SizedBox(height: 8),
-                const T('Şifre bir daha gösterilmez; şimdi kopyala.',
+                if (!kTv) const SizedBox(height: 8),
+                const T(kTv ? 'Şifre bir daha gösterilmez.' : 'Şifre bir daha gösterilmez; şimdi kopyala.',
                     style: TextStyle(fontSize: 12, color: Color(0x99F5F5F7))),
               ]),
             ),

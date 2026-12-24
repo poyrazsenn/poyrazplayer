@@ -34,6 +34,9 @@ bool wideLayout(BuildContext c) => MediaQuery.sizeOf(c).width > 700;
 /// Yatay iPad: iki sütunlu detay sayfası
 bool isSplit(BuildContext c) => MediaQuery.sizeOf(c).width >= 900;
 
+/// Ayar benzeri düz sayfaların yan boşluğu: TV'de içerik ortada, okunur genişlikte durur
+double formPad(BuildContext c) => kTv ? (MediaQuery.sizeOf(c).width - 780) / 2 + 16 : 16;
+
 double hPad(BuildContext c) => kTv
     ? 44 // bazı TV'ler görüntünün kenarını kırpar
     : MediaQuery.sizeOf(c).width > 700

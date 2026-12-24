@@ -9,6 +9,7 @@ import 'l10n.dart';
 import 'syncplay.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'tv.dart';
 
 /// Detay sayfasından: bu yapımla oda aç; oynatıcı odanın sırası gelince kendiliğinden açılır.
 Future<void> watchTogether(BuildContext context, J it) async {
@@ -94,9 +95,10 @@ class _TogetherScreenState extends State<TogetherScreen> {
     final r = rooms;
     return CupertinoPageScaffold(
       backgroundColor: kBg,
-      navigationBar: const CupertinoNavigationBar(middle: T('Birlikte izle'), previousPageTitle: 'Geri', border: null),
+      navigationBar: const CupertinoNavigationBar(
+          middle: T('Birlikte izle'), previousPageTitle: kTv ? null : 'Geri', automaticallyImplyLeading: !kTv, border: null),
       child: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
+        child: ListView(padding: EdgeInsets.fromLTRB(formPad(context), 12, formPad(context), 40), children: [
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: const Color(0x12FFFFFF), borderRadius: BorderRadius.circular(16)),
