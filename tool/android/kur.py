@@ -184,16 +184,18 @@ kok_gradle.write_text(s.replace(isaret, ek.strip() + "\n\n" + isaret, 1))
 
 # ---------- ana ekrandan dönünce kumanda ----------
 # Android TV 16'da uygulama arkaya gidip dönünce yön tuşları ve orta tuş uygulamaya ulaşmıyordu (geri tuşu ulaşıyordu):
-# tuşlar önce ekran klavyesine sorulur, klavye kapalıyken bile onları tutuyor. Yazı yazılmıyorken bu tuşlar klavyeye
+# tuşlar önce ekran klavyesine sorulur, klavye kapalıyken bile onları tutuyor. Klavye açık değilken bu tuşlar klavyeye
 # sorulmadan Flutter'a verilir. Günlük yalnızca denemede yazılır: adb shell setprop log.tag.PoyrazTV VERBOSE
 et = app / "src/main/kotlin/com/poyrazsenn/jellyplus/MainActivity.kt"
 assert "FlutterActivity" in et.read_text(), "MainActivity beklenen yerde değil"
 et.write_text("""package com.poyrazsenn.jellyplus
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import io.flutter.embedding.android.FlutterActivity
@@ -229,10 +231,14 @@ class MainActivity : FlutterActivity() {
 class TusKutusu(c: Context) : FrameLayout(c) {
     private val klavye = c.getSystemService(InputMethodManager::class.java)
 
+    // Geri tuşuyla kapatılan klavye, metin kutusu hâlâ yazıya açıkken de kapalıdır; bunu ancak Android 11 ve sonrası söyler
+    private fun klavyeAcik() = klavye.isAcceptingText &&
+        (Build.VERSION.SDK_INT < 30 || rootWindowInsets?.isVisible(WindowInsets.Type.ime()) != false)
+
     override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {
-        val yaziyor = klavye.isAcceptingText
-        yaz { "klavyeden önce ${event.keyCode}/${event.action} yazıyor=$yaziyor" }
-        if (!yaziyor && event.keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_CENTER) {
+        val acik = klavyeAcik()
+        yaz { "klavyeden önce ${event.keyCode}/${event.action} yazı=${klavye.isAcceptingText} klavye=$acik" }
+        if (!acik && event.keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_CENTER) {
             dispatchKeyEvent(event)
             return true
         }

@@ -228,9 +228,15 @@ def basla():
     tus("yukari")
     tus("ok")
     cek("klavye", 2)
-    yaz("10.0.2.2:8096")
-    cek("adres-yazildi")
-    tus("ENTER")
+    if "atv" in adb("shell", "getprop", "ro.product.model"):
+        # TV klavyesinde yön tuşları klavyenin içinde gezmeli; geri tuşu klavyeyi kapatınca yeniden uygulamada
+        tus("sag*2"); cek("klavyede-gezinme")
+        yaz("10.0.2.2:8096"); cek("adres-yazildi")
+        tus("geri"); cek("klavye-kapandi")
+        tus("asagi")
+    else:
+        yaz("10.0.2.2:8096"); cek("adres-yazildi")
+        tus("ENTER")
     cek("adresten-asagi")
     tus("ok")
     time.sleep(3)
