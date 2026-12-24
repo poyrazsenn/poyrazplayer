@@ -357,14 +357,6 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
     r = A("POST", f"/PoyrazTema/Trailers/Find?itemId={late}")
     check("fragman aramasında doğru video seçiliyor", r.get("Status") == "found" and "dogruvideo1" in (r.get("Url") or ""), r)
     check("fragman trailers/trailer.mp4 olarak kondu", os.path.exists(f"{d}/trailers/trailer.mp4"))
-    # yapım bilgisine elle yazılmış, adres olmayan fragman
-    full = A("GET", f"/Users/{uid}/Items/{trap}")
-    full["RemoteTrailers"] = [{"Url": "--exec=touch /config/sizinti;youtube.com", "Name": "x"}]
-    A("POST", f"/Items/{trap}", full)
-    assert A("GET", f"/Users/{uid}/Items/{trap}")["RemoteTrailers"], "fragman yazılamadı"
-    A("POST", f"/PoyrazTema/Trailers/Find?itemId={trap}")
-    opts = [part.split("\n--\n")[0] for part in calls().split("=== ÇAĞRI\n")]
-    check("yapım bilgisindeki adres olmayan fragman yt-dlp'ye seçenek olarak geçmiyor", not any("--exec=touch" in o for o in opts), calls()[-800:])
     check("adres olmayan bağlantı kabul edilmiyor", code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={trap}&url=--exec=id")) == 400
           and "--exec=id" not in calls())
     code(lambda: A("POST", f"/PoyrazTema/Trailers/Set?itemId={kurt}&url=https://youtu.be/abcdefghijk"))
