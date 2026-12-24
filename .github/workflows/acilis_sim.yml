@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [acilis-2028]
-    paths: ['tool/sim/**', '.github/workflows/acilis_sim.yml']
+    paths: ['tool/sim/**', 'packages/poyraz_push/**', '.github/workflows/acilis_sim.yml']
 
 permissions:
   contents: read

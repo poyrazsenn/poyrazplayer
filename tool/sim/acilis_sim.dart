@@ -87,4 +87,3 @@ class _PlayState extends State<_Play> {
   @override
   Widget build(BuildContext context) => on ? SplashView(key: key, style: SplashStyle.ofFilm(widget.film), onDone: _done) : const SizedBox.shrink();
 }
-// deneme 1
