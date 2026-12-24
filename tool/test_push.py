@@ -336,7 +336,10 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
         {"id": "dogruvideo1", "title": "BELKİ YARIN | OFFICIAL TRAILER (2023)", "duration": 120, "view_count": 500000, "channel": "x"},
     ]
     open("/tmp/ytdlp.sonuc", "w").write("\n".join(json.dumps(r) for r in rows) + "\n")
-    sh(f"sudo mkdir -p '{DATA}/bin' && sudo cp /tmp/sahte-ytdlp '{DATA}/bin/yt-dlp' && sudo chmod 755 '{DATA}/bin/yt-dlp' && sudo cp /tmp/ytdlp.sonuc /tmp/jfcfg/ytdlp.sonuc")
+    # duyuru bölümü gerçek yt-dlp'yi indirip çalıştırmış olabilir: çalışan dosyanın üstüne yazılamaz, yerine konur
+    sh(f"sudo mkdir -p '{DATA}/bin' && sudo cp /tmp/sahte-ytdlp '{DATA}/bin/sahte' && sudo chmod 755 '{DATA}/bin/sahte' && sudo mv -f '{DATA}/bin/sahte' '{DATA}/bin/yt-dlp'"
+       " && sudo cp /tmp/ytdlp.sonuc /tmp/jfcfg/ytdlp.sonuc")
+    assert open("/tmp/sahte-ytdlp").read() == sh(f"sudo cat '{DATA}/bin/yt-dlp'").stdout, "sahte yt-dlp yerleşmedi"
     calls = lambda: sh("sudo cat /tmp/jfcfg/ytdlp.log").stdout
 
     nfo = f"{M}/filmler/Tuzak (2019)"
