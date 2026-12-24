@@ -20,7 +20,7 @@ def yuzey():
 _y=None
 _k=None
 def _kaz():
-    S=2;im=Image.new('L',(N*S,N*S),0);d=ImageDraw.Draw(im);C=N*S/2;f=ImageFont.truetype('/home/claude/s28/font/cinzel.ttf',int(N*S*.088));f.set_variation_by_axes([700])
+    S=2;im=Image.new('L',(N*S,N*S),0);d=ImageDraw.Draw(im);C=N*S/2;f=ImageFont.truetype(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/font/cinzel.ttf',int(N*S*.088));f.set_variation_by_axes([700])
     for i,t in enumerate(('XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI')):
         a=np.radians(30*i);b=f.getbbox(t);w,h=b[2]-b[0]+40,b[3]-b[1]+40;q=Image.new('L',(w,h),0);ImageDraw.Draw(q).text((20-b[0],20-b[1]),t,font=f,fill=255);ang=-30*i if i not in(4,5,6,7,8) else -30*i+180;q=q.rotate(ang,expand=True,resample=Image.BICUBIC)
         x,y=C+np.sin(a)*C*.775,C-np.cos(a)*C*.775;im.paste(255,(int(x-q.width/2),int(y-q.height/2)),q)

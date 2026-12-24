@@ -65,26 +65,24 @@ static V golgele(V p,V n,V d,int oi,V L){V c=v3(0,0,0);if(kars(O+oi,p)<s4(O+oi,p
    V k=ad(ml(v3(1.05f,1.04f,1.0f),3.4f*powf(cl(dt(r,nr(v3(-.46f,.66f,.60f))),0,1),4)),ml(v3(.75f,.88f,1.1f),1.0f*powf(cl(dt(r,nr(v3(.80f,.30f,.52f))),0,1),4)));k=ad(k,ml(v3(1.f,.50f,.20f),.50f*powf(cl(dt(r,nr(v3(.15f,-.75f,.64f))),0,1),2.5f)));k=ad(k,v3(.060f,.055f,.060f));
    V al=oi!=2?v3(1.f,.88f,.70f):v3(1.f,.76f,.42f);for(int q=0;q<nF;q++){V fl=nr(sb(v3(FI[q][0],FI[q][1],FI[q][2]+9.f),p));k=ad(k,ml(v3(FI[q][3],FI[q][4],FI[q][5]),.05f*powf(cl(dt(r,fl),0,1),4)));}
    return ad(c,ml(mv(k,mxv(al,v3(1,1,1),fr)),G.isim));}
- V al=oi==0?v3(.80f,.84f,.92f):oi==1?v3(1.f,.95f,.87f):v3(1.f,.80f,.52f);F gz=oi==0?1.f:G.isim;V e=cevre(r);c=ad(c,ml(mv(e,mxv(al,v3(1,1,1),fr)),gz));
+ V al=oi==0?v3(.80f,.84f,.92f):oi==1?v3(1.f,.95f,.87f):v3(1.f,.80f,.52f);F gz=oi==0?1.f:G.isim;V e=cevre(r);for(int q=0;q<nF;q++){V fl=nr(sb(v3(FI[q][0],FI[q][1],FI[q][2]+9.5f),p));e=ad(e,ml(v3(FI[q][3],FI[q][4],FI[q][5]),G.yildiz*powf(cl(dt(r,fl),0,1),7)));}c=ad(c,ml(mv(e,mxv(al,v3(1,1,1),fr)),gz));
  return c;}
-void ciz(const F*pr,int W,int H,int y0,int y1,F*out,F*dep,F*ek,int seed,int adim){
- memcpy(&G,pr,sizeof(P));MOON=nr(v3(AC[0],AC[1]+2.f,AC[2]));MC=v3(AW[0],AW[1],AW[2]);V C=v3(G.cam[0],G.cam[1],G.cam[2]),R=v3(G.sag[0],G.sag[1],G.sag[2]),Uu=v3(G.yuk[0],G.yuk[1],G.yuk[2]),Fw=v3(G.ile[0],G.ile[1],G.ile[2]),L=v3(G.lpos[0],G.lpos[1],G.lpos[2]);
+
+#define KUR V C=v3(G.cam[0],G.cam[1],G.cam[2]),R=v3(G.sag[0],G.sag[1],G.sag[2]),Uu=v3(G.yuk[0],G.yuk[1],G.yuk[2]),Fw=v3(G.ile[0],G.ile[1],G.ile[2]),L=v3(G.lpos[0],G.lpos[1],G.lpos[2]);(void)L;
+static void ortak(const F*pr){memcpy(&G,pr,sizeof(P));MOON=nr(v3(AC[0],AC[1]+2.f,AC[2]));MC=v3(AW[0],AW[1],AW[2]);}
+static const F ZK[3]={.79f,.0855f,-.0855f};   // ön katmanların derinliği: harflerin önü, P'nin önü, P'nin arkası
+static F KB[8][4];void kutu(int i,F x0,F y0,F x1,F y1){KB[i][0]=x0;KB[i][1]=y0;KB[i][2]=x1;KB[i][3]=y1;}
+// 1. geçiş: yalnız bulut ve pus. out: c(3),T ; on: üç derinliğe kadar olan kısım (3×(c,T))
+void hacim1(const F*pr,int W,int H,F*out,F*on,int seed,int adim){ortak(pr);KUR
  #pragma omp parallel for schedule(dynamic,4)
- for(int y=y0;y<y1;y++)for(int x=0;x<W;x++){
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){
   F sx=((x+.5f)/W*2-1)*G.tan_*W/H,sy=(1-(y+.5f)/H*2)*G.tan_;V d=nr(ad(Fw,ad(ml(R,sx),ml(Uu,sy))));
-  // katılar: 4 alt örnek
-  F cov=0,th=1e9f;V S=v3(0,0,0);static const F jx[4]={-.375f,.125f,-.125f,.375f},jy[4]={-.125f,-.375f,.375f,.125f};
-  for(int q=0;q<4;q++){F ax=((x+.5f+jx[q])/W*2-1)*G.tan_*W/H,ay=(1-(y+.5f+jy[q])/H*2)*G.tan_;V e=nr(ad(Fw,ad(ml(R,ax),ml(Uu,ay))));F best=1e9f;int bi=-1;
-   for(int i=0;i<nO;i++){const SH*o=O+i;if(o->al<=0||fabsf(e.z)<1e-5f)continue;F t0=(o->c.z+o->ht+o->oy_*o->eg+.001f-C.z)/e.z,t1=(o->c.z-o->ht-C.z)/e.z;if(t0>t1){F t=t0;t0=t1;t1=t;}if(t1<0)continue;F t=t0<.002f?.002f:t0;
-    for(int k=0;k<90&&t<t1+.01f;k++){F s=s3(o,ad(C,ml(e,t)));if(s<.0006f*(t<1?t+.2f:1)){if(t<best){best=t;bi=i;}break;}t+=s*.92f+.0002f;}}
-   if(bi>=0){V p=ad(C,ml(e,best));const SH*o=O+bi;F h=.0025f;V n=nr(v3(s3(o,ad(p,v3(h,0,0)))-s3(o,ad(p,v3(-h,0,0))),s3(o,ad(p,v3(0,h,0)))-s3(o,ad(p,v3(0,-h,0))),s3(o,ad(p,v3(0,0,h)))-s3(o,ad(p,v3(0,0,-h)))));F A=alf(o,p.x);if(A>.004f){V q_=golgele(p,n,e,bi,L);if(o->al<1){F u=(p.x-o->x0)/(o->x1-o->x0)-(o->al*1.42f-.20f);q_=ml(q_,1+2.6f*expf(-u*u*70));}S=ad(S,ml(q_,A));cov+=.25f*A;if(best<th)th=best;}}}
-  if(cov>0)S=ml(S,.25f/cov);
-  // hacim
-  F tay_=cov>0?th:(d.z<-1e-4f?(.10f-C.z)/d.z:1e9f);if(tay_<0)tay_=0;
-  F jit=r1(x,y,seed,77);
-  F t=.15f,T=1;V c=v3(0,0,0),cF=c;F TF=1;int fr=0;F cm=dt(d,MOON),pm=hg(cm,.72f)*.62f+hg(cm,-.15f)*.55f;F tk=.15f;int bas=1;
-  while(t<30&&T>.012f){F ds=cl(t*(2.6f/adim),.012f,.42f);F tm=t+ds*(jit);if(!fr&&t>=tay_){cF=c;TF=T;fr=1;}
-   V p=ad(C,ml(d,tm));F Uy=ust(p);F s=yog(p,1,Uy)*11.f;F hz=G.puslu*(expf(-cl(p.y+.7f,0,9)*1.55f)+.05f)*(.55f+.9f*tx(ND,p.x*.35f+G.ruz[0]*3,p.y*.35f,p.z*.35f+G.ruz[2]));
+  F tk[3];for(int k=0;k<3;k++){tk[k]=d.z<-1e-4f?(ZK[k]-C.z)/d.z:1e9f;if(tk[k]<0)tk[k]=0;}int ik=0;F*E_=on+12*(y*W+x);
+  F jit=r1(x,y,seed,77);F t=.15f,T=1;V c=v3(0,0,0);F cm=dt(d,MOON),pm=hg(cm,.72f)*.62f+hg(cm,-.15f)*.55f;
+  while(t<30&&T>.012f){F ds=cl(t*(2.6f/adim),.012f,.42f);
+   while(ik<3&&t>=tk[ik]){F*q=E_+4*ik;q[0]=c.x;q[1]=c.y;q[2]=c.z;q[3]=T;ik++;}
+   F tm=t+ds*jit;V p=ad(C,ml(d,tm));F Uy=ust(p);if(p.y-Uy>.45f){ds*=p.y-Uy>1.3f?3.f:1.6f;tm=t+ds*jit;p=ad(C,ml(d,tm));Uy=ust(p);}
+   F s=yog(p,1,Uy)*11.f;F hz=G.puslu*(expf(-cl(p.y+.7f,0,9)*1.55f)+.05f)*(.55f+.9f*tx(ND,p.x*.35f+G.ruz[0]*3,p.y*.35f,p.z*.35f+G.ruz[2]));
    F sg=s+hz;if(sg>1e-5f){V l=sb(L,p);F r2=dt(l,l),r=sqrtf(r2);l=ml(l,1/r);F cp=dt(d,l);F pl=hg(cp,.55f)*.6f+.07f;F gp=(G.lg>0&&(s>0||hz*G.lg/(r2+.05f)>.0012f))?gol(p,L):0;V E=v3(0,0,0);
      if(gp>0.002f){F tau=0;int nk=s>0?4:2;{F dd=(r<2.2f?r:2.2f)/nk;for(int k=0;k<nk;k++){V q=ad(p,ml(l,dd*(k+.5f)));tau+=yog(q,0,Uy)*11.f*dd;}}F a=expf(-tau)*.75f+expf(-tau*.28f)*.25f;E=ad(E,ml(LC,G.lg*gp*a*pl*3.2f/(r2+.05f)));}
      if(s>0){F tau=0,dd=.05f,q=0;for(int k=0;k<5;k++){V w=ad(p,ml(MOON,q+dd*.5f));tau+=yog(w,k<2,k<3?Uy:ust(w))*11.f*dd;q+=dd;dd*=1.75f;}F a=expf(-tau)+.42f*expf(-tau*.25f);E=ad(E,ml(MC,G.mg*a*pm*3.f));
@@ -94,13 +92,53 @@ void ciz(const F*pr,int W,int H,int y0,int y1,F*out,F*dep,F*ek,int seed,int adim
      if(G.odak>0&&p.y<.4f){F yy=(p.y-G.nsh)/.17f,zz=(p.z-.40f)/.80f;E=ml(E,1-G.odak*expf(-yy*yy-zz*zz));}
      F at=expf(-sg*ds);c=ad(c,ml(E,T*(1-at)));T*=at;}
    t+=ds;}
-  if(!fr){cF=c;TF=T;}
-  F tay=1e9f;V ayr=v3(0,0,0);if(AY&&d.z<-1e-4f){F k=(AC[2]-C.z)/d.z;F u=(C.x+d.x*k-AC[0])/AR,v=(C.y+d.y*k-AC[1])/AR,rr=sqrtf(u*u+v*v);F al=1-ss(1.f-2.2f/(AR/(k*G.tan_)*H*.5f),1.f,rr);if(al>0){F X=(u*.5f+.5f)*(AN-1),Y=(.5f-v*.5f)*(AN-1);int xi=cl(X,0,AN-2),yi=cl(Y,0,AN-2);X-=xi;Y-=yi;const F*q=AY+3*(yi*AN+xi);F z[3];for(int j=0;j<3;j++)z[j]=(q[j]*(1-X)+q[j+3]*X)*(1-Y)+(q[j+3*AN]*(1-X)+q[j+3*AN+3]*X)*Y;ayr=ml(v3(z[0]*AW[0],z[1]*AW[1],z[2]*AW[2]),AG);tay=al;}else tay=0;F hl=rr>1?rr-1:0;ayr=ad(ml(ayr,tay),ml(v3(AW[0],AW[1],AW[2]),AG*(.055f*expf(-hl*3.2f)+.10f*expf(-hl*14.f))*(1-tay)));}else tay=0;
-  V bg=gok(d);bg=ad(ml(bg,1-tay),ayr);if(G.yildiz>0&&d.y>-.02f&&tay<.5f){F u=atan2f(d.x,-d.z)*420,v=asinf(cl(d.y,-1,1))*420;int X=floorf(u),Y=floorf(v);F k=r1(X,Y,3,9);if(k>.988f){F a=u-X-.2f-.6f*r1(X,Y,4,9),b=v-Y-.2f-.6f*r1(X,Y,5,9);bg=ad(bg,ml(mxv(v3(.7f,.85f,1),v3(1,.85f,.7f),r1(X,Y,6,9)),G.yildiz*expf(-(a*a+b*b)*26)*powf((k-.988f)/.012f,3)*ss(.0f,.22f,d.y)));}}
-  // ışığın kendisi (delikten görünür)
+  while(ik<3){F*q=E_+4*ik;q[0]=c.x;q[1]=c.y;q[2]=c.z;q[3]=T;ik++;}
+  F*k=out+4*(y*W+x);k[0]=c.x;k[1]=c.y;k[2]=c.z;k[3]=T;}}
+#include "hacim16.c"
+// 2. geçiş: katılar yüksek çözünürlükte. out: her derinlik için S(3),ağırlık
+void kati(const F*pr,int W,int H,F*out){ortak(pr);KUR
+ static const F jx[4]={-.375f,.125f,-.125f,.375f},jy[4]={-.125f,-.375f,.375f,.125f};
+ #pragma omp parallel for schedule(dynamic,4)
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){F*o_=out+12*(y*W+x);memset(o_,0,48);V ee[4];F bb[4];int ii[4],dd[4],nd=0;
+  for(int q=0;q<4;q++){F ax=((x+.5f+jx[q])/W*2-1)*G.tan_*W/H,ay=(1-(y+.5f+jy[q])/H*2)*G.tan_;V e=nr(ad(Fw,ad(ml(R,ax),ml(Uu,ay))));ee[q]=e;bb[q]=1e9f;ii[q]=-1;dd[q]=0;if(fabsf(e.z)<1e-5f)continue;F best=1e9f;int bi=-1,duz=0;
+   for(int i=0;i<nO;i++){const SH*o=O+i;if(o->al<=0)continue;F t0=(o->c.z+o->ht+o->oy_*o->eg+.012f*(o->kar>0)+.001f-C.z)/e.z,t1=(o->c.z-o->ht-.012f*(o->kar>0)-C.z)/e.z;if(t0>t1){F t=t0;t0=t1;t1=t;}if(t1<0)continue;F t=t0<.002f?.002f:t0;
+    // düz ön yüz (P'nin gövdesi): kenardan uzaksa yürümeye gerek yok
+    if(o->oy_<=0&&C.z>o->c.z+o->ht+.02f){F tf=(o->c.z+o->ht-C.z)/e.z;if(tf>0){V a=ad(C,ml(e,tf));if(a.x>KB[i][0]&&a.x<KB[i][2]&&a.y>KB[i][1]&&a.y<KB[i][3]&&s2(o,a.x,a.y)<-(o->bv+o->kar*.32f+.004f)){if(tf<best){best=tf;bi=i;duz=1;}continue;}}}
+    {V a=ad(C,ml(e,t)),b=ad(C,ml(e,t1));if((a.x<KB[i][0]&&b.x<KB[i][0])||(a.x>KB[i][2]&&b.x>KB[i][2])||(a.y<KB[i][1]&&b.y<KB[i][1])||(a.y>KB[i][3]&&b.y>KB[i][3]))continue;}
+    for(int k=0;k<110&&t<t1+.01f;k++){F s=s3(o,ad(C,ml(e,t)));if(s<.0004f*(t<1?t+.2f:1)){if(t<best){best=t;bi=i;duz=0;}break;}t+=s*.92f+.00015f;}}
+   bb[q]=best;ii[q]=bi;dd[q]=duz;nd+=duz;}
+  int tek=nd==4&&ii[0]==ii[1]&&ii[0]==ii[2]&&ii[0]==ii[3]; // dört örnek de aynı düz yüzde: bir kez gölgele
+  if(tek){ee[0]=nr(ad(ad(ee[0],ee[1]),ad(ee[2],ee[3])));const SH*o=O+ii[0];bb[0]=(o->c.z+o->ht-C.z)/ee[0].z;}
+  for(int q=0;q<(tek?1:4);q++){int bi=ii[q];if(bi<0)continue;V e=ee[q];F best=bb[q],ag=tek?1.f:.25f;V p=ad(C,ml(e,best));const SH*o=O+bi;F h=.0022f;V n=dd[q]?v3(0,0,1):nr(v3(s3(o,ad(p,v3(h,0,0)))-s3(o,ad(p,v3(-h,0,0))),s3(o,ad(p,v3(0,h,0)))-s3(o,ad(p,v3(0,-h,0))),s3(o,ad(p,v3(0,0,h)))-s3(o,ad(p,v3(0,0,-h)))));
+   F A=alf(o,p.x);if(A>.004f){V z=golgele(p,n,e,bi,L);
+    // dalışta yüze yaklaşınca parlak iç kenar sarıya kaçmasın, altın kalsın
+    if(bi==0&&best<1.3f){F m=z.x>z.y?z.x:z.y;if(m>.42f){F q_=m-.42f;z=ml(z,mx(1,(.42f+q_/(1+q_*3.6f))/m,ss(1.3f,.45f,best)));}}
+    if(o->al<1){F u=(p.x-o->x0)/(o->x1-o->x0)-(o->al*1.42f-.20f);z=ml(z,1+2.6f*expf(-u*u*70));}
+    F wA=bi>0?1:0,wC=bi>0?0:cl((ZK[1]-p.z)/(ZK[1]-ZK[2]),0,1),wB=1-wA-wC,w3[3]={wA,wB,wC};for(int k=0;k<3;k++){F g=ag*A*w3[k];F*u=o_+4*k;u[0]+=z.x*g;u[1]+=z.y*g;u[2]+=z.z*g;u[3]+=g;}}}}}
+// gökyüzü, ay saati, ışığın kendisi. dolu: sisin içindeyken her yön aynı sıcak parlaklık
+void zemin(const F*pr,int W,int H,F*out,F dolu,F dr,F dg,F db){ortak(pr);KUR
+ #pragma omp parallel for schedule(dynamic,8)
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){V tp=v3(0,0,0);for(int s_=0;s_<4;s_++){
+  F ax=((x+.25f+.5f*(s_&1))/W*2-1)*G.tan_*W/H,ay=(1-(y+.25f+.5f*(s_>>1))/H*2)*G.tan_;V d=nr(ad(Fw,ad(ml(R,ax),ml(Uu,ay))));
+  F tay=0;V ayr=v3(0,0,0);if(d.z<-1e-4f){F k=(AC[2]-C.z)/d.z;F u=(C.x+d.x*k-AC[0])/AR,v=(C.y+d.y*k-AC[1])/AR,rr=sqrtf(u*u+v*v);F al=1-ss(1.f-1.5f/(AR/(k*G.tan_)*H*.5f),1.f,rr);
+   if(al>0){F X=(u*.5f+.5f)*(AN-1),Y=(.5f-v*.5f)*(AN-1);int xi=cl(X,0,AN-2),yi=cl(Y,0,AN-2);X-=xi;Y-=yi;const F*q=AY+3*(yi*AN+xi);F z[3];for(int j=0;j<3;j++)z[j]=(q[j]*(1-X)+q[j+3]*X)*(1-Y)+(q[j+3*AN]*(1-X)+q[j+3*AN+3]*X)*Y;ayr=ml(v3(z[0]*AW[0],z[1]*AW[1],z[2]*AW[2]),AG);tay=al;}
+   F hl=rr>1?rr-1:0;ayr=ad(ml(ayr,tay),ml(v3(AW[0],AW[1],AW[2]),AG*(.055f*expf(-hl*3.2f)+.10f*expf(-hl*14.f))*(1-tay)));}
+  V bg=ad(ml(gok(d),1-tay),ayr);bg=mxv(bg,v3(dr,dg,db),dolu);
   {V l=sb(L,C);F tl=dt(l,d);V q=sb(ad(C,ml(d,tl)),L);F r=sqrtf(dt(q,q));if(tl>0)bg=ad(bg,ml(ad(LC,v3(.0f,.18f,.30f)),G.lg*(.55f*expf(-r*r/.012f)+.05f*expf(-r/.12f))));}
-  V full=ad(c,ml(bg,T)),fg=ad(cF,ml(S,TF));V o=mxv(full,fg,cov);F*k=out+3*(y*W+x);k[0]=o.x;k[1]=o.y;k[2]=o.z;if(ek){F*e=ek+11*(y*W+x);e[0]=full.x;e[1]=full.y;e[2]=full.z;e[3]=cF.x;e[4]=cF.y;e[5]=cF.z;e[6]=TF;e[7]=S.x;e[8]=S.y;e[9]=S.z;e[10]=cov;}if(dep)dep[y*W+x]=T*(1-cov);}}
-
+  tp=ad(tp,bg);}F*k=out+3*(y*W+x);k[0]=tp.x*.25f;k[1]=tp.y*.25f;k[2]=tp.z*.25f;}}
+// birleştir: o = (1-örtü)*(c+zemin*T) + Σ(ağırlık*ön_c + ön_T*S)
+void birlestir(int W,int H,const F*ct,const F*zm,const F*on,const F*kt,F*o,F*To){
+ #pragma omp parallel for
+ for(int i=0;i<W*H;i++){const F*c=ct+4*i,*z=zm+3*i,*n=on+12*i,*s=kt+12*i;F cov=s[3]+s[7]+s[11],T=c[3]<0?0:c[3]>1?1:c[3];for(int j=0;j<3;j++){F a=(c[j]>0?c[j]:0)+z[j]*T,b=0;if(cov>0)for(int k=0;k<3;k++)b+=s[4*k+3]*n[4*k+j]+n[4*k+3]*s[4*k+j];o[3*i+j]=a*(1-cov)+b;}To[i]=T*(1-cov);}}
+// ton: parıltı + film eğrisi + renk + kenar kararması + gren → 8 bit
+void ton(int W,int H,const F*o,const F*bl,F poz,F gren,int seed,F*im){
+ #pragma omp parallel for
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){int i=y*W+x;F q[3],l=0;for(int j=0;j<3;j++){F v=o[3*i+j]*poz*.86f+bl[3*i+j];v*=.72f;v=v*(2.51f*v+.03f)/(v*(2.43f*v+.59f)+.14f);v=powf(cl(v,0,1),1/2.2f);q[j]=v;}q[0]*=1.02f;l=(q[0]+q[1]+q[2])/3;
+  static const F a[3]={.86f,1.f,1.10f},b[3]={1.06f,1.f,.92f};F k=cl(l*1.34f*0+l*1.6f,0,1);
+  F u=((x+.0f)/W-.5f)*1.15f,v=((y+.0f)/H-.5f)*.95f,vg=cl(1-.42f*(u*u+v*v)*1.6f,0,1),t=0,z[3];
+  for(int j=0;j<3;j++){F w=l+(q[j]-l)*1.34f;w*=a[j]*(1-k)+b[j]*k;z[j]=powf(cl(w,0,1),1.22f)*1.06f*vg;t+=z[j]/3;}
+  F g=0;if(gren>0){F r=r1(x,y,seed,901)+r1(x,y,seed,902)+r1(x,y,seed,903)-1.5f;g=r*2.f*gren*(.4f+.6f*(1-t));}
+  for(int j=0;j<3;j++)im[3*i+j]=cl(z[j]+g,0,1)*255;}}
 void yildizlar(const F*pr,int W,int H,const F*T,F*out){memcpy(&G,pr,sizeof(P));V R=v3(G.sag[0],G.sag[1],G.sag[2]),U=v3(G.yuk[0],G.yuk[1],G.yuk[2]),Fw=v3(G.ile[0],G.ile[1],G.ile[2]),C=v3(G.cam[0],G.cam[1],G.cam[2]);
  #pragma omp parallel for
  for(int y=0;y<H;y++)for(int x=0;x<W;x++){F t=T[y*W+x];if(t<.02f)continue;V s=v3(0,0,0);for(int q=0;q<4;q++){F ax=((x+.25f+.5f*(q&1))/W*2-1)*G.tan_*W/H,ay=(1-(y+.25f+.5f*(q>>1))/H*2)*G.tan_;V d=nr(ad(Fw,ad(ml(R,ax),ml(U,ay))));if(d.y<-.02f)continue;

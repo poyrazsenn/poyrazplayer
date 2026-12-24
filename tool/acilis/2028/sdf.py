@@ -1,6 +1,5 @@
 # logo, ad ve yıl için uzaklık alanları
 import numpy as np,sys
-sys.path.insert(0,'/home/claude/b28')
 from PIL import Image,ImageDraw,ImageFont
 from scipy.ndimage import distance_transform_edt as edt
 from shapely.geometry import Polygon,Point,box
@@ -21,7 +20,7 @@ def yazi(t,wt,cap,tr,pay=.35):
     return alan(np.array(im),ch,2)*cap,cap/ch*2,P/ch*cap,w/ch*cap
 def yazi2(t,fn,ax,tr,en=None,cap=None):
     """en: istenen genişlik ya da cap: harf yüksekliği (dünya birimi). Dönüş: alan, piksel, pay, genişlik, yükseklik"""
-    f=ImageFont.truetype('/home/claude/s28/font/'+fn,1000)
+    f=ImageFont.truetype(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/font/'+fn,1000)
     if ax:f.set_variation_by_axes(ax)
     C=f.getbbox('H' if not t[0].isdigit() else '0');ch=C[3]-C[1];ps=[];x=0
     for i,c in enumerate(t):

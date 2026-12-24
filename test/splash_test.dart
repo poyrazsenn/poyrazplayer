@@ -265,7 +265,7 @@ void main() {
         'acilis': [
           {
             'yil': 2028, 'indir': '2027-12-10', 'yol': 'https://ornek.test/2028/', 'surum': 1, 'ms': 5200, 'vurus': 1.5, 'dalis': 4.4,
-            'film': {'tr': 'tr.mp4', 'en': 'en.mp4'}, 'ses': 'ses.m4a', 'kapak': 'kapak.jpg',
+            'film': {'tr': 'tr.mp4', 'en': 'en.mp4'}, 'ses': 'ses.m4a', 'kapak': {'tr': 'tr.jpg', 'en': 'en.jpg'},
           }
         ]
       };
@@ -277,7 +277,7 @@ void main() {
       await f.sync(cfg, now: DateTime(2027, 12, 11), client: web, wifi: () async => false);
       expect(asked, isEmpty, reason: 'Wi-Fi yok');
       await f.sync(cfg, now: DateTime(2027, 12, 11), client: web, wifi: () async => true);
-      expect(asked, ['tr.mp4', 'ses.m4a', 'kapak.jpg']);
+      expect(asked, ['tr.mp4', 'ses.m4a', 'tr.jpg']);
       expect(File(f.ready.value!.video).lengthSync(), mp4.length);
       expect(Splash.current(DateTime(2027, 12, 20)).film, isNull);
       expect(Splash.current(DateTime(2027, 12, 24)).film?.year, 2028);

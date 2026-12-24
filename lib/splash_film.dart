@@ -23,7 +23,8 @@ class SplashFilm {
 /// günü yaklaşınca Wi-Fi'de sessizce indirilir. Uygulama büyümez, her yılın filmi güncelleme beklemeden gelir.
 ///
 /// "acilis": [{"yil": 2028, "indir": "2027-12-10", "yol": "https://…/acilis/2028/", "surum": 1, "ms": 5200,
-///   "vurus": 1.5, "dalis": 4.4, "film": {"tr": "tr.mp4", "en": "en.mp4", "de": "de.mp4"}, "ses": "ses.m4a", "kapak": "kapak.jpg"}]
+///   "vurus": 1.5, "dalis": 4.4, "film": {"tr": "tr.mp4", "en": "en.mp4", "de": "de.mp4"}, "ses": "ses.m4a",
+///   "kapak": {"tr": "tr.jpg", "en": "en.jpg", "de": "de.jpg"}}]
 ///
 /// Film yoksa, inmediyse ya da oynatılamıyorsa uygulamanın kendi yılbaşı animasyonu yeni yılın numarasıyla oynar.
 class SplashFilms {
@@ -97,7 +98,7 @@ class SplashFilms {
       if (old['id'] == id && old['lang'] == L.lang && ready.value != null) return;
       if (!await (wifi ?? _wifi)()) return;
 
-      final d = _dir!..createSync(recursive: true);
+      final d = _dir!..createSync(recursive: true), kapak = pick['kapak'];
       Future<String> get(String? name, String as, int max, bool Function(Uint8List) ok) async {
         if (name == null || name.isEmpty) return '';
         final r = await c.get(Uri.parse('$base$name')).timeout(const Duration(minutes: 3));
@@ -118,7 +119,7 @@ class SplashFilms {
         'dive': pick['dalis'],
         'video': await get(file, 'film.mp4', 40 << 20, mp4),
         'sound': await get(pick['ses'] as String?, 'ses.m4a', 4 << 20, mp4),
-        'cover': await get(pick['kapak'] as String?, 'kapak.jpg', 2 << 20, (b) => b.length > 100 && b[0] == 0xFF && b[1] == 0xD8),
+        'cover': await get(kapak is Map ? kapak[lang] as String? : kapak as String?, 'kapak.jpg', 2 << 20, (b) => b.length > 100 && b[0] == 0xFF && b[1] == 0xD8),
       };
       final f = _read(m);
       if (f == null) return;

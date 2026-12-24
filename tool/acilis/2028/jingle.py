@@ -1,6 +1,7 @@
-import sys
-t=open('/home/claude/acilis2/ses3.py').read();i=t.index('# ── NEON');exec(t[:i])
-src=open('/home/claude/s28/ses.py').read();a=src.index("N_=dict(");b=src.index("# gece: rüzgâr, uzak pedal");G0,VUR=1.50,.39
+import sys,os
+_k=os.path.dirname(os.path.abspath(__file__))
+t=open(_k+'/../ses.py').read();i=t.index('# ── NEON');exec(t[:i])
+src=open(_k+'/ses.py').read();a=src.index("N_=dict(");b=src.index("# gece: rüzgâr, uzak pedal");G0,VUR=1.50,.39
 import re
 def yap(ad,ezgi,akor,tohum):
     global s
