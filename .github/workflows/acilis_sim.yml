@@ -8,7 +8,7 @@ on:
     paths: ['tool/sim/**', 'packages/poyraz_push/**', '.github/workflows/acilis_sim.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   sim:
@@ -57,9 +57,9 @@ jobs:
           done
           grep -E "SIM |açılış filmi|flutter:" out/gunluk.txt | tail -40 || true
           ls -la out
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: sim
-          path: out
-          retention-days: 3
+      # kayıt tek commit'lik "film-sonuc" dalına yazılır (geçici)
+      - if: always()
+        run: |
+          cd out && tail -c 3000000 gunluk.txt > g.txt && mv g.txt gunluk.txt && git init -q -b film-sonuc && git add .
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "Simülatör kaydı (geçici)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" film-sonuc
