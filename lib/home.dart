@@ -214,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
 
-  /// Son 30 günde eklenen varsa yalnızca onlar, "Yeni: Filmler" başlığıyla. Yoksa sıra yerinde kalır ama eskiye "yeni" denmez.
+  /// Son 15 günde eklenen varsa yalnızca onlar, "Yeni: Filmler" başlığıyla. Yoksa sıra yerinde kalır ama eskiye "yeni" denmez.
   Widget _latestShelf(int i) {
     final some = news[i].isNotEmpty;
     return Shelf(some ? tf('Yeni: {n}', {'n': libs[i]['Name']}) : '${libs[i]['Name']}', some ? news[i] : lat[i],

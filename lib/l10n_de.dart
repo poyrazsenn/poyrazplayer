@@ -668,6 +668,7 @@ const Map<String, String> kDe = {
   'Sıradaki': 'Als Nächstes',
   'Yeni eklenenler': 'Neu hinzugefügt',
   'Son eklenenler': 'Zuletzt hinzugefügt',
+  'Bildirimlerde ve ana sayfadaki "Yeni" sıralarında artık yalnızca son 15 günde eklenenler görünür. Yeni bir şey yoksa sıra "Filmler" ya da "Son eklenenler" adıyla durur.': 'Mitteilungen und die Reihen „Neu in …“ auf der Startseite zeigen nur noch Titel, die in den letzten 15 Tagen hinzugefügt wurden. Gibt es nichts Neues, heißt die Reihe einfach „Filme“ oder „Zuletzt hinzugefügt“.',
   'sunucunda var': 'auf deinem Server',
   '{s}. sezon, {e}. bölüm': 'Staffel {s}, Folge {e}',
   'Yeni eklendi': 'Neu hinzugefügt',

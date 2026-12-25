@@ -688,6 +688,7 @@ D = {
 "Sıradaki": ("Up Next", "Als Nächstes"),
 "Yeni eklenenler": ("Recently added", "Neu hinzugefügt"),
 "Son eklenenler": ("Latest additions", "Zuletzt hinzugefügt"),
+"Bildirimlerde ve ana sayfadaki \"Yeni\" sıralarında artık yalnızca son 15 günde eklenenler görünür. Yeni bir şey yoksa sıra \"Filmler\" ya da \"Son eklenenler\" adıyla durur.": ("Notifications and the \"New in …\" rows on Home now only show titles added in the last 15 days. If nothing is new, the row is simply called \"Movies\" or \"Latest additions\".", "Mitteilungen und die Reihen „Neu in …“ auf der Startseite zeigen nur noch Titel, die in den letzten 15 Tagen hinzugefügt wurden. Gibt es nichts Neues, heißt die Reihe einfach „Filme“ oder „Zuletzt hinzugefügt“."),
 "sunucunda var": ("on your server", "auf deinem Server"),
 "{s}. sezon, {e}. bölüm": ("Season {s}, episode {e}", "Staffel {s}, Folge {e}"),
 "Yeni eklendi": ("Recently added", "Neu hinzugefügt"),

@@ -251,20 +251,20 @@ void main() {
       expect(posts, isEmpty, reason: 'gönderilen bir daha gönderilmez');
     });
     String ago(int days) => DateTime.now().subtract(Duration(days: days)).toUtc().toIso8601String();
-    test('bildirim merkezinde yalnızca son 30 günde eklenenler var', () async {
+    test('bildirim merkezinde yalnızca son 15 günde eklenenler var', () async {
       // Jellyfin tarihe göre süzemediği için eskiler de gelir
       films['u1'] = [
-        for (final d in [0, 5, 29, 31, 400]) {'Id': 'f$d', 'Type': 'Movie', 'Name': 'f$d', 'DateCreated': ago(d)},
+        for (final d in [0, 5, 14, 16, 29, 400]) {'Id': 'f$d', 'Type': 'Movie', 'Name': 'f$d', 'DateCreated': ago(d)},
         {'Id': 'e90', 'Type': 'Episode', 'SeriesId': 'd', 'SeriesName': 'd', 'DateCreated': ago(90)},
       ];
       await Notes.I.refresh(force: true);
-      expect([for (final n in Notes.I.items.value) n.id], ['f0', 'f5', 'f29']);
+      expect([for (final n in Notes.I.items.value) n.id], ['f0', 'f5', 'f14']);
     });
     test('yeni eklenenler: eskide durur, sezonda son bölümün tarihine bakar', () async {
       J x(String id, String type, int days, {int? last}) =>
           {'Id': id, 'Type': type, 'DateCreated': ago(days), if (last != null) 'DateLastMediaAdded': ago(last)};
       List<String> ids(List<J> l) => [for (final e in l) '${e['Id']}'];
-      expect(ids(await onlyNew([x('a', 'Movie', 1), x('b', 'Movie', 20), x('c', 'Movie', 45), x('d', 'Movie', 300)])), ['a', 'b']);
+      expect(ids(await onlyNew([x('a', 'Movie', 1), x('b', 'Movie', 14), x('c', 'Movie', 16), x('d', 'Movie', 300)])), ['a', 'b']);
       expect(await onlyNew([x('c', 'Movie', 45), x('d', 'Movie', 300)]), isEmpty);
       expect(await onlyNew([]), isEmpty);
       // sezon klasörü 100 gün önce açılmış ama 2 gün önce yeni bölüm gelmiş

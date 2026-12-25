@@ -68,7 +68,7 @@ Duration ticks(dynamic t) => Duration(microseconds: ((t is num ? t : 0) / 10).ro
 // ---------- "yeni" ne demek ----------
 
 /// Sunucuya en çok bu kadar gün önce eklenene "yeni" denir (bildirimler ve ana sayfadaki "Yeni" sıraları).
-const kNewDays = 30;
+const kNewDays = 15;
 
 /// Eklenme anı: dizide son bölümün, ötekilerde kendisinin. Jellyfin 12 sezonda bu alanı boş bırakmaz, "0001" yılını yazar.
 DateTime? addedAt(J x) {

@@ -3,5 +3,5 @@
 
 /// [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['calendar', 'Yeni sezon duyuruları', 'Arşivindeki bir dizinin yeni sezonu duyurulunca eski bölümler izlenmeye devam eder, yalnızca yeni bölümler gününü bekler. Duyuru sayfasındaki "Diziyi aç" ile eskilere geçebilirsin. Sunucuda Poyraz Tema 1.14 gerekir.'],
+  ['bell', 'Yeni eklenenler', 'Bildirimlerde ve ana sayfadaki "Yeni" sıralarında artık yalnızca son 15 günde eklenenler görünür. Yeni bir şey yoksa sıra "Filmler" ya da "Son eklenenler" adıyla durur.'],
 ];
