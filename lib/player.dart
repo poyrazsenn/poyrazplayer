@@ -904,19 +904,24 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return (bar / 2 - 18).clamp(4.0, bar);
   }
 
-  /// Gece modu: konuşma öne çıkar, patlama ve kalın sesler kısılır. Çok kanallı ses, konuşmanın olduğu orta kanal ağır
-  /// basacak şekilde stereoya iner; Dolby (AC3/EAC3) seste yayıncının kendi dinamik aralık sıkıştırması da açılır.
-  /// libmpv'mizde süzgeç olarak yalnızca aresample ve equalizer var. Başka süzgeç yazma: açılmaz, açıkken geçilen
-  /// sonraki bölüm de tamamen sessiz kalır.
-  static const nightAf = 'lavfi=[aresample=ochl=stereo:clev=2:slev=0.5:rematrix_maxval=1,equalizer=f=50:t=o:w=1.4:g=-12]';
+  /// Gece modu: konuşma öne çıkar, patlama ve kalın sesler kısılır.
+  /// · çok kanallı ses, konuşmanın olduğu orta kanal ağır basacak şekilde stereoya iner (mpv'nin kendi dönüştürücüsü)
+  /// · Dolby (AC3/EAC3) seste yayıncının kendi dinamik aralık sıkıştırması açılır
+  /// · kalın sesler kısılır. libmpv'mizde ses süzgeci olarak yalnızca equalizer var; başkasını yazma: açılmaz, açıkken
+  ///   geçilen sonraki bölüm de tamamen sessiz kalır. Süzgeç floatp ister, dönüşümü önündeki format yaptırır.
+  static const nightProps = {
+    'audio-swresample-o': ('clev=2,slev=0.5,rematrix_maxval=1', ''),
+    'ad-lavc-ac3drc': ('1', '0'),
+    'af': ('format=format=floatp:channels=stereo,lavfi=[equalizer=f=50:t=o:w=1.4:g=-12]', ''),
+  };
 
   Future<void> _setNight(bool v) async {
     setState(() => night = v);
-    try {
-      final p = player.platform as dynamic;
-      await p.setProperty('ad-lavc-ac3drc', v ? '1' : '0');
-      await p.setProperty('af', v ? nightAf : '');
-    } catch (_) {}
+    for (final MapEntry(:key, value: (on, off)) in nightProps.entries) {
+      try {
+        await (player.platform as dynamic).setProperty(key, v ? on : off);
+      } catch (_) {}
+    }
   }
 
   static const _speeds = [.75, 1.0, 1.25, 1.5, 2.0];
