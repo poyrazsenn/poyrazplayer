@@ -9,9 +9,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyplus/api.dart';
+import 'package:jellyplus/hdr.dart';
 import 'package:jellyplus/l10n.dart';
 import 'package:jellyplus/l10n_de.dart';
 import 'package:jellyplus/l10n_en.dart';
+import 'package:jellyplus/licenses.dart';
 import 'package:jellyplus/player.dart' show stripCue;
 import 'package:jellyplus/settings.dart';
 import 'package:jellyplus/update.dart';
@@ -271,8 +273,10 @@ void main() {
       L.lang = lang;
       view(t, size);
       await prefs({});
+      Hdr.supported = true; // iPhone'daki gibi: HDR satırı da görünsün
       await t.pumpWidget(app(const SettingsScreen()));
       await t.pump(const Duration(milliseconds: 600));
+      expect(find.text(tx('HDR görüntü')), findsOneWidget);
       await shot(t, name);
       final right = [for (final e in find.byIcon(CupertinoIcons.chevron_right).evaluate()) t.getRect(find.byElementPredicate((x) => x == e)).right];
       expect(right.length, greaterThan(6));
@@ -289,6 +293,31 @@ void main() {
     await t.tap(find.text('Bu sürümdeki yenilikler'));
     await t.pumpAndSettle();
     expect(find.byType(BigNewsPage), findsOneWidget);
+  });
+
+  testWidgets('Açık kaynak lisansları: oynatıcının kütüphaneleri listede, metin açılır', (t) async {
+    L.lang = 'tr';
+    view(t, const Size(390, 1750));
+    await prefs({});
+    registerLicenses();
+    await t.pumpWidget(app(const SettingsScreen()));
+    await t.pump(const Duration(milliseconds: 600));
+    await t.tap(find.text('Açık kaynak lisansları'));
+    for (var i = 0; i < 40 && find.text('FFmpeg').evaluate().isEmpty; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await t.pump(const Duration(seconds: 1));
+    await shot(t, 'lisanslar');
+    for (final n in ['FFmpeg', 'dav1d', 'FreeType']) {
+      expect(find.text(n), findsOneWidget, reason: n);
+    }
+    await t.ensureVisible(find.text('FFmpeg'));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text('FFmpeg'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('LESSER GENERAL PUBLIC LICENSE'), findsWidgets);
+    await shot(t, 'lisans-metin');
   });
 
   testWidgets('oynatıcı: bölüm şeridi açıkken altyazı boşluğa sığar', (t) async {

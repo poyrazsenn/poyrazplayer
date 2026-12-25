@@ -54,7 +54,7 @@ void main() {
         }
       });
 
-  Future<void> play(WidgetTester t, String file, String range, String type, String codec, {int w = 0, int h = 0}) async {
+  Future<void> play(WidgetTester t, String file, String range, String type, String codec, {int w = 0, int h = 0, bool background = false}) async {
     final nav = GlobalKey<NavigatorState>();
     await t.pumpWidget(CupertinoApp(navigatorKey: nav, home: const ColoredBox(color: Color(0xFF202020))));
     nav.currentState!.push(CupertinoPageRoute(builder: (_) => PlayerScreen(item: item(file, range, type, codec))));
@@ -101,37 +101,55 @@ void main() {
     // ignore: avoid_print
     print('EKRAN $file-kontroller');
     await rest(t, 1800);
+    // bir işten sonra görüntünün yeniden ilerlemesi kaç ms sürüyor
+    Future<int> moving(String what, {int seconds = 20}) async {
+      final w = Stopwatch()..start();
+      final from = st.pos as Duration;
+      final ok = await until(t, () => ((st.pos as Duration) - from).abs() > const Duration(milliseconds: 250), seconds: seconds);
+      // ignore: avoid_print
+      print('SÜRE $file${background ? ' (arkadan dönünce)' : ''} $what: ${w.elapsedMilliseconds} ms${ok ? '' : ' İLERLEMEDİ'} '
+          'konum=${st.pos} oynuyor=${st.playing} önbellek=${await prop('demuxer-cache-duration')} bekliyor=${await prop('paused-for-cache')} ses=${await prop('current-ao')} düşen=${await prop('frame-drop-count')}');
+      expect(ok, isTrue, reason: '$what sonrası ilerlemedi');
+      return w.elapsedMilliseconds;
+    }
+
     // arkaya alıp dönme: dışarıdaki betik Safari'yi açar, sonra uygulamayı öne getirir
-    // ignore: avoid_print
-    print('ARKAYA $file');
-    final seen = <AppLifecycleState>{};
-    final life = AppLifecycleListener(onStateChange: seen.add);
-    await until(t, () => seen.contains(AppLifecycleState.resumed), seconds: 40);
-    life.dispose();
-    await rest(t, 1500);
-    // ignore: avoid_print
-    print('BİLGİ $file: arkaya alındı $seen, dönünce oynuyor=${st.playing} vo=${await prop('current-vo')}');
-    expect(seen, contains(AppLifecycleState.paused));
-    await st.player.play();
-    final b0 = st.pos as Duration;
-    expect(await until(t, () => (st.pos as Duration) > b0 + const Duration(milliseconds: 700), seconds: 15), isTrue, reason: 'arkadan dönünce sürmedi');
-    await rest(t, 1200);
-    expect(await prop('current-vo'), st.hctl != null ? 'gpu-next' : 'libmpv');
-    // ignore: avoid_print
-    print('EKRAN $file-dönüş');
-    await rest(t, 1800);
+    if (background) {
+      // ignore: avoid_print
+      print('ARKAYA $file');
+      final seen = <AppLifecycleState>{};
+      final life = AppLifecycleListener(onStateChange: seen.add);
+      await until(t, () => seen.contains(AppLifecycleState.resumed), seconds: 40);
+      life.dispose();
+      await rest(t, 1500);
+      // ignore: avoid_print
+      print('BİLGİ $file: arkaya alındı $seen, dönünce oynuyor=${st.playing} vo=${await prop('current-vo')}');
+      expect(seen, contains(AppLifecycleState.paused));
+      await st.player.play();
+      await moving('oynat');
+      await rest(t, 1200);
+      expect(await prop('current-vo'), st.hctl != null ? 'gpu-next' : 'libmpv');
+      // ignore: avoid_print
+      print('EKRAN $file-dönüş');
+      await rest(t, 1800);
+    }
     // sarma
     await st.player.seek(const Duration(seconds: 12));
     expect(await until(t, () => (st.pos as Duration) > const Duration(seconds: 13), seconds: 20), isTrue, reason: 'sarınca sürmedi: ${st.pos}');
     // oynatıcının kullandığı mpv ayarları yeni sürümde de geçerli
     for (final (k, v) in [('brightness', '10'), ('contrast', '5'), ('af', 'lavfi=[dynaudnorm=f=200:g=11:p=0.9]'), ('sub-delay', '0.500'), ('audio-channels', 'stereo')]) {
       await (st.player.platform as dynamic).setProperty(k, v);
+      await moving(k);
     }
     await st.player.setRate(1.5);
-    final p0 = st.pos as Duration;
-    await rest(t, 2000);
+    await moving('hız');
+    final p0 = st.pos as Duration, w0 = Stopwatch()..start();
+    await rest(t, 2500);
     final p1 = st.pos as Duration;
-    expect((p1 - p0).inMilliseconds, greaterThan(2000), reason: '1,5 hız');
+    final x = (p1 - p0).inMilliseconds / w0.elapsedMilliseconds;
+    // ignore: avoid_print
+    print('SÜRE $file${background ? ' (arkadan dönünce)' : ''}: ölçülen hız $x, düşen=${await prop('frame-drop-count')} mistimed=${await prop('mistimed-frame-count')} avsync=${await prop('avsync')}');
+    expect(x, greaterThan(1.1), reason: '1,5 hız');
     expect(await prop('brightness'), startsWith('10'));
     // ignore: avoid_print
     print('BİLGİ $file: ses çıkışı ${await prop('audio-out-params/channel-count')} kanal, hız ${await prop('speed')}, altyazı gecikmesi ${await prop('sub-delay')}, süzgeç ${await prop('af')}');
@@ -159,7 +177,8 @@ void main() {
     if (Hdr.supported) Hdr.on = hdrOn;
     await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', w: 1280, h: 720);
     await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', w: 1920, h: 1080);
-    await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264');
+    await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', background: true);
+    await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', background: true);
     expect(Api.I.prefs.getBool('hdrTry'), isNull);
     // ignore: avoid_print
     print('TAMAM');
