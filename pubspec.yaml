@@ -20,6 +20,7 @@ dependencies:
   wakelock_plus: ^1.2.8
   url_launcher: ^6.3.1
   in_app_purchase: ^3.2.0 # Destekçi paketi
+  in_app_purchase_storekit: ^0.4.10 # iade edilen alımı görmek için (StoreKit 2 geçmişi)
   webview_flutter: ^4.10.0 # fragman ekranı (YouTube gömülü oynatıcı)
   webview_flutter_wkwebview: ^3.18.0
   path_provider: ^2.1.4
@@ -36,6 +37,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_launcher_icons: ^0.14.1
+  in_app_purchase_platform_interface: ^1.4.0 # testte sahte App Store
 
 flutter:
   uses-material-design: true

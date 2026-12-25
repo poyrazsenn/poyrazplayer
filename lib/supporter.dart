@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart' show SK2Transaction;
 
 import 'api.dart';
 import 'home_themes.dart';
@@ -12,9 +14,12 @@ import 'util.dart';
 import 'version.dart';
 import 'widgets.dart';
 
+/// Beta sürümü mü (4.0.0-beta.17 gibi). App Store'a çıkan 4.0.0'da false.
+final kBeta = kVersion.contains('-beta');
+
 /// Destekçi paketi: tek seferlik satın alma; karşılığında yalnızca kozmetik ekstralar
 /// (alternatif uygulama simgeleri, renk ve ana ekran temaları, ek açılış animasyonları). Hiçbir özellik kilitlenmez.
-/// SideStore sürümünde App Store ödemesi olmadığı için ekstralar açık gelir.
+/// SideStore sürümünde App Store ödemesi olmadığı için ekstralar açık gelir. Apple alımı iade ederse paket kapanır.
 class Supporter {
   Supporter._();
   static final I = Supporter._();
@@ -77,6 +82,56 @@ class Supporter {
     } catch (_) {}
     if (!kStore) return;
     _sub = InAppPurchase.instance.purchaseStream.listen(_onPurchases, onError: (_) => busy.value = false);
+    // iade denetimi açılışı bekletmesin; simge değişirse iOS'un penceresi de animasyonun üstüne binmesin
+    unawaited(Splash.done.then((_) => checkRefund()));
+  }
+
+  /// App Store'un bir alım için verdiği kayıt (StoreKit 2 JSON'u); iade edilmişse içinde revocationDate vardır
+  static ({String id, bool refunded})? _record(String? json) {
+    try {
+      final m = jsonDecode(json ?? '') as Map<String, dynamic>;
+      return (id: '${m['transactionId']}', refunded: m['revocationDate'] != null);
+    } catch (_) {
+      return null; // StoreKit 1 ya da boş kayıt
+    }
+  }
+
+  /// Bu Apple hesabındaki paket alımları, iade edilenler de içinde (testler değiştirir)
+  Future<List<String?>> Function() history =
+      () async => [for (final t in await SK2Transaction.transactions()) if (t.productId == productId) t.jsonRepresentation];
+
+  /// Apple'ın iade ettiği paketi kilitler. Emin olunamayan her durumda (çevrimdışı, eski iOS, kayıt yok, geçerli başka
+  /// alım var) paket açık kalır: parasını veren yanlışlıkla kilitlenmesin. Her iade bir kez işlenir; iadeden sonra
+  /// yeniden alan da eski kayıt yüzünden kilitlenmez.
+  Future<void> checkRefund() async {
+    if (!kStore || !unlocked.value) return;
+    final List<({String id, bool refunded})> all;
+    try {
+      all = [for (final j in await history()) if (_record(j) case final r?) r];
+    } catch (_) {
+      return;
+    }
+    if (all.isEmpty || all.any((r) => !r.refunded)) return;
+    final seen = Api.I.prefs.getStringList('supRefunds') ?? const <String>[];
+    final fresh = [for (final r in all) if (!seen.contains(r.id)) r.id];
+    if (fresh.isEmpty) return;
+    await Api.I.prefs.setStringList('supRefunds', [...seen, ...fresh]);
+    await lock();
+  }
+
+  /// Paketi bu telefonda kilitler; renk, ana ekran, açılış ve simge ücretsiz olanlara döner
+  Future<void> lock() async {
+    final p = Api.I.prefs;
+    for (final k in const ['sup', 'accent', 'homeTheme']) {
+      await p.remove(k);
+    }
+    if (kSplashes.any((s) => s.key == p.getString('splash') && !s.free)) await p.remove('splash');
+    unlocked.value = false;
+    error.value = '';
+    home.value = 'cam';
+    _applyTheme('light');
+    rebuildAll();
+    if (icon.value != null) await setIcon(null);
   }
 
   void _applyTheme(String key) {
@@ -159,6 +214,12 @@ class Supporter {
       switch (p.status) {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
+          // iade haberi de buraya "purchased" olarak düşer
+          if (_record(p.verificationData.localVerificationData)?.refunded ?? false) {
+            busy.value = false;
+            await checkRefund();
+            break;
+          }
           await Api.I.prefs.setBool('sup', true);
           unlocked.value = true;
           busy.value = false;
@@ -188,7 +249,8 @@ class Supporter {
 
 /// Ayarlar → Geliştiriciyi destekle
 class SupporterScreen extends StatefulWidget {
-  const SupporterScreen({super.key});
+  final bool? beta; // yalnızca testler verir
+  const SupporterScreen({super.key, this.beta});
   @override
   State<SupporterScreen> createState() => _SupporterScreenState();
 }
@@ -440,6 +502,25 @@ class _SupporterScreenState extends State<SupporterScreen> {
                   child: const T('Satın alınanları geri yükle',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xBFF5F5F7))),
                 ),
+              ),
+            ],
+            // TestFlight: kilitli hâli ve satın almayı yeniden denemek için (4.0'ın App Store sürümünde yok)
+            if (on && kStore && (widget.beta ?? kBeta)) ...[
+              Center(
+                child: CupertinoButton(
+                  onPressed: () async {
+                    HapticFeedback.selectionClick();
+                    await s.lock();
+                    if (context.mounted) iosToast(context, 'Paket sıfırlandı.');
+                  },
+                  child: const T('Paketi sıfırla',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xBFF5F5F7))),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(32, 0, 32, 10),
+                child: T('Yalnızca TestFlight sürümünde görünür. Yeniden satın almak ücretsizdir.',
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 11, height: 1.4, color: Color(0x8CF5F5F7))),
               ),
             ],
             ValueListenableBuilder<String>(
