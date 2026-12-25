@@ -2,6 +2,7 @@
 sunucu.py <klasör> <kapı>"""
 import os
 import re
+import socketserver
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -55,4 +56,10 @@ class H(BaseHTTPRequestHandler):
                 self.close_connection = True
 
 
-ThreadingHTTPServer(('127.0.0.1', port), H).serve_forever()
+class S(ThreadingHTTPServer):
+    def server_bind(self):  # asıl hâli bilgisayar adını sorar, macOS'ta uzun sürebilir
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = '127.0.0.1', port
+
+
+S(('127.0.0.1', port), H).serve_forever()

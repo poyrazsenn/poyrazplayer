@@ -62,7 +62,7 @@ jobs:
           U=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9] Pro \(|iPhone 1[5-9] \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
           echo "U=$U" >> "$GITHUB_ENV"; xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1
           (nohup python3 tool/deneme/sunucu.py /tmp/ornek 8099 >/tmp/srv.log 2>&1 &)
-          sleep 2; curl -s -o /dev/null -w 'sunucu %{http_code}\n' -r 5-9 http://127.0.0.1:8099/sdr.mkv
+          for i in $(seq 40); do curl -s -o /dev/null -w 'sunucu %{http_code}\n' -r 5-9 http://127.0.0.1:8099/sdr.mkv && exit 0; sleep 1; done; cat /tmp/srv.log; exit 1
       - name: Oynatıcı
         timeout-minutes: 35
         run: python3 -u tool/deneme/kos.py "/tmp/e" "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=${{ matrix.yol == 'hdr' }}
