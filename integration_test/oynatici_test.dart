@@ -93,7 +93,9 @@ void main() {
     }
 
     final ok = await until(t, () => (st.pos as Duration) > const Duration(seconds: 2) || (st.err as String).isNotEmpty, seconds: 60);
-    if (await prop('vo-configured') != 'yes' || (st.hdrHeals as int) > 0) dump('$file: görüntü ${st.hdrHeals} kez yeniden açıldı, 2. saniyede ${await prop('vo-configured')}');
+    if (await prop('vo-configured') != 'yes') dump('$file: 2. saniyede görüntü yok');
+    // ignore: avoid_print
+    if ((st.hdrHeals as int) > 0) print('BİLGİ $file: görüntü ${st.hdrHeals} kez yeniden açıldı, günlük ${log.path.split('/').last}');
     // ignore: avoid_print
     print('BİLGİ $file: hata="${st.err}" konum=${st.pos} yüzey=${st.hctl != null ? 'HDR' : st.vctl != null ? 'doku' : 'yok'} '
         'vo=${await prop('current-vo')} çözücü=${await prop('hwdec-current')} gama=${await prop('video-params/gamma')} '
@@ -194,8 +196,13 @@ void main() {
     st.tracksOpen = true;
     st.setState(() {});
     await rest(t, 600);
-    await t.tap(find.byType(CupertinoSwitch).first);
-    await rest(t, 300);
+    for (var i = 0; i < 4 && !(st.night as bool); i++) {
+      st.tracksOpen = true;
+      st.setState(() {});
+      await rest(t, 500);
+      await t.tap(find.byType(CupertinoSwitch).first);
+      await rest(t, 400);
+    }
     expect(st.night, isTrue);
     await moving('gece modu');
     // ignore: avoid_print

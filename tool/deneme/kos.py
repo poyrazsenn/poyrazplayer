@@ -1,6 +1,8 @@
 """Oynatıcı denemesini iPhone benzetiminde çalıştırır: ekran görüntüsü alır, istenince uygulamayı arkaya atıp geri getirir.
 Benzetim uygulamayı hiç başlatmazsa (GitHub'da ara sıra oluyor) bir kez daha dener.
 kos.py <klasör> <aygıt> [--dart-define=...]"""
+import glob
+import gzip
 import os
 import queue
 import shutil
@@ -11,7 +13,7 @@ import time
 
 out, dev, extra = sys.argv[1], sys.argv[2], sys.argv[3:]
 APP = 'com.jellyplus.jellyplus'
-os.makedirs(out, exist_ok=True)
+os.makedirs(f'{out}/secilen', exist_ok=True)
 shots, marks, stop = [], [], threading.Event()
 
 
@@ -28,6 +30,14 @@ def background():
     subprocess.run(['xcrun', 'simctl', 'launch', dev, 'com.apple.mobilesafari'], capture_output=True)
     time.sleep(5)
     subprocess.run(['xcrun', 'simctl', 'launch', dev, APP], capture_output=True)
+
+
+def logs():
+    """mpv'nin günlükleri: deneme bitince uygulama silinir, o yüzden çalışırken alınır."""
+    d = subprocess.run(['xcrun', 'simctl', 'get_app_container', dev, APP, 'data'], capture_output=True, text=True).stdout.strip()
+    for p in glob.glob(f'{d}/tmp/mpv-*.log') if d else []:
+        with open(p, 'rb') as a, gzip.open(f'{out}/secilen/{os.path.basename(p)}.gz', 'wb') as b:
+            b.write(a.read())
 
 
 def attempt():
@@ -51,6 +61,8 @@ def attempt():
             limit = 150
         if 'BİLGİ' in line:
             started = True
+        if 'BİLGİ' in line or 'EXCEPTION' in line:
+            threading.Thread(target=logs, daemon=True).start()
         if 'EKRAN' in line:
             marks.append((time.time(), line.split('EKRAN')[-1].strip()))
         if 'ARKAYA' in line:
