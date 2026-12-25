@@ -1,12 +1,12 @@
 name: HDR denemesi (iPhone benzetimi)
 
-# Yeni libmpv ile gerçek oynatıcı: önce bildiğimiz görüntü yolu, sonra HDR yüzeyi. GitHub'ın sanal ekran kartında
-# HDR yüzeyi çökebiliyor (libmpv-darwin-build README), o adım bu yüzden sonucu etkilemez; asıl deneme gerçek iPhone'da.
+# Yeni libmpv ile gerçek oynatıcı: bildiğimiz görüntü yolu (doku) ve HDR yüzeyi yan yana. GitHub'ın sanal ekran kartında
+# HDR yüzeyi çökebiliyor (libmpv-darwin-build README), o iş bu yüzden sonucu etkilemez; asıl deneme gerçek iPhone'da.
 on:
   workflow_dispatch: {}
   push:
     branches: [hdr]
-    paths: ['integration_test/**', 'lib/player.dart', 'lib/hdr.dart', 'pubspec.yaml', '.github/workflows/hdr_deneme.yml']
+    paths: ['integration_test/**', 'tool/deneme/**', 'lib/player.dart', 'lib/hdr.dart', 'pubspec.yaml', '.github/workflows/hdr_deneme.yml']
 
 permissions:
   contents: write
@@ -34,7 +34,11 @@ jobs:
   benzetim:
     needs: ornek
     runs-on: macos-26
-    timeout-minutes: 50
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { yol: [doku, hdr] }
+    continue-on-error: ${{ matrix.yol == 'hdr' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -58,43 +62,28 @@ jobs:
           echo "U=$U" >> "$GITHUB_ENV"; xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1
           (cd /tmp/ornek && nohup python3 -m http.server 8099 >/tmp/srv.log 2>&1 &)
           sleep 1; curl -sI http://127.0.0.1:8099/sdr.mkv | head -1
-      - name: Bildiğimiz görüntü yolu
+      - name: Oynatıcı
+        timeout-minutes: 35
+        run: python3 -u tool/deneme/kos.py "/tmp/e" "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=${{ matrix.yol == 'hdr' }}
+      - name: Çökme kaydı
+        if: failure()
         run: |
-          mkdir -p /tmp/e1; (i=0; while true; do xcrun simctl io "$U" screenshot --type=jpeg /tmp/e1/$(printf %03d $i).jpg >/dev/null 2>&1; i=$((i+1)); sleep 1; done) & K=$!
-          set -o pipefail
-          flutter test -r expanded integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e1 | grep jpg | tail -1) $l" >> /tmp/e1/yer.txt;; *ARKAYA*) (xcrun simctl launch "$U" com.apple.mobilesafari; sleep 5; xcrun simctl launch "$U" com.jellyplus.jellyplus) >/dev/null 2>&1 & ;; esac; done; R=$?
-          kill $K; exit $R
-      - name: HDR yüzeyi (sanal ekran kartında, bilgi için)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 14
-        run: |
-          mkdir -p /tmp/e2; (i=0; while true; do xcrun simctl io "$U" screenshot --type=jpeg /tmp/e2/$(printf %03d $i).jpg >/dev/null 2>&1; i=$((i+1)); sleep 1; done) & K=$!
-          set -o pipefail
-          flutter test -r expanded integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=true 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e2 | grep jpg | tail -1) $l" >> /tmp/e2/yer.txt;; *ARKAYA*) (xcrun simctl launch "$U" com.apple.mobilesafari; sleep 5; xcrun simctl launch "$U" com.jellyplus.jellyplus) >/dev/null 2>&1 & ;; esac; done; R=$?
-          kill $K
-          ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5; F=$(ls -t ~/Library/Logs/DiagnosticReports/Runner*.ips 2>/dev/null | head -1); [ -n "$F" ] && python3 - "$F" <<'P'
+          ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5; F=$(ls -t ~/Library/Logs/DiagnosticReports/Runner*.ips 2>/dev/null | head -1); [ -z "$F" ] || python3 - "$F" <<'P'
           import json,sys
           t=open(sys.argv[1]).read().split('\n',1)[1]; d=json.loads(t); print('ÇÖKME', d.get('exception'), d.get('termination'))
           im=d['usedImages']; th=[x for x in d['threads'] if x.get('triggered')][0]
           for f in th['frames'][:22]: print('  ', im[f['imageIndex']].get('name'), f.get('symbol'), f.get('symbolLocation'))
           P
-          exit $R
-      - name: Görüntüler
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          python3 - <<'P'
-          import os,shutil
-          os.makedirs('/tmp/out',exist_ok=True)
-          for d in ('e1','e2'):
-              y=f'/tmp/{d}/yer.txt'
-              if not os.path.exists(y): continue
-              hep=sorted(f for f in os.listdir(f'/tmp/{d}') if f.endswith('.jpg'))
-              for n,l in enumerate(open(y)):
-                  f,_,ad=l.strip().partition(' '); ad=ad.split('EKRAN')[-1].strip().replace(' ','-').replace('ü','u').replace('ö','o').replace('ş','s')
-                  k=hep.index(f) if f in hep else -1
-                  g=hep[min(k+2,len(hep)-1)]; shutil.copy(f'/tmp/{d}/{g}',f'/tmp/out/{d}-{n:02d}-{ad}.jpg')
-              shutil.copy(f'/tmp/{d}/{hep[-1]}',f'/tmp/out/{d}-son.jpg')
-          print(sorted(os.listdir('/tmp/out')))
-          P
-          cd /tmp/out && git init -q -b hdr-ekran && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "HDR denemesi" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hdr-ekran
+        with: { name: "ekran-${{ matrix.yol }}", path: /tmp/e/secilen, retention-days: 3 }
+
+  goruntu:
+    needs: benzetim
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "ekran-*", path: /tmp/out }
+      - run: |
+          cd /tmp/out && ls -R && git init -q -b hdr-ekran && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "HDR denemesi" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hdr-ekran

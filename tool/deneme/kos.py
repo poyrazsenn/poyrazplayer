@@ -1,0 +1,75 @@
+"""Oynatıcı denemesini iPhone benzetiminde çalıştırır: ekran görüntüsü alır, istenince uygulamayı arkaya atıp geri getirir.
+Benzetim uygulamayı hiç başlatmazsa (GitHub'da ara sıra oluyor) bir kez daha dener.
+kos.py <klasör> <aygıt> [--dart-define=...]"""
+import os
+import queue
+import shutil
+import subprocess
+import sys
+import threading
+import time
+
+out, dev, extra = sys.argv[1], sys.argv[2], sys.argv[3:]
+APP = 'com.jellyplus.jellyplus'
+os.makedirs(out, exist_ok=True)
+shots, marks, stop = [], [], threading.Event()
+
+
+def camera():
+    while not stop.is_set():
+        p = f'{out}/{len(shots):03d}.jpg'
+        subprocess.run(['xcrun', 'simctl', 'io', dev, 'screenshot', '--type=jpeg', p], capture_output=True)
+        if os.path.exists(p):
+            shots.append((time.time(), p))
+        time.sleep(.7)
+
+
+def background():
+    subprocess.run(['xcrun', 'simctl', 'launch', dev, 'com.apple.mobilesafari'], capture_output=True)
+    time.sleep(5)
+    subprocess.run(['xcrun', 'simctl', 'launch', dev, APP], capture_output=True)
+
+
+def attempt():
+    p = subprocess.Popen(['flutter', 'test', '-r', 'expanded', 'integration_test/oynatici_test.dart', '-d', dev, *extra],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+    q = queue.Queue()
+    threading.Thread(target=lambda: [q.put(l) for l in p.stdout] and None or q.put(None), daemon=True).start()
+    limit, started = 900, False  # derleme uzun sürer; bittikten sonra 150 sn ses çıkmazsa takılmıştır
+    while True:
+        try:
+            line = q.get(timeout=limit)
+        except queue.Empty:
+            print(f'TAKILDI: {limit} sn çıktı yok (başladı mı: {started})', flush=True)
+            p.kill()
+            subprocess.run(['xcrun', 'simctl', 'terminate', dev, APP], capture_output=True)
+            return None if not started else 1
+        if line is None:
+            return p.wait()
+        print(time.strftime('%H:%M:%S ') + line.rstrip(), flush=True)
+        if 'Xcode build done' in line:
+            limit = 150
+        if 'BİLGİ' in line:
+            started = True
+        if 'EKRAN' in line:
+            marks.append((time.time(), line.split('EKRAN')[-1].strip()))
+        if 'ARKAYA' in line:
+            threading.Thread(target=background, daemon=True).start()
+
+
+threading.Thread(target=camera, daemon=True).start()
+code = attempt()
+if code is None:
+    code = attempt()
+stop.set()
+time.sleep(1.5)
+keep = f'{out}/secilen'
+os.makedirs(keep, exist_ok=True)
+for n, (at, name) in enumerate(marks):
+    after = [p for t, p in shots if t > at + .9][:1] or [p for _, p in shots[-1:]]
+    for p in after:
+        shutil.copy(p, f'{keep}/{n:02d}-{name.translate(str.maketrans(" üöşığç", "-uosigc"))}.jpg')
+if shots:
+    shutil.copy(shots[-1][1], f'{keep}/son.jpg')
+print(sorted(os.listdir(keep)))
+sys.exit(1 if code is None else code)
