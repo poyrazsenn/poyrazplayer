@@ -54,7 +54,7 @@ void main() {
         }
       });
 
-  Future<void> play(WidgetTester t, String file, String range, String type, String codec, {int w = 0, int h = 0, bool background = false}) async {
+  Future<void> play(WidgetTester t, String file, String range, String type, String codec, {int w = 0, int h = 0, bool background = false, bool short = false}) async {
     final nav = GlobalKey<NavigatorState>();
     await t.pumpWidget(CupertinoApp(navigatorKey: nav, home: const ColoredBox(color: Color(0xFF202020))));
     nav.currentState!.push(CupertinoPageRoute(builder: (_) => PlayerScreen(item: item(file, range, type, codec))));
@@ -89,6 +89,10 @@ void main() {
     // ignore: avoid_print
     print('EKRAN $file');
     await rest(t, 2500);
+    if (short) {
+      nav.currentState!.pop();
+      return rest(t, 3000);
+    }
     // dokununca kontroller gelir (HDR yüzeyi dokunuşu yutmamalı)
     if (st.ui as bool) {
       await t.tapAt(const Offset(300, 120));
@@ -108,7 +112,7 @@ void main() {
       final ok = await until(t, () => ((st.pos as Duration) - from).abs() > const Duration(milliseconds: 250), seconds: seconds);
       // ignore: avoid_print
       print('SÜRE $file${background ? ' (arkadan dönünce)' : ''} $what: ${w.elapsedMilliseconds} ms${ok ? '' : ' İLERLEMEDİ'} '
-          'konum=${st.pos} oynuyor=${st.playing} önbellek=${await prop('demuxer-cache-duration')} bekliyor=${await prop('paused-for-cache')} ses=${await prop('current-ao')} düşen=${await prop('frame-drop-count')}');
+          'konum=${st.pos} oynuyor=${st.playing} önbellek=${await prop('demuxer-cache-duration')} bekliyor=${await prop('paused-for-cache')} ses=${await prop('current-ao')} düşen=${await prop('frame-drop-count')} avsync=${await prop('avsync')}');
       expect(ok, isTrue, reason: '$what sonrası ilerlemedi');
       return w.elapsedMilliseconds;
     }
@@ -131,7 +135,17 @@ void main() {
       expect(await prop('current-vo'), st.hctl != null ? 'gpu-next' : 'libmpv');
       // ignore: avoid_print
       print('EKRAN $file-dönüş');
+      await rest(t, 2200);
+      // ignore: avoid_print
+      print('EKRAN $file-dönüş-sonra');
       await rest(t, 1800);
+      expect(await prop('avsync'), isNotEmpty, reason: 'arkadan dönünce görüntü yok, yalnızca ses sürüyor');
+      // ileri ve geri sarma
+      for (final s in [20, 3]) {
+        await st.player.seek(Duration(seconds: s));
+        expect(await until(t, () => ((st.pos as Duration) - Duration(seconds: s)).inMilliseconds.abs() < 900, seconds: 15), isTrue, reason: '$s. saniyeye sarmadı: ${st.pos}');
+        await moving('$s. saniyeye sar');
+      }
     }
     // sarma
     await st.player.seek(const Duration(seconds: 12));
@@ -161,6 +175,22 @@ void main() {
     expect(((st.pos as Duration) - q0).inMilliseconds.abs(), lessThan(150), reason: 'duraklamadı');
     await st.player.play();
     expect(await until(t, () => (st.pos as Duration) > q0 + const Duration(milliseconds: 400), seconds: 10), isTrue, reason: 'sürmedi');
+    // sonraki bölüm: aynı oynatıcıda başka dosya, sonra yine ilki
+    if (background) {
+      for (final next in [file == 'sdr.mkv' ? 'hdr10.mkv' : 'sdr.mkv', file]) {
+        await st.player.open(Media('$srv/$next'));
+        expect(await until(t, () => (st.pos as Duration) > Duration.zero && (st.pos as Duration) < const Duration(seconds: 3), seconds: 15), isTrue, reason: '$next açılmadı');
+        await moving('$next açılınca');
+        await rest(t, 1500);
+        // ignore: avoid_print
+        print('BİLGİ $file ardından $next: vo=${await prop('current-vo')} gama=${await prop('video-params/gamma')} ${await prop('video-params/w')} avsync=${await prop('avsync')} düşen=${await prop('frame-drop-count')}');
+        expect(await prop('current-vo'), st.hctl != null ? 'gpu-next' : 'libmpv');
+        expect(await prop('avsync'), isNotEmpty);
+        // ignore: avoid_print
+        print('EKRAN $file-ardından-$next');
+        await rest(t, 1800);
+      }
+    }
     nav.currentState!.pop();
     await rest(t, 3000);
   }
@@ -178,9 +208,10 @@ void main() {
     await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', w: 1280, h: 720);
     await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', w: 1920, h: 1080);
     await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', background: true);
+    await play(t, 'hlg.mkv', 'HDR', 'HLG', 'hevc', w: 1280, h: 720, short: true);
     await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', background: true);
     expect(Api.I.prefs.getBool('hdrTry'), isNull);
     // ignore: avoid_print
     print('TAMAM');
-  }, timeout: const Timeout(Duration(minutes: 8)));
+  }, timeout: const Timeout(Duration(minutes: 12)));
 }
