@@ -130,17 +130,25 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
-    for (final l in ['tr', 'de']) {
+    for (final (l, now) in [('tr', DateTime(2027, 1, 3, 23)), ('de', DateTime(2026, 12, 24)), ('tr', DateTime(2027, 1, 4)), ('de', DateTime(2026, 12, 23))]) {
       L.lang = l;
       final key = GlobalKey();
-      await tester.pumpWidget(app(key, const SplashScreen()));
+      final season = Splash.isNewYear(now);
+      await tester.pumpWidget(app(key, SplashScreen(now: now)));
       await tester.runAsync(() async {
         for (final e in find.byType(Image).evaluate()) {
           await precacheImage((e.widget as Image).image, e);
         }
       });
       await tester.pump(const Duration(milliseconds: 100));
-      await save(tester, key, 'acilis-ayar-$l', ratio: 2);
+      // yılbaşı kartı, anahtarı ve açıklaması yalnızca kendi günlerinde
+      expect(find.text(tx('Yılbaşı')), season ? findsOneWidget : findsNothing);
+      expect(find.text(tx('Yılbaşı animasyonu')), season ? findsOneWidget : findsNothing);
+      expect(find.textContaining(l == 'tr' ? 'Yılbaşı' : 'Neujahr'), season ? findsNWidgets(3) : findsNothing);
+      expect(find.text(tx('Animasyon sesi')), findsOneWidget);
+      expect(find.byType(CupertinoSwitch), findsNWidgets(season ? 2 : 1));
+      expect(find.byType(Image), findsNWidgets(season ? 5 : 4)); // Klasik'in resmi yok
+      await save(tester, key, 'acilis-ayar-$l${season ? '' : '-sonra'}', ratio: 2);
       await tester.pumpWidget(const SizedBox());
     }
     L.lang = 'tr';

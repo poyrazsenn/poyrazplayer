@@ -15,7 +15,7 @@
 
 - **Tamamen iOS tasarımı:** Sayfalar, menüler, simgeler ve kaydırıcılar iPhone'un kendi tarzında. <!--phone-->
 - **Yeni açılış animasyonu:** P harfi Poyraz Player yazısına dönüşür. Ayarlar'dan değiştirebilir, sesini kapatabilirsin. <!--intro-->
-- **Yılbaşı animasyonu:** 24 Aralık ile 3 Ocak arasında uygulama kar ve havai fişekle açılır. <!--update-->
+- **Yılbaşı animasyonu:** 24 Aralık ile 3 Ocak arasında uygulama kar ve havai fişekle açılır. <!--snow-->
 - **Kim izliyor ekranı:** Profil seçerken arkada filmlerinin afişleri döner, bugün eklenen film en başta durur. <!--person-->
 
 **Bildirimler**

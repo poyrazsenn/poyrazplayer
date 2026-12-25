@@ -25,7 +25,7 @@ class SplashStyle {
 
 const kNewYearSplash = SplashStyle('yilbasi', 'Yılbaşı', 4500, .86, 3.46, free: true);
 
-/// Seçilebilen animasyonlar. Yılbaşı ayrı: 24 Aralık – 3 Ocak arasında kendiliğinden oynar.
+/// Seçilebilen animasyonlar. Yılbaşı ayrı: 24 Aralık – 3 Ocak arasında kendiliğinden oynar, o günler dışında Ayarlar'da da görünmez.
 const kSplashes = [
   SplashStyle('parlama', 'Parlama', 2950, .66, 2.05, free: true),
   SplashStyle('klasik', 'Klasik', 2600, 1.2, 1.7, free: true),
@@ -340,9 +340,10 @@ class NewYearText extends StatelessWidget {
   }
 }
 
-/// Ayarlar → Açılış animasyonu
+/// Ayarlar → Açılış animasyonu. Yılbaşı kartı, anahtarı ve açıklaması yalnızca 24 Aralık – 3 Ocak arasında görünür.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  final DateTime? now; // yalnızca testler verir
+  const SplashScreen({super.key, this.now});
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
@@ -439,6 +440,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final cur = Splash.selected.key;
+    final season = Splash.isNewYear(widget.now ?? DateTime.now());
     return ValueListenableBuilder<bool>(
       valueListenable: Supporter.I.unlocked,
       builder: (context, open, _) => CupertinoPageScaffold(
@@ -460,7 +462,7 @@ class _SplashScreenState extends State<SplashScreen> {
               physics: const NeverScrollableScrollPhysics(),
               children: [
                 for (final s in kSplashes) _card(s, on: s.key == cur, lock: !s.free && !open),
-                _card(kNewYearSplash, on: false, lock: false, sub: '24 Ara – 3 Oca'),
+                if (season) _card(kNewYearSplash, on: false, lock: false, sub: '24 Ara – 3 Oca'),
               ],
             ),
             const SizedBox(height: 10),
@@ -471,16 +473,20 @@ class _SplashScreenState extends State<SplashScreen> {
               decoration: BoxDecoration(color: const Color(0xFF1C1C21), borderRadius: BorderRadius.circular(14)),
               child: Column(children: [
                 _switch('Animasyon sesi', Splash.sound, (v) => Splash.sound = v),
-                const Padding(padding: EdgeInsets.only(left: 16), child: Hairline(height: .5, thickness: .5, color: Color(0x1AFFFFFF))),
-                _switch('Yılbaşı animasyonu', Splash.newYear, (v) => Splash.newYear = v),
+                if (season) ...[
+                  const Padding(padding: EdgeInsets.only(left: 16), child: Hairline(height: .5, thickness: .5, color: Color(0x1AFFFFFF))),
+                  _switch('Yılbaşı animasyonu', Splash.newYear, (v) => Splash.newYear = v),
+                ],
               ]),
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: T(
-                  'Telefon sessizdeyken ya da başka bir uygulamada müzik çalarken ses çıkmaz. Klasik animasyonun sesi yoktur. '
-                  'Yılbaşı animasyonu 24 Aralık ile 3 Ocak arasında seçtiğinin yerine kendiliğinden oynar.',
-                  style: TextStyle(fontSize: 12.5, height: 1.4, color: Color(0x73F5F5F7))),
+                  season
+                      ? 'Telefon sessizdeyken ya da başka bir uygulamada müzik çalarken ses çıkmaz. Klasik animasyonun sesi yoktur. '
+                          'Yılbaşı animasyonu 24 Aralık ile 3 Ocak arasında seçtiğinin yerine kendiliğinden oynar.'
+                      : 'Telefon sessizdeyken ya da başka bir uygulamada müzik çalarken ses çıkmaz. Klasik animasyonun sesi yoktur.',
+                  style: const TextStyle(fontSize: 12.5, height: 1.4, color: Color(0x73F5F5F7))),
             ),
           ]),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
+import 'splash.dart' show Splash;
 import 'update.dart' show prettyVersion;
 import 'util.dart';
 import 'version.dart';
@@ -8,8 +9,13 @@ import 'widgets.dart';
 import 'whats_new.g.dart';
 import 'l10n.dart';
 
+/// "Tüm yenilikler"de gösterilenler: kar taneli yılbaşı satırı da ayardaki gibi yalnızca 24 Aralık – 3 Ocak arasında durur
+List<(String, List<List<String>>, String)> newsOn(DateTime d) => [
+      for (final (name, items, note) in kAllNews) (name, [for (final x in items) if (x[0] != 'snow' || Splash.isNewYear(d)) x], note)
+    ];
+
 /// "Tüm yenilikler" sayfasındaki madde sayısı
-int get newsCount => kAllNews.fold(0, (n, g) => n + g.$2.length);
+int get newsCount => newsOn(DateTime.now()).fold(0, (n, g) => n + g.$2.length);
 
 /// Vurgu renginin açık tonunda yuvarlak köşeli kare içinde simge
 Widget _newsTile(String key, double size) => Container(
@@ -239,7 +245,7 @@ class AllNewsPage extends StatelessWidget {
     // iPad: gruplar sırayla, o an kısa kalan sütuna
     final cols = [for (var i = 0; i < (wideLayout(context) ? 2 : 1); i++) <Widget>[]];
     final filled = List.filled(cols.length, 0);
-    for (final g in kAllNews) {
+    for (final g in newsOn(DateTime.now())) {
       final c = filled.indexOf(filled.reduce((a, b) => a <= b ? a : b));
       cols[c].add(_group(g));
       filled[c] += g.$2.length * 2 + 1;
@@ -345,6 +351,7 @@ const newsIcons = <String, IconData>{
   'person': CupertinoIcons.person_crop_circle_fill,
   'library': CupertinoIcons.film_fill,
   'update': CupertinoIcons.sparkles,
+  'snow': CupertinoIcons.snow,
   'audio': CupertinoIcons.speaker_2_fill,
   'night': CupertinoIcons.moon_fill,
   'top': CupertinoIcons.star_circle_fill,

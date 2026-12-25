@@ -115,6 +115,16 @@ void main() {
     }
   });
 
+  test('yılbaşı satırı listede yalnızca kendi günlerinde durur', () {
+    List<String> names(DateTime d) => [for (final (_, items, _) in newsOn(d)) ...items.map((x) => x[1])];
+    final all = [for (final (_, items, _) in kAllNews) ...items.map((x) => x[1])];
+    expect(names(DateTime(2026, 12, 24)), all);
+    expect(names(DateTime(2027, 1, 3, 23, 59)), all);
+    expect(names(DateTime(2027, 1, 4)), [for (final x in all) if (x != 'Yılbaşı animasyonu') x]);
+    expect(names(DateTime(2027, 1, 20)).length, all.length - 1);
+    expect(newsOn(DateTime(2027, 1, 20)).every((g) => g.$2.isNotEmpty), isTrue);
+  });
+
   test('büyük harf Türkçeye göre', () {
     expect(upper('Bildirimler'), 'BİLDİRİMLER');
     expect(upper('Pazartesi, 28 Aralık'), 'PAZARTESİ, 28 ARALIK');
