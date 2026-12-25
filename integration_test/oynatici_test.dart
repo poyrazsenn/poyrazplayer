@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const srv = String.fromEnvironment('SRV');
 const hdrOn = bool.fromEnvironment('HDR');
+const repeat = int.fromEnvironment('TEKRAR'); // yalnızca art arda aç kapa, bu kadar kez
 
 Map<String, dynamic> item(String file, String range, String type, String codec) => {
       'Id': file,
@@ -61,7 +62,9 @@ void main() {
     final nav = GlobalKey<NavigatorState>();
     await t.pumpWidget(CupertinoApp(navigatorKey: nav, home: const ColoredBox(color: Color(0xFF202020))));
     nav.currentState!.push(CupertinoPageRoute(builder: (_) => PlayerScreen(item: item(file, range, type, codec))));
-    await t.pump();
+    for (var i = 0; i < 40 && find.byType(PlayerScreen).evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
     final st = t.state(find.byType(PlayerScreen)) as dynamic;
     // mpv'nin kendi günlüğü en baştan: sorun çıkarsa sebebi buradan okunur
     final log = File('${Directory.systemTemp.path}/mpv-${DateTime.now().millisecondsSinceEpoch}.log');
@@ -296,13 +299,15 @@ void main() {
     // ignore: avoid_print
     print('BİLGİ HDR yüzeyi bu aygıtta: ${Hdr.supported}');
     if (Hdr.supported) Hdr.on = hdrOn;
-    await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', w: 1280, h: 720);
-    await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', w: 1920, h: 1080);
-    await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', background: true);
-    await play(t, 'hlg.mkv', 'HDR', 'HLG', 'hevc', w: 1280, h: 720);
-    await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', background: true);
+    if (repeat == 0) await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', w: 1280, h: 720);
+    if (repeat == 0) {
+      await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', w: 1920, h: 1080);
+      await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', background: true);
+      await play(t, 'hlg.mkv', 'HDR', 'HLG', 'hevc', w: 1280, h: 720);
+      await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', background: true);
+    }
     // art arda aç kapa: yüzey bir kez siyah açılmıştı
-    for (var i = 0; i < (hdrOn ? 14 : 2); i++) {
+    for (var i = 0; i < (repeat > 0 ? repeat : 3); i++) {
       await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', w: 1920, h: 1080, short: true);
     }
     // ignore: avoid_print
