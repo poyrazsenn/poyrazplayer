@@ -79,6 +79,10 @@
 
 - **HDR görüntü:** HDR filmler iPhone ve iPad'de artık SDR'a çevrilmeden, ekranın HDR parlaklığıyla oynar. iOS 16 ve üstü gerekir. Görüntüde sorun olursa Ayarlar → Oynatma'dan kapatabilirsin. <!--sun-->
 
+**Düzeltmeler**
+
+- Gece modu artık çalışıyor: konuşma öne çıkar, patlama ve kalın sesler kısılır. Önceden etkisi yoktu; açık bırakınca da sonraki bölüm sessiz başlıyordu.
+
 **Diğer**
 
 - Oynatıcının kütüphanesi yenilendi (mpv 0.42, FFmpeg 8) ve bütün filmler bununla oynuyor. Takılma, ses ya da altyazı sorunu görürsen yaz.

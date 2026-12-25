@@ -181,7 +181,7 @@ void main() {
       await rest(t, 600);
     }
     st.tracksOpen = true;
-    (st as State).setState(() {});
+    st.setState(() {});
     await rest(t, 600);
     await t.tap(find.byType(CupertinoSwitch).first);
     await rest(t, 300);
