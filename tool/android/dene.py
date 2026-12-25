@@ -138,7 +138,7 @@ def sunucu():
         req("POST", f"/UserItems/{x['Id']}/UserData?userId={uid}", tok, {"PlaybackPositionTicks": dk * 600000000, "Played": False})
     req("POST", f"/UserFavoriteItems/{l['Mavi Saat']['Id']}?userId={uid}", tok)
     # eklenme tarihleri: dosyalar az önce oluşturulduğu için hepsi "bugün" görünür, eski bir kütüphaneye benzetilir
-    for ad, gun in (("Gece Treni", 10), ("Tuz ve Taş", 31), ("Mavi Saat", 45), ("Eski Fener", 400)):
+    for ad, gun in (("Gece Treni", 10), ("Tuz ve Taş", 20), ("Mavi Saat", 45), ("Eski Fener", 400)):
         tarihle(tok, uid, l[ad]["Id"], gun)
     for x in ogeler(tok, uid, "Episode"):
         no = (x["ParentIndexNumber"], x["IndexNumber"])
@@ -155,9 +155,9 @@ def sunucu():
     wait("dizilerin tarihi bölümlerininki oldu", lambda: all(not (x.get("DateLastMediaAdded") or "").startswith(bugun) for x in sonlar()), 60, must=False)
     son = sonlar()
     print("sunucunun son dizileri", [(x["Type"], x.get("SeriesName") or x["Name"], x.get("DateLastMediaAdded"), x["DateCreated"][:10]) for x in son])
-    once = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    once = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
     n = len(req("GET", f"/Users/{uid}/Items?Recursive=true&IncludeItemTypes=Movie,Episode&MinDateCreated={once}", tok)["Items"])
-    print(f"Jellyfin'e 'son 30 gün' süzgeciyle sorulunca gelen: {n}, kütüphanedeki dosya: {want}")
+    print(f"Jellyfin'e 'son 15 gün' süzgeciyle sorulunca gelen: {n}, kütüphanedeki dosya: {want}")
     check("Jellyfin eklenme tarihine göre süzmüyor (uygulama kendisi süzer)", n == want, n)
 
 
@@ -406,7 +406,7 @@ def gez():
     tus("geri"); tus("geri"); cek("ana-sayfaya-donus", 2)
     tus("sag*4"); tus("ok"); cek("bildirimler", 3)
     y = " | ".join(yazilar())
-    check("bildirimlerde yalnızca son 30 gün", all(a in y for a in ("Son Vagon", "Gece Treni", "Kuzey Hattı"))
+    check("bildirimlerde yalnızca son 15 gün", all(a in y for a in ("Son Vagon", "Gece Treni", "Kuzey Hattı"))
           and not any(a in y for a in ("Tuz ve Taş", "Mavi Saat", "Eski Fener", "Sessiz Liman", "Kar Yolu")), y)
     tus("asagi"); cek("bildirimler-asagi")
     tus("geri"); time.sleep(1); tus("sol*5", ara=.4); cek("bildirimlerden-donus")
