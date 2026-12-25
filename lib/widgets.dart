@@ -329,7 +329,8 @@ class WideCard extends StatelessWidget {
     final ep = item['Type'] == 'Episode';
     final season = item['Type'] == 'Season';
     final name = season && item['SeriesName'] != null ? '${item['SeriesName']} · ${item['Name'] ?? ''}' : '${item['Name'] ?? ''}';
-    final lg = (!w.art && !ep && !text) ? logoUrl(item, w: 360) : null;
+    // sezonda ad ("Dizi · 2. Sezon") yazılır; logo da çizilince ikisi üst üste biniyordu
+    final lg = (!w.art && !ep && !season && !text) ? logoUrl(item, w: 360) : null;
     final showT = !text && (ep || season || (!w.art && lg == null));
     final p = ((item['UserData']?['PlayedPercentage']) as num?)?.toDouble() ?? 0;
     final r = width > 180 ? 14.0 : 12.0;
