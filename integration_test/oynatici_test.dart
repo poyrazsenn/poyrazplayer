@@ -191,7 +191,8 @@ void main() {
     print('EKRAN $file-gece');
     await rest(t, 2000);
     expect(await prop('ad-lavc-ac3drc'), startsWith('1'));
-    expect(await prop('af'), contains('aresample'));
+    expect(await prop('af'), contains('equalizer'));
+    expect(await prop('audio-out-params/channel-count'), '2');
     expect(await prop('current-ao'), isNotEmpty, reason: 'gece modunda ses kesildi');
     expect(await prop('avsync'), isNotEmpty, reason: 'gece modunda ses kesildi');
     if (log.existsSync() && log.readAsStringSync().contains(RegExp('No such filter|filter initialized failed|Error creating filters'))) {
