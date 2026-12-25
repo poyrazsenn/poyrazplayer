@@ -308,7 +308,7 @@ void main() {
     expect(find.text('İzlemeye devam et'), findsOneWidget, reason: 'istek düşünce satır kaybolmamalı');
     broken = null;
 
-    // "Yeni" yalnızca son 30 günde eklenenlere denir; hiç yoksa sıra kütüphanenin adıyla durur
+    // "Yeni" yalnızca son 15 günde eklenenlere denir; hiç yoksa sıra kütüphanenin adıyla durur
     List<String> ids(List<J> l) => [for (final x in l) '${x['Id']}'];
     Map<String, List<String>> shelves() => {
           for (final s in tester.widgetList<Shelf>(find.byType(Shelf, skipOffstage: false))) s.title: ids(s.items),

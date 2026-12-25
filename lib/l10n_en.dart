@@ -668,6 +668,7 @@ const Map<String, String> kEn = {
   'Sıradaki': 'Up Next',
   'Yeni eklenenler': 'Recently added',
   'Son eklenenler': 'Latest additions',
+  'Bildirimlerde ve ana sayfadaki "Yeni" sıralarında artık yalnızca son 15 günde eklenenler görünür. Yeni bir şey yoksa sıra "Filmler" ya da "Son eklenenler" adıyla durur.': 'Notifications and the "New in …" rows on Home now only show titles added in the last 15 days. If nothing is new, the row is simply called "Movies" or "Latest additions".',
   'sunucunda var': 'on your server',
   '{s}. sezon, {e}. bölüm': 'Season {s}, episode {e}',
   'Yeni eklendi': 'Recently added',

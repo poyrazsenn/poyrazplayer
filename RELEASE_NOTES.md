@@ -1,3 +1,14 @@
+## Poyraz Player 4.0 — beta 15
+
+**Yenilikler**
+
+- **Yeni eklenenler:** Bildirimlerde ve ana sayfadaki "Yeni" sıralarında artık yalnızca son 15 günde eklenenler görünür. Yeni bir şey yoksa sıra "Filmler" ya da "Son eklenenler" adıyla durur.
+
+**Düzeltmeler**
+
+- Eskiden eklenmiş filmler, hatta bütün kütüphane "Sunucuna eklendi" diye bildirim listesine düşebiliyordu.
+- Sezon kartında dizinin logosu ile adı üst üste binmiyor.
+
 ## Poyraz Player 4.0 — beta 14
 
 **Yenilikler**
