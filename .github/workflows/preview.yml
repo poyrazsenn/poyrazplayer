@@ -23,7 +23,10 @@ jobs:
       - name: Yazı tipi
         run: |
           mkdir -p build
-          curl -sfL -o build/preview_font.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf'
+          for u in 'https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf' 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/inter/Inter%5Bopsz,wght%5D.ttf'; do
+            curl -sfL --retry 4 --retry-delay 5 --retry-all-errors -o build/preview_font.ttf "$u" && break
+          done
+          test -s build/preview_font.ttf
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       # Almanya saati: yaz saatine geçişte gün hesabı da denensin
       - run: TZ=Europe/Berlin flutter test test/mantik_test.dart
