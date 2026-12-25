@@ -476,7 +476,7 @@ new MutationObserver(arScan).observe(document.body,{childList:true,subtree:true}
 function brOk(i){const b=i.previousElementSibling;if(b&&b.tagName==='B')b.remove()}
 /* "yeni" = son 30 gün. Jellyfin'in listesi tarihe bakmaz: hep son 16 yapımı verir, küçük kütüphanede hepsini.
    Liste yeniden eskiye sıralı; sezonun kendi tarihi ilk bölümünde kaldığı için son bölümünkine bakılır */
-const NEWMS=30*864e5,added=x=>Date.parse(x.DateLastMediaAdded||x.DateCreated||'')||0;
+const NEWMS=30*864e5,added=x=>{const t=Date.parse(x.DateLastMediaAdded||'');return t>0?t:Date.parse(x.DateCreated||'')||0};
 async function onlyNew(l){const o=[];for(const x of l){let d=added(x);
   if(Date.now()-d>=NEWMS&&(x.Type==='Series'||x.Type==='Season')){const r=await api(`/Users/${S.uid}/Items?ParentId=${x.Id}&Recursive=true&IncludeItemTypes=Episode&SortBy=DateCreated&SortOrder=Descending&Limit=1&Fields=DateCreated`).catch(()=>null);d=r?.Items?.[0]?added(r.Items[0]):0}
   if(Date.now()-d>=NEWMS)break;o.push(x)}return o}

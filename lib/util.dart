@@ -70,8 +70,11 @@ Duration ticks(dynamic t) => Duration(microseconds: ((t is num ? t : 0) / 10).ro
 /// Sunucuya en çok bu kadar gün önce eklenene "yeni" denir (bildirimler ve ana sayfadaki "Yeni" sıraları).
 const kNewDays = 30;
 
-/// Eklenme anı: dizide son bölümün, ötekilerde kendisinin
-DateTime? addedAt(J x) => DateTime.tryParse('${x['DateLastMediaAdded'] ?? x['DateCreated'] ?? ''}');
+/// Eklenme anı: dizide son bölümün, ötekilerde kendisinin. Jellyfin 12 sezonda bu alanı boş bırakmaz, "0001" yılını yazar.
+DateTime? addedAt(J x) {
+  final d = DateTime.tryParse('${x['DateLastMediaAdded'] ?? ''}');
+  return d != null && d.year > 1970 ? d : DateTime.tryParse('${x['DateCreated'] ?? ''}');
+}
 
 bool isRecent(DateTime? d) => d != null && DateTime.now().difference(d) < const Duration(days: kNewDays);
 
