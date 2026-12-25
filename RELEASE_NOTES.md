@@ -1,3 +1,90 @@
+## Poyraz Player 4.0 · Birlikte
+
+Şimdiye kadarki en büyük güncelleme: 3.0.6'dan sonra gelen her şey burada. Uygulamadaki "4.0'a hoş geldin" ve "Tüm yenilikler" sayfaları bu bölümden üretilir.
+
+**Öne çıkanlar**
+
+- **Tamamen iOS tasarımı:** Sayfalar, menüler, simgeler ve yeni zaman çubuğu iPhone'un kendi tarzında. <!--phone-->
+- **Kilit ekranı bildirimleri:** Yeni filmler, takip ettiğin dizinin yeni bölümü ve yarın çıkacak bölümler. Sunucuda Poyraz Tema eklentisi gerekir. <!--bell-->
+- **Ana ekran widget'ı:** Kaldığın yerden tek dokunuşla devam et; üç boyutta. <!--grid-->
+- **Birlikte izle:** Uzaktaki biriyle aynı anda, aynı sahnede izle. <!--people-->
+- **Yeni açılış:** P harfi Poyraz Player yazısına dönüşür. Profil seçerken de arkada filmlerinin afişleri döner. <!--intro-->
+- **Türkçe, İngilizce, Almanca:** Uygulama ve bildirimler seçtiğin dilde. <!--language-->
+
+**Tasarım**
+
+- **Tamamen iOS tasarımı:** Sayfalar, menüler, simgeler ve kaydırıcılar iPhone'un kendi tarzında. <!--phone-->
+- **Yeni açılış animasyonu:** P harfi Poyraz Player yazısına dönüşür. Ayarlar'dan değiştirebilir, sesini kapatabilirsin. <!--intro-->
+- **Yılbaşı animasyonu:** 24 Aralık ile 3 Ocak arasında uygulama kar ve havai fişekle açılır. <!--update-->
+- **Kim izliyor ekranı:** Profil seçerken arkada filmlerinin afişleri döner, bugün eklenen film en başta durur. <!--person-->
+
+**Bildirimler**
+
+- **Kilit ekranı bildirimleri:** Yeni bir film ya da takip ettiğin dizinin yeni bölümü eklenince haber verir. <!--bell-->
+- **Yaklaşan bölümler:** Takip ettiğin dizinin yeni bölümü 24 saat içinde çıkacaksa hatırlatır. <!--calendar-->
+- **Bildirim merkezi:** Sunucuna eklenenler ana sayfadaki zilde, gün gün. Bir cihazda okuduğun ötekilerde de okunmuş olur. <!--inbox-->
+- **Bildirim ayarları:** Filmleri ve dizi bölümlerini ayrı ayrı aç ya da kapat. <!--sliders-->
+
+*Kilit ekranı bildirimleri için sunucuda Poyraz Tema eklentisi gerekir.*
+
+**Yakında sunucunda**
+
+- **Yakında sunucunda:** Sunucu yöneticisinin duyurduğu film ve diziler, gelecekleri günle birlikte ana sayfanda. <!--calendar-->
+- **Bugün yayında:** Günü gelen yapım ana sayfada öne çıkar, bildirimi afişiyle gelir. <!--star-->
+- **Duyurularda fragman:** Duyurulan filmin fragmanını sunucuya gelmeden izle. <!--trailer-->
+- **Ertelendi etiketi:** Tarihi ileri alınan yapımın afişinde "Ertelendi" yazar, yeni günü bildirimle gelir. <!--clock-->
+- **Yeni sezon duyuruları:** Yeni sezon duyurulunca eski bölümleri izlemeye devam edersin. <!--next-->
+
+*Sunucuda Poyraz Tema eklentisi gerekir.*
+
+**Ana ekran ve kütüphane**
+
+- **Ana ekran widget'ı:** İzlemeye devam et widget'ı; küçük, orta ve büyük boy. <!--grid-->
+- **Bugün Top 10:** Dünyada en çok konuşulan 10 film ve 10 dizi, sende olmayanlarla birlikte. Seerr bağlı olmalı. <!--top-->
+- **Top 10 sırası:** Arşivindeki yapım o gün listedeyse sayfasında "Filmlerde 5 numara" yazar. <!--order-->
+- **Yeni kütüphane düzeni:** Büyük afişli ızgara; kalite rozeti, izlendi işareti ve ilerleme çubuğuyla. <!--library-->
+- **Filtreler ve sıralama:** Kalite, tür, yıl ve izlemediklerine göre süz; ad, tarih ya da puana göre sırala. <!--filter-->
+- **Kaldığın yer hep güncel:** Başka cihazda izlediğin, uygulamaya dönünce hemen görünür. <!--sync-->
+- **Yeni eklenenler:** "Yeni" sıralarında yalnızca son 15 günde eklenenler var. <!--plus-->
+
+**Oynatıcı**
+
+- **Yeni zaman çubuğu:** Düğmesiz, sade; sürüklerken kalınlaşır. <!--sliders-->
+- **Fragmanlar uygulamanın içinde:** Fragman uygulamadan çıkmadan, tam ekran oynar. <!--trailer-->
+- **Ses kanalları:** Orijinal, 5.1'e kadar ya da stereo. Kulaklıkta diyaloglar kısıksa stereo'yu seç. <!--audio-->
+- **Altyazı siyah bantta:** Geniş ekran filmlerde altyazı görüntünün üstüne binmez. <!--subtitles-->
+- **Dosya bilgisi:** Kodek, çözünürlük, HDR ve oynatma yöntemi. <!--info-->
+
+**İndirmeler**
+
+- **Başka cihaza indir:** Bir filmi iPad'ine ya da diğer iPhone'una da gönder, orada sıraya girsin. <!--download-->
+- **İndirilenlerde koleksiyonlar:** Aynı seriden filmler bir arada durur, internetsiz de sırasıyla açılır. <!--similar-->
+- **Toplu yeniden deneme:** Başarısız indirmeleri tek dokunuşla yeniden başlat. <!--retry-->
+
+**Birlikte**
+
+- **Birlikte izle:** Bir oda aç, arkadaşın kendi cihazından katılsın. Oynatma, duraklatma ve sarma ikinizde aynı anda olur. <!--people-->
+- **Misafir hesabı:** Sunucu seninse arkadaşına geçici, yalnızca izleyebilen bir hesap aç. Poyraz Tema eklentisi gerekir. <!--guest-->
+- **Uzaktan kumanda:** Televizyonda ya da bilgisayarda açık Jellyfin'i telefonundan yönet. <!--tv-->
+
+**Hesap ve dil**
+
+- **Türkçe, İngilizce, Almanca:** Uygulama ve bildirimler seçtiğin dilde. <!--language-->
+- **Profil fotoğrafı:** Fotoğrafını uygulamadan seç ya da çek; Jellyfin'de de görünür. <!--photo-->
+- **Destekçi paketi:** İsteyene yeni uygulama simgeleri, renkler, ana ekranlar ve açılışlar. Hiçbir özellik ücretli değil. <!--heart-->
+
+## Poyraz Player 4.0 — beta 16
+
+**Yenilikler**
+
+- **4.0'a hoş geldin:** Güncellemeden sonraki ilk açılışta 4.0'ın öne çıkanlarını gösteren sayfa. "Tüm yenilikler"e dokununca 4.0 ile gelen her şey bölüm bölüm listelenir. Sonradan Ayarlar → Bu sürümdeki yenilikler'den açabilirsin. <!--update-->
+
+**Düzeltmeler**
+
+- Ayarlar'da seçili değerler satırın ortasında kalmıyor, sağa yaslanıyor.
+- "Çıkış yap" düğmesi ekran boyunca uzamıyor.
+- Oynatıcıda bölüm şeridi açıkken altyazı şeridin arkasında kalmıyor.
+
 ## Poyraz Player 4.0 — beta 15
 
 **Yenilikler**

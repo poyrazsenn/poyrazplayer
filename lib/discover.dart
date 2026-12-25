@@ -1028,7 +1028,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(pad + 4, 20, pad, 8),
-                  child: T(g.key.toUpperCase(),
+                  child: Text(upper(tx(g.key)),
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .5, color: _muted)),
                 ),
               ),

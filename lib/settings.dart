@@ -111,8 +111,10 @@ class _RowState extends State<_Row> {
           Expanded(
             child: T(widget.label, style: TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7))),
           ),
+          // değer sağa yaslanır (iki esnek parça satırı ortadan bölüyor, değer satırın ortasında kalıyordu)
           if (widget.value != null)
-            Flexible(
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .42),
               child: T(widget.value!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -381,9 +383,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Container(
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 26),
-              alignment: Alignment.center,
               decoration: BoxDecoration(color: const Color(0x24FF453A), borderRadius: BorderRadius.circular(22)),
-              child: const T('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961))),
+              child: const Center(
+                widthFactor: 1,
+                child: T('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961))),
+              ),
             ),
           ),
         ),

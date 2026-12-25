@@ -126,3 +126,6 @@ String pct(num f) {
   final n = (f * 100).round();
   return L.lang == 'tr' ? '%$n' : L.lang == 'de' ? '$n %' : '$n%';
 }
+
+/// Büyük harfe çevirir. Türkçede i → İ ve ı → I; Dart'ın toUpperCase'i "Pazartesi"yi "PAZARTESI" yapıyordu.
+String upper(String s) => (L.lang == 'tr' ? s.replaceAll('i', 'İ').replaceAll('ı', 'I') : s).toUpperCase();

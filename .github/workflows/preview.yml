@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [v2]
-    paths: ['test/**', 'tool/preview/**', 'shaders/**', 'lib/**.dart', '.github/workflows/preview.yml']
+    paths: ['test/**', 'tool/preview/**', 'shaders/**', 'lib/**.dart', 'RELEASE_NOTES.md', '.github/workflows/preview.yml']
 
 permissions:
   contents: write
@@ -29,6 +29,8 @@ jobs:
       - run: TZ=Europe/Berlin flutter test test/mantik_test.dart
       - if: always()
         run: flutter test test/splash_test.dart
+      - if: always()
+        run: flutter test test/yenilik_test.dart
       - if: always()
         run: flutter test test/home_preview_test.dart
       # görüntüler tek commit'lik "onizleme" dalına yazılır (her seferinde baştan)

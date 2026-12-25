@@ -8,174 +8,255 @@ import 'widgets.dart';
 import 'whats_new.g.dart';
 import 'l10n.dart';
 
-class _Card {
-  final String title, body;
-  final List<Color> hero;
-  final Widget Function() art;
-  const _Card(this.title, this.body, this.hero, this.art);
-}
+/// "Tüm yenilikler" sayfasındaki madde sayısı
+int get newsCount => kAllNews.fold(0, (n, g) => n + g.$2.length);
 
-/// 3.0: "Poyraz Player'a hoş geldin" turu (tam ekran, kaydırmalı kartlar)
-class WelcomeTour extends StatefulWidget {
-  const WelcomeTour({super.key});
+/// Vurgu renginin açık tonunda yuvarlak köşeli kare içinde simge
+Widget _newsTile(String key, double size) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: kAccent.withAlpha(33), borderRadius: BorderRadius.circular(size * .28)),
+      child: Icon(newsIcons[key] ?? CupertinoIcons.sparkles, size: size * .54, color: kAccent),
+    );
+
+/// Büyük sürümden (4.0) sonraki ilk açılışta tam ekran karşılama: altı öne çıkan özellik, "Devam" ve "Tüm yenilikler".
+/// İçerik RELEASE_NOTES.md'deki "## Poyraz Player 4.0 · Birlikte" bölümünden gelir (tool/gen_whats_new.py).
+class BigNewsPage extends StatefulWidget {
+  const BigNewsPage({super.key});
   @override
-  State<WelcomeTour> createState() => _WelcomeTourState();
+  State<BigNewsPage> createState() => _BigNewsPageState();
 }
 
-class _WelcomeTourState extends State<WelcomeTour> {
-  final pc = PageController();
-  int i = 0;
+class _BigNewsPageState extends State<BigNewsPage> with SingleTickerProviderStateMixin {
+  late final a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1250));
 
-  static Widget _glassBox(Widget child, {double w = 150, double h = 150, double r = 34}) => Container(
-        width: w,
-        height: h,
-        decoration: BoxDecoration(
-          color: const Color(0x8C16171B),
-          borderRadius: BorderRadius.circular(r),
-          border: Border.all(color: Color(0xFFFFFFFF).withAlpha(46)),
-          boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 40, offset: Offset(0, 20))],
-        ),
-        child: Center(child: child),
-      );
-
-  late final cards = <_Card>[
-    _Card('Poyraz Player’a hoş geldin',
-        'Jelly+ artık Poyraz Player. Yeni isim, yeni logo ve baştan tasarlanmış sade bir arayüz.',
-        const [Color(0xFF2F4A63), Color(0xFF1A2A3A)],
-        () => _glassBox(const PMark(size: 104))),
-    _Card('Tam bir iPhone uygulaması',
-        'iOS anahtarları, cam menüler, havada duran alt bar. Dokunuşlarda hafif titreşim; dalga efektleri yok.',
-        const [Color(0xFF3A3F57), Color(0xFF1B1D2A)],
-        () => _glassBox(const Icon(CupertinoIcons.device_phone_portrait, size: 76, color: Color(0xFFFFFFFF)), w: 130, h: 180)),
-    _Card('Yepyeni oynatıcı',
-        'Sade kontroller, altta bölüm kartları. Sol tarafta kaydırarak parlaklık; karanlık sahneler için görüntü ayarları.',
-        const [Color(0xFF3E352B), Color(0xFF1D1914)],
-        () => _glassBox(
-            const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(CupertinoIcons.gobackward_10, size: 34, color: Color(0xFFFFFFFF)),
-              SizedBox(width: 18),
-              Icon(CupertinoIcons.pause_circle_fill, size: 64, color: Color(0xFFFFFFFF)),
-              SizedBox(width: 18),
-              Icon(CupertinoIcons.goforward_10, size: 34, color: Color(0xFFFFFFFF)),
-            ]),
-            w: 270,
-            h: 150,
-            r: 24)),
-    _Card('Her şey yerinde',
-        'Girişlerin, indirdiklerin, izleme geçmişin ve ayarların olduğu gibi duruyor. iPad\'de üstte sekme kapsülü ve iki sütunlu sayfalar seni bekliyor.',
-        const [Color(0xFF34506B), Color(0xFF16222E)],
-        () => Container(
-              width: 140,
-              height: 140,
-              decoration: BoxDecoration(
-                  color: Color(0xFFFFFFFF).withAlpha(26), shape: BoxShape.circle, border: Border.all(color: Color(0xFFFFFFFF).withAlpha(46))),
-              child: const Icon(CupertinoIcons.checkmark, size: 72, color: Color(0xFFFFFFFF)),
-            )),
+  /// Logo, başlık, maddeler ve düğmeler sırayla belirir
+  late final steps = [
+    for (var i = 0, n = kHighlights.length + 3; i < n; i++)
+      CurvedAnimation(parent: a, curve: Interval(.16 + .5 * i / n, .5 + .5 * i / n, curve: Curves.easeOutCubic)),
   ];
 
-  void next() {
-    HapticFeedback.selectionClick();
-    if (i == cards.length - 1) {
-      Navigator.of(context).pop();
-    } else {
-      pc.nextPage(duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic);
-    }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (a.value > 0 || a.isAnimating) return;
+    // iPhone'da "Hareketi Azalt" açıksa beklemeden görünür
+    MediaQuery.disableAnimationsOf(context) ? a.value = 1 : a.forward();
   }
 
   @override
   void dispose() {
-    pc.dispose();
+    for (final s in steps) {
+      s.dispose();
+    }
+    a.dispose();
     super.dispose();
   }
 
+  Widget _in(int i, Widget child) => FadeTransition(
+        opacity: steps[i],
+        child: AnimatedBuilder(
+          animation: steps[i],
+          builder: (_, c) => Transform.translate(offset: Offset(0, 18 * (1 - steps[i].value)), child: c),
+          child: child,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
-    final c = cards[i];
-    final h = MediaQuery.sizeOf(context).height;
+    final wide = wideLayout(context);
+    final short = MediaQuery.sizeOf(context).height < 700; // iPhone SE
+    final gap = wide ? 24.0 : (short ? 14.0 : 17.0);
+    final list = SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(24, short ? 10 : 17, 24, 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _in(
+          0,
+          Row(children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: const Color(0xFF16171B),
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: const Color(0x14FFFFFF)),
+              ),
+              child: const Center(child: PMark(size: 24)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text('Poyraz Player $kBigVersion · ${tx(kBigName)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .2, color: Color(0x99F5F5F7))),
+            ),
+          ]),
+        ),
+        SizedBox(height: short ? 14 : 18),
+        _in(
+          1,
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Semantics(
+              header: true,
+              child: Text(tf("{v}'a hoş geldin", {'v': kBigVersion}),
+                  style: TextStyle(fontSize: wide ? 42 : 34, height: 1.12, fontWeight: FontWeight.w800, letterSpacing: -1)),
+            ),
+            const SizedBox(height: 8),
+            T('Şimdiye kadarki en büyük güncelleme. En çok fark edeceklerin:',
+                style: TextStyle(fontSize: wide ? 17 : 15, height: 1.45, color: const Color(0xADF5F5F7))),
+          ]),
+        ),
+        SizedBox(height: wide ? 34 : (short ? 20 : 26)),
+        for (final (i, x) in kHighlights.indexed)
+          Padding(
+            padding: EdgeInsets.only(bottom: i == kHighlights.length - 1 ? 0 : gap),
+            child: _in(
+              i + 2,
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _newsTile(x[0], wide ? 50 : 42),
+                SizedBox(width: wide ? 18 : 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    T(x[1], style: TextStyle(fontSize: wide ? 18 : 15, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -.1)),
+                    const SizedBox(height: 3),
+                    T(x[2], style: TextStyle(fontSize: wide ? 15.5 : 13, height: 1.42, color: const Color(0xA8F5F5F7))),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+      ]),
+    );
+    final buttons = Padding(
+      padding: EdgeInsets.fromLTRB(24, wide ? 18 : 0, 24, short ? 6 : 0),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        PillButton('Devam', height: 52, expand: true, onTap: () => Navigator.of(context).pop()),
+        const SizedBox(height: 4),
+        Pressable(
+          haptic: true,
+          onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const AllNewsPage())),
+          child: SizedBox(
+            height: 44,
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(
+                child: Text(tf('Tüm yenilikler ({n})', {'n': newsCount}),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: kAccent)),
+              ),
+              const SizedBox(width: 3),
+              Icon(CupertinoIcons.chevron_right, size: 14, color: kAccent),
+            ]),
+          ),
+        ),
+      ]),
+    );
+    // sığmayan yazı düğmelerin üstünde keskin kesilmesin
+    final body = Stack(children: [
+      list,
+      const Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: 20,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x000B0B0D), kBg]),
+            ),
+          ),
+        ),
+      ),
+    ]);
     return CupertinoPageScaffold(
       backgroundColor: kBg,
-      child: Stack(children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 450),
-          height: h * .62,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomCenter,
-              colors: [c.hero[0], c.hero[1], kBg],
-              stops: const [0, .55, 1],
-            ),
+      child: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: wide ? 560 : double.infinity),
+            // telefonda düğmeler altta durur, iPad'de hepsi ortada toplanır
+            child: Column(mainAxisSize: wide ? MainAxisSize.min : MainAxisSize.max, children: [
+              wide ? Flexible(child: body) : Expanded(child: body),
+              _in(kHighlights.length + 2, buttons),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Büyük sürümle gelen her şey, bölüm bölüm. iPad'de iki sütun.
+class AllNewsPage extends StatelessWidget {
+  const AllNewsPage({super.key});
+
+  Widget _row(List<String> x) => Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(top: 1), child: _newsTile(x[0], 30)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              T(x[1], style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: -.1)),
+              const SizedBox(height: 2),
+              T(x[2], style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0x9EF5F5F7))),
+            ]),
+          ),
+        ]),
+      );
+
+  Widget _group((String, List<List<String>>, String) g) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 7),
+          child: Semantics(
+            header: true,
+            child: Text(upper(tx(g.$1)),
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, letterSpacing: .5, color: Color(0x8CF5F5F7))),
           ),
         ),
         Container(
-          height: h * .62,
-          decoration: const BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(.5, -.5),
-              radius: .8,
-              colors: [Color(0x4DFFD6AA), Color(0x00FFD6AA)],
-            ),
-          ),
-        ),
-        SafeArea(
+          decoration: BoxDecoration(color: kCard, borderRadius: BorderRadius.circular(14)),
           child: Column(children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 8, 16, 0),
-                child: Opacity(
-                  opacity: i == cards.length - 1 ? 0 : 1,
-                  child: Pressable(
-                    onTap: () => pc.animateToPage(cards.length - 1,
-                        duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
-                    child: Glass(
-                      radius: 18,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: const T('Atla', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: pc,
-                itemCount: cards.length,
-                onPageChanged: (k) => setState(() => i = k),
-                itemBuilder: (_, k) {
-                  final x = cards[k];
-                  return Column(children: [
-                    Expanded(flex: 11, child: Center(child: x.art())),
-                    Expanded(
-                      flex: 9,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 28),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          T(x.title,
-                              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -.9, height: 1.1)),
-                          const SizedBox(height: 12),
-                          T(x.body, style: const TextStyle(fontSize: 15, height: 1.5, color: Color(0xB8F5F5F7))),
-                        ]),
-                      ),
-                    ),
-                  ]);
-                },
-              ),
-            ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              for (var k = 0; k < cards.length; k++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: k == i ? 22 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(color: k == i ? Color(0xFFFFFFFF) : Color(0x4DFFFFFF), borderRadius: BorderRadius.circular(3)),
-                ),
+            for (final (i, x) in g.$2.indexed) ...[
+              if (i > 0)
+                const Padding(padding: EdgeInsets.only(left: 56), child: Hairline(height: .5, thickness: .5, color: Color(0x1AFFFFFF))),
+              _row(x),
+            ],
+          ]),
+        ),
+        if (g.$3.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 7, 16, 0),
+            child: T(g.$3, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Color(0x73F5F5F7))),
+          ),
+      ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final side = hPad(context);
+    // iPad: gruplar sırayla, o an kısa kalan sütuna
+    final cols = [for (var i = 0; i < (wideLayout(context) ? 2 : 1); i++) <Widget>[]];
+    final filled = List.filled(cols.length, 0);
+    for (final g in kAllNews) {
+      final c = filled.indexOf(filled.reduce((a, b) => a <= b ? a : b));
+      cols[c].add(_group(g));
+      filled[c] += g.$2.length * 2 + 1;
+    }
+    return CupertinoPageScaffold(
+      backgroundColor: kBg,
+      child: CustomScrollView(slivers: [
+        iosNav(tf("{v}'daki yenilikler", {'v': kBigVersion})),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(side, 2, side, 40 + MediaQuery.paddingOf(context).bottom),
+          sliver: SliverList.list(children: [
+            Text('${tf('{n} yenilik', {'n': newsCount})} · Poyraz Player $kBigVersion · ${tx(kBigName)}',
+                style: const TextStyle(fontSize: 14, color: Color(0x99F5F5F7))),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final (i, c) in cols.indexed) ...[
+                if (i > 0) const SizedBox(width: 20),
+                Expanded(child: Column(children: c)),
+              ],
             ]),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 22, 28, 18),
-              child: PillButton(i == cards.length - 1 ? 'Başla' : 'Devam', height: 54, expand: true, onTap: next),
-            ),
           ]),
         ),
       ]),
@@ -183,43 +264,7 @@ class _WelcomeTourState extends State<WelcomeTour> {
   }
 }
 
-const _icons = {
-  'download': CupertinoIcons.arrow_down_circle,
-  'request': CupertinoIcons.plus,
-  'preview': CupertinoIcons.rectangle_stack,
-  'next': CupertinoIcons.forward_end,
-  'subtitles': CupertinoIcons.captions_bubble,
-  'layout': CupertinoIcons.rectangle_grid_2x2,
-  'person': CupertinoIcons.person,
-  'library': CupertinoIcons.film,
-  'update': CupertinoIcons.sparkles,
-  'audio': CupertinoIcons.waveform,
-  'night': CupertinoIcons.moon,
-  'top': CupertinoIcons.rosette,
-  'explore': CupertinoIcons.compass,
-  'sync': CupertinoIcons.arrow_2_circlepath,
-  'calendar': CupertinoIcons.calendar,
-  'people': CupertinoIcons.person_2_fill,
-  'guest': CupertinoIcons.person_badge_plus,
-  'order': CupertinoIcons.list_number,
-  'speed': CupertinoIcons.speedometer,
-  'trailer': CupertinoIcons.film,
-  'heart': CupertinoIcons.heart_fill,
-  'similar': CupertinoIcons.square_stack_3d_up,
-  'battery': CupertinoIcons.battery_charging,
-  'web': CupertinoIcons.globe,
-  'intro': CupertinoIcons.play_circle,
-  'bell': CupertinoIcons.bell,
-  'fix': CupertinoIcons.wrench_fill,
-  'settings': CupertinoIcons.slider_horizontal_3,
-  'grid': CupertinoIcons.square_grid_2x2,
-  'tv': CupertinoIcons.tv,
-  'devices': CupertinoIcons.device_phone_portrait,
-  'filter': CupertinoIcons.line_horizontal_3_decrease,
-  'photo': CupertinoIcons.person_crop_circle,
-};
-
-/// 3.1 ve sonrası: küçük güncellemelerde uygulamanın üstüne açılan cam yenilikler sayfası.
+/// Küçük güncellemelerde uygulamanın üstüne açılan yenilikler sayfası.
 /// iOS'taki "Yenilikler" sayfası gibi: büyük ortalanmış başlık, solda dolgulu simgeler, altta Devam.
 Future<void> showSmallWhatsNew(BuildContext context) {
   HapticFeedback.lightImpact();
@@ -256,7 +301,7 @@ Future<void> showSmallWhatsNew(BuildContext context) {
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       SizedBox(
                         width: 44,
-                        child: Icon(_cupIcons[w[0]] ?? CupertinoIcons.sparkles, size: 32, color: kAccent),
+                        child: Icon(newsIcons[w[0]] ?? CupertinoIcons.sparkles, size: 32, color: kAccent),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -281,8 +326,13 @@ Future<void> showSmallWhatsNew(BuildContext context) {
   );
 }
 
-/// iOS tarzı (SF Symbols benzeri) dolgulu simgeler
-const _cupIcons = <String, IconData>{
+/// Yenilik simgeleri; anahtarları RELEASE_NOTES.md'de maddenin sonuna yazılır: <!--bell-->
+const newsIcons = <String, IconData>{
+  'phone': CupertinoIcons.device_phone_portrait,
+  'inbox': CupertinoIcons.tray_fill,
+  'sliders': CupertinoIcons.slider_horizontal_3,
+  'clock': CupertinoIcons.clock_fill,
+  'plus': CupertinoIcons.plus_circle_fill,
   'download': CupertinoIcons.arrow_down_circle_fill,
   'retry': CupertinoIcons.arrow_clockwise_circle_fill,
   'request': CupertinoIcons.plus_circle_fill,

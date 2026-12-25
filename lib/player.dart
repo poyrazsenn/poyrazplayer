@@ -1372,8 +1372,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 ),
               ),
             ),
-          // altyazı
-          if (cue != null)
+          // altyazı (bölüm şeridi açıkken şeridin üstündeki boşlukta, aşağıda)
+          if (cue != null && !(ui && epsOpen))
             AnimatedPositioned(
               duration: const Duration(milliseconds: 200),
               left: 48,
@@ -1444,7 +1444,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ]),
                       Expanded(
                         child: epsOpen
-                            ? const SizedBox()
+                            ? (cue == null ? const SizedBox() : stripCue(cue))
                             : Center(
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   _seekBtn(-10),
@@ -1914,6 +1914,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 }
+
+/// Bölüm şeridi açıkken altyazı: şeritle üst çubuğun arasında kalan boşluğun altında, sığmazsa küçülerek.
+Widget stripCue(String text) => LayoutBuilder(
+      builder: (_, c) => Align(
+        alignment: Alignment.bottomCenter,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(constraints: BoxConstraints(maxWidth: c.maxWidth - 64), child: subtitleText(text)),
+        ),
+      ),
+    );
 
 /// Ayarlardaki altyazı görünümüyle (boyut, renk, arka plan) altyazı satırı. Ayarlar ekranındaki önizleme de bunu kullanır.
 Widget subtitleText(String text, {double scale = 1}) {
