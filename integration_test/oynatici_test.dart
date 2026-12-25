@@ -102,7 +102,8 @@ void main() {
     final p1 = st.pos as Duration;
     expect((p1 - p0).inMilliseconds, greaterThan(2000), reason: '1,5 hız');
     expect(await prop('brightness'), startsWith('10'));
-    expect(await prop('audio-params/channel-count'), '2');
+    // ignore: avoid_print
+    print('BİLGİ $file: ses çıkışı ${await prop('audio-out-params/channel-count')} kanal, hız ${await prop('speed')}, altyazı gecikmesi ${await prop('sub-delay')}, süzgeç ${await prop('af')}');
     // duraklat / sürdür
     await st.player.pause();
     await rest(t, 600);

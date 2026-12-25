@@ -34,6 +34,8 @@ jobs:
         run: flutter test test/splash_test.dart
       - if: always()
         run: flutter test test/yenilik_test.dart
+      - if: always()
+        run: flutter test test/hdr_test.dart
       # Destekçi paketi App Store derlemesindeki gibi denensin (satın alma, iade, sıfırlama)
       - if: always()
         run: flutter test --dart-define=STORE=true test/paket_test.dart

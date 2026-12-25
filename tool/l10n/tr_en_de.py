@@ -548,6 +548,7 @@ D = {
 "Paketi sıfırla": ("Reset pack", "Paket zurücksetzen"),
 "Paket sıfırlandı.": ("Pack reset.", "Paket zurückgesetzt."),
 "Yalnızca TestFlight sürümünde görünür. Yeniden satın almak ücretsizdir.": ("Only visible in the TestFlight version. Buying again is free.", "Nur in der TestFlight-Version sichtbar. Ein erneuter Kauf ist kostenlos."),
+"Açık kaynak lisansları": ("Open source licenses", "Open-Source-Lizenzen"),
 "HDR görüntü": ("HDR picture", "HDR-Bild"),
 "HDR filmler ekranın HDR parlaklığıyla oynar. Görüntüde sorun olursa kapat; film eskisi gibi oynar.": ("HDR movies use the full HDR brightness of your screen. If the picture looks wrong, turn this off and movies play as before.", "HDR-Filme nutzen die volle HDR-Helligkeit des Bildschirms. Stimmt das Bild nicht, schalte dies aus; Filme laufen dann wie bisher."),
 "HDR çıkışı": ("HDR output", "HDR-Ausgabe"),

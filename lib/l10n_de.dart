@@ -547,6 +547,7 @@ const Map<String, String> kDe = {
   'Paketi sıfırla': 'Paket zurücksetzen',
   'Paket sıfırlandı.': 'Paket zurückgesetzt.',
   'Yalnızca TestFlight sürümünde görünür. Yeniden satın almak ücretsizdir.': 'Nur in der TestFlight-Version sichtbar. Ein erneuter Kauf ist kostenlos.',
+  'Açık kaynak lisansları': 'Open-Source-Lizenzen',
   'HDR görüntü': 'HDR-Bild',
   'HDR filmler ekranın HDR parlaklığıyla oynar. Görüntüde sorun olursa kapat; film eskisi gibi oynar.': 'HDR-Filme nutzen die volle HDR-Helligkeit des Bildschirms. Stimmt das Bild nicht, schalte dies aus; Filme laufen dann wie bisher.',
   'HDR çıkışı': 'HDR-Ausgabe',

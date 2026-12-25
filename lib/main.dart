@@ -12,6 +12,7 @@ import 'explore.dart';
 import 'hdr.dart';
 import 'home.dart';
 import 'library.dart';
+import 'licenses.dart';
 import 'nav.dart';
 import 'player.dart' show subtitleText;
 import 'profiles.dart';
@@ -35,6 +36,7 @@ import 'l10n.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
+  registerLicenses();
   await Api.I.init();
   await L.init(Api.I.prefs);
   await Supporter.I.init();
