@@ -4,6 +4,7 @@
   dene.py donus   → yalnızca ana ekrana gidip dönme (commit iletisinde [yalnız dönüş])
   dene.py gez     → APK'yı kurar, tuşlarla gezer; ekran görüntülerini /tmp/ekran'a yazar, oynatmayı Jellyfin'in
                     oturum bilgisinden doğrular"""
+import datetime
 import json
 import os
 import pathlib
@@ -136,11 +137,33 @@ def sunucu():
     for x, dk in ((l["Gece Treni"], 4), (next(e for e in ep if (e["ParentIndexNumber"], e["IndexNumber"]) == (1, 2)), 3)):
         req("POST", f"/UserItems/{x['Id']}/UserData?userId={uid}", tok, {"PlaybackPositionTicks": dk * 600000000, "Played": False})
     req("POST", f"/UserFavoriteItems/{l['Mavi Saat']['Id']}?userId={uid}", tok)
+    # eklenme tarihleri: dosyalar az önce oluşturulduğu için hepsi "bugün" görünür, eski bir kütüphaneye benzetilir
+    for ad, gun in (("Gece Treni", 10), ("Tuz ve Taş", 31), ("Mavi Saat", 45), ("Eski Fener", 400)):
+        tarihle(tok, uid, l[ad]["Id"], gun)
+    for x in ogeler(tok, uid, "Episode"):
+        no = (x["ParentIndexNumber"], x["IndexNumber"])
+        # Kuzey Hattı'nın 2. sezonu 100 gün önce başlamış, son iki bölümü dün gelmiş
+        tarihle(tok, uid, x["Id"], {"Sessiz Liman": 60, "Kar Yolu": 200}.get(x["SeriesName"], 1 if no in ((2, 2), (2, 3)) else 100))
+    for x in ogeler(tok, uid, "Season"):
+        tarihle(tok, uid, x["Id"], 100)
+    son = req("GET", f"/Users/{uid}/Items/Latest?ParentId={next(v['Id'] for v in req('GET', f'/Users/{uid}/Views', tok)['Items'] if v['Name'] == 'Diziler')}"
+              "&Limit=16&Fields=DateCreated,DateLastMediaAdded", tok)
+    print("sunucunun son dizileri", [(x["Type"], x.get("SeriesName") or x["Name"], x.get("DateLastMediaAdded"), x["DateCreated"][:10]) for x in son])
+    once = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    n = len(req("GET", f"/Users/{uid}/Items?Recursive=true&IncludeItemTypes=Movie,Episode&MinDateCreated={once}", tok)["Items"])
+    print(f"Jellyfin'e 'son 30 gün' süzgeciyle sorulunca gelen: {n}, kütüphanedeki dosya: {want}")
+    check("Jellyfin eklenme tarihine göre süzmüyor (uygulama kendisi süzer)", n == want, n)
 
 
 def giris():
     r = req("POST", "/Users/AuthenticateByName", body={"Username": "poyraz", "Pw": "deneme123"})
     return r["AccessToken"], r["User"]["Id"]
+
+
+def tarihle(tok, uid, i, gun):
+    x = req("GET", f"/Users/{uid}/Items/{i}", tok)
+    x["DateCreated"] = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=gun)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    req("POST", f"/Items/{i}", tok, x)
 
 
 def ogeler(tok, uid, kind):
@@ -375,6 +398,9 @@ def gez():
     tus("geri"); tus("geri"); tus("asagi"); cek("profil-alt")
     tus("geri"); tus("geri"); cek("ana-sayfaya-donus", 2)
     tus("sag*4"); tus("ok"); cek("bildirimler", 3)
+    y = " | ".join(yazilar())
+    check("bildirimlerde yalnızca son 30 gün", all(a in y for a in ("Son Vagon", "Gece Treni", "Kuzey Hattı"))
+          and not any(a in y for a in ("Tuz ve Taş", "Mavi Saat", "Eski Fener", "Sessiz Liman", "Kar Yolu")), y)
     tus("asagi"); cek("bildirimler-asagi")
     tus("geri"); time.sleep(1); tus("sol*5", ara=.4); cek("bildirimlerden-donus")
     # kütüphane, basılı tutma, filtre, film sayfası
