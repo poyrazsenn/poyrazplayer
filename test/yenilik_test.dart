@@ -34,6 +34,9 @@ Widget app(Widget home, {double scale = 1}) => RepaintBoundary(
           scaffoldBackgroundColor: kBg,
           textTheme: const CupertinoTextThemeData(
             textStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7)),
+            navTitleTextStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 17, fontWeight: FontWeight.w600, letterSpacing: -.4),
+            navLargeTitleTextStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -.6),
+            navActionTextStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 17, letterSpacing: -.4, color: kAccentDefault),
           ),
         ),
         builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: w!),
@@ -126,7 +129,7 @@ void main() {
     await t.tap(find.text('AÇ'));
     await t.pumpAndSettle();
     expect(find.byType(BigNewsPage), findsOneWidget);
-    expect(find.text('4.0\'a hoş geldin'), findsOneWidget);
+    expect(find.text('4.0’a hoş geldin'), findsOneWidget);
     await t.tap(find.text('Tüm yenilikler ($newsCount)'));
     await t.pumpAndSettle();
     expect(find.byType(AllNewsPage), findsOneWidget);

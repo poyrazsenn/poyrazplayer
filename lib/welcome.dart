@@ -98,7 +98,7 @@ class _BigNewsPageState extends State<BigNewsPage> with SingleTickerProviderStat
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Semantics(
               header: true,
-              child: Text(tf("{v}'a hoş geldin", {'v': kBigVersion}),
+              child: Text(tf('{v}’a hoş geldin', {'v': kBigVersion}),
                   style: TextStyle(fontSize: wide ? 42 : 34, height: 1.12, fontWeight: FontWeight.w800, letterSpacing: -1)),
             ),
             const SizedBox(height: 8),
@@ -245,7 +245,7 @@ class AllNewsPage extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(slivers: [
-        iosNav(tf("{v}'daki yenilikler", {'v': kBigVersion})),
+        iosNav(tf('{v}’daki yenilikler', {'v': kBigVersion})),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(side, 2, side, 40 + MediaQuery.paddingOf(context).bottom),
           sliver: SliverList.list(children: [

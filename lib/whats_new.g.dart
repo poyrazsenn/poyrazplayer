@@ -14,7 +14,7 @@ const kBigName = 'Birlikte';
 const kHighlights = <List<String>>[
   ['phone', 'Tamamen iOS tasarımı', 'Sayfalar, menüler, simgeler ve yeni zaman çubuğu iPhone\'un kendi tarzında.'],
   ['bell', 'Kilit ekranı bildirimleri', 'Yeni filmler, takip ettiğin dizinin yeni bölümü ve yarın çıkacak bölümler. Sunucuda Poyraz Tema eklentisi gerekir.'],
-  ['grid', 'Ana ekran widget\'ı', 'Kaldığın yerden tek dokunuşla devam et; üç boyutta.'],
+  ['grid', 'Ana ekran widget\'ı', 'Kaldığın yerden tek dokunuşla devam et.'],
   ['people', 'Birlikte izle', 'Uzaktaki biriyle aynı anda, aynı sahnede izle.'],
   ['intro', 'Yeni açılış', 'P harfi Poyraz Player yazısına dönüşür. Profil seçerken de arkada filmlerinin afişleri döner.'],
   ['language', 'Türkçe, İngilizce, Almanca', 'Uygulama ve bildirimler seçtiğin dilde.'],
@@ -34,7 +34,7 @@ const kAllNews = <(String, List<List<String>>, String)>[
     ['inbox', 'Bildirim merkezi', 'Sunucuna eklenenler ana sayfadaki zilde, gün gün. Bir cihazda okuduğun ötekilerde de okunmuş olur.'],
     ['sliders', 'Bildirim ayarları', 'Filmleri ve dizi bölümlerini ayrı ayrı aç ya da kapat.'],
   ], 'Kilit ekranı bildirimleri için sunucuda Poyraz Tema eklentisi gerekir.'),
-  ('Yakında sunucunda', [
+  ('Duyurular', [
     ['calendar', 'Yakında sunucunda', 'Sunucu yöneticisinin duyurduğu film ve diziler, gelecekleri günle birlikte ana sayfanda.'],
     ['star', 'Bugün yayında', 'Günü gelen yapım ana sayfada öne çıkar, bildirimi afişiyle gelir.'],
     ['trailer', 'Duyurularda fragman', 'Duyurulan filmin fragmanını sunucuya gelmeden izle.'],

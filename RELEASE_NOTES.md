@@ -6,7 +6,7 @@
 
 - **Tamamen iOS tasarımı:** Sayfalar, menüler, simgeler ve yeni zaman çubuğu iPhone'un kendi tarzında. <!--phone-->
 - **Kilit ekranı bildirimleri:** Yeni filmler, takip ettiğin dizinin yeni bölümü ve yarın çıkacak bölümler. Sunucuda Poyraz Tema eklentisi gerekir. <!--bell-->
-- **Ana ekran widget'ı:** Kaldığın yerden tek dokunuşla devam et; üç boyutta. <!--grid-->
+- **Ana ekran widget'ı:** Kaldığın yerden tek dokunuşla devam et. <!--grid-->
 - **Birlikte izle:** Uzaktaki biriyle aynı anda, aynı sahnede izle. <!--people-->
 - **Yeni açılış:** P harfi Poyraz Player yazısına dönüşür. Profil seçerken de arkada filmlerinin afişleri döner. <!--intro-->
 - **Türkçe, İngilizce, Almanca:** Uygulama ve bildirimler seçtiğin dilde. <!--language-->
@@ -27,7 +27,7 @@
 
 *Kilit ekranı bildirimleri için sunucuda Poyraz Tema eklentisi gerekir.*
 
-**Yakında sunucunda**
+**Duyurular**
 
 - **Yakında sunucunda:** Sunucu yöneticisinin duyurduğu film ve diziler, gelecekleri günle birlikte ana sayfanda. <!--calendar-->
 - **Bugün yayında:** Günü gelen yapım ana sayfada öne çıkar, bildirimi afişiyle gelir. <!--star-->
@@ -84,6 +84,7 @@
 - Ayarlar'da seçili değerler satırın ortasında kalmıyor, sağa yaslanıyor.
 - "Çıkış yap" düğmesi ekran boyunca uzamıyor.
 - Oynatıcıda bölüm şeridi açıkken altyazı şeridin arkasında kalmıyor.
+- İngilizce ve Almancada Türkçe kalan iki başlık çevrildi.
 
 ## Poyraz Player 4.0 — beta 15
 

@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -90,6 +92,7 @@ class _RowState extends State<_Row> {
   @override
   Widget build(BuildContext context) {
     final tap = widget.onTap;
+    final labelStyle = TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7));
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: tap == null ? null : (_) => setState(() => down = true),
@@ -106,30 +109,46 @@ class _RowState extends State<_Row> {
         color: down ? const Color(0x14FFFFFF) : Color(0x00000000),
         constraints: const BoxConstraints(minHeight: _rowH),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Row(children: [
-          if (widget.lead != null) ...[widget.lead!, const SizedBox(width: 14)],
-          Expanded(
-            child: T(widget.label, style: TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7))),
-          ),
-          // değer sağa yaslanır (iki esnek parça satırı ortadan bölüyor, değer satırın ortasında kalıyordu)
-          if (widget.value != null)
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .42),
-              child: T(widget.value!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(fontSize: 16, color: Color(0x8CF5F5F7))),
-            ),
-          if (widget.trailing != null) widget.trailing!,
-          if (widget.chevron && tap != null && widget.trailing == null)
-            const Padding(
-              padding: EdgeInsets.only(left: 6),
-              child: Icon(CupertinoIcons.chevron_right, size: 17, color: Color(0x59F5F5F7)),
-            ),
-        ]),
+        child: LayoutBuilder(
+          builder: (context, box) => Row(children: [
+            if (widget.lead != null) ...[widget.lead!, const SizedBox(width: 14)],
+            Expanded(child: T(widget.label, style: labelStyle)),
+            // değer sağa yaslanır ve addan artan yeri kullanır (iki esnek parça satırı ortadan bölüyor, değer satırın
+            // ortasında kalıyordu)
+            if (widget.value != null) ...[
+              const SizedBox(width: 10),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: _valueWidth(context, box.maxWidth, labelStyle)),
+                child: T(widget.value!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontSize: 16, color: Color(0x8CF5F5F7))),
+              ),
+            ],
+            if (widget.trailing != null) widget.trailing!,
+            if (widget.chevron && tap != null && widget.trailing == null)
+              const Padding(
+                padding: EdgeInsets.only(left: 6),
+                child: Icon(CupertinoIcons.chevron_right, size: 17, color: Color(0x59F5F5F7)),
+              ),
+          ]),
+        ),
       ),
     );
+  }
+
+  /// Değere ad yazıldıktan sonra kalan yer; ad uzunsa en az yarısı (o zaman ad iki satıra iner)
+  double _valueWidth(BuildContext context, double full, TextStyle style) {
+    final p = TextPainter(
+      text: TextSpan(text: tx(widget.label), style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final rest = max(0.0, full - 10 - (widget.lead != null ? 44 : 0) - (widget.chevron && widget.onTap != null ? 23 : 0));
+    final w = max(rest * .5, rest - p.width - 2);
+    p.dispose();
+    return w;
   }
 }
 
