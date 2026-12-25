@@ -73,6 +73,14 @@
 - **Profil fotoğrafı:** Fotoğrafını uygulamadan seç ya da çek; Jellyfin'de de görünür. <!--photo-->
 - **Destekçi paketi:** İsteyene yeni uygulama simgeleri, renkler, ana ekranlar ve açılışlar. Hiçbir özellik ücretli değil. <!--heart-->
 
+## Poyraz Player 4.0 — beta 17
+
+**Düzeltmeler**
+
+- Apple'ın iade ettiği Destekçi paketi uygulamada açık kalmıyor; renk, ana ekran, açılış ve simge ücretsiz olanlara dönüyor.
+- Yılbaşı animasyonu ayarlarda ve "Tüm yenilikler" listesinde yalnızca 24 Aralık – 3 Ocak arasında görünüyor.
+- TestFlight'ta Ayarlar → Geliştiriciyi destekle sayfasına "Paketi sıfırla" düğmesi eklendi: satın almayı yeniden denemek için paketi kilitler.
+
 ## Poyraz Player 4.0 — beta 16
 
 **Yenilikler**
