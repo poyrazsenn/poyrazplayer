@@ -3,6 +3,7 @@
 
 /// Bu sürümün yenilikleri: [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
+  ['sun', 'HDR görüntü', 'HDR filmler iPhone ve iPad\'de artık SDR\'a çevrilmeden, ekranın HDR parlaklığıyla oynar. iOS 16 ve üstü gerekir. Görüntüde sorun olursa Ayarlar → Oynatma\'dan kapatabilirsin.'],
 ];
 
 /// Son büyük sürüm ve adı

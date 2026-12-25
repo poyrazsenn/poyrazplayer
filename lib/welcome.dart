@@ -352,6 +352,7 @@ const newsIcons = <String, IconData>{
   'library': CupertinoIcons.film_fill,
   'update': CupertinoIcons.sparkles,
   'snow': CupertinoIcons.snow,
+  'sun': CupertinoIcons.sun_max_fill,
   'audio': CupertinoIcons.speaker_2_fill,
   'night': CupertinoIcons.moon_fill,
   'top': CupertinoIcons.star_circle_fill,

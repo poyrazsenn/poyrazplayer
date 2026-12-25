@@ -548,6 +548,7 @@ const Map<String, String> kDe = {
   'Paket sıfırlandı.': 'Paket zurückgesetzt.',
   'Yalnızca TestFlight sürümünde görünür. Yeniden satın almak ücretsizdir.': 'Nur in der TestFlight-Version sichtbar. Ein erneuter Kauf ist kostenlos.',
   'Açık kaynak lisansları': 'Open-Source-Lizenzen',
+  'HDR filmler iPhone ve iPad\'de artık SDR\'a çevrilmeden, ekranın HDR parlaklığıyla oynar. iOS 16 ve üstü gerekir. Görüntüde sorun olursa Ayarlar → Oynatma\'dan kapatabilirsin.': 'HDR-Filme laufen auf iPhone und iPad jetzt mit der HDR-Helligkeit des Bildschirms, statt in SDR umgewandelt zu werden. Erfordert iOS 16 oder neuer. Stimmt das Bild nicht, schalte es unter Einstellungen → Wiedergabe aus.',
   'HDR görüntü': 'HDR-Bild',
   'HDR filmler ekranın HDR parlaklığıyla oynar. Görüntüde sorun olursa kapat; film eskisi gibi oynar.': 'HDR-Filme nutzen die volle HDR-Helligkeit des Bildschirms. Stimmt das Bild nicht, schalte dies aus; Filme laufen dann wie bisher.',
   'HDR çıkışı': 'HDR-Ausgabe',

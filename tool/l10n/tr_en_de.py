@@ -549,6 +549,7 @@ D = {
 "Paket sıfırlandı.": ("Pack reset.", "Paket zurückgesetzt."),
 "Yalnızca TestFlight sürümünde görünür. Yeniden satın almak ücretsizdir.": ("Only visible in the TestFlight version. Buying again is free.", "Nur in der TestFlight-Version sichtbar. Ein erneuter Kauf ist kostenlos."),
 "Açık kaynak lisansları": ("Open source licenses", "Open-Source-Lizenzen"),
+"HDR filmler iPhone ve iPad'de artık SDR'a çevrilmeden, ekranın HDR parlaklığıyla oynar. iOS 16 ve üstü gerekir. Görüntüde sorun olursa Ayarlar → Oynatma'dan kapatabilirsin.": ("HDR movies now play with the full HDR brightness of your iPhone or iPad screen instead of being converted to SDR. Requires iOS 16 or later. If the picture looks wrong, turn it off in Settings → Playback.", "HDR-Filme laufen auf iPhone und iPad jetzt mit der HDR-Helligkeit des Bildschirms, statt in SDR umgewandelt zu werden. Erfordert iOS 16 oder neuer. Stimmt das Bild nicht, schalte es unter Einstellungen → Wiedergabe aus."),
 "HDR görüntü": ("HDR picture", "HDR-Bild"),
 "HDR filmler ekranın HDR parlaklığıyla oynar. Görüntüde sorun olursa kapat; film eskisi gibi oynar.": ("HDR movies use the full HDR brightness of your screen. If the picture looks wrong, turn this off and movies play as before.", "HDR-Filme nutzen die volle HDR-Helligkeit des Bildschirms. Stimmt das Bild nicht, schalte dies aus; Filme laufen dann wie bisher."),
 "HDR çıkışı": ("HDR output", "HDR-Ausgabe"),

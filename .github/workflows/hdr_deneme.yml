@@ -62,7 +62,7 @@ jobs:
         run: |
           mkdir -p /tmp/e1; (i=0; while true; do xcrun simctl io "$U" screenshot --type=jpeg /tmp/e1/$(printf %03d $i).jpg >/dev/null 2>&1; i=$((i+1)); sleep 1; done) & K=$!
           set -o pipefail
-          flutter test integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e1 | grep jpg | tail -1) $l" >> /tmp/e1/yer.txt;; *ARKAYA*) (xcrun simctl launch "$U" com.apple.mobilesafari; sleep 5; xcrun simctl launch "$U" com.jellyplus.jellyplus) >/dev/null 2>&1 & ;; esac; done; R=$?
+          flutter test -r expanded integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e1 | grep jpg | tail -1) $l" >> /tmp/e1/yer.txt;; *ARKAYA*) (xcrun simctl launch "$U" com.apple.mobilesafari; sleep 5; xcrun simctl launch "$U" com.jellyplus.jellyplus) >/dev/null 2>&1 & ;; esac; done; R=$?
           kill $K; exit $R
       - name: HDR yüzeyi (sanal ekran kartında, bilgi için)
         if: always()
@@ -71,7 +71,7 @@ jobs:
         run: |
           mkdir -p /tmp/e2; (i=0; while true; do xcrun simctl io "$U" screenshot --type=jpeg /tmp/e2/$(printf %03d $i).jpg >/dev/null 2>&1; i=$((i+1)); sleep 1; done) & K=$!
           set -o pipefail
-          flutter test integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=true 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e2 | grep jpg | tail -1) $l" >> /tmp/e2/yer.txt;; *ARKAYA*) (xcrun simctl launch "$U" com.apple.mobilesafari; sleep 5; xcrun simctl launch "$U" com.jellyplus.jellyplus) >/dev/null 2>&1 & ;; esac; done; R=$?
+          flutter test -r expanded integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=true 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e2 | grep jpg | tail -1) $l" >> /tmp/e2/yer.txt;; *ARKAYA*) (xcrun simctl launch "$U" com.apple.mobilesafari; sleep 5; xcrun simctl launch "$U" com.jellyplus.jellyplus) >/dev/null 2>&1 & ;; esac; done; R=$?
           kill $K
           ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5; F=$(ls -t ~/Library/Logs/DiagnosticReports/Runner*.ips 2>/dev/null | head -1); [ -n "$F" ] && python3 - "$F" <<'P'
           import json,sys
