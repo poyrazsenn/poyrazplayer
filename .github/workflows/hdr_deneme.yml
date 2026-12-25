@@ -62,7 +62,7 @@ jobs:
         run: |
           mkdir -p /tmp/e1; (i=0; while true; do xcrun simctl io "$U" screenshot --type=jpeg /tmp/e1/$(printf %03d $i).jpg >/dev/null 2>&1; i=$((i+1)); sleep 1; done) & K=$!
           set -o pipefail
-          flutter test integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e1 | tail -1) $l" >> /tmp/e1/yer.txt;; esac; done; R=$?
+          flutter test integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e1 | grep jpg | tail -1) $l" >> /tmp/e1/yer.txt;; *ARKAYA*) (xcrun simctl launch "$U" com.apple.mobilesafari; sleep 5; xcrun simctl launch "$U" com.jellyplus.jellyplus) >/dev/null 2>&1 & ;; esac; done; R=$?
           kill $K; exit $R
       - name: HDR yüzeyi (sanal ekran kartında, bilgi için)
         if: always()
@@ -71,7 +71,7 @@ jobs:
         run: |
           mkdir -p /tmp/e2; (i=0; while true; do xcrun simctl io "$U" screenshot --type=jpeg /tmp/e2/$(printf %03d $i).jpg >/dev/null 2>&1; i=$((i+1)); sleep 1; done) & K=$!
           set -o pipefail
-          flutter test integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=true 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e2 | tail -1) $l" >> /tmp/e2/yer.txt;; esac; done; R=$?
+          flutter test integration_test/oynatici_test.dart -d "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=true 2>&1 | while IFS= read -r l; do echo "$l"; case "$l" in *EKRAN*) echo "$(ls /tmp/e2 | grep jpg | tail -1) $l" >> /tmp/e2/yer.txt;; *ARKAYA*) (xcrun simctl launch "$U" com.apple.mobilesafari; sleep 5; xcrun simctl launch "$U" com.jellyplus.jellyplus) >/dev/null 2>&1 & ;; esac; done; R=$?
           kill $K
           ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5; F=$(ls -t ~/Library/Logs/DiagnosticReports/Runner*.ips 2>/dev/null | head -1); [ -n "$F" ] && python3 - "$F" <<'P'
           import json,sys
@@ -83,5 +83,18 @@ jobs:
       - name: Görüntüler
         if: always()
         run: |
-          mkdir -p /tmp/out && for d in e1 e2; do [ -d /tmp/$d ] && for y in $(cut -d' ' -f1 /tmp/$d/yer.txt 2>/dev/null | sed 's/.jpg//'); do for k in 1 2; do f=$(printf %03d $((10#$y+k))); [ -f /tmp/$d/$f.jpg ] && cp /tmp/$d/$f.jpg /tmp/out/$d-$f.jpg; done; done; ls /tmp/$d/*.jpg | tail -2 | while read f; do cp "$f" /tmp/out/$d-son-$(basename $f); done; done; ls /tmp/out
+          python3 - <<'P'
+          import os,shutil
+          os.makedirs('/tmp/out',exist_ok=True)
+          for d in ('e1','e2'):
+              y=f'/tmp/{d}/yer.txt'
+              if not os.path.exists(y): continue
+              hep=sorted(f for f in os.listdir(f'/tmp/{d}') if f.endswith('.jpg'))
+              for n,l in enumerate(open(y)):
+                  f,_,ad=l.strip().partition(' '); ad=ad.split('EKRAN')[-1].strip().replace(' ','-').replace('ü','u').replace('ö','o').replace('ş','s')
+                  k=hep.index(f) if f in hep else -1
+                  g=hep[min(k+2,len(hep)-1)]; shutil.copy(f'/tmp/{d}/{g}',f'/tmp/out/{d}-{n:02d}-{ad}.jpg')
+              shutil.copy(f'/tmp/{d}/{hep[-1]}',f'/tmp/out/{d}-son.jpg')
+          print(sorted(os.listdir('/tmp/out')))
+          P
           cd /tmp/out && git init -q -b hdr-ekran && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "HDR denemesi" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hdr-ekran

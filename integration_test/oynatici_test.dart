@@ -89,6 +89,37 @@ void main() {
     // ignore: avoid_print
     print('EKRAN $file');
     await rest(t, 2500);
+    // dokununca kontroller gelir (HDR yüzeyi dokunuşu yutmamalı)
+    if (st.ui as bool) {
+      await t.tapAt(const Offset(300, 120));
+      await rest(t, 700);
+    }
+    expect(st.ui, isFalse);
+    await t.tapAt(const Offset(300, 120));
+    await rest(t, 700);
+    expect(st.ui, isTrue, reason: 'dokununca kontroller gelmedi');
+    // ignore: avoid_print
+    print('EKRAN $file-kontroller');
+    await rest(t, 1800);
+    // arkaya alıp dönme: dışarıdaki betik Safari'yi açar, sonra uygulamayı öne getirir
+    // ignore: avoid_print
+    print('ARKAYA $file');
+    final seen = <AppLifecycleState>{};
+    final life = AppLifecycleListener(onStateChange: seen.add);
+    await until(t, () => seen.contains(AppLifecycleState.resumed), seconds: 40);
+    life.dispose();
+    await rest(t, 1500);
+    // ignore: avoid_print
+    print('BİLGİ $file: arkaya alındı $seen, dönünce oynuyor=${st.playing} vo=${await prop('current-vo')}');
+    expect(seen, contains(AppLifecycleState.paused));
+    await st.player.play();
+    final b0 = st.pos as Duration;
+    expect(await until(t, () => (st.pos as Duration) > b0 + const Duration(milliseconds: 700), seconds: 15), isTrue, reason: 'arkadan dönünce sürmedi');
+    await rest(t, 1200);
+    expect(await prop('current-vo'), st.hctl != null ? 'gpu-next' : 'libmpv');
+    // ignore: avoid_print
+    print('EKRAN $file-dönüş');
+    await rest(t, 1800);
     // sarma
     await st.player.seek(const Duration(seconds: 12));
     expect(await until(t, () => (st.pos as Duration) > const Duration(seconds: 13), seconds: 20), isTrue, reason: 'sarınca sürmedi: ${st.pos}');
