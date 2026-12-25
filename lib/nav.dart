@@ -26,6 +26,10 @@ Future<void> openItem(BuildContext c, J it) async {
 Future<void> openLibrary(BuildContext c, String title, String extra, {String? sort}) =>
     Navigator.of(c).push(CupertinoPageRoute(builder: (_) => LibraryScreen(title: title, extra: extra, sort: sort)));
 
+/// "Yeni eklenenler" sayfası: verilen kütüphanelere son 30 günde eklenenler
+Future<void> openNew(BuildContext c, List<String> libs) =>
+    Navigator.of(c).push(CupertinoPageRoute(builder: (_) => LibraryScreen(title: 'Yeni eklenenler', extra: '', news: libs)));
+
 /// Oynatıcı açıkken arka plandaki ekranlar (vitrin vb.) kendini durdurur.
 final playerOpen = ValueNotifier<bool>(false);
 

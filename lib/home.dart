@@ -33,7 +33,8 @@ class _HomeScreenState extends State<HomeScreen> {
   bool loading = true;
   String err = '';
   List<J> res = [], fav = [], feat = [], cols = [], libs = [];
-  List<List<J>> lat = [];
+  List<List<J>> lat = []; // kütüphanelerin son eklenenleri, ne kadar eski olursa olsun
+  List<List<J>> news = []; // onların gerçekten yeni olanları
   TopLists top = const TopLists();
   List<J> soon = [], ann = [], today = [];
   final scrollY = ValueNotifier<double>(0);
@@ -137,7 +138,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final stF = safe(api.items('/Users/$u/Items?IncludeItemTypes=Movie,Series&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Limit=300&Fields=Studios'));
     final latest = await latF;
     if (!mounted) return;
-    setState(() => lat = [for (var i = 0; i < latest.length; i++) latest[i] ?? (i < lat.length ? lat[i] : <J>[])]);
+    final lists = [for (var i = 0; i < latest.length; i++) latest[i] ?? (i < lat.length ? lat[i] : <J>[])];
+    final fresh = await Future.wait(lists.map(onlyNew));
+    if (!mounted) return;
+    setState(() {
+      lat = lists;
+      news = fresh;
+    });
     final c = await colsF;
     if (!mounted) return;
     if (c != null) setState(() => cols = c);
@@ -206,7 +213,22 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
 
-  void _openLatest() => openLibrary(context, 'Yeni eklenenler', '', sort: 'DateCreated|Descending');
+  /// Son 30 günde eklenen varsa yalnızca onlar, "Yeni: Filmler" başlığıyla. Yoksa sıra yerinde kalır ama eskiye "yeni" denmez.
+  Widget _latestShelf(int i) {
+    final some = news[i].isNotEmpty;
+    return Shelf(some ? tf('Yeni: {n}', {'n': libs[i]['Name']}) : '${libs[i]['Name']}', some ? news[i] : lat[i],
+        more: () => openLibrary(context, '${libs[i]['Name']}', '&ParentId=${libs[i]['Id']}'));
+  }
+
+  /// Aynı kural, kütüphaneler bir arada (Vitrin ve Akış)
+  Widget _latestRow({required double width, int limit = 18}) {
+    final l = mixLatest(news, limit: limit);
+    if (l.isNotEmpty) {
+      return PosterRow('Yeni eklenenler', l, width: width, more: () => openNew(context, [for (final v in libs) '${v['Id']}']));
+    }
+    return PosterRow('Son eklenenler', mixLatest(lat, limit: limit),
+        width: width, more: () => openLibrary(context, 'Son eklenenler', '', sort: 'DateCreated|Descending'));
+  }
 
   /// Kütüphane kısayolları: cam kapsüller
   Widget _libPills([double? inset]) {
@@ -258,9 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Top10Shelf(top),
         UpcomingShelf(soon),
         Shelf('Listem', fav, more: () => tabBus.value = 2),
-        for (var i = 0; i < libs.length && i < lat.length; i++)
-          Shelf(tf('Yeni: {n}', {'n': libs[i]['Name']}), lat[i],
-              more: () => openLibrary(context, '${libs[i]['Name']}', '&ParentId=${libs[i]['Id']}')),
+        for (var i = 0; i < libs.length && i < lat.length; i++) _latestShelf(i),
         Shelf('Koleksiyonlar', cols),
         _studioRow(),
       ];
@@ -270,7 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return [
       ContinueRow('Sıradaki', res, width: wide ? 300 : 248),
       TodayShelf(today),
-      PosterRow('Yeni eklenenler', mixLatest(lat), width: wide ? 150 : 122, more: _openLatest),
+      _latestRow(width: wide ? 150 : 122),
       TopWideRow(top),
       AnnounceRow(ann),
       PosterRow('Listem', fav, width: wide ? 150 : 122, more: () => tabBus.value = 2),
@@ -282,7 +302,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _bugun() {
     final side = wideLayout(context) ? (MediaQuery.sizeOf(context).width - TodayFeed.width) / 2 : 0.0;
     return [
-      TodayFeed(res: res, today: today, ann: ann, lat: lat, top: top),
+      TodayFeed(res: res, today: today, ann: ann, lat: news, top: top),
       const SizedBox(height: 16),
       _libPills(hPad(context) + 4 + (side > 0 ? side : 0)),
     ];
@@ -294,7 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return [
       ContinueRow('', res, width: wide ? 380 : 316),
       TodayShelf(today),
-      PosterRow('Yeni eklenenler', mixLatest(lat, limit: 24), width: pw, more: _openLatest),
+      _latestRow(width: pw, limit: 24),
       LibraryTiles(libs, lat),
       AnnounceRow(ann),
       TopWideRow(top),

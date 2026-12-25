@@ -16,6 +16,7 @@ import 'package:jellyplus/explore.dart';
 import 'package:jellyplus/home.dart';
 import 'package:jellyplus/home_themes.dart';
 import 'package:jellyplus/l10n.dart';
+import 'package:jellyplus/library.dart';
 import 'package:jellyplus/profiles.dart';
 import 'package:jellyplus/supporter.dart';
 import 'package:jellyplus/util.dart';
@@ -85,6 +86,9 @@ J seerr(String kind, int i) {
 
 /// Bugün eklenen film var mı
 bool freshToday = false;
+
+/// Kütüphaneye uzun süredir bir şey eklenmemiş
+bool stale = false;
 
 /// Duyurulan bir film bugün açıldı mı
 bool releasedToday = false;
@@ -157,7 +161,13 @@ Object? answer(Uri u) {
       ]
     };
   }
-  if (p.endsWith('/Items/Latest')) return q['ParentId'] == 'lf' ? [item('vagon', days: 0), item('tuz'), item('mavi'), item('tren')] : [item('liman', days: 1), item('kar')];
+  if (p.endsWith('/Items/Latest')) {
+    // gerçek sunucu gibi: tarihe bakmadan son eklenenler
+    if (stale) return [for (final k in q['ParentId'] == 'lf' ? ['vagon', 'tuz', 'mavi', 'tren'] : ['liman', 'kar']) item(k, days: 90)];
+    return q['ParentId'] == 'lf'
+        ? [item('vagon', days: 0), item('tuz', days: 12), item('mavi', days: 45), item('tren', days: 200)]
+        : [item('liman', days: 1), item('kar', days: 60)];
+  }
   if (p == '/PoyrazTema/Announce/Today') return [if (releasedToday) {'Id': 'a0', 'ItemId': 'mavi', 'Title': 'Mavi Saat'}];
   if (p == '/PoyrazTema/Announce/Upcoming') {
     String day(int n) => DateTime.now().add(Duration(days: n)).toIso8601String().split('T').first;
@@ -297,7 +307,48 @@ void main() {
     await settle(20);
     expect(find.text('İzlemeye devam et'), findsOneWidget, reason: 'istek düşünce satır kaybolmamalı');
     broken = null;
+
+    // "Yeni" yalnızca son 30 günde eklenenlere denir; hiç yoksa sıra kütüphanenin adıyla durur
+    List<String> ids(List<J> l) => [for (final x in l) '${x['Id']}'];
+    Map<String, List<String>> shelves() => {
+          for (final s in tester.widgetList<Shelf>(find.byType(Shelf, skipOffstage: false))) s.title: ids(s.items),
+          for (final s in tester.widgetList<PosterRow>(find.byType(PosterRow, skipOffstage: false))) s.title: ids(s.items),
+        };
+    final view = tester.view.physicalSize;
+    tester.view.physicalSize = const Size(390, 2600) * 2;
+    refreshBus.value++;
+    await settle(20);
+    expect(shelves()['Yeni: Filmler'], ['vagon', 'tuz']);
+    expect(shelves()['Yeni: Diziler'], ['liman']);
+    await tester.runAsync(() => Supporter.I.setHome('vitrin'));
+    await settle(20);
+    expect(shelves()['Yeni eklenenler'], ['vagon', 'liman', 'tuz']);
+    stale = true;
+    refreshBus.value++;
+    await settle(20);
+    expect(shelves().keys, isNot(contains('Yeni eklenenler')));
+    expect(shelves()['Son eklenenler'], ['vagon', 'liman', 'tuz', 'kar', 'mavi', 'tren']);
+    await tester.runAsync(() => Supporter.I.setHome('cam'));
+    await settle(20);
+    expect(shelves().keys.where((k) => k.startsWith('Yeni')), isEmpty);
+    expect(shelves()['Filmler'], ['vagon', 'tuz', 'mavi', 'tren']);
+    stale = false;
     await tester.pumpWidget(const SizedBox());
+
+    // "Yeni eklenenler" sayfası: iki kütüphane bir arada, en yeni önce; filtre ve sıralama yok
+    await tester.pumpWidget(CupertinoApp(
+      theme: const CupertinoThemeData(
+        brightness: Brightness.dark,
+        textTheme: CupertinoTextThemeData(textStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, color: Color(0xFFF5F5F7))),
+      ),
+      home: const LibraryScreen(title: 'Yeni eklenenler', extra: '', news: ['lf', 'ld']),
+    ));
+    await settle(20);
+    expect([for (final x in tester.widgetList<LibPoster>(find.byType(LibPoster))) x.x['Id']], ['vagon', 'liman', 'tuz']);
+    expect(find.text('3 içerik'), findsOneWidget);
+    expect(find.text('Filtreler'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    tester.view.physicalSize = view;
     await tester.pump(const Duration(seconds: 25));
 
     final top = await tester.runAsync(() => Discover.I.top10());

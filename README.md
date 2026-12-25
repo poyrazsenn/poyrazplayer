@@ -79,7 +79,7 @@ Sunucu senin değilse adresi ve hesabını sunucuyu kuran kişiden alırsın. Se
 
 ### <img src="docs/readme_icons/devices.svg" height="20" alt="" align="center" /> iPhone ve iPad
 - iOS'a özgü arayüz; iPad'de iki sütunlu, geniş düzen
-- Ana ekran widget'ı: İzlemeye devam et ya da Yeni eklenenler[^yeni]
+- Ana ekran widget'ı: İzlemeye devam et[^yeni]
 - Birden fazla sunucu ve kullanıcı arasında hızlı geçiş, profil fotoğrafı
 - Tercihlerin Jellyfin hesabında saklanır; yeni cihaza giriş yapınca geri gelir
 - Türkçe, İngilizce ve Almanca[^yeni]

@@ -667,6 +667,7 @@ const Map<String, String> kDe = {
   'Ana Sayfa': 'Startseite',
   'Sıradaki': 'Als Nächstes',
   'Yeni eklenenler': 'Neu hinzugefügt',
+  'Son eklenenler': 'Zuletzt hinzugefügt',
   'sunucunda var': 'auf deinem Server',
   '{s}. sezon, {e}. bölüm': 'Staffel {s}, Folge {e}',
   'Yeni eklendi': 'Neu hinzugefügt',

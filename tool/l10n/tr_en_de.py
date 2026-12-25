@@ -687,6 +687,7 @@ D = {
 "Ana Sayfa": ("Home", "Startseite"),
 "Sıradaki": ("Up Next", "Als Nächstes"),
 "Yeni eklenenler": ("Recently added", "Neu hinzugefügt"),
+"Son eklenenler": ("Latest additions", "Zuletzt hinzugefügt"),
 "sunucunda var": ("on your server", "auf deinem Server"),
 "{s}. sezon, {e}. bölüm": ("Season {s}, episode {e}", "Staffel {s}, Folge {e}"),
 "Yeni eklendi": ("Recently added", "Neu hinzugefügt"),

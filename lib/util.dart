@@ -57,6 +57,43 @@ String fmt(Duration d) {
 
 Duration ticks(dynamic t) => Duration(microseconds: ((t is num ? t : 0) / 10).round());
 
+// ---------- "yeni" ne demek ----------
+
+/// Sunucuya en çok bu kadar gün önce eklenene "yeni" denir (bildirimler ve ana sayfadaki "Yeni" sıraları).
+const kNewDays = 30;
+
+/// Eklenme anı: dizide son bölümün, ötekilerde kendisinin
+DateTime? addedAt(J x) => DateTime.tryParse('${x['DateLastMediaAdded'] ?? x['DateCreated'] ?? ''}');
+
+bool isRecent(DateTime? d) => d != null && DateTime.now().difference(d) < const Duration(days: kNewDays);
+
+/// Jellyfin'in "son eklenenler" listesi tarihe bakmaz: her zaman en son 16 yapımı verir, küçük kütüphanede hepsini.
+/// Buradan yalnızca gerçekten yeni olanlar çıkar. Liste yeniden eskiye sıralıdır, ilk eskide durulur.
+Future<List<J>> onlyNew(List<J> latest) async {
+  final out = <J>[];
+  for (final x in latest) {
+    var d = addedAt(x);
+    // sezonun kendi tarihi ilk bölümünde kalır (dizininki de geri kalmış olabilir): son bölümünkine bak
+    if (!isRecent(d) && (x['Type'] == 'Season' || x['Type'] == 'Series')) {
+      d = await _lastEpisodeAdded('${x['Id']}');
+      if (isRecent(d)) x['DateLastMediaAdded'] = d!.toUtc().toIso8601String();
+    }
+    if (!isRecent(d)) break;
+    out.add(x);
+  }
+  return out;
+}
+
+Future<DateTime?> _lastEpisodeAdded(String id) async {
+  try {
+    final r = await Api.I.items('/Users/${Api.I.uid}/Items?ParentId=$id&Recursive=true&IncludeItemTypes=Episode'
+        '&SortBy=DateCreated&SortOrder=Descending&Limit=1&Fields=DateCreated&EnableUserData=false&EnableImages=false');
+    return r.isEmpty ? null : addedAt(r.first);
+  } catch (_) {
+    return null;
+  }
+}
+
 // ---------- yaş sınırı ----------
 String? ageKey(String? r) {
   final s = (r ?? '').trim().toUpperCase();

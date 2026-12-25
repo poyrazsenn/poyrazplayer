@@ -667,6 +667,7 @@ const Map<String, String> kEn = {
   'Ana Sayfa': 'Home',
   'Sıradaki': 'Up Next',
   'Yeni eklenenler': 'Recently added',
+  'Son eklenenler': 'Latest additions',
   'sunucunda var': 'on your server',
   '{s}. sezon, {e}. bölüm': 'Season {s}, episode {e}',
   'Yeni eklendi': 'Recently added',
