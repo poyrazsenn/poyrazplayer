@@ -36,6 +36,8 @@ dependencies:
     path: packages/poyraz_widget
 
 dependency_overrides:
+  # media_kit_hdr 1.8.2 istiyor ama o sürüm connectivity_plus 6 ile birlikte kurulamıyor; kullandığı işlev 1.8.0'da da aynı
+  wakelock_plus: 1.8.0
   # media_kit_video 2.0.1 yalnızca kendi iOS kütüphanesini tanıyor, HDR'lı olanla görüntü eklentisini derlemiyor.
   # Aynı sürümün tek satırlık düzeltmeli kopyası (belirli bir commit'e sabit).
   media_kit_video:
@@ -46,6 +48,8 @@ dependency_overrides:
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   flutter_launcher_icons: ^0.14.1
   in_app_purchase_platform_interface: ^1.4.0 # testte sahte App Store
