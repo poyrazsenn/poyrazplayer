@@ -39,6 +39,7 @@ Map<String, dynamic> item(String file, String range, String type, String codec) 
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  var opened = 0, onSurface = 0;
 
   Future<bool> until(WidgetTester t, bool Function() ok, {int seconds = 30}) async {
     final end = DateTime.now().add(Duration(seconds: seconds));
@@ -61,8 +62,11 @@ void main() {
     await t.pumpWidget(CupertinoApp(navigatorKey: nav, home: const ColoredBox(color: Color(0xFF202020))));
     nav.currentState!.push(CupertinoPageRoute(builder: (_) => PlayerScreen(item: item(file, range, type, codec))));
     await t.pump();
-    await t.pump(const Duration(milliseconds: 500));
     final st = t.state(find.byType(PlayerScreen)) as dynamic;
+    // mpv'nin kendi günlüğü en baştan: sorun çıkarsa sebebi buradan okunur
+    final log = File('${Directory.systemTemp.path}/mpv-${DateTime.now().millisecondsSinceEpoch}.log');
+    (st.player.platform as dynamic).setProperty('log-file', log.path);
+    await t.pump(const Duration(milliseconds: 500));
     Future<String> prop(String k) async {
       try {
         return '${await (st.player.platform as dynamic).getProperty(k)}';
@@ -71,14 +75,11 @@ void main() {
       }
     }
 
-    // mpv'nin kendi günlüğü: sorun çıkarsa sebebi buradan okunur
-    final log = File('${Directory.systemTemp.path}/mpv-${DateTime.now().millisecondsSinceEpoch}.log');
-    await (st.player.platform as dynamic).setProperty('log-file', log.path);
     var logAt = 0;
     void dump(String why) {
       if (!log.existsSync()) return;
       final all = log.readAsLinesSync();
-      final part = all.skip(logAt).where((l) => !RegExp(r'libplacebo|\[ffmpeg/demuxer|shader|Set property|demuxer_mkv|\[lavf').hasMatch(l)).toList();
+      final part = all.skip(logAt).where((l) => !RegExp(r'shader|Set property|\[mkv\]|hwupload|\[demux\]|playlist|swscaler|SwScaler|glsl|spirv|\[vf\]|\[af\]|\[ad\]|\[t\]\[').hasMatch(l)).toList();
       logAt = all.length;
       // ignore: avoid_print
       print('GÜNLÜK $why: ${part.length} satır');
@@ -98,7 +99,14 @@ void main() {
         '${await prop('mpv-version')} ffmpeg ${await prop('ffmpeg-version')}');
     expect(st.err, '');
     expect(ok, isTrue, reason: 'oynamadı');
-    expect(st.hctl != null, hdrOn && range == 'HDR');
+    if (short) {
+      // art arda açılışta yüzey açılamazsa film dokuda sürmeli, siyah kalmamalı
+      opened++;
+      if (st.hctl != null) onSurface++;
+      expect(await prop('vo-configured'), 'yes', reason: 'görüntü yok');
+    } else {
+      expect(st.hctl != null, hdrOn && range == 'HDR');
+    }
     if (w > 0) {
       expect(st.player.state.width, w);
       expect(st.player.state.height, h);
@@ -294,9 +302,11 @@ void main() {
     await play(t, 'hlg.mkv', 'HDR', 'HLG', 'hevc', w: 1280, h: 720);
     await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', background: true);
     // art arda aç kapa: yüzey bir kez siyah açılmıştı
-    for (var i = 0; i < (hdrOn ? 8 : 2); i++) {
+    for (var i = 0; i < (hdrOn ? 14 : 2); i++) {
       await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', w: 1920, h: 1080, short: true);
     }
+    // ignore: avoid_print
+    print('BİLGİ art arda açılış: $opened kez, HDR yüzeyinde $onSurface');
     expect(Api.I.prefs.getBool('hdrTry'), isNull);
     // ignore: avoid_print
     print('TAMAM');
