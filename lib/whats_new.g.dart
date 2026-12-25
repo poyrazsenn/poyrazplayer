@@ -3,7 +3,7 @@
 
 /// Bu sürümün yenilikleri: [simge anahtarı, başlık, açıklama]
 const kWhatsNew = <List<String>>[
-  ['bell', 'Yeni eklenenler', 'Bildirimlerde ve ana sayfadaki "Yeni" sıralarında artık yalnızca son 15 günde eklenenler görünür. Yeni bir şey yoksa sıra "Filmler" ya da "Son eklenenler" adıyla durur.'],
+  ['update', '4.0\'a hoş geldin', 'Güncellemeden sonraki ilk açılışta 4.0\'ın öne çıkanlarını gösteren sayfa. "Tüm yenilikler"e dokununca 4.0 ile gelen her şey bölüm bölüm listelenir. Sonradan Ayarlar → Bu sürümdeki yenilikler\'den açabilirsin.'],
 ];
 
 /// Son büyük sürüm ve adı
