@@ -59,7 +59,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void>? _output;
   bool _hdrShown = false; // HDR yüzeyi görüntü verdi
   double headroom = 1; // ekranın şu an beyazın kaç katı parlayabildiği
-  Timer? _hdrT;
+  Timer? _hdrT, _hdrW;
+  bool _hdrRetried = false, _hdrBusy = false;
+  int _hdrBad = 0;
   /// mpv'nin kullandığı çözücü: videotoolbox = donanım (az pil), boş/no = yazılım (çok pil)
   String hw = '';
   Object? _lastSeg;
@@ -183,6 +185,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _syncT?.cancel();
     _bufT?.cancel();
     _hdrT?.cancel();
+    _hdrW?.cancel();
     if (brightTouched) ScreenBrightness().resetScreenBrightness().catchError((_) {});
     for (final s in subs) {
       s.cancel();
@@ -342,10 +345,62 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// HDR yüzeyi açılamadı: film bildiğimiz görüntüyle sürer
   Future<void> _leaveHdr() async {
     Hdr.settled();
+    _hdrW?.cancel();
+    _hdrW = null;
     await hctl?.detach();
     if (!mounted) return;
     setState(() => hctl = null);
     _useTexture();
+  }
+
+  Future<String> _mpv(String k) async {
+    try {
+      return '${await (player.platform as dynamic).getProperty(k)}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  bool get _front {
+    final s = WidgetsBinding.instance.lifecycleState;
+    return s != AppLifecycleState.hidden && s != AppLifecycleState.paused && s != AppLifecycleState.detached;
+  }
+
+  /// mpv yüzeye çizemezse görüntü parçasını bırakır (vid=no): ses sürer, ekran siyah kalır ve kendiliğinden düzelmez.
+  /// İlk kareyi en çok 4 sn bekler; yavaş ağda film yine başlar, gerisini [_checkHdr] izler. false: görüntü bırakıldı.
+  Future<bool> _hdrFrame() async {
+    for (var i = 0; i < 40 && mounted; i++) {
+      if (await _mpv('vo-configured') == 'yes') return true;
+      if (await _mpv('vid') == 'no') return !_front; // arkadayken görüntüyü yüzey kendisi kapatır, dönünce kendisi açar
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    return true;
+  }
+
+  /// Oynarken görüntü giderse bir kez yeniden açılır; yine giderse film bildiğimiz görüntüyle kaldığı yerden sürer.
+  Future<void> _checkHdr() async {
+    final h = hctl, tok = openTok;
+    if (h == null || !ready || closed || _hdrBusy || !_front) {
+      _hdrBad = 0;
+      return;
+    }
+    _hdrBusy = true;
+    try {
+      final gone = await _mpv('vid') == 'no';
+      if (!mounted || closed || tok != openTok || hctl != h || !_front) return;
+      _hdrBad = gone ? _hdrBad + 1 : 0;
+      if (_hdrBad < 3) return;
+      _hdrBad = 0;
+      if (!_hdrRetried) {
+        _hdrRetried = true;
+        return await h.setOption('vid', 'auto');
+      }
+      final at = pos;
+      await _leaveHdr();
+      if (mounted && !closed && tok == openTok) await _open(at);
+    } finally {
+      _hdrBusy = false;
+    }
   }
 
   Future<void> _open(Duration startAt) async {
@@ -398,16 +453,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
     if (!mounted || tok != openTok) return;
     final h = hctl;
-    if (h != null && !_hdrShown) {
-      final shown = await h.awaitVideoOutput();
+    if (h != null) {
+      var shown = _hdrShown || await h.awaitVideoOutput() == HdrOutputStart.started;
+      if (shown && !(shown = await _hdrFrame()) && mounted && tok == openTok) {
+        await h.setOption('vid', 'auto');
+        shown = await _hdrFrame();
+      }
       if (!mounted || tok != openTok) return;
-      if (shown != HdrOutputStart.started) {
+      if (!shown) {
         await _leaveHdr();
         if (!mounted || tok != openTok) return;
         return _open(startAt);
       }
-      _hdrShown = true;
-      _hdrT = Timer(const Duration(seconds: 8), Hdr.settled);
+      if (!_hdrShown) {
+        _hdrShown = true;
+        _hdrT = Timer(const Duration(seconds: 8), Hdr.settled);
+        _hdrW = Timer.periodic(const Duration(milliseconds: 700), (_) => _checkHdr());
+      }
     }
     if (startAt > const Duration(seconds: 1)) await player.seek(startAt);
     if (!transcode) await _applyAudio();

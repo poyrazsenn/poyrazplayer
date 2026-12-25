@@ -1,6 +1,8 @@
 // Gerçek oynatıcı iPhone benzetiminde: PlayerScreen gerçek dosyalarla açılır, ilerler, sarar, altyazı gösterir, kapanır.
 // flutter test integration_test/oynatici_test.dart -d <aygıt> --dart-define=SRV=http://127.0.0.1:8099 [--dart-define=HDR=true]
 // Ekran görüntülerini dışarıdaki betik alır ("EKRAN <ad>" satırlarına bakar).
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -69,7 +71,25 @@ void main() {
       }
     }
 
+    // mpv'nin kendi günlüğü: sorun çıkarsa sebebi buradan okunur
+    final log = File('${Directory.systemTemp.path}/mpv-${DateTime.now().millisecondsSinceEpoch}.log');
+    await (st.player.platform as dynamic).setProperty('log-file', log.path);
+    var logAt = 0;
+    void dump(String why) {
+      if (!log.existsSync()) return;
+      final all = log.readAsLinesSync();
+      final part = all.skip(logAt).where((l) => !RegExp(r'libplacebo|\[ffmpeg/demuxer|shader|Set property|demuxer_mkv|\[lavf').hasMatch(l)).toList();
+      logAt = all.length;
+      // ignore: avoid_print
+      print('GÜNLÜK $why: ${part.length} satır');
+      for (final l in part.length > 170 ? [...part.take(110), '…', ...part.skip(part.length - 60)] : part) {
+        // ignore: avoid_print
+        print('  mpv| ${l.length > 230 ? l.substring(0, 230) : l}');
+      }
+    }
+
     final ok = await until(t, () => (st.pos as Duration) > const Duration(seconds: 2) || (st.err as String).isNotEmpty, seconds: 60);
+    if (await prop('vo-configured') != 'yes') dump('$file: 2. saniyede görüntü yok');
     // ignore: avoid_print
     print('BİLGİ $file: hata="${st.err}" konum=${st.pos} yüzey=${st.hctl != null ? 'HDR' : st.vctl != null ? 'doku' : 'yok'} '
         'vo=${await prop('current-vo')} çözücü=${await prop('hwdec-current')} gama=${await prop('video-params/gamma')} '
@@ -175,17 +195,54 @@ void main() {
     expect(((st.pos as Duration) - q0).inMilliseconds.abs(), lessThan(150), reason: 'duraklamadı');
     await st.player.play();
     expect(await until(t, () => (st.pos as Duration) > q0 + const Duration(milliseconds: 400), seconds: 10), isTrue, reason: 'sürmedi');
-    // sonraki bölüm: aynı oynatıcıda başka dosya, sonra yine ilki
+    // görüntü giderse (mpv yüzeye çizemezse vid=no olur) oynatıcı kendisi toparlar: önce yeniden açar, sonra bildiğimiz görüntüye geçer
+    if (background && st.hctl != null) {
+      for (final after in ['HDR yüzeyi', 'doku']) {
+        final at = st.pos as Duration;
+        await (st.player.platform as dynamic).setProperty('vid', 'no');
+        final w = Stopwatch()..start();
+        await until(t, () => false, seconds: 1);
+        expect(await prop('vid'), 'no');
+        var back = false;
+        while (!back && w.elapsedMilliseconds < 20000) {
+          await rest(t, 200);
+          back = await prop('vo-configured') == 'yes' && (after == 'doku') == (st.hctl == null);
+        }
+        // ignore: avoid_print
+        print('BİLGİ $file görüntü kesildi: ${w.elapsedMilliseconds} ms sonra ${st.hctl != null ? 'HDR yüzeyi' : 'doku'} vo=${await prop('current-vo')} konum=$at → ${st.pos}');
+        if (!back) dump('$file: toparlanmadı ($after)');
+        expect(back, isTrue, reason: 'görüntü geri gelmedi ($after)');
+        await moving('toparlandıktan sonra ($after)');
+        await rest(t, 1500);
+        // ignore: avoid_print
+        print('EKRAN $file-toparlandı-$after');
+        await rest(t, 1800);
+      }
+    }
+    // sonraki bölüm: aynı oynatıcıda başka dosya, sonra yine ilki. Uygulamadaki sırayla (_open), en sonda bir de çıplak open
     if (background) {
-      for (final next in [file == 'sdr.mkv' ? 'hdr10.mkv' : 'sdr.mkv', file]) {
-        await st.player.open(Media('$srv/$next'));
+      final other = file == 'sdr.mkv' ? 'hdr10.mkv' : 'sdr.mkv';
+      for (final (next, bare) in [(other, false), (file, false), (other, true)]) {
+        dump('$next açılmadan önce');
+        if (bare) {
+          await st.player.open(Media('$srv/$next'));
+        } else {
+          await st.player.open(Media('$srv/$next'), play: false);
+          expect(await until(t, () => (st.player.state.duration as Duration) > Duration.zero && (st.player.state.tracks.audio as List).length > 2, seconds: 20), isTrue);
+          await st.player.setAudioTrack((st.player.state.tracks.audio as List<AudioTrack>).where((a) => a.id != 'auto' && a.id != 'no').first);
+          await st.player.setRate(1.0);
+          await st.player.play();
+        }
         expect(await until(t, () => (st.pos as Duration) > Duration.zero && (st.pos as Duration) < const Duration(seconds: 3), seconds: 15), isTrue, reason: '$next açılmadı');
         await moving('$next açılınca');
         await rest(t, 1500);
         // ignore: avoid_print
-        print('BİLGİ $file ardından $next: vo=${await prop('current-vo')} gama=${await prop('video-params/gamma')} ${await prop('video-params/w')} avsync=${await prop('avsync')} düşen=${await prop('frame-drop-count')}');
+        print('BİLGİ $file ardından $next${bare ? ' (çıplak)' : ''}: vo=${await prop('current-vo')} gama=${await prop('video-params/gamma')} ${await prop('video-params/w')} '
+            'aid=${await prop('aid')} ses=${await prop('current-ao')} avsync=${await prop('avsync')} düşen=${await prop('frame-drop-count')}');
+        final sound = (await prop('current-ao')).isNotEmpty;
+        if (!sound) dump('$next: ses yok');
         expect(await prop('current-vo'), st.hctl != null ? 'gpu-next' : 'libmpv');
-        expect(await prop('avsync'), isNotEmpty);
+        if (!bare) expect(sound, isTrue, reason: 'sonraki bölümde ses yok');
         // ignore: avoid_print
         print('EKRAN $file-ardından-$next');
         await rest(t, 1800);

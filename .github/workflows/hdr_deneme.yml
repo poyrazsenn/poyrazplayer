@@ -38,8 +38,8 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { yol: [doku, hdr] }
-    continue-on-error: ${{ matrix.yol == 'hdr' }}
+      matrix: { yol: [doku, hdr, eski] } # eski: şu anki sürümün kütüphanesi (mpv 0.36), karşılaştırmak için
+    continue-on-error: ${{ matrix.yol != 'doku' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -55,6 +55,7 @@ jobs:
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
           P=ios/Runner/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$P" || true
+          [ "${{ matrix.yol }}" = eski ] && sed -i '' 's/media_kit_hdr_libs_ios: 0.1.0/media_kit_libs_ios_video: ^1.1.4/' pubspec.yaml && grep -n libs_ios pubspec.yaml
           python3 tool/gen_whats_new.py; flutter pub get
       - name: Benzetim
         run: |
