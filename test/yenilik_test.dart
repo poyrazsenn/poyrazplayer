@@ -219,9 +219,13 @@ void main() {
 
       check();
       // tam liste baştan sona
-      view(t, Size(size.width, size.width > 700 ? 1750 : 3300 * (scale > 1 ? 1.5 : 1)), top: top, bottom: bottom);
+      view(t, Size(size.width, 1500), top: top, bottom: bottom);
       await t.pumpWidget(app(const AllNewsPage(), scale: scale));
       await t.pumpAndSettle();
+      final rest = t.state<ScrollableState>(find.byType(Scrollable).first).position.maxScrollExtent;
+      view(t, Size(size.width, 1500 + rest.ceilToDouble()), top: top, bottom: bottom);
+      await t.pumpAndSettle();
+      expect(find.text(tx('Destekçi paketi')).hitTestable(), findsOneWidget);
       check();
       await shot(t, 'yenilik-tumu-$name');
     }
