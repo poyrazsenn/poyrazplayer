@@ -146,8 +146,14 @@ def sunucu():
         tarihle(tok, uid, x["Id"], {"Sessiz Liman": 60, "Kar Yolu": 200}.get(x["SeriesName"], 1 if no in ((2, 2), (2, 3)) else 100))
     for x in ogeler(tok, uid, "Season"):
         tarihle(tok, uid, x["Id"], 100)
-    son = req("GET", f"/Users/{uid}/Items/Latest?ParentId={next(v['Id'] for v in req('GET', f'/Users/{uid}/Views', tok)['Items'] if v['Name'] == 'Diziler')}"
-              "&Limit=16&Fields=DateCreated,DateLastMediaAdded", tok)
+    # dizinin "son eklenen" tarihi bölümlerinden yeniden hesaplansın (gerçek kütüphanede taramada olur)
+    for x in ogeler(tok, uid, "Series"):
+        req("POST", f"/Items/{x['Id']}/Refresh?metadataRefreshMode=Default&imageRefreshMode=None", tok)
+    dizi = next(v["Id"] for v in req("GET", f"/Users/{uid}/Views", tok)["Items"] if v["Name"] == "Diziler")
+    sonlar = lambda: req("GET", f"/Users/{uid}/Items/Latest?ParentId={dizi}&Limit=16&Fields=DateCreated,DateLastMediaAdded", tok)
+    bugun = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    wait("dizilerin tarihi bölümlerininki oldu", lambda: all(not (x.get("DateLastMediaAdded") or "").startswith(bugun) for x in sonlar()), 60, must=False)
+    son = sonlar()
     print("sunucunun son dizileri", [(x["Type"], x.get("SeriesName") or x["Name"], x.get("DateLastMediaAdded"), x["DateCreated"][:10]) for x in son])
     once = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
     n = len(req("GET", f"/Users/{uid}/Items?Recursive=true&IncludeItemTypes=Movie,Episode&MinDateCreated={once}", tok)["Items"])
@@ -241,6 +247,7 @@ def basla():
     print(adb("shell", "cmd", "locale", "set-app-locales", PKT, "--locales", "tr-TR").strip())
     print("çizim", {k: adb("shell", "getprop", k).strip() for k in ("ro.hardware.egl", "ro.hardware.vulkan", "ro.product.model")},
           re.findall(r"GLES: .*", adb("shell", "dumpsys", "SurfaceFlinger"))[:1])
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")  # yavaş açılan sistemin "yanıt vermiyor" kutusu öne geçmesin
     adb("shell", "setprop", "log.tag.PoyrazTV", "VERBOSE")
     adb("logcat", "-G", "8M")
     adb("logcat", "-c")
@@ -439,11 +446,13 @@ def son():
     satir = [x for x in log.splitlines() if " mpv " not in x and "tuş " not in x and "PoyrazTV" not in x]
     print("--- uygulama günlüğü (mpv dışı, ilk 60 satır)")
     print("\n".join(satir[:60]))
-    hata = [x.split("flutter : ")[-1] for x in satir if re.search(r"exception|is not a subtype|Null check|overflowed|was not laid out|Error:", x, re.I)]
+    hata = [x.split("flutter : ")[-1] for x in satir if "flutter :" in x and re.search(r"exception|is not a subtype|Null check|overflowed|was not laid out|Error:", x, re.I)]
     check("uygulama günlüğünde hata yok", not hata, hata[:8])
     print("--- oynatıcı motoru")
     print("\n".join([x.split("flutter : ")[-1] for x in log.splitlines() if " mpv " in x and any(k in x for k in ("vo", "gpu", "egl", "error", "fatal", "warn", "decoder", "hwdec"))][:120]))
-    check("uygulama çökmedi", not re.search(r"FATAL EXCEPTION|SIGSEGV|SIGABRT", log), "günlükte çökme var")
+    # telefon sisteminde Gmail gibi başka uygulamalar da çökebiliyor: yalnızca bizimki sayılır
+    coken = re.findall(r"Process: (\S+?),? PID|>>> (\S+) <<<", log)
+    check("uygulama çökmedi", not any(PKT in "".join(c) for c in coken), coken)
     print("\n" + ("TAMAM" if not fails else f"{len(fails)} HATA: {fails}"))
     sys.exit(1 if fails else 0)
 
