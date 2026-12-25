@@ -5,12 +5,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_hdr/media_kit_hdr.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'api.dart';
 import 'downloads.dart';
+import 'hdr.dart';
 import 'main.dart' show allowAppOrientations;
 import 'syncplay.dart';
 import 'util.dart';
@@ -51,10 +53,13 @@ class PlayerScreen extends StatefulWidget {
 class _PlayerScreenState extends State<PlayerScreen> {
   final api = Api.I;
   late final Player player = Player(configuration: PlayerConfiguration(bufferSize: 64 * 1024 * 1024));
-  late final VideoController vctl = VideoController(
-    player,
-    configuration: const VideoControllerConfiguration(enableHardwareAcceleration: true),
-  );
+  // görüntünün çizildiği yer, ilk dosyada seçilir (bkz. _pickOutput): Flutter dokusu ya da HDR yüzeyi
+  VideoController? vctl;
+  HdrVideoController? hctl;
+  Future<void>? _output;
+  bool _hdrShown = false; // HDR yüzeyi görüntü verdi
+  double headroom = 1; // ekranın şu an beyazın kaç katı parlayabildiği
+  Timer? _hdrT;
   /// mpv'nin kullandığı çözücü: videotoolbox = donanım (az pil), boş/no = yazılım (çok pil)
   String hw = '';
   Object? _lastSeg;
@@ -177,13 +182,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
     hudT?.cancel();
     _syncT?.cancel();
     _bufT?.cancel();
+    _hdrT?.cancel();
     if (brightTouched) ScreenBrightness().resetScreenBrightness().catchError((_) {});
     for (final s in subs) {
       s.cancel();
     }
     if (!closed) _stopCurrent();
     SyncPlay.I.playerClosed(this);
-    player.dispose();
+    final h = hctl;
+    if (h == null) {
+      player.dispose();
+    } else {
+      // HDR yüzeyi, oynatıcı kapanmadan önce çözülmeli
+      Hdr.begin();
+      h.detach().then((_) => player.dispose()).whenComplete(Hdr.settled);
+    }
     WakelockPlus.disable();
     Downloads.I.cleanupWatched();
     Downloads.I.sync();
@@ -307,6 +320,34 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return null;
   }
 
+  /// Görüntünün nereye çizileceği ilk dosyada seçilir ve oynatıcı kapanana kadar değişmez:
+  /// HDR film HDR yüzeyinde (iPhone, iOS 16+), gerisi Flutter dokusunda.
+  Future<void> _pickOutput() async {
+    final hdr = Hdr.on && !transcode && loc?.quality != 'small' && Hdr.isHdr(_video);
+    if (!hdr) return _useTexture();
+    final h = HdrVideoController(player);
+    subs.add(h.display.listen((d) => headroom = d.edrHeadroom, onError: (_) {}));
+    await Hdr.begin();
+    if (!mounted) return;
+    setState(() => hctl = h); // yüzey ekranda olmadan bağlanamaz
+    if (await h.attach() != HdrAttachResult.attached) await _leaveHdr();
+  }
+
+  void _useTexture() {
+    if (!mounted || vctl != null) return;
+    setState(() => vctl =
+        VideoController(player, configuration: const VideoControllerConfiguration(enableHardwareAcceleration: true)));
+  }
+
+  /// HDR yüzeyi açılamadı: film bildiğimiz görüntüyle sürer
+  Future<void> _leaveHdr() async {
+    Hdr.settled();
+    await hctl?.detach();
+    if (!mounted) return;
+    setState(() => hctl = null);
+    _useTexture();
+  }
+
   Future<void> _open(Duration startAt) async {
     final tok = ++openTok;
     final id = '${it!['Id']}', msId = '${ms!['Id']}';
@@ -327,6 +368,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _bufSent = false;
     _syncT?.cancel();
     if (mounted) setState(() => buffering = true);
+    await (_output ??= _pickOutput());
+    if (!mounted || tok != openTok) return;
     try {
       await (player.platform as dynamic).setProperty('audio-channels', const ['auto-safe', '5.1,stereo,mono', 'stereo'][api.audioCh.clamp(0, 2)]);
     } catch (_) {}
@@ -354,6 +397,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
       } catch (_) {}
     }
     if (!mounted || tok != openTok) return;
+    final h = hctl;
+    if (h != null && !_hdrShown) {
+      final shown = await h.awaitVideoOutput();
+      if (!mounted || tok != openTok) return;
+      if (shown != HdrOutputStart.started) {
+        await _leaveHdr();
+        if (!mounted || tok != openTok) return;
+        return _open(startAt);
+      }
+      _hdrShown = true;
+      _hdrT = Timer(const Duration(seconds: 8), Hdr.settled);
+    }
     if (startAt > const Duration(seconds: 1)) await player.seek(startAt);
     if (!transcode) await _applyAudio();
     await _applySub();
@@ -464,6 +519,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
           mbps(v['BitRate']),
         ].where((e) => e.isNotEmpty).join(' · ')),
       if ((player.state.width ?? 0) > 0) ('Ekranda', '${player.state.width}×${player.state.height}'),
+      if (Hdr.supported && Hdr.isHdr(v))
+        ('HDR çıkışı', hctl == null
+            ? 'Kapalı, SDR’a çevriliyor'
+            : headroom > 1.05 ? tf('Açık · {n} kat parlaklık', {'n': headroom.toStringAsFixed(1)}) : 'Açık (HDR)'),
       if (a != null)
         ('Ses', [
           up(a['Codec']),
@@ -1337,12 +1396,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
         child: Stack(children: [
           // video
           Positioned.fill(
-            child: Video(
-              controller: vctl,
-              controls: NoVideoControls,
-              fill: Color(0xFF000000),
-              subtitleViewConfiguration: SubtitleViewConfiguration(visible: false),
-            ),
+            child: hctl != null
+                // dokunuşlar oynatıcıya kalsın
+                ? IgnorePointer(child: HdrVideo(controller: hctl!))
+                : vctl != null
+                    ? Video(
+                        controller: vctl!,
+                        controls: NoVideoControls,
+                        fill: Color(0xFF000000),
+                        subtitleViewConfiguration: SubtitleViewConfiguration(visible: false),
+                      )
+                    : const ColoredBox(color: Color(0xFF000000)),
           ),
           // birlikte izle: kaç kişi, kim katıldı
           if (_sync)

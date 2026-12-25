@@ -42,6 +42,9 @@ jobs:
             flutter create --platforms=ios --org com.jellyplus --project-name jellyplus .
           fi
           rm -f test/widget_test.dart
+          # HDR'lı oynatıcı kütüphanesi en az iOS 15 ister (iPhone 6s ve sonrası)
+          grep -m1 IPHONEOS_DEPLOYMENT_TARGET ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
 
       - name: Yenilikleri sürüm notlarından üret
         run: python3 tool/gen_whats_new.py

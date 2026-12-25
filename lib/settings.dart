@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'api.dart';
 import 'downloads.dart';
+import 'hdr.dart';
 import 'main.dart' show LoginScreen;
 import 'nav.dart';
 import 'player.dart' show subtitleText;
@@ -304,8 +305,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               (v) => setState(() => api.autoSkip = v)),
           _toggle(_tile(CupertinoIcons.forward_end_fill, const Color(0xFF30B0C7)), 'Sonraki bölümü başlat', api.autoNext,
               (v) => setState(() => api.autoNext = v)),
+          if (Hdr.supported)
+            _toggle(_tile(CupertinoIcons.sun_max_fill, const Color(0xFFFFB800)), 'HDR görüntü', Hdr.on,
+                (v) => setState(() => Hdr.on = v)),
         ]),
         _foot('Sonraki bölüm, jenerik başlayınca 10 saniyelik geri sayımla kendiliğinden başlar.'),
+        if (Hdr.supported) _foot('HDR filmler ekranın HDR parlaklığıyla oynar. Görüntüde sorun olursa kapat; film eskisi gibi oynar.'),
 
         _head('İNDİRMELER'),
         _group([
