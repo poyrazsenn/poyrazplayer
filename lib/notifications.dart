@@ -48,9 +48,10 @@ class Notes {
     if (api.uid.isEmpty || api.token.isEmpty) return;
     _at = DateTime.now();
     try {
-      final since = DateTime.now().subtract(const Duration(days: 30)).toUtc().toIso8601String();
+      // Jellyfin eklenme tarihine göre süzemez (öyle bir ayarı yok, gönderilse de yok sayar): son 120 dosya gelir,
+      // eskiler aşağıda ayıklanır. Yoksa bütün kütüphane "Sunucuna eklendi" diye sıralanıyordu.
       final r = await api.items('/Users/${api.uid}/Items?Recursive=true&IncludeItemTypes=Movie,Episode'
-          '&SortBy=DateCreated&SortOrder=Descending&Limit=120&MinDateCreated=$since'
+          '&SortBy=DateCreated&SortOrder=Descending&Limit=120'
           '&Fields=DateCreated,SeriesPrimaryImageTag,ParentIndexNumber,IndexNumber&EnableUserData=false');
       if (who != _who) return; // istek sürerken profil değişti
       final hidden = api.notesHidden;
@@ -58,7 +59,7 @@ class Notes {
       final bySeries = <String, Note>{};
       for (final j in r) {
         final at = DateTime.tryParse('${j['DateCreated']}')?.toLocal();
-        if (at == null) continue;
+        if (at == null || !isRecent(at)) continue;
         if (j['Type'] == 'Episode' && j['SeriesId'] != null) {
           // aynı gün aynı diziye eklenen bölümler tek satır
           final key = '${j['SeriesId']}|${at.year}-${at.month}-${at.day}';

@@ -49,21 +49,19 @@ Future<void> playAny(BuildContext c, J it) async {
   await (ep != null ? openPlayer(c, ep) : openItem(c, it));
 }
 
-DateTime? _added(J x) => DateTime.tryParse('${x['DateLastMediaAdded'] ?? x['DateCreated'] ?? ''}');
-
 /// En son eklenen (kütüphaneler arası tarihe göre)
 J? newest(List<List<J>> lat) {
   J? best;
   for (final x in lat.expand((l) => l)) {
-    final d = _added(x);
+    final d = addedAt(x);
     if (d == null) continue;
-    if (best == null || d.isAfter(_added(best)!)) best = x;
+    if (best == null || d.isAfter(addedAt(best)!)) best = x;
   }
   return best;
 }
 
 String _addedLine(J x) {
-  final d = _added(x)?.toLocal();
+  final d = addedAt(x)?.toLocal();
   if (d == null) return tx('Yeni eklendi');
   final days = dayDiff(DateTime.now(), d);
   return days <= 0 ? tx('Bugün eklendi') : days == 1 ? tx('Dün eklendi') : tf('{n} gün önce eklendi', {'n': days});
@@ -580,7 +578,7 @@ class _VitrinHeroState extends State<VitrinHero> {
 /// Bugün'ün kartları. Gösterecek bir şeyi olmayan kart hiç çıkmaz.
 class TodayFeed extends StatelessWidget {
   final List<J> res, ann, today;
-  final List<List<J>> lat;
+  final List<List<J>> lat; // yalnızca yeni eklenenler
   final TopLists top;
   static const width = 760.0; // iPad'de kart sütunu
   const TodayFeed({super.key, required this.res, required this.ann, required this.lat, required this.top, this.today = const []});

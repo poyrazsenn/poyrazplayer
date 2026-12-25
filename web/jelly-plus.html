@@ -474,6 +474,12 @@ function setArrows(el){el.dataset.ar=1;const w=document.createElement('div');w.c
 let arT=0;const arScan=()=>{clearTimeout(arT);arT=setTimeout(()=>document.querySelectorAll('.sc:not([data-ar]),.brands:not([data-ar])').forEach(setArrows),30)};
 new MutationObserver(arScan).observe(document.body,{childList:true,subtree:true});
 function brOk(i){const b=i.previousElementSibling;if(b&&b.tagName==='B')b.remove()}
+/* "yeni" = son 30 gün. Jellyfin'in listesi tarihe bakmaz: hep son 16 yapımı verir, küçük kütüphanede hepsini.
+   Liste yeniden eskiye sıralı; sezonun kendi tarihi ilk bölümünde kaldığı için son bölümünkine bakılır */
+const NEWMS=30*864e5,added=x=>Date.parse(x.DateLastMediaAdded||x.DateCreated||'')||0;
+async function onlyNew(l){const o=[];for(const x of l){let d=added(x);
+  if(Date.now()-d>=NEWMS&&(x.Type==='Series'||x.Type==='Season')){const r=await api(`/Users/${S.uid}/Items?ParentId=${x.Id}&Recursive=true&IncludeItemTypes=Episode&SortBy=DateCreated&SortOrder=Descending&Limit=1&Fields=DateCreated`).catch(()=>null);d=r?.Items?.[0]?added(r.Items[0]):0}
+  if(Date.now()-d>=NEWMS)break;o.push(x)}return o}
 async function home(){setView('home');clearInterval(heroT);
  $('#app').innerHTML='<p class="msg">Yükleniyor…</p>';
  const F='Overview,Genres,OfficialRating,Tags',u=S.uid,ok=p=>api(p).catch(()=>({Items:[]}));
@@ -484,7 +490,8 @@ async function home(){setView('home');clearInterval(heroT);
   ok(`/Users/${u}/Items?IncludeItemTypes=Movie,Series&Recursive=true&SortBy=DateCreated&SortOrder=Descending&Limit=300&Fields=Studios`),
   api(`/Studios?userId=${u}&Recursive=true&EnableImages=true&EnableImageTypes=Primary,Thumb&Limit=2000`).catch(()=>null)]);
  const libs=vw.Items;buildNav(libs);
- const lat=await Promise.all(libs.map(v=>api(`/Users/${u}/Items/Latest?ParentId=${v.Id}&Limit=16&Fields=${F}`).catch(()=>[])));
+ const lat=await Promise.all(libs.map(v=>api(`/Users/${u}/Items/Latest?ParentId=${v.Id}&Limit=16&Fields=${F},DateCreated,DateLastMediaAdded`).catch(()=>[])));
+ const nw=await Promise.all(lat.map(onlyNew));
  let sl=feat.Items.filter(x=>x.BackdropImageTags?.length).slice(0,6);
  if(!sl.length){const h0=[...res.Items,...lat.flat()].find(x=>x.BackdropImageTags?.length||x.ParentBackdropImageTags?.length);if(h0)sl=[h0]}
  let h='';hN=sl.length;hPos=hN>1?1:0;hi=0;
@@ -497,7 +504,7 @@ async function home(){setView('home');clearInterval(heroT);
  const studs=Object.values(sc).filter(t=>t.n>=2).sort((a,b)=>b.n-a.n).slice(0,10);
  $('#app').innerHTML=h
   +(studs.length?`<div class="brands">${studs.map(t=>`<div class="brand" data-studio="${t.Id}" data-n="${esc(t.Name)}" title="${esc(t.Name)}"><b>${esc(t.Name)}</b>${stImg(t,stx)}</div>`).join('')}</div>`:'')
-  +row('İzlemeye devam et',res.Items,1)+'<section id="srs"></section>'+row('Listem',fav.Items)+libs.map((v,i)=>row('Yeni eklenenler: '+v.Name,lat[i])).join('')+row('Koleksiyonlar',cols.Items);
+  +row('İzlemeye devam et',res.Items,1)+'<section id="srs"></section>'+row('Listem',fav.Items)+libs.map((v,i)=>nw[i].length?row('Yeni eklenenler: '+v.Name,nw[i]):row(v.Name,lat[i])).join('')+row('Koleksiyonlar',cols.Items);
  const tr=$('#hero .htr');
  if(tr&&hN>1){tr.addEventListener('transitionend',e=>{if(e.target!==tr||e.propertyName!=='transform')return;if(hPos===0)heroSet(hN,false);else if(hPos===hN+1)heroSet(1,false)});
   const hc=$('#hero');let sx=null;hc.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});

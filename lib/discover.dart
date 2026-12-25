@@ -815,9 +815,9 @@ class Top10Shelf extends StatelessWidget {
 }
 
 String? posterUrl(J x, {int w = 400}) {
-  final t = (x['ImageTags'] as Map?)?['Primary'];
-  if (t != null) return Api.I.image('${x['Id']}', 'Primary', tag: '$t', w: w);
-  final st = x['SeriesPrimaryImageTag'];
+  final t = (x['ImageTags'] as Map?)?['Primary'], st = x['SeriesPrimaryImageTag'];
+  // bölümün kendi resmi yatay bir karedir, dikey afiş dizininkidir
+  if (t != null && !(x['Type'] == 'Episode' && st != null)) return Api.I.image('${x['Id']}', 'Primary', tag: '$t', w: w);
   if (st != null && x['SeriesId'] != null) return Api.I.image('${x['SeriesId']}', 'Primary', tag: '$st', w: w);
   return null;
 }

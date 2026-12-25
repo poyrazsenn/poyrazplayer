@@ -17,7 +17,8 @@ class LibraryScreen extends StatefulWidget {
   final String extra; // ör. &ParentId=..., &StudioIds=..., &IsFavorite=true
   final bool root; // sekme kökü (geri düğmesi yok)
   final String? sort; // açılıştaki sıralama
-  const LibraryScreen({super.key, required this.title, required this.extra, this.root = false, this.sort});
+  final List<String>? news; // yalnızca bu kütüphanelere yeni eklenenler, en yeni önce (sıralama ve filtre yok)
+  const LibraryScreen({super.key, required this.title, required this.extra, this.root = false, this.sort, this.news});
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
@@ -81,6 +82,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       loading = true;
       if (reset) err = '';
     });
+    if (widget.news != null) return _loadNew(my);
     final s = sort.split('|');
     final start = reset ? 0 : list.length;
     final p = '/Users/${api.uid}/Items?Recursive=true&IncludeItemTypes=${type.isEmpty ? 'Movie,Series' : type}'
@@ -104,6 +106,31 @@ class _LibraryScreenState extends State<LibraryScreen> {
         loading = false;
         first = false;
         // dolu listenin üstüne hata ekranı gelmesin; yarım kalan sayfa kaydırınca yeniden istenir
+        if (list.isEmpty) err = tf('Yüklenemedi.\n{e}', {'e': e});
+      });
+    }
+  }
+
+  Future<void> _loadNew(int my) async {
+    try {
+      final r = await Future.wait([
+        for (final id in widget.news!)
+          api
+              .items('/Users/${api.uid}/Items/Latest?ParentId=$id&Limit=100&Fields=$kFields,DateCreated,DateLastMediaAdded,MediaSources')
+              .then(onlyNew),
+      ]);
+      if (my != tok || !mounted) return;
+      setState(() {
+        list = r.expand((l) => l).toList()..sort((a, b) => addedAt(b)!.compareTo(addedAt(a)!));
+        total = list.length;
+        loading = false;
+        first = false;
+      });
+    } catch (e) {
+      if (my != tok || !mounted) return;
+      setState(() {
+        loading = false;
+        first = false;
         if (list.isEmpty) err = tf('Yüklenemedi.\n{e}', {'e': e});
       });
     }
@@ -375,7 +402,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     GlassIcon(CupertinoIcons.doc_text_search, size: 36, tooltip: 'Bu kütüphaneyi tara', onTap: _scan),
                     const SizedBox(width: 8),
                   ],
-                  _pill(
+                  if (widget.news == null) _pill(
                     label: 'Filtreler',
                     onTap: _filters,
                     child: Row(children: [
@@ -389,7 +416,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 const SizedBox(height: 2),
                 T(first ? ' ' : (total > 0 ? tf('{n} içerik', {'n': total}) : 'Sonuç yok'), style: const TextStyle(color: Color(0x8CF5F5F7), fontSize: 14)),
                 const SizedBox(height: 12),
-                _pill(
+                if (widget.news == null) _pill(
                   label: '${tx('Sırala')}: ${tx(sorts[sort]!)}',
                   onTap: _sortSheet,
                   child: Row(children: [
