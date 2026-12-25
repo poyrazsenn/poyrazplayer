@@ -61,6 +61,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   double headroom = 1; // ekranın şu an beyazın kaç katı parlayabildiği
   Timer? _hdrT, _hdrW;
   bool _hdrRetried = false, _hdrBusy = false;
+  int hdrHeals = 0; // görüntü kaç kez yeniden açıldı (deneme bakar)
   int _hdrBad = 0;
   /// mpv'nin kullandığı çözücü: videotoolbox = donanım (az pil), boş/no = yazılım (çok pil)
   String hw = '';
@@ -349,6 +350,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _hdrW = null;
     await hctl?.detach();
     if (!mounted) return;
+    // HDR yüzeyinin açtığı ağır görüntü ayarları dokuda gerekmez (media_kit'in kendi değerleri)
+    for (final (k, v) in const [('scale', 'bilinear'), ('dscale', 'bilinear'), ('dither', 'no'), ('correct-downscaling', 'no'),
+        ('linear-downscaling', 'no'), ('sigmoid-upscaling', 'no'), ('hdr-compute-peak', 'no')]) {
+      try {
+        await (player.platform as dynamic).setProperty(k, v);
+      } catch (_) {}
+    }
+    if (!mounted) return;
     setState(() => hctl = null);
     _useTexture();
   }
@@ -393,6 +402,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _hdrBad = 0;
       if (!_hdrRetried) {
         _hdrRetried = true;
+        hdrHeals++;
         return await h.setOption('vid', 'auto');
       }
       final at = pos;
@@ -456,6 +466,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (h != null) {
       var shown = _hdrShown || await h.awaitVideoOutput() == HdrOutputStart.started;
       if (shown && !(shown = await _hdrFrame()) && mounted && tok == openTok) {
+        hdrHeals++;
         await h.setOption('vid', 'auto');
         shown = await _hdrFrame();
       }

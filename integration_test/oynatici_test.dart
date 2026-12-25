@@ -89,7 +89,7 @@ void main() {
     }
 
     final ok = await until(t, () => (st.pos as Duration) > const Duration(seconds: 2) || (st.err as String).isNotEmpty, seconds: 60);
-    if (await prop('vo-configured') != 'yes') dump('$file: 2. saniyede görüntü yok');
+    if (await prop('vo-configured') != 'yes' || (st.hdrHeals as int) > 0) dump('$file: görüntü ${st.hdrHeals} kez yeniden açıldı, 2. saniyede ${await prop('vo-configured')}');
     // ignore: avoid_print
     print('BİLGİ $file: hata="${st.err}" konum=${st.pos} yüzey=${st.hctl != null ? 'HDR' : st.vctl != null ? 'doku' : 'yok'} '
         'vo=${await prop('current-vo')} çözücü=${await prop('hwdec-current')} gama=${await prop('video-params/gamma')} '
@@ -171,10 +171,35 @@ void main() {
     await st.player.seek(const Duration(seconds: 12));
     expect(await until(t, () => (st.pos as Duration) > const Duration(seconds: 13), seconds: 20), isTrue, reason: 'sarınca sürmedi: ${st.pos}');
     // oynatıcının kullandığı mpv ayarları yeni sürümde de geçerli
-    for (final (k, v) in [('brightness', '10'), ('contrast', '5'), ('af', 'lavfi=[dynaudnorm=f=200:g=11:p=0.9]'), ('sub-delay', '0.500'), ('audio-channels', 'stereo')]) {
+    for (final (k, v) in [('brightness', '10'), ('contrast', '5'), ('sub-delay', '0.500'), ('audio-channels', 'stereo')]) {
       await (st.player.platform as dynamic).setProperty(k, v);
       await moving(k);
     }
+    // gece modu: menüdeki anahtardan açılır, ses kesilmez
+    if (!(st.ui as bool)) {
+      await t.tapAt(const Offset(300, 120));
+      await rest(t, 600);
+    }
+    st.tracksOpen = true;
+    (st as State).setState(() {});
+    await rest(t, 600);
+    await t.tap(find.byType(CupertinoSwitch).first);
+    await rest(t, 300);
+    expect(st.night, isTrue);
+    await moving('gece modu');
+    // ignore: avoid_print
+    print('EKRAN $file-gece');
+    await rest(t, 2000);
+    expect(await prop('ad-lavc-ac3drc'), startsWith('1'));
+    expect(await prop('af'), contains('aresample'));
+    expect(await prop('current-ao'), isNotEmpty, reason: 'gece modunda ses kesildi');
+    expect(await prop('avsync'), isNotEmpty, reason: 'gece modunda ses kesildi');
+    if (log.existsSync() && log.readAsStringSync().contains(RegExp('No such filter|filter initialized failed|Error creating filters'))) {
+      dump('$file: gece modu süzgeci açılmadı');
+      fail('gece modu süzgeci açılmadı');
+    }
+    st.tracksOpen = false;
+    st.setState(() {});
     await st.player.setRate(1.5);
     await moving('hız');
     final p0 = st.pos as Duration, w0 = Stopwatch()..start();
@@ -265,10 +290,14 @@ void main() {
     await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', w: 1280, h: 720);
     await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', w: 1920, h: 1080);
     await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', background: true);
-    await play(t, 'hlg.mkv', 'HDR', 'HLG', 'hevc', w: 1280, h: 720, short: true);
+    await play(t, 'hlg.mkv', 'HDR', 'HLG', 'hevc', w: 1280, h: 720);
     await play(t, 'sdr.mkv', 'SDR', 'SDR', 'h264', background: true);
+    // art arda aç kapa: yüzey bir kez siyah açılmıştı
+    for (var i = 0; i < (hdrOn ? 8 : 2); i++) {
+      await play(t, 'hdr10.mkv', 'HDR', 'HDR10', 'hevc', w: 1920, h: 1080, short: true);
+    }
     expect(Api.I.prefs.getBool('hdrTry'), isNull);
     // ignore: avoid_print
     print('TAMAM');
-  }, timeout: const Timeout(Duration(minutes: 12)));
+  }, timeout: const Timeout(Duration(minutes: 16)));
 }
