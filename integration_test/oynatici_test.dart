@@ -39,7 +39,8 @@ Map<String, dynamic> item(String file, String range, String type, String codec) 
     };
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // kareler testin adımlarını beklemeden, telefondaki gibi aksın
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   var opened = 0, onSurface = 0;
 
   Future<bool> until(WidgetTester t, bool Function() ok, {int seconds = 30}) async {
@@ -105,7 +106,6 @@ void main() {
     expect(st.err, '');
     expect(ok, isTrue, reason: 'oynamadı');
     if (short) {
-      // art arda açılışta yüzey açılamazsa film dokuda sürmeli, siyah kalmamalı
       opened++;
       if (st.hctl != null) onSurface++;
       expect(await prop('vo-configured'), 'yes', reason: 'görüntü yok');
@@ -243,10 +243,10 @@ void main() {
     if (background && st.hctl != null) {
       for (final after in ['HDR yüzeyi', 'doku']) {
         final at = st.pos as Duration;
+        // ikincisinde yüzey hiç açılamasın: çizeceği katman yok
+        if (after == 'doku') await (st.player.platform as dynamic).setProperty('wid', '0');
         await (st.player.platform as dynamic).setProperty('vid', 'no');
         final w = Stopwatch()..start();
-        await until(t, () => false, seconds: 1);
-        expect(await prop('vid'), 'no');
         var back = false;
         while (!back && w.elapsedMilliseconds < 20000) {
           await rest(t, 200);
@@ -262,6 +262,8 @@ void main() {
         print('EKRAN $file-toparlandı-$after');
         await rest(t, 1800);
       }
+      expect(Hdr.broken, isTrue);
+      Hdr.broken = false;
     }
     // sonraki bölüm: aynı oynatıcıda başka dosya, sonra yine ilki. Uygulamadaki sırayla (_open), en sonda bir de çıplak open
     if (background) {
@@ -319,6 +321,7 @@ void main() {
     }
     // ignore: avoid_print
     print('BİLGİ art arda açılış: $opened kez, HDR yüzeyinde $onSurface');
+    expect(onSurface, hdrOn ? opened : 0);
     expect(Api.I.prefs.getBool('hdrTry'), isNull);
     // ignore: avoid_print
     print('TAMAM');

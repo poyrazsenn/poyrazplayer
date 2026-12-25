@@ -17,8 +17,14 @@ class Hdr {
   /// Son HDR filmde uygulama kapandığı için ayar kendiliğinden kapatıldı (açılışta bir kez söylenir)
   static bool turnedOff = false;
 
+  /// Yüzey bu açılışta hiç görüntü veremedi: her filmde yeniden beklemeyelim, uygulama kapanana kadar eski görüntü
+  static bool broken = false;
+
   static bool get on => supported && (Api.I.prefs.getBool('hdr') ?? true);
-  static set on(bool v) => Api.I.prefs.setBool('hdr', v);
+  static set on(bool v) {
+    broken = false;
+    Api.I.prefs.setBool('hdr', v);
+  }
 
   static Future<void> init({@visibleForTesting bool? eligible}) async {
     supported = eligible ?? (defaultTargetPlatform == TargetPlatform.iOS && (await hdrSurfaceEligibility()).eligible);

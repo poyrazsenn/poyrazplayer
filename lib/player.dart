@@ -60,7 +60,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   bool _hdrShown = false; // HDR yüzeyi görüntü verdi
   double headroom = 1; // ekranın şu an beyazın kaç katı parlayabildiği
   Timer? _hdrT, _hdrW;
-  bool _hdrRetried = false, _hdrBusy = false;
+  bool _hdrBusy = false;
   int hdrHeals = 0; // görüntü kaç kez yeniden açıldı (deneme bakar)
   int _hdrBad = 0;
   /// mpv'nin kullandığı çözücü: videotoolbox = donanım (az pil), boş/no = yazılım (çok pil)
@@ -327,14 +327,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Görüntünün nereye çizileceği ilk dosyada seçilir ve oynatıcı kapanana kadar değişmez:
   /// HDR film HDR yüzeyinde (iPhone, iOS 16+), gerisi Flutter dokusunda.
   Future<void> _pickOutput() async {
-    final hdr = Hdr.on && !transcode && loc?.quality != 'small' && Hdr.isHdr(_video);
+    final hdr = Hdr.on && !Hdr.broken && !transcode && loc?.quality != 'small' && Hdr.isHdr(_video);
     if (!hdr) return _useTexture();
     final h = HdrVideoController(player);
     subs.add(h.display.listen((d) => headroom = d.edrHeadroom, onError: (_) {}));
     await Hdr.begin();
     if (!mounted) return;
     setState(() => hctl = h); // yüzey ekranda olmadan bağlanamaz
-    if (await h.attach() != HdrAttachResult.attached) await _leaveHdr();
+    final r = await h.attach();
+    if (!mounted) return; // film açılmadan kapatıldı
+    if (r != HdrAttachResult.attached) {
+      Hdr.broken = true;
+      return _leaveHdr();
+    }
+    // Yüzey ekrana yerleşip boyut alsın: kare hattı en çok iki kare önden gider, dördüncü karede ilki çizilmiştir
+    for (var i = 0; i < 4 && mounted && _front; i++) {
+      await WidgetsBinding.instance.endOfFrame.timeout(const Duration(milliseconds: 250), onTimeout: () {});
+    }
   }
 
   void _useTexture() {
@@ -375,18 +384,29 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return s != AppLifecycleState.hidden && s != AppLifecycleState.paused && s != AppLifecycleState.detached;
   }
 
-  /// mpv yüzeye çizemezse görüntü parçasını bırakır (vid=no): ses sürer, ekran siyah kalır ve kendiliğinden düzelmez.
-  /// İlk kareyi en çok 4 sn bekler; yavaş ağda film yine başlar, gerisini [_checkHdr] izler. false: görüntü bırakıldı.
-  Future<bool> _hdrFrame() async {
-    for (var i = 0; i < 40 && mounted; i++) {
+  /// Görüntü HDR yüzeyine gelene kadar bekler. İlk kare, yüzey ekrana yerleşip boyut almadan gelirse mpv "0x0, gizli pencere"
+  /// deyip görüntüyü bırakır (vid=no) ve kendisi bir daha denemez: ses sürer, ekran siyah kalır. Yerleşince yeniden açmak yeter.
+  /// false: yüzey 3 saniyede de açılmadı, film bildiğimiz görüntüyle sürmeli.
+  Future<bool> _hdrStart(HdrVideoController h, int tok) async {
+    final w = Stopwatch()..start();
+    // arkadayken görüntüyü yüzey kendisi kapatır, dönünce kendisi açar: karışma
+    while (mounted && tok == openTok && _front) {
       if (await _mpv('vo-configured') == 'yes') return true;
-      if (await _mpv('vid') == 'no') return !_front; // arkadayken görüntüyü yüzey kendisi kapatır, dönünce kendisi açar
-      await Future.delayed(const Duration(milliseconds: 100));
+      if (await _mpv('vid') == 'no') {
+        if (w.elapsedMilliseconds > 3000) return false;
+        await Future.delayed(const Duration(milliseconds: 100));
+        if (!mounted || tok != openTok || !_front) return true;
+        hdrHeals++;
+        await h.setOption('vid', 'auto');
+      } else if (w.elapsedMilliseconds > 5000) {
+        return true; // yavaş ağ: film yine başlasın, gerisini _checkHdr izler
+      }
+      await Future.delayed(const Duration(milliseconds: 50));
     }
     return true;
   }
 
-  /// Oynarken görüntü giderse bir kez yeniden açılır; yine giderse film bildiğimiz görüntüyle kaldığı yerden sürer.
+  /// Oynarken görüntü giderse yeniden açılır; açılamıyorsa film bildiğimiz görüntüyle kaldığı yerden sürer.
   Future<void> _checkHdr() async {
     final h = hctl, tok = openTok;
     if (h == null || !ready || closed || _hdrBusy || !_front) {
@@ -400,11 +420,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _hdrBad = gone ? _hdrBad + 1 : 0;
       if (_hdrBad < 3) return;
       _hdrBad = 0;
-      if (!_hdrRetried) {
-        _hdrRetried = true;
-        hdrHeals++;
-        return await h.setOption('vid', 'auto');
-      }
+      if (await _hdrStart(h, tok) || !mounted || closed || tok != openTok) return;
+      Hdr.broken = true;
       final at = pos;
       await _leaveHdr();
       if (mounted && !closed && tok == openTok) await _open(at);
@@ -464,14 +481,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (!mounted || tok != openTok) return;
     final h = hctl;
     if (h != null) {
-      var shown = _hdrShown || await h.awaitVideoOutput() == HdrOutputStart.started;
-      if (shown && !(shown = await _hdrFrame()) && mounted && tok == openTok) {
-        hdrHeals++;
-        await h.setOption('vid', 'auto');
-        shown = await _hdrFrame();
-      }
+      final shown = await _hdrStart(h, tok);
       if (!mounted || tok != openTok) return;
       if (!shown) {
+        Hdr.broken = true;
         await _leaveHdr();
         if (!mounted || tok != openTok) return;
         return _open(startAt);

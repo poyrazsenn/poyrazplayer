@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { yol: [doku, hdr, ardarda] } # ardarda: HDR yüzeyi 8 kez açılıp kapanır
+      matrix: { yol: [doku, hdr, ardarda] } # ardarda: HDR yüzeyi 20 kez açılıp kapanır
     continue-on-error: ${{ matrix.yol != 'doku' }}
     steps:
       - uses: actions/checkout@v4
@@ -65,7 +65,7 @@ jobs:
           for i in $(seq 40); do curl -s -o /dev/null -w 'sunucu %{http_code}\n' -r 5-9 http://127.0.0.1:8099/sdr.mkv && exit 0; sleep 1; done; cat /tmp/srv.log; exit 1
       - name: Oynatıcı
         timeout-minutes: 35
-        run: python3 -u tool/deneme/kos.py "/tmp/e" "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=${{ matrix.yol != 'doku' }} --dart-define=TEKRAR=${{ matrix.yol == 'ardarda' && 8 || 0 }}
+        run: python3 -u tool/deneme/kos.py "/tmp/e" "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=${{ matrix.yol != 'doku' }} --dart-define=TEKRAR=${{ matrix.yol == 'ardarda' && 20 || 0 }}
       - name: Çökme kaydı
         if: failure()
         run: |
