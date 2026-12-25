@@ -1025,12 +1025,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return (bar / 2 - 18).clamp(4.0, bar);
   }
 
-  void _setNight(bool v) {
-    night = v;
+  /// Gece modu: konuşma öne çıkar, patlama ve kalın sesler kısılır. Çok kanallı ses, konuşmanın olduğu orta kanal ağır
+  /// basacak şekilde stereoya iner; Dolby (AC3/EAC3) seste yayıncının kendi dinamik aralık sıkıştırması da açılır.
+  /// libmpv'mizde süzgeç olarak yalnızca aresample ve equalizer var. Başka süzgeç yazma: açılmaz, açıkken geçilen
+  /// sonraki bölüm de tamamen sessiz kalır.
+  static const nightAf = 'lavfi=[aresample=ochl=stereo:clev=2:slev=0.5:rematrix_maxval=1,equalizer=f=50:t=o:w=1.4:g=-12]';
+
+  Future<void> _setNight(bool v) async {
+    setState(() => night = v);
     try {
-      (player.platform as dynamic).setProperty('af', v ? 'lavfi=[dynaudnorm=f=200:g=11:p=0.9]' : '');
+      final p = player.platform as dynamic;
+      await p.setProperty('ad-lavc-ac3drc', v ? '1' : '0');
+      await p.setProperty('af', v ? nightAf : '');
     } catch (_) {}
-    setState(() {});
   }
 
   static const _speeds = [.75, 1.0, 1.25, 1.5, 2.0];
