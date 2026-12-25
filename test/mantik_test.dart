@@ -273,7 +273,8 @@ void main() {
       expect(ids(l), ['s', 't', 'e']);
       expect(DateTime.now().difference(addedAt(l.first)!).inDays, 2);
       // Jellyfin 12 sezonda bu alana "0001" yılını yazar: sezonun kendi tarihi geçerli
-      expect(DateTime.now().difference(addedAt(x('s', 'Season', 4)..['DateLastMediaAdded'] = '0001-01-01T00:00:00.0000000Z')!).inDays, 4);
+      final z = x('s', 'Season', 4)..['DateLastMediaAdded'] = '0001-01-01T00:00:00.0000000Z';
+      expect(DateTime.now().difference(addedAt(z)!).inDays, 4);
       // son bölümü de eskiyse ya da sunucu yanıt vermezse yeni sayılmaz
       films['u1'] = [{'Id': 'e', 'Type': 'Episode', 'DateCreated': ago(80)}];
       expect(await onlyNew([x('s', 'Season', 100)]), isEmpty);
