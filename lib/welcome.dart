@@ -65,10 +65,12 @@ class _BigNewsPageState extends State<BigNewsPage> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final wide = wideLayout(context);
-    final short = MediaQuery.sizeOf(context).height < 700; // iPhone SE
-    final gap = wide ? 24.0 : (short ? 14.0 : 17.0);
+    final h = MediaQuery.sizeOf(context).height;
+    // boşluklar ekranın boyuna göre: iPhone SE ve yatay iPad dar, uzun iPhone'lar geniş
+    final short = wide ? h < 900 : h < 700, tall = !wide && h > 900;
+    final gap = wide ? (short ? 14.0 : 24.0) : (short ? 14.0 : (tall ? 23.0 : 17.0));
     final list = SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(24, short ? 10 : 17, 24, 24),
+      padding: EdgeInsets.fromLTRB(24, short ? 10 : (tall ? 26 : 17), 24, short && wide ? 12 : 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _in(
           0,
@@ -99,21 +101,21 @@ class _BigNewsPageState extends State<BigNewsPage> with SingleTickerProviderStat
             Semantics(
               header: true,
               child: Text(tf('{v}’a hoş geldin', {'v': kBigVersion}),
-                  style: TextStyle(fontSize: wide ? 42 : 34, height: 1.12, fontWeight: FontWeight.w800, letterSpacing: -1)),
+                  style: TextStyle(fontSize: wide && !short ? 42 : 34, height: 1.12, fontWeight: FontWeight.w800, letterSpacing: -1)),
             ),
             const SizedBox(height: 8),
             T('Şimdiye kadarki en büyük güncelleme. En çok fark edeceklerin:',
                 style: TextStyle(fontSize: wide ? 17 : 15, height: 1.45, color: const Color(0xADF5F5F7))),
           ]),
         ),
-        SizedBox(height: wide ? 34 : (short ? 20 : 26)),
+        SizedBox(height: short ? 20 : (wide || tall ? 34 : 26)),
         for (final (i, x) in kHighlights.indexed)
           Padding(
             padding: EdgeInsets.only(bottom: i == kHighlights.length - 1 ? 0 : gap),
             child: _in(
               i + 2,
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _newsTile(x[0], wide ? 50 : 42),
+                _newsTile(x[0], wide && !short ? 50 : 42),
                 SizedBox(width: wide ? 18 : 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -128,7 +130,7 @@ class _BigNewsPageState extends State<BigNewsPage> with SingleTickerProviderStat
       ]),
     );
     final buttons = Padding(
-      padding: EdgeInsets.fromLTRB(24, wide ? 18 : 0, 24, short ? 6 : 0),
+      padding: EdgeInsets.fromLTRB(24, wide ? (short ? 6 : 18) : 0, 24, short ? 6 : 0),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         PillButton('Devam', height: 52, expand: true, onTap: () => Navigator.of(context).pop()),
         const SizedBox(height: 4),
@@ -233,7 +235,7 @@ class AllNewsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final side = hPad(context);
+    const side = 16.0; // büyük başlıkla aynı hizada
     // iPad: gruplar sırayla, o an kısa kalan sütuna
     final cols = [for (var i = 0; i < (wideLayout(context) ? 2 : 1); i++) <Widget>[]];
     final filled = List.filled(cols.length, 0);

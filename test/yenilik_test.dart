@@ -193,6 +193,7 @@ void main() {
       ('buyuk-yazi', 'tr', const Size(390, 844), 47.0, 34.0, 1.5),
       ('ipad', 'tr', const Size(820, 1180), 24.0, 20.0, 1.0),
       ('ipad-yatay-en', 'en', const Size(1180, 820), 24.0, 20.0, 1.0),
+      ('ipad-mini-de', 'de', const Size(1133, 744), 24.0, 20.0, 1.0),
     ]) {
       debugPrint('· $name');
       L.lang = lang;
