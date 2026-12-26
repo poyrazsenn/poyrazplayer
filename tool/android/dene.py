@@ -385,11 +385,11 @@ def yol():
     print("H.264 çözücüler:", cz)
     cip = any(not c.startswith("OMX.google") for c in cz)  # motor Google'ın eski yazılım çözücüsünü kullanmıyor
     beklenen = ("mediacodec_embed", "mediacodec") if cip else ("gpu", "yuv420p")
-    # Android 11 simülatörünün çözücüsü bu filmlerde takılabiliyor: uygulama işlemciye geçmeli, görüntü yine çıkmalı
+    # Android 11 simülatörünün çözücüsü tam kareye sarınca takılıyor (kumandayla sarma ana kareye gider, orada takılmamalı)
     takilan = adb("shell", "getprop", "ro.build.version.sdk").strip() == "30"
 
     def dogru(m):
-        return m == beklenen or takilan and m[0] == "gpu"
+        return m == beklenen
     # devam et sırasında ikinci: Mi Stick 4K'da kasan filmin eşi
     tus("asagi*2"); tus("sag"); cek("devam-karti")
     tus("ok")
@@ -411,7 +411,7 @@ def yol():
         y[f"{ad} {i + 1}"] = yuk(ad)
         if ad == "Kopyalama":
             y.setdefault("Kopyalama", y[f"{ad} {i + 1}"])
-    check("doğrudan yolda işlemci daha boş", not cip or takilan or y["Doğrudan"] < y["Kopyalama"], y)
+    check("doğrudan yolda işlemci daha boş", not cip or y["Doğrudan"] < y["Kopyalama"], y)
     panel("bilgi"); tus("ok"); tus("geri"); time.sleep(7)  # denetimler kendiliğinden gizlensin, orta tuş oynatıcıya kalsın
     # duraklat, sar, sürdür
     a = oturum(tok)
@@ -428,6 +428,24 @@ def yol():
     for i in (1, 2):
         ana_ekrana_gidip_don(tok, f"yol-donus-{i}")
         check("dönünce yine doğru yolda", dogru(motor()), motor())
+
+    def cevapsiz():
+        return adb("logcat", "-d", "-s", "flutter:V").count("motoru cevap vermiyor")
+    check("buraya kadar motor hiç takılmadı", not cevapsiz(), cevapsiz())
+    if takilan:
+        # çözücü bilerek takılır: ilkinde yeni motorla yine doğrudan, ikincisinde işlemciyle sürmeli
+        for i, cikis in ((1, "mediacodec_embed"), (2, "gpu")):
+            n = cevapsiz()
+            for _ in range(4):
+                tus("F9"); time.sleep(16)
+                if cevapsiz() > n:
+                    break
+            else:
+                print("takılmadı"); break
+            a = oturum(tok); time.sleep(13); b = oturum(tok)
+            check(f"{i}. takılma: film sürüyor", a and b and b[2] is False and b[1] > a[1], (a, b))
+            goruntu(f"{i}. takılma: görüntü çıkıyor", cek(f"yol-takilma-{i}"))
+            check(f"{i}. takılma: {cikis}", motor()[0] == cikis, motor())
     cik(tok)
     cek("yol-cikis", 3)
     # dizi: bölüm değişince görüntü sürüyor mu (devam et sırasında ilk kart film oldu, dizi ikinci)

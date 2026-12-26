@@ -423,7 +423,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       final r = await _firstFrame();
       if (!mounted || closed || tok != openTok) return;
       if (r != _First.ok) {
-        r == _First.stuck ? TvSurface.failed[id] = 2 : TvSurface.failed[_codec] = 1;
+        r == _First.stuck ? _stuck() : TvSurface.failed[_codec] = 1;
         return _open(startAt);
       }
       await _mpv({'hr-seek': 'yes'});
@@ -968,7 +968,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   /// Motoru arkadaki katmana bağlar. Katman kapanmışsa (uygulama arkada) görüntü bırakılır, ses ve konum kalır.
-  Future<void> _attach() async {
+  /// [at]: açık filme dönülüyorsa kaldığı yer.
+  Future<void> _attach({Duration? at}) async {
     final id = TvSurface.ref.value;
     await _mpv({'vid': 'no', 'vo': 'null'});
     if (id == 0) return;
@@ -977,17 +978,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
       'hwdec-codecs': 'h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1',
       'wid': '$id',
       'vo': 'mediacodec_embed',
-      'vid': 'auto', // katman değişince görüntü parçası yeniden seçilmeli, yoksa çözücü eski katmana çizer
     });
+    // Katman değişince görüntü parçası yeniden seçilmeli, yoksa çözücü eski katmana çizer. Motor, sonradan seçilen görüntüyü
+    // kaldığı yere yetiştirmek için aradaki kareleri çözüp atıyor (Android 11'in simülatöründe çözücü burada takılıyordu);
+    // hemen arkasından gelen sarma onu ana kareden başlatır. İki istek beklemeden yollanır ki motor ikisini birlikte alsın.
+    final p = player.platform as dynamic;
+    await Future.wait<void>([
+      p.command(['set', 'vid', 'auto']) as Future<void>,
+      if (at != null) p.command(['seek', _sec(at), _sync ? 'absolute+exact' : 'absolute+keyframes']) as Future<void>,
+    ]).timeout(const Duration(seconds: 4), onTimeout: () => const []); // takılırsa _watch yakalar, sıradakini bekletmesin
   }
+
+  static String _sec(Duration d) => (d.inMilliseconds / 1000).toStringAsFixed(3);
 
   /// Uygulama arkaya gidince Android katmanı siler, dönünce yenisini verir
   void _onSurface() {
     if (_path != 0 || closed) return;
     _pathQ = _pathQ.then((_) async {
       if (!mounted || closed || _path != 0 || !await _alive()) return;
-      await _attach();
-      if (TvSurface.ref.value != 0 && ready) await player.seek(player.state.position);
+      await _attach(at: ready ? player.state.position : null);
     }).catchError((Object e) => debugPrint('görüntü katmanı: $e'));
   }
 
@@ -1040,7 +1049,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
-  /// Film ilerlemiyorsa (oynarken ya da açılırken) motoru yoklar; takılmışsa aynı yerden işlemciyle çözerek sürdürür
+  /// Çözücü takıldı. İlkinde yeni motor ve yeni katmanla aynı yoldan sürer; aynı film yine takılırsa işlemciyle çözülür.
+  void _stuck() {
+    final id = '${it?['Id']}';
+    if (!TvSurface.stuck.add(id)) TvSurface.failed[id] = 2;
+  }
+
+  /// Film ilerlemiyorsa (oynarken, duraklatılmışken ya da açılırken) motoru yoklar; takılmışsa filmi aynı yerden yeniden açar
   Duration _seen = Duration.zero;
   bool _waitFirst = false;
   Future<void> _watch() async {
@@ -1050,7 +1065,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
     final tok = openTok, paused = ready && !playing;
     if (await _alive() || !mounted || closed || tok != openTok) return;
-    TvSurface.failed['${it?['Id']}'] = 2;
+    _stuck();
     await _reopen();
     if (paused && mounted && !closed) await player.pause(); // duraklatılmışken sarınca takılmıştı
   }
@@ -1067,11 +1082,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
         await old.stop();
       } catch (_) {}
       unawaited(old.dispose());
+    } else {
+      // takılan motor sonradan açılırsa yeni oynatıcının üstüne ses vermesin: ilk işi durmak olsun
+      unawaited(((old.platform as dynamic).command(['stop']) as Future<void>).catchError((Object _) {}));
     }
     if (!mounted) return;
+    final dead = _dead;
     player = _newPlayer();
     _path = null;
     _dead = false;
+    if (dead) await TvSurface.close(this); // takılan çözücü katmanı bırakmıyor: yeni motora yeni katman açılır
+    if (!mounted) return;
     playing = false; // yeni oynatıcının ilk "oynuyor" haberi yutulmasın
     hw = '';
     _listenPlayer();
@@ -1081,6 +1102,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _nextPath() {
     api.tvPath = (api.tvPath + 1) % kTvPaths.length;
     TvSurface.failed.clear();
+    TvSurface.stuck.clear();
     setState(() {});
     // art arda basınca her seferinde yeniden açılmasın
     _pathT?.cancel();
@@ -1162,6 +1184,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Kumandaya dokunuldukça kontroller ekranda kalsın
   bool _anyKey(KeyEvent e) {
     if (_mpvLog) debugPrint('tuş ${e.logicalKey.keyLabel} ${e.runtimeType} odak=${FocusManager.instance.primaryFocus}');
+    // deneme derlemesi: tam kareye sarma (Android 11'in simülatöründe çözücüyü takar, kurtulma böyle deneniyor)
+    if (_mpvLog && e is KeyDownEvent && e.logicalKey == LogicalKeyboardKey.f9) player.seek(player.state.position - const Duration(seconds: 15));
     if (mounted && ui && (ModalRoute.of(context)?.isCurrent ?? true)) _armHide();
     return false;
   }
@@ -1335,14 +1359,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// cihazda saniyeler sürüyor, Android 11'in simülatöründe de çipin çözücüsünü takıyordu.
   Future<void> _keySeek(Duration t) async {
     final was = player.state.position, p = player, tok = openTok;
-    String s(Duration d) => (d.inMilliseconds / 1000).toStringAsFixed(3);
-    await (p.platform as dynamic).command(['seek', s(t), 'absolute+keyframes']);
+    await (p.platform as dynamic).command(['seek', _sec(t), 'absolute+keyframes']);
     if (t <= was) return;
     // ana kareler seyrekse ileri sarma yerinde sayabilir: o zaman hedeften sonraki ana kareye
     await Future.delayed(const Duration(milliseconds: 700));
     if (!mounted || closed || tok != openTok || p != player) return;
     final at = p.state.position;
-    if (at <= was + const Duration(seconds: 1)) await (p.platform as dynamic).command(['seek', s(t - at), 'relative+keyframes']);
+    if (at <= was + const Duration(seconds: 1)) await (p.platform as dynamic).command(['seek', _sec(t - at), 'relative+keyframes']);
   }
 
   bool get _sync => SyncPlay.I.active;

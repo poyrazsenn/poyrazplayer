@@ -22,9 +22,12 @@ class TvSurface {
   /// Katmanın oynatma motoruna verilen adresi; 0 = katman yok (kapalı ya da uygulama arkada)
   static final ref = ValueNotifier<int>(0);
 
-  /// Bu açılışta doğrudan yolda oynamayanlar → onların yolu. Çipin çözemediği kodek: 1 (kopyalama); çözücünün takıldığı
-  /// film (öğe kimliğiyle): 2 (işlemci)
+  /// Bu açılışta doğrudan yolda oynamayanlar → onların yolu. Çipin çözemediği kodek: 1 (kopyalama); çözücünün iki kez
+  /// takıldığı film (öğe kimliğiyle): 2 (işlemci)
   static final failed = <String, int>{};
+
+  /// Çözücünün bir kez takıldığı filmler
+  static final stuck = <String>{};
 
   /// Katmanı açar, yüzeyi hazır olana kadar bekler. [shape] en/boy oranı, [fps] filmin kare hızı.
   static Future<bool> open(Object owner, double shape, double fps) async {
