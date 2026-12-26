@@ -53,6 +53,8 @@
 - **Fragmanlar uygulamanın içinde:** Fragman uygulamadan çıkmadan, tam ekran oynar. <!--trailer-->
 - **Ses kanalları:** Orijinal, 5.1'e kadar ya da stereo. Kulaklıkta diyaloglar kısıksa stereo'yu seç. <!--audio-->
 - **Altyazı siyah bantta:** Geniş ekran filmlerde altyazı görüntünün üstüne binmez. <!--subtitles-->
+- **HDR görüntü:** HDR filmler ekranının HDR parlaklığıyla oynar. iOS 16 ve üstü gerekir. <!--sun-->
+- **Gece modu:** Artık gerçekten çalışıyor: konuşma öne çıkar, patlamalar ve kalın sesler kısılır. <!--night-->
 - **Dosya bilgisi:** Kodek, çözünürlük, HDR ve oynatma yöntemi. <!--info-->
 
 **İndirmeler**
@@ -72,6 +74,21 @@
 - **Türkçe, İngilizce, Almanca:** Uygulama ve bildirimler seçtiğin dilde. <!--language-->
 - **Profil fotoğrafı:** Fotoğrafını uygulamadan seç ya da çek; Jellyfin'de de görünür. <!--photo-->
 - **Destekçi paketi:** İsteyene yeni uygulama simgeleri, renkler, ana ekranlar ve açılışlar. Hiçbir özellik ücretli değil. <!--heart-->
+
+## Poyraz Player 4.0 — beta 18
+
+**Yenilikler**
+
+- **HDR görüntü:** HDR filmler iPhone ve iPad'de artık SDR'a çevrilmeden, ekranın HDR parlaklığıyla oynar. iOS 16 ve üstü gerekir. Görüntüde sorun olursa Ayarlar → Oynatma'dan kapatabilirsin. <!--sun-->
+
+**Düzeltmeler**
+
+- Gece modu artık çalışıyor: konuşma öne çıkar, patlama ve kalın sesler kısılır. Önceden etkisi yoktu; açık bırakınca da sonraki bölüm sessiz başlıyordu.
+
+**Diğer**
+
+- Oynatıcının kütüphanesi yenilendi (mpv 0.42, FFmpeg 8) ve bütün filmler bununla oynuyor. Takılma, ses ya da altyazı sorunu görürsen yaz.
+- Ayarlar'a kullanılan açık kaynak kütüphanelerin lisansları eklendi.
 
 ## Poyraz Player 4.0 — beta 17
 

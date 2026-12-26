@@ -1,7 +1,7 @@
 name: jellyplus
 description: Poyraz Player — Jellyfin için iOS istemcisi
 publish_to: 'none'
-version: 4.0.0+89
+version: 4.0.0+90
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -15,7 +15,9 @@ dependencies:
   video_player: ^2.9.2 # tema müziği
   media_kit: ^1.2.6 # oynatıcı (mpv)
   media_kit_video: ^2.0.1
-  media_kit_libs_video: ^1.0.7
+  media_kit_hdr: 0.1.0 # iPhone'da gerçek HDR (mpv'nin Metal yüzeyi)
+  media_kit_hdr_libs_ios: 0.1.0 # iPhone'un libmpv'si: HDR'lı derleme (LGPL), media_kit_libs_ios_video'nun yerine
+  media_kit_libs_android_video: ^1.3.8 # Android'in libmpv'si
   cached_network_image: ^3.4.1
   wakelock_plus: ^1.2.8
   url_launcher: ^6.3.1
@@ -33,8 +35,21 @@ dependencies:
   poyraz_widget: # ana ekran widget'ı (App Group köprüsü)
     path: packages/poyraz_widget
 
+dependency_overrides:
+  # media_kit_hdr 1.8.2 istiyor ama o sürüm connectivity_plus 6 ile birlikte kurulamıyor; kullandığı işlev 1.8.0'da da aynı
+  wakelock_plus: 1.8.0
+  # media_kit_video 2.0.1 yalnızca kendi iOS kütüphanesini tanıyor, HDR'lı olanla görüntü eklentisini derlemiyor.
+  # Aynı sürümün tek satırlık düzeltmeli kopyası (belirli bir commit'e sabit).
+  media_kit_video:
+    git:
+      url: https://github.com/getmydia/media_kit_hdr
+      path: forks/media_kit_video
+      ref: a8cf27a763622eac526df7166bc38691f51a287a
+
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   flutter_launcher_icons: ^0.14.1
   in_app_purchase_platform_interface: ^1.4.0 # testte sahte App Store
@@ -45,6 +60,7 @@ flutter:
     - assets/
     - assets/alt_icons/
     - assets/acilis/
+    - assets/lisans/
   shaders: # açılış animasyonları
     - shaders/acilis_parlama.frag
     - shaders/acilis_neon.frag

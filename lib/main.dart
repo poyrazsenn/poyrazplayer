@@ -9,8 +9,10 @@ import 'api.dart';
 import 'downloads.dart';
 import 'downloads_screen.dart';
 import 'explore.dart';
+import 'hdr.dart';
 import 'home.dart';
 import 'library.dart';
+import 'licenses.dart';
 import 'nav.dart';
 import 'player.dart' show subtitleText;
 import 'profiles.dart';
@@ -34,9 +36,11 @@ import 'l10n.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
+  registerLicenses();
   await Api.I.init();
   await L.init(Api.I.prefs);
   await Supporter.I.init();
+  await Hdr.init();
   try {
     await Downloads.I.init();
   } catch (_) {}
@@ -282,6 +286,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       await Splash.done; // yenilikler penceresi animasyonun altında açılmasın
       if (!mounted) return;
       await showWhatsNew(context);
+      if (Hdr.turnedOff && mounted) {
+        Hdr.turnedOff = false;
+        iosToast(context, 'HDR görüntü kapatıldı: son HDR filmde uygulama kapandı.', duration: const Duration(seconds: 6));
+      }
       if (mounted) await checkUpdate(context);
     });
     // geç başladıysa kare beklemesin

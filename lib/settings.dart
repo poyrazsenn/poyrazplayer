@@ -1,11 +1,14 @@
+import 'dart:collection' show SplayTreeMap;
 import 'dart:math' show max;
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show LicenseEntry, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'api.dart';
 import 'downloads.dart';
+import 'hdr.dart';
 import 'main.dart' show LoginScreen;
 import 'nav.dart';
 import 'player.dart' show subtitleText;
@@ -304,8 +307,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               (v) => setState(() => api.autoSkip = v)),
           _toggle(_tile(CupertinoIcons.forward_end_fill, const Color(0xFF30B0C7)), 'Sonraki bölümü başlat', api.autoNext,
               (v) => setState(() => api.autoNext = v)),
+          if (Hdr.supported)
+            _toggle(_tile(CupertinoIcons.sun_max_fill, const Color(0xFFFFB800)), 'HDR görüntü', Hdr.on,
+                (v) => setState(() => Hdr.on = v)),
         ]),
         _foot('Sonraki bölüm, jenerik başlayınca 10 saniyelik geri sayımla kendiliğinden başlar.'),
+        if (Hdr.supported) _foot('HDR filmler ekranın HDR parlaklığıyla oynar. Görüntüde sorun olursa kapat; film eskisi gibi oynar.'),
 
         _head('İNDİRMELER'),
         _group([
@@ -382,6 +389,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             lead: _tile(CupertinoIcons.sparkles, const Color(0xFF8E8E93)),
             label: 'Bu sürümdeki yenilikler',
             onTap: () => showWhatsNew(context, force: true),
+          ),
+          _Row(
+            lead: _tile(CupertinoIcons.doc_text_fill, const Color(0xFF636366)),
+            label: 'Açık kaynak lisansları',
+            onTap: () => push(const _LicensesPage()),
           ),
           if (!kStore)
             _Row(
@@ -715,4 +727,76 @@ Future<void> _changePhoto(BuildContext context) async {
   } catch (_) {
     if (context.mounted) showIosToast(context, 'Fotoğraf yüklenemedi. Sunucuya ulaşılamadı.');
   }
+}
+
+/// Uygulamanın içindeki açık kaynak parçalar; dokununca lisans metni açılır
+class _LicensesPage extends StatefulWidget {
+  const _LicensesPage();
+  @override
+  State<_LicensesPage> createState() => _LicensesPageState();
+}
+
+class _LicensesPageState extends State<_LicensesPage> {
+  final all = SplayTreeMap<String, List<LicenseEntry>>((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+  @override
+  void initState() {
+    super.initState();
+    () async {
+      await for (final e in LicenseRegistry.licenses) {
+        for (final p in e.packages) {
+          (all[p] ??= []).add(e);
+        }
+      }
+      if (mounted) setState(() {});
+    }();
+  }
+
+  @override
+  Widget build(BuildContext context) => _IosPage(title: 'Açık kaynak lisansları', children: [
+        const SizedBox(height: 6),
+        if (all.isEmpty)
+          const Padding(padding: EdgeInsets.all(40), child: CupertinoActivityIndicator())
+        else
+          _group([
+            for (final e in all.entries)
+              _Row(
+                label: e.key,
+                onTap: () => Navigator.of(context)
+                    .push(CupertinoPageRoute(builder: (_) => _LicenseText(name: e.key, entries: e.value))),
+              ),
+          ]),
+      ]);
+}
+
+class _LicenseText extends StatelessWidget {
+  final String name;
+  final List<LicenseEntry> entries;
+  const _LicenseText({required this.name, required this.entries});
+
+  @override
+  Widget build(BuildContext context) => CupertinoPageScaffold(
+        backgroundColor: kBg,
+        navigationBar: CupertinoNavigationBar(
+          middle: Text(name),
+          previousPageTitle: tx('Geri'),
+          backgroundColor: const Color(0xCC0B0B0D),
+          border: null,
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
+            for (final (i, e) in entries.indexed) ...[
+              if (i > 0) const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Hairline(height: .5, thickness: .5, color: Color(0x33FFFFFF))),
+              for (final p in e.paragraphs)
+                Padding(
+                  padding: EdgeInsets.only(top: 8, left: 12.0 * (p.indent < 0 ? 0 : p.indent)),
+                  child: Text(p.text,
+                      textAlign: p.indent < 0 ? TextAlign.center : null,
+                      style: const TextStyle(fontSize: 12, height: 1.4, color: Color(0xB3F5F5F7))),
+                ),
+            ],
+          ]),
+        ),
+      );
 }

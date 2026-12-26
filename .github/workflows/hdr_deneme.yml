@@ -1,0 +1,90 @@
+name: HDR denemesi (iPhone benzetimi)
+
+# Yeni libmpv ile gerçek oynatıcı: bildiğimiz görüntü yolu (doku) ve HDR yüzeyi yan yana. GitHub'ın sanal ekran kartında
+# HDR yüzeyi çökebiliyor (libmpv-darwin-build README), o iş bu yüzden sonucu etkilemez; asıl deneme gerçek iPhone'da.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [hdr]
+    paths: ['integration_test/**', 'tool/deneme/**', 'lib/player.dart', 'lib/hdr.dart', 'pubspec.yaml', '.github/workflows/hdr_deneme.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  ornek:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir o && cd o
+          python3 - <<'P'
+          s=''
+          for i in range(90):
+              s+=f"{i+1}\n00:{i//60:02d}:{i%60:02d},000 --> 00:{i//60:02d}:{i%60:02d},950\nAltyazı {i+1}\n\n"
+          open('a.srt','w').write(s)
+          P
+          SES="-f lavfi -i sine=f=330:r=48000 -f lavfi -i sine=f=550:r=48000 -i a.srt"
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=24 $SES -t 90 -map 0:v -map 1:a -map 2:a -map 3:s -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -ac:a:0 6 -ac:a:1 2 -metadata:s:a:0 language=eng -metadata:s:a:1 language=tur -metadata:s:s:0 language=tur -c:s srt sdr.mkv
+          ffmpeg -v error -f lavfi -i testsrc2=s=1920x1080:r=24 $SES -t 90 -map 0:v -map 1:a -map 2:a -map 3:s -pix_fmt yuv420p10le -c:v libx265 -preset ultrafast -x265-params "log-level=error:colorprim=bt2020:transfer=smpte2084:colormatrix=bt2020nc:hdr10=1:repeat-headers=1:master-display=G(13250,34500)B(7500,3000)R(34000,16000)WP(15635,16450)L(10000000,1):max-cll=1000,400" -color_primaries bt2020 -color_trc smpte2084 -colorspace bt2020nc -c:a aac -ac:a:0 6 -ac:a:1 2 -metadata:s:a:0 language=eng -metadata:s:a:1 language=tur -metadata:s:s:0 language=tur -c:s srt hdr10.mkv
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=24 $SES -t 90 -map 0:v -map 1:a -map 2:a -map 3:s -pix_fmt yuv420p10le -c:v libx265 -preset ultrafast -x265-params "log-level=error:colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc:repeat-headers=1" -color_primaries bt2020 -color_trc arib-std-b67 -colorspace bt2020nc -c:a eac3 -ac:a:0 6 -ac:a:1 2 -metadata:s:a:0 language=eng -metadata:s:a:1 language=tur -metadata:s:s:0 language=tur -c:s srt hlg.mkv
+          for f in sdr hdr10 hlg; do ffprobe -v error -show_entries stream=codec_name,pix_fmt,color_transfer,channels -of csv=p=0 $f.mkv; done; ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: ornek, path: o/*.mkv, retention-days: 3 }
+
+  benzetim:
+    needs: ornek
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { yol: [doku, hdr, ardarda] } # ardarda: HDR yüzeyi 20 kez açılıp kapanır
+    continue-on-error: ${{ matrix.yol != 'doku' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ornek, path: /tmp/ornek }
+      - run: |
+          X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v beta | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Proje
+        run: |
+          flutter create --platforms=ios --org com.jellyplus --project-name jellyplus . >/dev/null
+          rm -f test/widget_test.dart
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
+          P=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$P" || true
+          python3 tool/gen_whats_new.py; flutter pub get
+      - name: Benzetim
+        run: |
+          xcrun simctl list devices available | grep -E "iPhone" | tail -8
+          U=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9] Pro \(|iPhone 1[5-9] \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          echo "U=$U" >> "$GITHUB_ENV"; xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1
+          (nohup python3 tool/deneme/sunucu.py /tmp/ornek 8099 >/tmp/srv.log 2>&1 &)
+          for i in $(seq 40); do curl -s -o /dev/null -w 'sunucu %{http_code}\n' -r 5-9 http://127.0.0.1:8099/sdr.mkv && exit 0; sleep 1; done; cat /tmp/srv.log; exit 1
+      - name: Oynatıcı
+        timeout-minutes: 35
+        run: python3 -u tool/deneme/kos.py "/tmp/e" "$U" --dart-define=SRV=http://127.0.0.1:8099 --dart-define=HDR=${{ matrix.yol != 'doku' }} --dart-define=TEKRAR=${{ matrix.yol == 'ardarda' && 20 || 0 }}
+      - name: Çökme kaydı
+        if: failure()
+        run: |
+          ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5; F=$(ls -t ~/Library/Logs/DiagnosticReports/Runner*.ips 2>/dev/null | head -1); [ -z "$F" ] || python3 - "$F" <<'P'
+          import json,sys
+          t=open(sys.argv[1]).read().split('\n',1)[1]; d=json.loads(t); print('ÇÖKME', d.get('exception'), d.get('termination'))
+          im=d['usedImages']; th=[x for x in d['threads'] if x.get('triggered')][0]
+          for f in th['frames'][:22]: print('  ', im[f['imageIndex']].get('name'), f.get('symbol'), f.get('symbolLocation'))
+          P
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "ekran-${{ matrix.yol }}", path: /tmp/e/secilen, retention-days: 3 }
+
+  goruntu:
+    needs: benzetim
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "ekran-*", path: /tmp/out }
+      - run: |
+          cd /tmp/out && ls -R && git init -q -b hdr-ekran && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "HDR denemesi" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hdr-ekran

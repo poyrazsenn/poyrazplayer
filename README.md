@@ -56,6 +56,7 @@ Sunucu senin değilse adresi ve hesabını sunucuyu kuran kişiden alırsın. Se
 
 ### <img src="docs/readme_icons/playback.svg" height="20" alt="" align="center" /> Oynatıcı
 - MKV, HEVC, 4K, HDR ve çok kanallı ses çoğu zaman sunucuyu yormadan, olduğu gibi oynar
+- HDR filmler ekranın HDR parlaklığıyla oynar, iOS 16 ve üstü[^yeni]
 - Ses dili, oynatma hızı ve gece modu: yüksek sesleri bastırır, diyaloğu öne çıkarır
 - Ses kanalları: kulaklıkta diyaloglar kısık geliyorsa stereo[^yeni]
 - Altyazı dili, zamanlama ayarı, internetten altyazı arama
