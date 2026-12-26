@@ -547,7 +547,7 @@ def ayar():
 
     tel = dict(subsize="1.7", subcolor="0", subbg="2", sublift="3", ach="2")
     telefon(**tel, auto="true", autonext="true")
-    basla()
+    tok = basla()  # aynı cihazdan yeni giriş eski anahtarı geçersiz kılar
     print(adb("root").strip()); time.sleep(4)
     v = tv(); print("TV", v)
     check("ortak ayar TV'ye geldi", v["auto"] == "true", v)

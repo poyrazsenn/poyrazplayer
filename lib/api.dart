@@ -22,6 +22,9 @@ final refreshBus = ValueNotifier<int>(0);
 /// sessizce yenilensin; başka cihazda ya da Jellyfin web'de izlenenler hemen görünsün.
 final resumeBus = ValueNotifier<int>(0);
 
+/// Hesaptaki ortak ayarlar alındı: ayarlar sayfası açılışta, bunlar gelmeden çiziliyor
+final sharedBus = ValueNotifier<int>(0);
+
 class ApiError implements Exception {
   final int code;
   ApiError(this.code);
@@ -563,6 +566,7 @@ class Api {
             if (x != null) await prefs.setInt(e.key, x);
         }
       }
+      sharedBus.value++;
     } catch (_) {
     } finally {
       _pulling = false;

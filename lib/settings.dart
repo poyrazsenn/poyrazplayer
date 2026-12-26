@@ -192,6 +192,22 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final api = Api.I;
 
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    sharedBus.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    sharedBus.removeListener(_refresh);
+    super.dispose();
+  }
+
   void toRoot(Widget w) => Navigator.of(context, rootNavigator: true)
       .pushAndRemoveUntil(CupertinoPageRoute(builder: (_) => w), (_) => false);
 
