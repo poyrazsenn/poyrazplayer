@@ -423,7 +423,8 @@ def yol():
     goruntu("duraklatılmışken sarınca görüntü çıkıyor", cek("yol-sarildi"))
     tus("ok"); time.sleep(4)
     c = oturum(tok)
-    check("geri sardı ve sürdü", c and c[2] is False and -31 <= c[1] - b[1] <= -8, (b, c))
+    # sarma ana kareye gider: en çok bir ana kare aralığı kadar daha geriye
+    check("geri sardı ve sürdü", c and c[2] is False and -40 <= c[1] - b[1] <= -8, (b, c))
     for i in (1, 2):
         ana_ekrana_gidip_don(tok, f"yol-donus-{i}")
         check("dönünce yine doğru yolda", dogru(motor()), motor())
@@ -560,7 +561,7 @@ def gez():
         tus("ok"); time.sleep(3)
         c = oturum(tok)
         check("orta tuş sürdürdü", c and c[2] is False, c)
-        check("sağ üç kez: 30 sn ileri", c and 27 <= c[1] - b[1] <= 48, (b, c))
+        check("sağ üç kez: 30 sn ileri", c and 22 <= c[1] - b[1] <= 48, (b, c))
         tus("yukari"); cek("oynatici-yukari")
         tus("ok"); cek("oynatici-ses-altyazi")
         tus("asagi*2"); cek("oynatici-ses-asagi")

@@ -200,8 +200,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
           _subFailed();
           return;
         }
-        // doğrudan yol bu dosyayı açamadıysa kopyalama yolu denenecek (_firstFrame)
-        if (_path == 0 && RegExp(r'open codec|video chain|video_out|hwdec').hasMatch(e)) return;
+        // TV: çipin çözemediği filmi motor işlemciyle, doğrudan yolun açamadığını _firstFrame öteki yolla açar
+        if (kTv && RegExp(r'open codec|video chain|video_out|hwdec').hasMatch(e)) return;
         if (!ready && err.isEmpty) setState(() => err = '${tx('Video açılamadı.')}\n\n${_redact(e)}\n\n${_info()}');
       }),
     ]);
@@ -253,7 +253,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (s != null && api.autoSkip && !s.done && ready) {
       s.done = true;
       // birlikte izlerken tek başına atlamak odayı koparır: yalnızca odayı açanın ayarı geçerli, herkes birlikte atlar
-      if (!_sync || SyncPlay.I.host) _seekTo(s.b);
+      if (!_sync || SyncPlay.I.host) _seekTo(s.b, exact: true);
     }
     _checkCountdown(s);
     // ekranı en fazla ~4 kez/sn yenile; kontroller gizliyken hiç yenileme (pil)
@@ -1046,11 +1046,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _watch() async {
     final p = player.state.position, still = p == _seen;
     _seen = p;
-    if (!still || closed || it == null || _path == null || _waitFirst || err.isNotEmpty || (ready && !playing)) return;
-    final tok = openTok;
+    if (!still || closed || it == null || _path == null || _waitFirst || err.isNotEmpty) return;
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
+    final tok = openTok, paused = ready && !playing;
     if (await _alive() || !mounted || closed || tok != openTok) return;
     TvSurface.failed['${it?['Id']}'] = 2;
     await _reopen();
+    if (paused && mounted && !closed) await player.pause(); // duraklatılmışken sarınca takılmıştı
   }
 
   /// Motorun görüntü çıkışı çalışırken değişmiyor: yol değişince oynatıcı yenilenir
@@ -1173,7 +1175,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final seg = _activeSeg();
     final nearEnd = dur > Duration.zero && dur - pos < const Duration(seconds: 40);
     if (nextEp != null && (nearEnd || seg?.type == 'Outro' || cdT != null)) return () => _goTo(nextEp!, restart: true);
-    return seg == null ? null : () => _seekTo(seg.b);
+    return seg == null ? null : () => _seekTo(seg.b, exact: true);
   }
 
   KeyEventResult _tvKey(FocusNode n, KeyEvent e) {
@@ -1319,12 +1321,28 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   /// Sarma: birlikte izlerken odaya sorulur, herkes birlikte sarar
-  void _seekTo(Duration t) {
+  void _seekTo(Duration t, {bool exact = false}) {
     if (_sync) {
       SyncPlay.I.requestSeek(t.inMicroseconds * 10);
+    } else if (kTv && !exact) {
+      _keySeek(t);
     } else {
       player.seek(t);
     }
+  }
+
+  /// TV: kumandayla sarma en yakın ana kareye gider. Tam kareyi bulmak için aradaki kareler çözülüp atılır; bu, küçük
+  /// cihazda saniyeler sürüyor, Android 11'in simülatöründe de çipin çözücüsünü takıyordu.
+  Future<void> _keySeek(Duration t) async {
+    final was = player.state.position, p = player, tok = openTok;
+    String s(Duration d) => (d.inMilliseconds / 1000).toStringAsFixed(3);
+    await (p.platform as dynamic).command(['seek', s(t), 'absolute+keyframes']);
+    if (t <= was) return;
+    // ana kareler seyrekse ileri sarma yerinde sayabilir: o zaman hedeften sonraki ana kareye
+    await Future.delayed(const Duration(milliseconds: 700));
+    if (!mounted || closed || tok != openTok || p != player) return;
+    final at = p.state.position;
+    if (at <= was + const Duration(seconds: 1)) await (p.platform as dynamic).command(['seek', s(t - at), 'relative+keyframes']);
   }
 
   bool get _sync => SyncPlay.I.active;
@@ -2078,7 +2096,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             bottom: ui ? 96 : 34,
             child: Row(children: [
               if (seg != null && !(showNext && seg.type == 'Outro'))
-                TvHint(on: !ui && !showNext, child: _pill(seg.type == 'Intro' ? 'Girişi atla' : 'Jeneriği atla', () => _seekTo(seg.b))),
+                TvHint(on: !ui && !showNext, child: _pill(seg.type == 'Intro' ? 'Girişi atla' : 'Jeneriği atla', () => _seekTo(seg.b, exact: true))),
               if (showNext && cdT != null) ...[
                 const SizedBox(width: 10),
                 _pill('İzlemeye devam', _cancelCountdown),
