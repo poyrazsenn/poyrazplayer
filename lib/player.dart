@@ -407,7 +407,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }
     }
     // TV: film doğrudan kaldığı yerden açılır. Önce baştan açıp sonra sarmak ilk kareyi gösteriyor, küçük cihazda saniyeler sürüyor.
+    // Açılışta tam kare aranmaz, en yakın ana kareden başlar: aradaki kareleri çözüp atmak hem bekletiyor hem de Android 11'in
+    // simülatöründe çipin çözücüsünü takıyordu. Birlikte izlerken herkes aynı karede olmalı, orada tam kare aranır.
     final from = kTv && startAt > const Duration(seconds: 1) ? startAt : null;
+    if (kTv) await _mpv({'hr-seek': from != null && !_sync ? 'no' : 'yes'});
     try {
       await player.open(Media(url, start: from), play: false);
       // media_kit, görüntü yüzeyi gelince "o anki konuma" sarıyor; konum daha bilinmiyorsa bu, filmin başı demek
@@ -423,6 +426,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         r == _First.stuck ? TvSurface.failed[id] = 2 : TvSurface.failed[_codec] = 1;
         return _open(startAt);
       }
+      await _mpv({'hr-seek': 'yes'});
     }
     // süre gelene kadar bekle (dosya açıldı demektir)
     if (player.state.duration <= Duration.zero) {
@@ -1004,6 +1008,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (_path == 0 && !c.isCompleted && l.level == 'error' && RegExp('open codec|video chain').hasMatch(l.text)) c.complete(_First.software);
     });
     see(player.state.videoParams);
+    _waitFirst = true;
     final r = await c.future.timeout(const Duration(seconds: 5), onTimeout: () async {
       // yavaş ağ mı, takılan çözücü mü? Motor cevap veriyorsa ağdır: beklemeye devam
       for (var i = 0; i < 15 && mounted && !closed && !c.isCompleted && err.isEmpty; i++) {
@@ -1013,6 +1018,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (c.isCompleted) return await c.future;
       return _First.ok; // sayfa kapandı ya da dosya açılamadı (hatayı _open gösterir)
     });
+    _waitFirst = false;
     a.cancel();
     b.cancel();
     if (r != _First.ok) debugPrint('görüntü yolu $_path olmadı: $_codec $r');
@@ -1034,12 +1040,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
-  /// Film ilerlemiyorsa motoru yoklar; takılmışsa aynı yerden işlemciyle çözerek sürdürür
+  /// Film ilerlemiyorsa (oynarken ya da açılırken) motoru yoklar; takılmışsa aynı yerden işlemciyle çözerek sürdürür
   Duration _seen = Duration.zero;
+  bool _waitFirst = false;
   Future<void> _watch() async {
     final p = player.state.position, still = p == _seen;
     _seen = p;
-    if (!still || !ready || closed || !playing) return;
+    if (!still || closed || it == null || _path == null || _waitFirst || err.isNotEmpty || (ready && !playing)) return;
     final tok = openTok;
     if (await _alive() || !mounted || closed || tok != openTok) return;
     TvSurface.failed['${it?['Id']}'] = 2;

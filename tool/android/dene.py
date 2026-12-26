@@ -385,13 +385,18 @@ def yol():
     print("H.264 çözücüler:", cz)
     cip = any(not c.startswith("OMX.google") for c in cz)  # motor Google'ın eski yazılım çözücüsünü kullanmıyor
     beklenen = ("mediacodec_embed", "mediacodec") if cip else ("gpu", "yuv420p")
+    # Android 11 simülatörünün çözücüsü bu filmlerde takılabiliyor: uygulama işlemciye geçmeli, görüntü yine çıkmalı
+    takilan = adb("shell", "getprop", "ro.build.version.sdk").strip() == "30"
+
+    def dogru(m):
+        return m == beklenen or takilan and m[0] == "gpu"
     # devam et sırasında ikinci: Mi Stick 4K'da kasan filmin eşi
     tus("asagi*2"); tus("sag"); cek("devam-karti")
     tus("ok")
     wait("oynatma başladı", lambda: oturum(tok), 60, must=False)
     goruntu("açılışta görüntü çıkıyor", cek("yol-acilis", 7))
     print("motor", motor(), "oturum", oturum(tok))
-    check("film doğru yolda açıldı", motor() == beklenen, motor())
+    check("film doğru yolda açıldı", dogru(motor()), motor())
     y = {"Doğrudan": yuk("Doğrudan")}
     panel("bilgi"); tus("ok"); cek("yol-menu"); tus("geri"); cek("yol-bilgi", 3)
     for i, ad in enumerate(("Kopyalama", "Doğrudan", "Kopyalama", "Doğrudan")):
@@ -402,11 +407,11 @@ def yol():
         goruntu(f"{i + 1}. değişim, {ad}: görüntü çıkıyor", cek(f"yol-{i + 1}-{ad[:3].lower()}", 3))
         m = motor()
         print("motor", m, "oturum", oturum(tok))
-        check(f"{ad} yoluna geçti", m == beklenen if ad == "Doğrudan" else m[0] == "gpu", m)
+        check(f"{ad} yoluna geçti", dogru(m) if ad == "Doğrudan" else m[0] == "gpu", m)
         y[f"{ad} {i + 1}"] = yuk(ad)
         if ad == "Kopyalama":
             y.setdefault("Kopyalama", y[f"{ad} {i + 1}"])
-    check("doğrudan yolda işlemci daha boş", not cip or y["Doğrudan"] < y["Kopyalama"], y)
+    check("doğrudan yolda işlemci daha boş", not cip or takilan or y["Doğrudan"] < y["Kopyalama"], y)
     panel("bilgi"); tus("ok"); tus("geri"); time.sleep(7)  # denetimler kendiliğinden gizlensin, orta tuş oynatıcıya kalsın
     # duraklat, sar, sürdür
     a = oturum(tok)
@@ -421,7 +426,7 @@ def yol():
     check("geri sardı ve sürdü", c and c[2] is False and -31 <= c[1] - b[1] <= -8, (b, c))
     for i in (1, 2):
         ana_ekrana_gidip_don(tok, f"yol-donus-{i}")
-        check("dönünce yine doğru yolda", motor() == beklenen, motor())
+        check("dönünce yine doğru yolda", dogru(motor()), motor())
     cik(tok)
     cek("yol-cikis", 3)
     # dizi: bölüm değişince görüntü sürüyor mu (devam et sırasında ilk kart film oldu, dizi ikinci)
@@ -434,7 +439,7 @@ def yol():
         tus("asagi"); time.sleep(1.5); tus("sag"); cek("yol-bolum-seridi"); tus("ok"); time.sleep(9)
         check("sonraki bölüme geçti", oturum(tok) and oturum(tok)[0] != ilk[0], (ilk, oturum(tok)))
         goruntu("sonraki bölümde görüntü çıkıyor", cek("yol-bolum-2", 3))
-        check("sonraki bölüm doğru yolda", motor() == beklenen, motor())
+        check("sonraki bölüm doğru yolda", dogru(motor()), motor())
         cik(tok)
     # çipin çözemediği film: kendiliğinden öteki yola geçer
     tus("yukari*8", ara=.4); tus("sag*2"); tus("ok"); time.sleep(2)
