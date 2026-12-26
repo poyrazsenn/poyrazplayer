@@ -99,6 +99,12 @@ def sunucu():
            "-vf noise=alls=10:allf=t -c:v libx264 -preset ultrafast -b:v 10M -maxrate 14M -bufsize 20M -g 96 -pix_fmt yuv420p "
            "-c:a eac3 -ac 6 -b:a 768k -c:s srt -metadata:s:a:0 language=eng -metadata:s:s:0 language=tur /tmp/ornekstick.mkv")
     assert r.returncode == 0, r.stderr
+    # aynı filmin iki değişik hâli (donma aranırken): kenarları 16'nın katı olan ve düşük bit hızlı olan
+    for ad, olcu, hiz in (("stickb", "1920x800", "10M"), ("stickc", "1918x802", "2M")):
+        r = sh(f"ffmpeg -loglevel error -y -f lavfi -i testsrc2=s={olcu}:r=24000/1001 -f lavfi -i sine=440:b=4 -i /tmp/tur.srt -t 150 -map 0 -map 1 -map 2 "
+               f"-vf noise=alls=10:allf=t -c:v libx264 -preset ultrafast -b:v {hiz} -maxrate {hiz} -bufsize 20M -g 96 -pix_fmt yuv420p "
+               f"-c:a eac3 -ac 6 -b:a 768k -c:s srt -metadata:s:a:0 language=eng -metadata:s:s:0 language=tur /tmp/ornek{ad}.mkv")
+        assert r.returncode == 0, r.stderr
     # çiplerin çözemediği tür (H.264 10 bit): doğrudan yol olmayınca uygulama kendiliğinden öteki yola geçmeli
     r = sh("ffmpeg -loglevel error -y -f lavfi -i testsrc2=s=1280x720:r=24 -f lavfi -i sine=440:b=4 -t 180 -map 0 -map 1 "
            "-c:v libx264 -preset ultrafast -crf 26 -g 48 -pix_fmt yuv420p10le -c:a aac -b:a 96k /tmp/ornek10bit.mkv")
@@ -113,7 +119,7 @@ def sunucu():
     for k, (ad, yil, tur, konu) in FILM.items():
         d = M / "filmler" / f"{ad} ({yil})"
         d.mkdir(parents=True)
-        ornek = {"fener": "4k", "tren": "stick", "mavi": "10bit"}.get(k, "")
+        ornek = {"fener": "4k", "tren": "stick", "mavi": "10bit", "tuz": "stickb", "vagon": "stickc"}.get(k, "")
         sh(f"cp --reflink=auto /tmp/ornek{ornek}.mkv '{d}/{ad} ({yil}).mkv'")
         nfo(d / f"{ad} ({yil}).nfo", "movie", title=ad, year=yil, plot=konu, genre=tur, mpaa="13+", rating="7.4")
         art(k, d)
@@ -147,7 +153,7 @@ def sunucu():
     # yarım kalanlar
     l = {x["Name"]: x for x in ogeler(tok, uid, "Movie")}
     ep = [x for x in ogeler(tok, uid, "Episode") if x["SeriesName"] == "Kuzey Hattı"]
-    for x, dk in ((l["Gece Treni"], 1), (next(e for e in ep if (e["ParentIndexNumber"], e["IndexNumber"]) == (1, 2)), 3)):
+    for x, dk in ((l["Tuz ve Taş"], 1), (l["Son Vagon"], 1), (l["Gece Treni"], 1), (next(e for e in ep if (e["ParentIndexNumber"], e["IndexNumber"]) == (1, 2)), 3)):
         req("POST", f"/UserItems/{x['Id']}/UserData?userId={uid}", tok, {"PlaybackPositionTicks": dk * 600000000, "Played": False})
     req("POST", f"/UserFavoriteItems/{l['Mavi Saat']['Id']}?userId={uid}", tok)
     # eklenme tarihleri: dosyalar az önce oluşturulduğu için hepsi "bugün" görünür, eski bir kütüphaneye benzetilir
@@ -446,6 +452,54 @@ def yol():
     son()
 
 
+def devam_sirasi():
+    """Ana sayfadaki 'izlemeye devam et' kartları, soldan sağa"""
+    adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
+    x = adb("shell", "cat", "/sdcard/u.xml")
+    k = []
+    for n in re.findall(r"<node [^>]*>", x):
+        ad = re.search(r'(?:text|content-desc)="([^"]+)"', n)
+        b = re.search(r'bounds="\[(\d+),(\d+)\]', n)
+        if ad and b and int(b.group(2)) > 560:
+            for f in ("Gece Treni", "Tuz ve Taş", "Son Vagon", "Kuzey Hattı"):
+                if ad.group(1).startswith(f):
+                    k.append((int(b.group(1)), f))
+    return [f for _, f in sorted(set(k))]
+
+
+def durma():
+    """Android 11'de doğrudan yolda uygulama donuyordu: hangi dosyada donuyor, iş parçacıkları nerede bekliyor"""
+    tok = basla()
+    print(adb("root").strip()); time.sleep(3)
+    for deneme in ("Gece Treni", "Tuz ve Taş", "Son Vagon", "Kuzey Hattı", "Gece Treni"):
+        tus("asagi*2"); time.sleep(1)
+        s = devam_sirasi()
+        print("---", deneme, "| sıra", s, flush=True)
+        if deneme not in s:
+            cek("durma-yok-" + deneme.split()[0].lower()); continue
+        if s.index(deneme):
+            tus(f"sag*{s.index(deneme)}")
+        tus("ok"); time.sleep(22)
+        o = oturum(tok)
+        cek("durma-" + deneme.split()[0].lower())
+        print("motor", motor(), "oturum", o)
+        try:
+            yuk(deneme, 5)
+        except RuntimeError as e:
+            print("  ", e)
+        check(f"{deneme}: donmadı", bool(o), o)
+        pid = adb("shell", "pidof", PKT).split()
+        if pid and not o:
+            iz = adb("shell", "debuggerd", "-b", pid[0])
+            (OUT / f"iz-{deneme.split()[0].lower()}.txt").write_text(iz)
+            for blok in re.split(r"\n(?=\")", iz):
+                if re.search(r"libmpv|MediaCodec|libapp|mediakit", blok):
+                    print("\n".join(z[:170] for z in blok.splitlines()[:24]), "\n")
+        adb("shell", "am", "force-stop", PKT); time.sleep(3)
+        adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity"); time.sleep(12)
+    son()
+
+
 def donus():
     """Kısa deneme: yalnızca oynatırken ana ekrana gidip dönme (iki kez)"""
     tok = basla()
@@ -585,7 +639,7 @@ def son():
 
 
 try:
-    {"sunucu": sunucu, "gez": gez, "donus": donus, "yol": yol}[sys.argv[1]]()
+    {"sunucu": sunucu, "gez": gez, "donus": donus, "yol": yol, "durma": durma}[sys.argv[1]]()
 except Exception:
     if sys.argv[1] != "sunucu":  # uygulama kapandıysa sebebi günlüktedir
         import traceback
