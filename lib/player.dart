@@ -901,7 +901,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _bind() async {
     if (!mounted || closed) return;
     var want = api.tvPath;
-    if (want == 0 && TvSurface.failed.contains(_codec)) want = 2;
+    if (want == 0 && TvSurface.failed.contains(_codec)) want = 1;
     if (_path != null && _path != want) await _swapPlayer();
     if (!mounted) return;
     if (want == 0) {
@@ -920,13 +920,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
         return;
       }
       if (_path == 0) await _swapPlayer();
-      want = 2;
+      want = 1;
     }
     if (_path != null || !mounted) return;
     unawaited(TvSurface.close(this));
     await _mpv(_tvCache);
     // benzeticide de cihazdakiyle aynı seçim yapılsın diye hwdec açıkça yazılır
-    vctl = VideoController(player, configuration: VideoControllerConfiguration(hwdec: want == 1 ? 'mediacodec' : 'auto-safe'));
+    vctl = VideoController(player, configuration: const VideoControllerConfiguration(hwdec: 'auto-safe'));
     setState(() {
       _path = want;
       _clear = false;

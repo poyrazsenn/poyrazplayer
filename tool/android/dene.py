@@ -353,49 +353,69 @@ def yuk(ad, sn=12):
     return v
 
 
-def panel(satir):
-    """Ses ve altyazı menüsünü açar, sol sütunda [satir] aşağı iner"""
+def panel(satir, ses=1):
+    """Ses ve altyazı menüsünü açar, sol sütunda satıra iner. [ses]: filmdeki ses parçası sayısı.
+    Sütun: ses parçaları, hız, gece modu, giriş/jenerik atla, görüntü yolu, oynatma bilgisi"""
     tus("yukari"); time.sleep(.6)
     tus("ok"); time.sleep(.8)
-    tus(f"asagi*{satir}", ara=.35)
+    tus(f"asagi*{ses - 1 + {'yol': 4, 'bilgi': 5}[satir]}", ara=.35)
 
 
 def yol():
-    """Görüntünün ekrana gittiği yollar: üçünde de görüntü çıksın, doğrudan yolda işlemci boş kalsın"""
+    """Görüntünün ekrana gittiği yollar: ikisinde de görüntü çıksın, doğrudan yolda işlemci boş kalsın"""
     tok = basla()
     cz = sorted(set(re.findall(r"\b((?:c2|OMX)\.[\w.]*(?:avc|h264)[\w.]*decoder)", adb("shell", "dumpsys", "media.player"))))
     print("H.264 çözücüler:", cz)
     cip = any(not c.startswith("OMX.google") for c in cz)  # motor Google'ın eski yazılım çözücüsünü kullanmıyor
-    tus("asagi*2"); cek("devam-karti")
+    beklenen = ("mediacodec_embed", "mediacodec") if cip else ("gpu", "yuv420p")
+    # devam et sırasında ikinci: Mi Stick 4K'da kasan filmin eşi
+    tus("asagi*2"); tus("sag"); cek("devam-karti")
     tus("ok")
     wait("oynatma başladı", lambda: oturum(tok), 60, must=False)
-    goruntu("açılışta görüntü çıkıyor", cek("yol-dogrudan", 7))
+    goruntu("açılışta görüntü çıkıyor", cek("yol-acilis", 7))
     print("motor", motor(), "oturum", oturum(tok))
-    check("film arkadaki katmanda oynuyor", motor() == (("mediacodec_embed", "mediacodec") if cip else motor()), motor())
+    check("film doğru yolda açıldı", motor() == beklenen, motor())
     y = {"Doğrudan": yuk("Doğrudan")}
-    # sol sütun: 1 ses parçası, hız, gece modu, giriş atla, görüntü yolu, oynatma bilgisi
-    panel(5); tus("ok"); cek("yol-menu"); tus("geri"); cek("yol-bilgi", 3)
-    for ad in ("Ekran kartı", "Kopyalama", "Doğrudan"):
-        panel(4); tus("ok"); cek("yol-menu-" + ad.split()[0].lower()); tus("geri"); time.sleep(9)
-        goruntu(f"{ad}: görüntü çıkıyor", cek("yol-" + ad.split()[0].lower(), 3))
-        print("motor", motor(), "oturum", oturum(tok))
-        y[ad + (" (yeniden)" if ad in y else "")] = yuk(ad)
+    panel("bilgi"); tus("ok"); cek("yol-menu"); tus("geri"); cek("yol-bilgi", 3)
+    for i, ad in enumerate(("Kopyalama", "Doğrudan", "Kopyalama", "Doğrudan")):
+        panel("yol"); tus("ok"); tus("geri"); time.sleep(9)
+        goruntu(f"{i + 1}. değişim, {ad}: görüntü çıkıyor", cek(f"yol-{i + 1}-{ad[:3].lower()}", 3))
+        m = motor()
+        print("motor", m, "oturum", oturum(tok))
+        check(f"{ad} yoluna geçti", m == beklenen if ad == "Doğrudan" else m[0] == "gpu", m)
+        y[f"{ad} {i + 1}"] = yuk(ad)
+        if ad == "Kopyalama":
+            y.setdefault("Kopyalama", y[f"{ad} {i + 1}"])
     check("doğrudan yolda işlemci daha boş", not cip or y["Doğrudan"] < y["Kopyalama"], y)
+    panel("bilgi"); tus("ok"); tus("geri")
     # duraklat, sar, sürdür
     a = oturum(tok)
     tus("ok"); time.sleep(2)
     b = oturum(tok)
     check("duraklattı", b and b[2], (a, b))
-    p1 = cek("yol-duraklatildi")
-    tus("sag*3", ara=.3); time.sleep(4)
+    cek("yol-duraklatildi")
+    tus("sol*3", ara=.3); time.sleep(4)
     goruntu("duraklatılmışken sarınca görüntü çıkıyor", cek("yol-sarildi"))
     tus("ok"); time.sleep(4)
     c = oturum(tok)
-    check("sardı ve sürdü", c and c[2] is False and 27 <= c[1] - b[1] <= 60, (b, c))
-    ana_ekrana_gidip_don(tok, "yol-donus")
-    print("motor", motor())
+    check("geri sardı ve sürdü", c and c[2] is False and -31 <= c[1] - b[1] <= -8, (b, c))
+    for i in (1, 2):
+        ana_ekrana_gidip_don(tok, f"yol-donus-{i}")
+        check("dönünce yine doğru yolda", motor() == beklenen, motor())
     cik(tok)
     cek("yol-cikis", 3)
+    # dizi: bölüm değişince görüntü sürüyor mu (devam et sırasında ilk kart film oldu, dizi ikinci)
+    tus("yukari*8", ara=.4); tus("asagi*2"); tus("sag"); cek("yol-dizi-karti")
+    tus("ok")
+    if wait("bölüm başladı", lambda: oturum(tok), 60, must=False):
+        goruntu("bölümde görüntü çıkıyor", cek("yol-bolum", 6))
+        ilk = oturum(tok)
+        print("motor", motor(), ilk)
+        tus("asagi"); time.sleep(1.5); tus("sag"); cek("yol-bolum-seridi"); tus("ok"); time.sleep(9)
+        check("sonraki bölüme geçti", oturum(tok) and oturum(tok)[0] != ilk[0], (ilk, oturum(tok)))
+        goruntu("sonraki bölümde görüntü çıkıyor", cek("yol-bolum-2", 3))
+        check("sonraki bölüm doğru yolda", motor() == beklenen, motor())
+        cik(tok)
     # çipin çözemediği film: kendiliğinden öteki yola geçer
     tus("yukari*8", ara=.4); tus("sag*2"); tus("ok"); time.sleep(2)
     tus("asagi"); tus("ok"); yaz("mavi"); tus("ENTER"); time.sleep(3)
@@ -407,20 +427,6 @@ def yol():
         goruntu("10 bit filmde görüntü çıkıyor", cek("yol-10bit", 7))
         print("motor", motor())
         check("10 bit film arkadaki katmanda değil", motor()[0] == "gpu", motor())
-        cik(tok)
-    tus("geri*3"); time.sleep(1)
-    # dizi: bölüm değişince görüntü sürüyor mu
-    tus("yukari*8", ara=.4); tus("ok"); time.sleep(2)
-    cek("yol-ana")
-    tus("asagi*2"); tus("sag"); tus("ok")
-    if wait("bölüm başladı", lambda: oturum(tok), 60, must=False):
-        goruntu("bölümde görüntü çıkıyor", cek("yol-bolum", 6))
-        ilk = oturum(tok)
-        print("motor", motor(), ilk)
-        tus("asagi"); time.sleep(1.5); tus("sag"); tus("ok"); time.sleep(9)
-        check("sonraki bölüme geçti", oturum(tok) and oturum(tok)[0] != ilk[0], (ilk, oturum(tok)))
-        goruntu("sonraki bölümde görüntü çıkıyor", cek("yol-bolum-2", 3))
-        print("motor", motor(), oturum(tok))
         cik(tok)
     cek("yol-son", 2)
     son()
@@ -564,4 +570,14 @@ def son():
     sys.exit(1 if fails else 0)
 
 
-{"sunucu": sunucu, "gez": gez, "donus": donus, "yol": yol}[sys.argv[1]]()
+try:
+    {"sunucu": sunucu, "gez": gez, "donus": donus, "yol": yol}[sys.argv[1]]()
+except Exception:
+    if sys.argv[1] != "sunucu":  # uygulama kapandıysa sebebi günlüktedir
+        import traceback
+        traceback.print_exc()
+        (OUT / "logcat.txt").write_text(adb("logcat", "-d", "-s", "flutter:V", "AndroidRuntime:E", "DEBUG:E", "PoyrazTV:V"))
+        cokme = adb("logcat", "-d", "-b", "crash")
+        (OUT / "cokme.txt").write_text(cokme)
+        print("--- çökme günlüğü\n" + "\n".join(x[:220] for x in cokme.splitlines()[-90:]))
+    raise

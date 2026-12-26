@@ -7,8 +7,10 @@ import 'package:flutter/services.dart';
 ///
 /// Oynatma motorunun Android'deki kendi seçimi ("auto-safe") her kareyi çipin çözücüsünden işlemciyle belleğe
 /// kopyalar, sonra ekran kartına yükler. Mi Stick 4K'da 10 Mb/sn'lik 1080p bir film bile bu yüzden kasıyordu.
-/// Doğrudan yolda kareyi çözücü kendisi ekrana verir; ne işlemci ne ekran kartı kareye dokunur.
-const kTvPaths = ['Doğrudan', 'Ekran kartı', 'Kopyalama'];
+/// Doğrudan yolda kareyi çözücü kendisi ekrana verir; ne işlemci ne ekran kartı kareye dokunur. Kopyalama yolu, çipin
+/// çözemediği dosyalar için duruyor.
+/// (Motorun üçüncü bir yolu daha var: hwdec=mediacodec + vo=gpu. Android 11'de görüntü siyah kaldı, uygulama kapandı.)
+const kTvPaths = ['Doğrudan', 'Kopyalama'];
 
 /// Doğrudan yolun katmanı: arayüzün arkasında duran görünüm (Android tarafı: tool/android/kur.py → Film).
 class TvSurface {

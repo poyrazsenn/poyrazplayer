@@ -404,7 +404,7 @@ class Api {
   }
 
   /// TV: görüntünün ekrana gittiği yol (kTvPaths). Cihaza özeldir, hesaba yazılmaz.
-  int get tvPath => (prefs.getInt('tvPath') ?? 0).clamp(0, 2);
+  int get tvPath => (prefs.getInt('tvPath') ?? 0).clamp(0, 1);
   set tvPath(int v) => prefs.setInt('tvPath', v);
 
   /// 0 alt, 1 biraz yukarı, 2 yukarı, 3 siyah bant
