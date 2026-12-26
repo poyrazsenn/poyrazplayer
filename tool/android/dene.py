@@ -543,6 +543,8 @@ def ayar():
         x = adb("shell", "cat", f"/data/data/{PKT}/shared_prefs/FlutterSharedPreferences.xml")
         v = {a: b for a, b in re.findall(r'<(?:boolean|long|int) name="flutter\.(\w+)" value="([^"]*)"', x)}
         v.update({a: b.replace("VGhpcyBpcyB0aGUgcHJlZml4IGZvciBEb3VibGUu", "") for a, b in re.findall(r'<string name="flutter\.(\w+)">([^<]*)<', x)})
+        if v.get("subsize"):
+            v["subsize"] = str(round(float(v["subsize"]), 2))
         return {k: v.get(k) for k in ("subsize", "subcolor", "subbg", "sublift", "ach", "auto", "autonext")}
 
     tel = dict(subsize="1.7", subcolor="0", subbg="2", sublift="3", ach="2")
