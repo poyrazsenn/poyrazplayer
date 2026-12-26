@@ -36,8 +36,20 @@ def yama():
     """media_kit, 4K filmi 4K'lık bir yüzeye çizer; televizyonda arayüz (ve o yüzey) 1080p gösterildiği için kutunun
     ekran kartı dört kat boşuna çalışır. Yüzey, ekranın kendi çözünürlüğüyle sınırlanır."""
     paketler = json.loads((kok / ".dart_tool/package_config.json").read_text())["packages"]
-    yer = next(p["rootUri"] for p in paketler if p["name"] == "media_kit_video")
-    yol = pathlib.Path(urllib.parse.unquote(urllib.parse.urlparse(yer).path)) / "lib/src/video_controller/android_video_controller/real.dart"
+
+    def paket(ad):
+        yer = next(p["rootUri"] for p in paketler if p["name"] == ad)
+        return pathlib.Path(urllib.parse.unquote(urllib.parse.urlparse(yer).path))
+
+    # Bütün oynatıcılar tek kilidi paylaşıyor: çipin çözücüsü takılıp bir oynatıcı cevapsız kalırsa sonrakiler de açılmıyor
+    motor = paket("media_kit") / "lib/src/player/native/player/real.dart"
+    s = motor.read_text()
+    if "static final Lock lock = Lock();" in s:
+        motor.write_text(s.replace("static final Lock lock = Lock();", "final Lock lock = Lock();"))
+        print("kilit oynatıcıya özel:", motor)
+    assert "\n  final Lock lock = Lock();" in motor.read_text(), "media_kit değişmiş: kilit bulunamadı"
+
+    yol = paket("media_kit_video") / "lib/src/video_controller/android_video_controller/real.dart"
     s = yol.read_text()
     if "tvYuzey" in s:
         return print("yama zaten var:", yol)

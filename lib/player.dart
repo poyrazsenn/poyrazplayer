@@ -39,6 +39,9 @@ const _lmap = {
   'ru': ['rus', 'ru'],
 };
 
+/// TV: açılan filmin ilk karesi (bkz. _firstFrame)
+enum _First { ok, software, stuck }
+
 class PlayerScreen extends StatefulWidget {
   final J item;
   final bool restart;
@@ -143,7 +146,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
         });
       }));
     }
-    if (kTv) TvSurface.ref.addListener(_onSurface);
+    if (kTv) {
+      TvSurface.ref.addListener(_onSurface);
+      _watchT = Timer.periodic(const Duration(seconds: 5), (_) => _watch());
+    }
     _listenPlayer();
     _start(widget.item, restart: widget.restart, syncTicks: (widget.item['_syncTicks'] as num?)?.toInt());
   }
@@ -162,6 +168,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         if (p && hw.isEmpty) {
           Future.delayed(const Duration(seconds: 2), () async {
             try {
+              if (kTv && !await _alive()) return;
               final v = await (player.platform as dynamic).getProperty('hwdec-current');
               if (mounted) setState(() => hw = '$v');
             } catch (_) {}
@@ -193,8 +200,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
           _subFailed();
           return;
         }
-        // doğrudan yol bu dosyayı açamadıysa kopyalama yolu denenecek (_directOk)
-        if (_path == 0 && RegExp(r'video|codec|decod|hwdec', caseSensitive: false).hasMatch(e)) return;
+        // doğrudan yol bu dosyayı açamadıysa kopyalama yolu denenecek (_firstFrame)
+        if (_path == 0 && RegExp(r'open codec|video chain|video_out|hwdec').hasMatch(e)) return;
         if (!ready && err.isEmpty) setState(() => err = '${tx('Video açılamadı.')}\n\n${_redact(e)}\n\n${_info()}');
       }),
     ]);
@@ -207,6 +214,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       TvSurface.ref.removeListener(_onSurface);
       _statT?.cancel();
       _pathT?.cancel();
+      _watchT?.cancel();
     }
     _life?.dispose();
     _scrubT?.cancel();
@@ -228,7 +236,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
     if (!closed) _stopCurrent();
     SyncPlay.I.playerClosed(this);
-    player.dispose();
+    if (!_dead) player.dispose();
     if (kTv) TvSurface.close(this);
     WakelockPlus.disable();
     Downloads.I.cleanupWatched();
@@ -408,15 +416,24 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (mounted && tok == openTok) setState(() => err = '${tx('Video açılamadı.')}\n\n${_redact('$e')}\n\n${_info()}');
       return;
     }
+    if (kTv && _video != null) {
+      final r = await _firstFrame();
+      if (!mounted || closed || tok != openTok) return;
+      if (r != _First.ok) {
+        r == _First.stuck ? TvSurface.failed[id] = 2 : TvSurface.failed[_codec] = 1;
+        return _open(startAt);
+      }
+    }
     // süre gelene kadar bekle (dosya açıldı demektir)
     if (player.state.duration <= Duration.zero) {
       try {
-        await player.stream.duration.firstWhere((d) => d > Duration.zero).timeout(const Duration(seconds: 30));
+        await player.stream.duration.firstWhere((d) => d > Duration.zero).timeout(const Duration(seconds: kTv ? 5 : 30)); // TV'de _firstFrame zaten bekledi
       } catch (_) {}
     }
     if (!mounted || tok != openTok) return;
-    if (player.state.duration <= Duration.zero && err.isEmpty) {
-      setState(() => err = '${tx('Video açılamadı (sunucudan cevap gelmedi).')}\n\n${_info()}');
+    if (player.state.duration <= Duration.zero) {
+      // ekranda motorun kendi hatası varsa o kalsın (eskiden aşağıda siliniyor, siyah ekran kalıyordu)
+      if (err.isEmpty) setState(() => err = '${tx('Video açılamadı (sunucudan cevap gelmedi).')}\n\n${_info()}');
       return;
     }
     // parça listesi gelsin
@@ -432,14 +449,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
     await _applyDelay();
     await player.setRate(_sync ? 1 : speed); // odada herkes aynı hızda
     if (!mounted || tok != openTok) return;
-    if (_path == 0) {
-      final ok = await _directOk(tok);
-      if (!mounted || closed || tok != openTok) return;
-      if (!ok) {
-        TvSurface.failed.add(_codec);
-        return _open(startAt);
-      }
-    }
     // mpv'nin açılışta verdiği ölümcül olmayan hata ("ses aygıtı", "altyazı") oynayan videonun üstünü kapatmasın
     if (err.isNotEmpty) setState(() => err = '');
     if (_sync) {
@@ -608,6 +617,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // ulaşılamadığında (internetsiz indirilen izlerken) kapat düğmesi 8–20 saniye tepkisiz kalıyordu.
     final told = _report('/Stopped');
     ready = false;
+    if (kTv && !await _alive()) return; // çözücü takılmış: motor hiçbir isteğe dönmez, beklenirse sayfa da kapanmaz
     try {
       await player.pause();
     } catch (_) {}
@@ -879,7 +889,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Doğrudan yol açık: sayfanın zemini saydam, arkadaki film katmanı görünür
   bool _clear = false;
   Future<void> _pathQ = Future.value(); // bağlama işleri üst üste binmesin
-  Timer? _pathT, _statT;
+  Timer? _pathT, _statT, _watchT;
+
+  /// Motor takıldı: ona bir daha dokunulmaz (kapatma isteği bile sonsuza dek bekler)
+  bool _dead = false;
 
   Future<void> _mpv(Map<String, String> m) async {
     for (final e in m.entries) {
@@ -904,9 +917,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   Future<void> _bind() async {
     if (!mounted || closed) return;
-    var want = api.tvPath;
-    if (want == 0 && TvSurface.failed.contains(_codec)) want = 1;
-    if (_path != null && _path != want) await _swapPlayer();
+    // 0 doğrudan, 1 kopyalama, 2 işlemci (yalnızca çözücü takılınca)
+    var want = max(api.tvPath, max(TvSurface.failed[_codec] ?? 0, TvSurface.failed['${it?['Id']}'] ?? 0));
+    if (_path != null && (_path != want || _dead)) await _swapPlayer();
     if (!mounted) return;
     if (want == 0) {
       double n(dynamic x) => x is num ? x.toDouble() : 0;
@@ -930,7 +943,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     unawaited(TvSurface.close(this));
     await _mpv(_tvCache);
     // benzeticide de cihazdakiyle aynı seçim yapılsın diye hwdec açıkça yazılır
-    vctl = VideoController(player, configuration: const VideoControllerConfiguration(hwdec: 'auto-safe'));
+    vctl = VideoController(player, configuration: VideoControllerConfiguration(hwdec: want == 2 ? 'no' : 'auto-safe'));
     setState(() {
       _path = want;
       _clear = false;
@@ -968,32 +981,69 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _onSurface() {
     if (_path != 0 || closed) return;
     _pathQ = _pathQ.then((_) async {
-      if (!mounted || closed || _path != 0) return;
+      if (!mounted || closed || _path != 0 || !await _alive()) return;
       await _attach();
       if (TvSurface.ref.value != 0 && ready) await player.seek(player.state.position);
     }).catchError((Object e) => debugPrint('görüntü katmanı: $e'));
   }
 
-  /// Çözücü filmi gerçekten katmana veriyor mu? Çipin çözemediği dosyada motor görüntüyü kapatır (vid=no).
-  /// Yavaş ağda ilk kare geç gelebilir: süre, veri gelmeye başladıktan sonra sayılır.
-  Future<bool> _directOk(int tok) async {
-    final t = Stopwatch();
-    while (mounted && !closed && tok == openTok) {
-      final hd = await _mpvGet('hwdec-current'), on = await _mpvGet('vo-configured');
-      if (hd == 'mediacodec' && on == 'yes') {
-        final a = double.tryParse(await _mpvGet('video-params/aspect')) ?? 0;
-        if (a > .3) unawaited(TvSurface.shape(a));
-        return true;
-      }
-      if (TvSurface.ref.value == 0) return true; // uygulama arkada; dönünce yeniden bağlanır
-      if (!t.isRunning && (double.tryParse(await _mpvGet('demuxer-cache-duration')) ?? 0) > 1) t.start();
-      if (await _mpvGet('vid') == 'no' || t.elapsed > const Duration(seconds: 6)) {
-        debugPrint('doğrudan yol olmadı: $_codec hwdec=$hd vo=$on ${t.elapsedMilliseconds} ms');
-        return false;
-      }
-      await Future.delayed(const Duration(milliseconds: 60));
+  /// Filmin ilk karesi geldi mi, doğrudan yoldaysa çipten mi geldi? Motora soru sorulmaz (getProperty): çözücü takılırsa
+  /// cevap hiç gelmez, arayüz de donar. Motorun kendiliğinden yolladığı haber beklenir.
+  Future<_First> _firstFrame() async {
+    final c = Completer<_First>();
+    void see(VideoParams v) {
+      if (c.isCompleted || (v.pixelformat ?? '').isEmpty) return; // kare gelmeden de yalnızca boyut bildirilebiliyor
+      if (_path != 0) return c.complete(_First.ok);
+      if (v.pixelformat != 'mediacodec') return c.complete(_First.software); // çip çözemiyor, işlemci çözdü
+      if ((v.aspect ?? 0) > .3) unawaited(TvSurface.shape(v.aspect!));
+      c.complete(_First.ok);
     }
-    return true;
+
+    final a = player.stream.videoParams.listen(see);
+    final b = player.stream.log.listen((l) {
+      if (_path == 0 && !c.isCompleted && l.level == 'error' && RegExp('open codec|video chain').hasMatch(l.text)) c.complete(_First.software);
+    });
+    see(player.state.videoParams);
+    final r = await c.future.timeout(const Duration(seconds: 5), onTimeout: () async {
+      // yavaş ağ mı, takılan çözücü mü? Motor cevap veriyorsa ağdır: beklemeye devam
+      for (var i = 0; i < 15 && mounted && !closed && !c.isCompleted && err.isEmpty; i++) {
+        if (!await _alive()) return _First.stuck;
+        await Future.delayed(const Duration(seconds: 2));
+      }
+      if (c.isCompleted) return await c.future;
+      return _First.ok; // sayfa kapandı ya da dosya açılamadı (hatayı _open gösterir)
+    });
+    a.cancel();
+    b.cancel();
+    if (r != _First.ok) debugPrint('görüntü yolu $_path olmadı: $_codec $r');
+    return r;
+  }
+
+  /// Motor cevap veriyor mu? Çipin çözücüsü takılınca motorun çözme döngüsü sonsuza dek bekliyor (FFmpeg 6.0,
+  /// mediacodec_receive_frame) ve hiçbir isteğe dönmüyor.
+  Future<bool> _alive() async {
+    if (_dead) return false;
+    try {
+      await (player.platform as dynamic).setRate(_sync ? 1.0 : speed, synchronized: false).timeout(const Duration(seconds: 4));
+      return true;
+    } on TimeoutException {
+      debugPrint('oynatma motoru cevap vermiyor');
+      return !(_dead = true);
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Film ilerlemiyorsa motoru yoklar; takılmışsa aynı yerden işlemciyle çözerek sürdürür
+  Duration _seen = Duration.zero;
+  Future<void> _watch() async {
+    final p = player.state.position, still = p == _seen;
+    _seen = p;
+    if (!still || !ready || closed || !playing) return;
+    final tok = openTok;
+    if (await _alive() || !mounted || closed || tok != openTok) return;
+    TvSurface.failed['${it?['Id']}'] = 2;
+    await _reopen();
   }
 
   /// Motorun görüntü çıkışı çalışırken değişmiyor: yol değişince oynatıcı yenilenir
@@ -1003,13 +1053,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
       s.cancel();
     }
     _pSubs.clear();
-    try {
-      await old.stop();
-    } catch (_) {}
-    unawaited(old.dispose());
+    if (await _alive()) {
+      try {
+        await old.stop();
+      } catch (_) {}
+      unawaited(old.dispose());
+    }
     if (!mounted) return;
     player = _newPlayer();
     _path = null;
+    _dead = false;
     playing = false; // yeni oynatıcının ilk "oynuyor" haberi yutulmasın
     hw = '';
     _listenPlayer();
@@ -1043,6 +1096,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   Future<void> _readStats() async {
+    if (!await _alive()) return;
     final m = <String, String>{};
     for (final k in const ['hwdec-current', 'current-vo', 'container-fps', 'estimated-vf-fps', 'frame-drop-count', 'decoder-frame-drop-count', 'vo-delayed-frame-count', 'avsync', 'demuxer-cache-duration']) {
       m[k] = await _mpvGet(k);
@@ -1059,7 +1113,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final info = {for (final r in _infoRows()) r.$1: r.$2};
     final hd = _stats['hwdec-current'] ?? '';
     final rows = [
-      ('Yol', '${kTvPaths[_path ?? 0]} · ${_stats['current-vo'] ?? ''}'),
+      ('Yol', '${const ['Doğrudan', 'Kopyalama', 'İşlemci'][_path ?? 0]} · ${_stats['current-vo'] ?? ''}'),
       ('Çözücü', hd.isEmpty || hd == 'no' ? 'Yazılım (işlemci)' : 'Çip ($hd)'),
       ('Video', info['Video'] ?? '–'),
       ('Kare hızı', '${num_('container-fps', 2)} · gelen ${num_('estimated-vf-fps', 1)}'),
