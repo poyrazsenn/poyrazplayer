@@ -156,4 +156,8 @@ for k in NAMES:
         p, t = base.copy(), title(k, li, 500, 230)
         p.alpha_composite(t, ((600 - t.width) // 2, 850 - t.height))
         p.convert('RGB').save(f'{OUT}/{lang}/{k}-p.jpg', quality=90)
+        if k == 'tuz':  # adı üstte duran afiş: "Kim izliyor?" görselinde alttaki "Yeni eklendi" etiketi adı örtmesin
+            p = Image.fromarray(still(k, 900, 600)).convert('RGBA')
+            p.alpha_composite(t, ((600 - t.width) // 2, 74))
+            p.convert('RGB').save(f'{OUT}/{lang}/{k}ust-p.jpg', quality=90)
         title(k, li, 900, 300, lines=False).save(f'{OUT}/{lang}/{k}-logo.png')

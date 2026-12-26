@@ -16,6 +16,7 @@ import 'package:jellyplus/nav.dart';
 import 'package:jellyplus/profiles.dart';
 import 'package:jellyplus/search.dart';
 import 'package:jellyplus/seerr.dart';
+import 'package:jellyplus/splash.dart';
 import 'package:jellyplus/supporter.dart';
 import 'package:jellyplus/util.dart';
 import 'package:jellyplus/widgets.dart';
@@ -171,7 +172,7 @@ Object? answer(Uri u) {
   if (p.endsWith('/Items')) {
     if (q['searchTerm'] != null) return {'Items': [for (final k in own) if (hit(k, q['searchTerm'])) item(k)]};
     // "Kim izliyor?" ekranının afişleri: bugün eklenen en başta, arkasında arşiv
-    if (q['IncludeItemTypes'] == 'Movie' && q['SortBy'] == 'DateCreated') return {'Items': [item('tuz')..['DateCreated'] = DateTime.now().toUtc().toIso8601String()]};
+    if (q['IncludeItemTypes'] == 'Movie' && q['SortBy'] == 'DateCreated') return {'Items': [item('tuz')..['Id'] = 'tuzust'..['DateCreated'] = DateTime.now().toUtc().toIso8601String()]};
     if (q['IncludeItemTypes'] == 'Movie' && q['SortBy'] == 'Random') return {'Items': [for (final k in ['liman', 'vagon', 'kar', 'mavi', 'kuzey', 'tren']) item(k)]};
     if (q['SortBy'] == 'Random') return {'Items': [for (final k in ['tuz', 'liman', 'vagon', 'kuzey', 'kar']) item(k)]};
     if (q['Ids'] != null) return {'Items': [for (final k in q['Ids']!.split(',')) if (names.containsKey(k)) item(k)]};
@@ -332,6 +333,29 @@ void main() {
         await save('$dev-who');
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 25));
+
+        // açılış animasyonu: ışığın patladığı an
+        const ses = MethodChannel('poyraz_push');
+        msg.setMockMethodCallHandler(ses, (c) async => c.method == 'splashPrep' ? true : null);
+        final sp = kSplashes.first;
+        await tester.pumpWidget(RepaintBoundary(
+          key: root,
+          child: CupertinoApp(
+            key: ValueKey('$lang$dev-splash'),
+            debugShowCheckedModeBanner: false,
+            theme: CupertinoThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: kBg),
+            home: SplashView(style: sp, onDone: () {}),
+          ),
+        ));
+        for (var i = 0; i < 14; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+          await tester.pump();
+        }
+        await tester.pump(Duration(milliseconds: (sp.hit * 1000).round() + 60));
+        await save('$dev-splash');
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 10));
+        msg.setMockMethodCallHandler(ses, null);
       }
     }
     debugNetImage = null;

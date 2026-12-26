@@ -35,6 +35,10 @@ PAGES = [
         'en': ('Your movies, even on\nthe profile screen', "What's new today comes first"),
         'tr': ('Profil seçerken bile\nkendi filmlerin', 'Bugün eklenen film en başta durur'),
         'de': ('Deine Filme, schon\nbei der Profilwahl', 'Was heute neu ist, steht vorn')}),
+    ('splash', 'kor', {  # Apple 2.3.3: açılış görseli olabilir ama görsellerin çoğu uygulamayı kullanırken göstermeli
+        'en': ('A big entrance,\nevery time', 'Turn the sound off or pick the classic one'),
+        'tr': ('Her açılışta\nküçük bir gösteri', "Sesini kapat ya da Klasik'i seç"),
+        'de': ('Ein großer Auftritt\nbei jedem Start', 'Ton abschaltbar, klassische Version wählbar')}),
 ]
 DEV = {  # tuval, ekran genişliği, ekranın üstü, köşe, çerçeve, başlık/alt satır boyu, pt başına piksel
     'iphone': ((1290, 2796), 968, 640, 128, 16, 104, 44, 968 / 390),
