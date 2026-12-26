@@ -648,7 +648,8 @@ def son():
     print("\n".join(x[:220] for x in cizim[-40:]))
     print("--- oynatıcıdaki son tuşlar")
     print("\n".join([x[6:18] + " " + x[33:240] for x in log.splitlines() if "tuş " in x or "PoyrazTV" in x][-60:]))
-    satir = [x for x in log.splitlines() if " mpv " not in x and "tuş " not in x and "PoyrazTV" not in x]
+    # "Reported frame time": simülatörün saati birkaç ms geri kayınca Flutter'ın yazdığı uyarı
+    satir = [x for x in log.splitlines() if " mpv " not in x and "tuş " not in x and "PoyrazTV" not in x and "Reported frame time" not in x]
     print("--- uygulama günlüğü (mpv dışı, ilk 60 satır)")
     print("\n".join(satir[:60]))
     hata = [x.split("flutter : ")[-1] for x in satir if "flutter :" in x and re.search(r"exception|is not a subtype|Null check|overflowed|was not laid out|Error:", x, re.I)]
