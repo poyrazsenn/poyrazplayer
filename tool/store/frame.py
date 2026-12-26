@@ -31,6 +31,10 @@ PAGES = [
         'en': ("See what's trending\nand what you have", 'Daily Top 10 for movies and shows'),
         'tr': ('Bugün ne konuşuluyor,\nsende hangisi var', 'Filmler ve diziler için günün Top 10 listesi'),
         'de': ('Was heute läuft und\nwas du schon hast', 'Tägliche Top 10 für Filme und Serien')}),
+    ('who', 'mavi', {
+        'en': ('Your movies, even on\nthe profile screen', "What's new today comes first"),
+        'tr': ('Profil seçerken bile\nkendi filmlerin', 'Bugün eklenen film en başta durur'),
+        'de': ('Deine Filme, schon\nbei der Profilwahl', 'Was heute neu ist, steht vorn')}),
 ]
 DEV = {  # tuval, ekran genişliği, ekranın üstü, köşe, çerçeve, başlık/alt satır boyu, pt başına piksel
     'iphone': ((1290, 2796), 968, 640, 128, 16, 104, 44, 968 / 390),
