@@ -47,10 +47,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {ad: tv, api: 36, hedef: android-tv, dal: tv-ekran}
-          - {ad: goruntu, api: 30, hedef: google_apis, dal: tv-goruntu}
-          - {ad: eski, api: 28, hedef: google_apis, dal: tv-eski}
+        # iletide [yalnız 11]: yalnızca Mi Stick 4K'nın Android sürümü
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[yalnız 11]') && '[{"ad":"goruntu","api":30,"hedef":"google_apis","dal":"tv-goruntu"}]' || '[{"ad":"tv","api":36,"hedef":"android-tv","dal":"tv-ekran"},{"ad":"goruntu","api":30,"hedef":"google_apis","dal":"tv-goruntu"},{"ad":"eski","api":28,"hedef":"google_apis","dal":"tv-eski"}]') }}
     name: dene-${{ matrix.ad }}
     steps:
       - uses: actions/checkout@v4

@@ -398,8 +398,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
         } catch (_) {}
       }
     }
+    // TV: film doğrudan kaldığı yerden açılır. Önce baştan açıp sonra sarmak ilk kareyi gösteriyor, küçük cihazda saniyeler sürüyor.
+    final from = kTv && startAt > const Duration(seconds: 1) ? startAt : null;
     try {
-      await player.open(Media(url), play: false);
+      await player.open(Media(url, start: from), play: false);
+      // media_kit, görüntü yüzeyi gelince "o anki konuma" sarıyor; konum daha bilinmiyorsa bu, filmin başı demek
+      if (from != null) player.platform?.state = player.state.copyWith(position: from);
     } catch (e) {
       if (mounted && tok == openTok) setState(() => err = '${tx('Video açılamadı.')}\n\n${_redact('$e')}\n\n${_info()}');
       return;
@@ -422,7 +426,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       } catch (_) {}
     }
     if (!mounted || tok != openTok) return;
-    if (startAt > const Duration(seconds: 1)) await player.seek(startAt);
+    if (from == null && startAt > const Duration(seconds: 1)) await player.seek(startAt);
     if (!transcode) await _applyAudio();
     await _applySub();
     await _applyDelay();

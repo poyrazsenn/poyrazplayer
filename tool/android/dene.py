@@ -147,7 +147,7 @@ def sunucu():
     # yarım kalanlar
     l = {x["Name"]: x for x in ogeler(tok, uid, "Movie")}
     ep = [x for x in ogeler(tok, uid, "Episode") if x["SeriesName"] == "Kuzey Hattı"]
-    for x, dk in ((l["Gece Treni"], 4), (next(e for e in ep if (e["ParentIndexNumber"], e["IndexNumber"]) == (1, 2)), 3)):
+    for x, dk in ((l["Gece Treni"], 1), (next(e for e in ep if (e["ParentIndexNumber"], e["IndexNumber"]) == (1, 2)), 3)):
         req("POST", f"/UserItems/{x['Id']}/UserData?userId={uid}", tok, {"PlaybackPositionTicks": dk * 600000000, "Played": False})
     req("POST", f"/UserFavoriteItems/{l['Mavi Saat']['Id']}?userId={uid}", tok)
     # eklenme tarihleri: dosyalar az önce oluşturulduğu için hepsi "bugün" görünür, eski bir kütüphaneye benzetilir
@@ -338,18 +338,29 @@ def motor():
     return (v[-1][0], v[-1][1].strip().split()[-1]) if v else ("", "")
 
 
-def surec():
-    """Uygulamanın şimdiye kadar kullandığı işlemci süresi (sn)"""
-    pid = adb("shell", "pidof", PKT).split()[0]
-    a = adb("shell", "cat", f"/proc/{pid}/stat").rsplit(")", 1)[1].split()
-    return (int(a[11]) + int(a[12])) / 100
+def isler():
+    """Uygulamanın iş parçacıkları: {(no, ad): şimdiye kadarki işlemci süresi (sn)}"""
+    pid = adb("shell", "pidof", PKT).split()
+    if not pid:
+        raise RuntimeError("uygulama çalışmıyor")
+    s = {}
+    for x in adb("shell", f"cat /proc/{pid[0]}/task/*/stat").splitlines():
+        m = re.match(r"(\d+) \((.*)\) (.*)", x)
+        if m:
+            a = m.group(3).split()
+            s[(m.group(1), m.group(2))] = (int(a[11]) + int(a[12])) / 100
+    return s
 
 
 def yuk(ad, sn=12):
-    a, t = surec(), time.time()
+    a, t = isler(), time.time()
     time.sleep(sn)
-    v = round((surec() - a) / (time.time() - t) * 100)
-    print(f"   işlemci yükü, {ad}: %{v} (bir çekirdeğin)", flush=True)
+    b, dt = isler(), time.time() - t
+    p = sorted(((round((v - a.get(k, 0)) / dt * 100), k[1]) for k, v in b.items()), reverse=True)
+    v = sum(x[0] for x in p)
+    m = re.search(r"TOTAL(?: PSS)?:?\s+(\d+)", adb("shell", "dumpsys", "meminfo", PKT))
+    print(f"   işlemci yükü, {ad}: %{v} (bir çekirdeğin) · bellek {int(m.group(1)) // 1024 if m else '?'} MB · "
+          + ", ".join(f"{n} {y}" for y, n in p[:6] if y > 0), flush=True)
     return v
 
 
@@ -378,7 +389,10 @@ def yol():
     y = {"Doğrudan": yuk("Doğrudan")}
     panel("bilgi"); tus("ok"); cek("yol-menu"); tus("geri"); cek("yol-bilgi", 3)
     for i, ad in enumerate(("Kopyalama", "Doğrudan", "Kopyalama", "Doğrudan")):
+        once = oturum(tok) or ("", 0, None)
         panel("yol"); tus("ok"); tus("geri"); time.sleep(9)
+        simdi = oturum(tok) or ("", 0, None)
+        check(f"{i + 1}. değişim: kaldığı yerden sürüyor", simdi[1] >= once[1] - 3, (once, simdi))
         goruntu(f"{i + 1}. değişim, {ad}: görüntü çıkıyor", cek(f"yol-{i + 1}-{ad[:3].lower()}", 3))
         m = motor()
         print("motor", m, "oturum", oturum(tok))
@@ -387,7 +401,7 @@ def yol():
         if ad == "Kopyalama":
             y.setdefault("Kopyalama", y[f"{ad} {i + 1}"])
     check("doğrudan yolda işlemci daha boş", not cip or y["Doğrudan"] < y["Kopyalama"], y)
-    panel("bilgi"); tus("ok"); tus("geri")
+    panel("bilgi"); tus("ok"); tus("geri"); time.sleep(7)  # denetimler kendiliğinden gizlensin, orta tuş oynatıcıya kalsın
     # duraklat, sar, sürdür
     a = oturum(tok)
     tus("ok"); time.sleep(2)
@@ -405,7 +419,7 @@ def yol():
     cik(tok)
     cek("yol-cikis", 3)
     # dizi: bölüm değişince görüntü sürüyor mu (devam et sırasında ilk kart film oldu, dizi ikinci)
-    tus("yukari*8", ara=.4); tus("asagi*2"); tus("sag"); cek("yol-dizi-karti")
+    tus("yukari*8", ara=.4); tus("asagi*3"); tus("sag"); cek("yol-dizi-karti")
     tus("ok")
     if wait("bölüm başladı", lambda: oturum(tok), 60, must=False):
         goruntu("bölümde görüntü çıkıyor", cek("yol-bolum", 6))
@@ -576,8 +590,11 @@ except Exception:
     if sys.argv[1] != "sunucu":  # uygulama kapandıysa sebebi günlüktedir
         import traceback
         traceback.print_exc()
-        (OUT / "logcat.txt").write_text(adb("logcat", "-d", "-s", "flutter:V", "AndroidRuntime:E", "DEBUG:E", "PoyrazTV:V"))
-        cokme = adb("logcat", "-d", "-b", "crash")
-        (OUT / "cokme.txt").write_text(cokme)
-        print("--- çökme günlüğü\n" + "\n".join(x[:220] for x in cokme.splitlines()[-90:]))
+        tam = adb("logcat", "-d")
+        (OUT / "logcat.txt").write_text(tam)
+        olay = [x for x in (tam + adb("logcat", "-d", "-b", "events") + adb("logcat", "-d", "-b", "crash")).splitlines()
+                if re.search(r"lowmemorykiller|ANR in|am_anr|am_kill|am_proc_died|am_crash|am_low_memory|Killing|has died|Fatal signal|backtrace|  #\d\d ", x)
+                and (PKT in x or re.search(r"lowmem|Fatal|backtrace|#\d\d ", x))]
+        (OUT / "cokme.txt").write_text("\n".join(olay))
+        print("--- neden kapandı\n" + "\n".join(x[:260] for x in olay[-60:]))
     raise
