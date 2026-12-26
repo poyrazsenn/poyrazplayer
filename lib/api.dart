@@ -382,25 +382,25 @@ class Api {
   double get subSize => prefs.getDouble('subsize') ?? 1.0;
   set subSize(double v) {
     prefs.setDouble('subsize', v);
-    sharedChanged();
+    _ownChanged();
   }
   /// 0 beyaz, 1 sarı
   int get subColor => prefs.getInt('subcolor') ?? 0;
   set subColor(int v) {
     prefs.setInt('subcolor', v);
-    sharedChanged();
+    _ownChanged();
   }
   /// 0 gölge, 1 yarı saydam kutu, 2 siyah kutu
   int get subBg => prefs.getInt('subbg') ?? 0;
   set subBg(int v) {
     prefs.setInt('subbg', v);
-    sharedChanged();
+    _ownChanged();
   }
   /// Ses kanalları: 0 orijinal, 1 en fazla 5.1, 2 stereo
   int get audioCh => prefs.getInt('ach') ?? 0;
   set audioCh(int v) {
     prefs.setInt('ach', v);
-    sharedChanged();
+    _ownChanged();
   }
 
   /// TV: görüntünün ekrana gittiği yol (kTvPaths). Cihaza özeldir, hesaba yazılmaz.
@@ -411,7 +411,7 @@ class Api {
   int get subLift => prefs.getInt('sublift') ?? 0;
   set subLift(int v) {
     prefs.setInt('sublift', v);
-    sharedChanged();
+    _ownChanged();
   }
   bool get autoNext => prefs.getBool('autonext') ?? true;
   set autoNext(bool v) {
@@ -423,9 +423,15 @@ class Api {
   /// Telefonda, iPad'de ve yeni kurulumda aynı gelsin diye Jellyfin'in DisplayPreferences'ına yazılır.
   static const _shared = {
     'psub': 's', 'auto': 'b', 'autonext': 'b', 'theme': 'b', 'compat': 'b',
-    'subsize': 'd', 'subcolor': 'i', 'subbg': 'i', 'sublift': 'i', 'ach': 'i',
+    if (!kTv) ..._own,
     'nseen': 's', 'nhide': 's', 'pmov': 'b', 'pep': 'b', 'pup': 'b',
   };
+
+  /// Televizyonda bunlar o TV'nindir, hesaptan okunmaz ve hesaba yazılmaz: yazıya uzaktan bakılır, ses başka yerden çıkar.
+  static const _own = {'subsize': 'd', 'subcolor': 'i', 'subbg': 'i', 'sublift': 'i', 'ach': 'i'};
+  void _ownChanged() {
+    if (!kTv) sharedChanged();
+  }
 
   /// Kilit ekranı bildirimleri: hangi türler gelsin (sunucudaki Poyraz Tema eklentisi okur)
   bool get pushMovies => prefs.getBool('pmov') ?? true;

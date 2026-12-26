@@ -524,6 +524,59 @@ def durma():
     son()
 
 
+def ayar():
+    """Altyazı görünümü ve ses kanalları TV'ye özel: telefonunki TV'ye geçmez, TV'ninki telefona. Ötekiler ortak kalır."""
+    tok, uid = giris()
+    yer = f"/DisplayPreferences/poyraz?client=poyraz&userId={uid}"
+
+    def hesap():
+        return {k[2:]: v for k, v in (req("GET", yer, tok).get("CustomPrefs") or {}).items() if k.startswith("p_")}
+
+    def telefon(**k):
+        """Telefon bu ayarları değiştirmiş gibi hesaba yazar"""
+        d = req("GET", yer, tok)
+        d.update(Id=d.get("Id") or "poyraz", Client="poyraz", CustomPrefs={**(d.get("CustomPrefs") or {}), **{"p_" + a: b for a, b in k.items()}})
+        req("POST", yer, tok, d)
+
+    def tv():
+        """TV'nin kendi kaydı"""
+        x = adb("shell", "cat", f"/data/data/{PKT}/shared_prefs/FlutterSharedPreferences.xml")
+        v = {a: b for a, b in re.findall(r'<(?:boolean|long|int) name="flutter\.(\w+)" value="([^"]*)"', x)}
+        v.update({a: b.replace("VGhpcyBpcyB0aGUgcHJlZml4IGZvciBEb3VibGUu", "") for a, b in re.findall(r'<string name="flutter\.(\w+)">([^<]*)<', x)})
+        return {k: v.get(k) for k in ("subsize", "subcolor", "subbg", "sublift", "ach", "auto", "autonext")}
+
+    tel = dict(subsize="1.7", subcolor="0", subbg="2", sublift="3", ach="2")
+    telefon(**tel, auto="true", autonext="true")
+    basla()
+    print(adb("root").strip()); time.sleep(4)
+    v = tv(); print("TV", v)
+    check("ortak ayar TV'ye geldi", v["auto"] == "true", v)
+    check("telefonun altyazı görünümü ve ses kanalı TV'ye geçmedi", not any(v[k] for k in tel), v)
+    tus("yukari*8", ara=.4); tus("sag*5"); tus("ok"); cek("ayar-profil", 3)
+    once = hesap()
+    tus("asagi*4"); tus("ok"); time.sleep(2)
+    tus("asagi"); tus("sag"); tus("ok*2"); tus("asagi"); tus("sag"); tus("ok"); cek("ayar-altyazi")
+    tus("geri"); time.sleep(1); tus("asagi*2"); tus("ok"); time.sleep(2)
+    tus("asagi*2"); tus("ok"); cek("ayar-ses"); tus("geri"); time.sleep(5)
+    benim = dict(subsize="1.2", subcolor="1", ach="1")
+    v = tv(); print("TV", v)
+    check("TV'de değişti", all(v[k] == b for k, b in benim.items()), v)
+    h = hesap(); print("hesap", h)
+    check("TV'deki değişiklik hesaba yazılmadı", h == once, (once, h))
+    tus("asagi*2"); tus("ok"); cek("ayar-sonraki-bolum"); time.sleep(4)
+    h = hesap(); print("hesap", h)
+    check("ortak ayar hesaba yazıldı", h.get("autonext") == "false", h)
+    check("telefonunkiler yerinde", all(h.get(k) == b for k, b in tel.items()), h)
+    telefon(subsize="0.8", subbg="1")
+    adb("shell", "am", "force-stop", PKT); time.sleep(2)
+    adb("shell", "am", "start", "-n", f"{PKT}/com.poyrazsenn.jellyplus.MainActivity"); time.sleep(20)
+    v = tv(); print("TV", v)
+    check("yeniden açılınca TV'ninkiler yerinde", all(v[k] == b for k, b in benim.items()) and not v["subbg"], v)
+    tus("yukari*8", ara=.4); tus("sag*5"); tus("ok"); cek("ayar-yeniden-profil", 3)
+    tus("asagi*4"); tus("ok"); cek("ayar-yeniden-altyazi", 2)
+    son()
+
+
 def donus():
     """Kısa deneme: yalnızca oynatırken ana ekrana gidip dönme (iki kez)"""
     tok = basla()
@@ -664,7 +717,7 @@ def son():
 
 
 try:
-    {"sunucu": sunucu, "gez": gez, "donus": donus, "yol": yol, "durma": durma}[sys.argv[1]]()
+    {"sunucu": sunucu, "gez": gez, "donus": donus, "yol": yol, "durma": durma, "ayar": ayar}[sys.argv[1]]()
 except Exception:
     if sys.argv[1] != "sunucu":  # uygulama kapandıysa sebebi günlüktedir
         import traceback
