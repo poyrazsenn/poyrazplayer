@@ -1,7 +1,8 @@
 """App Store sayfası (çok dilli), appstore/listing.json'dan.
   python3 tool/asc_listing.py promo    yayındaki ve yayını bekleyen sürümün yalnızca tanıtım metni
-  python3 tool/asc_listing.py taslak   düzenlenebilir sürümün metinleri ve (varsa build/magaza'daki) görselleri
-Uygulama adını yalnızca listing.json'da o dil için "name" varsa değiştirir; fiyata ve bölgelere dokunmaz, sürüm oluşturmaz, incelemeye göndermez."""
+  python3 tool/asc_listing.py taslak   sürüm yoksa açar; metinleri, inceleme notunu ve (varsa build/magaza'daki) görselleri koyar
+Uygulama adını yalnızca listing.json'da o dil için "name" varsa değiştirir; fiyata ve bölgelere dokunmaz, incelemeye göndermez.
+Depo herkese açık, kayıtlar da öyle: deneme hesabı ve iletişim bilgileri hiçbir zaman yazdırılmaz."""
 import hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 import jwt
 
@@ -23,7 +24,10 @@ def call(method, path, body=None):
             raw = r.read()
             return json.loads(raw) if raw else {}
     except urllib.error.HTTPError as e:
-        sys.exit(f"HATA {method} {path} → {e.code}\n{e.read().decode(errors='replace')}")
+        text = e.read().decode(errors="replace")
+        if "appStoreReviewDetail" in path:  # yanıtta iletişim ya da deneme hesabı geçebilir
+            text = " ".join(x.get("code", "") for x in json.loads(text or "{}").get("errors", []))
+        sys.exit(f"HATA {method} {path} → {e.code}\n{text}")
 
 
 def upsert(kind, found, attrs, parent, pid, locale):
@@ -61,27 +65,42 @@ if MODE == "promo":
 
 assert MODE == "taslak", "promo ya da taslak"
 for lang, t in M["locales"].items():
-    for k, n in (("name", 30), ("subtitle", 30), ("keywords", 100), ("promotionalText", 170), ("description", 4000)):
+    for k, n in (("name", 30), ("subtitle", 30), ("keywords", 100), ("promotionalText", 170), ("description", 4000), ("whatsNew", 4000)):
         assert len(t.get(k, "")) <= n, f"{lang} {k}: {len(t[k])} > {n}"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
-ver = next((v for v in vers if state(v) in EDITABLE and v["attributes"]["versionString"] == M["version"]), None)
-if not ver:
-    sys.exit(f"Düzenlenebilir {M['version']} sürümü yok: önce App Store Connect'te oluşturulmalı")
+ver = next((v for v in vers if v["attributes"]["versionString"] == M["version"]), None)
+other = [v["attributes"]["versionString"] for v in vers if state(v) in EDITABLE and v is not ver]
+if other or (ver and state(ver) not in EDITABLE):
+    sys.exit(f"Dur: açık başka sürüm {other} ya da {M['version']} düzenlenemez durumda ({ver and state(ver)})")
+attrs = {"copyright": M["copyright"], "releaseType": "MANUAL"}  # onaydan sonra kendiliğinden yayınlanmasın
+if ver:
+    call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"], "attributes": attrs}})
+    print("sürüm zaten açık:", M["version"], state(ver))
+else:
+    ver = call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": M["version"], **attrs},
+               "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})["data"]
+    print("sürüm açıldı:", M["version"], state(ver))
+    time.sleep(5)
 info = next(i for i in call("GET", f"/v1/apps/{app['id']}/appInfos")["data"] if i["attributes"].get("appStoreState") in EDITABLE)
-vl, il = by_loc(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations"), by_loc(f"/v1/appInfos/{info['id']}/appInfoLocalizations")
 name = app["attributes"]["name"]
 for lang, t in M["locales"].items():
-    a = {"subtitle": t["subtitle"], "privacyPolicyUrl": PRIVACY}
+    # bir dil birinde açılınca Apple ötekinde de açabiliyor: her adımda yeniden oku
+    il = by_loc(f"/v1/appInfos/{info['id']}/appInfoLocalizations")
+    a = {"subtitle": t["subtitle"], "privacyPolicyUrl": PRIVACY + (f"#{t['privacyAnchor']}" if "privacyAnchor" in t else "")}
     if "name" in t or lang not in il:
         a["name"] = t.get("name", name)
     upsert("appInfoLocalizations", il.get(lang), a, "appInfo", info["id"], lang)
-    loc = upsert("appStoreVersionLocalizations", vl.get(lang), {k: t[k] for k in ("description", "keywords", "promotionalText")} | URLS,
+    vl = by_loc(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")
+    loc = upsert("appStoreVersionLocalizations", vl.get(lang), {k: t[k] for k in ("description", "keywords", "promotionalText", "whatsNew")} | URLS,
                  "appStoreVersion", ver["id"], lang)
     print(lang, "metinler tamam")
     folder = f"build/magaza/{lang.split('-')[0]}"
     if not os.path.isdir(folder):
         continue
     sets = {s["attributes"]["screenshotDisplayType"]: s for s in call("GET", f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]}
+    for kind in set(sets) - {"APP_IPHONE_67", "APP_IPAD_PRO_3GEN_129"}:  # önceki sürümden gelen eski görseller
+        call("DELETE", f"/v1/appScreenshotSets/{sets[kind]['id']}")
+        print("  ", kind, "eski görseller kaldırıldı")
     for dev, kind in (("iphone", "APP_IPHONE_67"), ("ipad", "APP_IPAD_PRO_3GEN_129")):
         files = sorted(f for f in os.listdir(folder) if f.startswith(dev + "_"))
         s = sets.get(kind) or call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": kind},
@@ -98,4 +117,45 @@ for lang, t in M["locales"].items():
             call("PATCH", f"/v1/appScreenshots/{sc['id']}", {"data": {"type": "appScreenshots", "id": sc["id"],
                  "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
         print("  ", kind, len(files), "görsel")
+# inceleme bilgisi: yalnızca not değişir; iletişim ve deneme hesabı önceki sürümden gelir, burada yazdırılmaz
+rd = (call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail") or {}).get("data")
+if rd:
+    rd = call("PATCH", f"/v1/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["id"], "attributes": {"notes": M["reviewNotes"]}}})["data"]
+else:
+    rd = call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": {"notes": M["reviewNotes"], "demoAccountRequired": True},
+              "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver["id"]}}}}})["data"]
+a = rd["attributes"]
+print("inceleme: not", len(a.get("notes") or ""), "| deneme hesabı", bool(a.get("demoAccountName") and a.get("demoAccountPassword")),
+      "| iletişim", all(a.get(k) for k in ("contactFirstName", "contactLastName", "contactPhone", "contactEmail")))
+
+# geri oku: Apple görselleri işleyene kadar bekle, sonra neyin eksik olduğunu yaz
+bad = []
+for _ in range(20):
+    bad, rows = [], []
+    for lang, l in by_loc(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations").items():
+        t, b = M["locales"].get(lang), l["attributes"]
+        if not t:
+            bad.append(f"beklenmeyen dil {lang}")
+            continue
+        bad += [f"{lang} {k} farklı" for k in ("description", "keywords", "promotionalText", "whatsNew") if (b.get(k) or "").strip() != t[k].strip()]
+        n = {}
+        for x in call("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets")["data"]:
+            st = [(p["attributes"].get("assetDeliveryState") or {}).get("state") for p in call("GET", f"/v1/appScreenshotSets/{x['id']}/appScreenshots")["data"]]
+            n[x["attributes"]["screenshotDisplayType"]] = len(st)
+            bad += [f"{lang} {x['attributes']['screenshotDisplayType']} {p}" for p in st if p != "COMPLETE"]
+        rows.append(f"{lang}: görsel {n}")
+    if not any("UPLOAD" in x or "None" in x for x in bad):
+        break
+    time.sleep(15)
+print("\n".join(rows))
+for lang, l in by_loc(f"/v1/appInfos/{info['id']}/appInfoLocalizations").items():
+    print(lang, "|", l["attributes"].get("name"), "|", l["attributes"].get("subtitle"), "|", l["attributes"].get("privacyPolicyUrl"))
+b = call("GET", f"/v1/appStoreVersions/{ver['id']}/build").get("data")
+print("derleme:", b and b["attributes"]["version"])
+for x in call("GET", f"/v1/apps/{app['id']}/inAppPurchasesV2?limit=20")["data"]:
+    print("satın alma:", x["attributes"].get("productId"), x["attributes"].get("state"))
+v = call("GET", f"/v1/appStoreVersions/{ver['id']}")["data"]["attributes"]
+print("SAYFA", v["versionString"], v.get("appStoreState"), v.get("releaseType"), v.get("copyright"))
+print("EKSİK:" if bad else "EKSİK YOK", bad or "")
 print("TAMAM (incelemeye gönderilmedi)")
+sys.exit(1 if bad else 0)

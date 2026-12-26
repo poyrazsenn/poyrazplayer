@@ -183,7 +183,7 @@ Her sürümde nelerin değiştiği: [Sürüm notları](RELEASE_NOTES.md)
 
 ## Gizlilik
 
-Poyraz Player geliştiriciye hiçbir veri göndermez; analiz, reklam ya da izleme kodu yoktur. Yalnızca senin Jellyfin ve Seerr sunucunla, bölüm takvimi için TVmaze ile ve afişler için TMDB ile konuşur. Ayrıntılar: [Gizlilik politikası](docs/gizlilik.md)
+Analiz, reklam ya da izleme kodu yoktur; hesabın ve izleme geçmişin yalnızca kendi sunucunda durur. Uygulama senin Jellyfin ve Seerr sunucunla, bölüm takvimi için TVmaze ile ve afişler için TMDB ile konuşur. Bildirimleri açarsan telefonunun Apple bildirim kimliği bildirim geçidinde saklanır; bildirimlerin içeriği saklanmaz[^yeni]. Ayrıntılar: [Gizlilik politikası](docs/gizlilik.md)
 
 ## Geliştiriciler için
 
