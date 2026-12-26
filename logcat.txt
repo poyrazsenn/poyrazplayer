@@ -1,0 +1,1972 @@
+--------- beginning of main
+--------- beginning of system
+12-26 12:13:41.695  4021  4021 I flutter : [IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.
+12-26 12:13:41.695  4021  4021 I flutter :     The application opted out of Impeller by either using the
+12-26 12:13:41.695  4021  4021 I flutter :     `--no-enable-impeller` flag or the
+12-26 12:13:41.695  4021  4021 I flutter :     `io.flutter.embedding.android.EnableImpeller` `AndroidManifest.xml` entry.
+12-26 12:13:41.695  4021  4021 I flutter :     These options are going to go away in an upcoming Flutter release. Remove
+12-26 12:13:41.695  4021  4021 I flutter :     the explicit opt-out. If you need to opt-out, please report a bug describing
+12-26 12:13:41.695  4021  4021 I flutter :     the issue.
+12-26 12:13:41.695  4021  4021 I flutter : 
+12-26 12:13:41.695  4021  4021 I flutter :     https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+12-26 12:13:41.695  4021  4021 I flutter : 
+12-26 12:13:42.465  4021  4021 V PoyrazTV: pencere true
+12-26 12:13:52.760  4021  4021 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-26 12:13:52.763  4021  4021 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-26 12:13:52.765  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:13:53.746  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-26 12:13:53.748  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-26 12:13:58.202  4021  4021 V PoyrazTV: klavyeden önce 8/0 yazı=true klavye=true
+12-26 12:13:58.224  4021  4021 V PoyrazTV: klavyeden önce 8/1 yazı=true klavye=true
+12-26 12:13:58.229  4021  4021 V PoyrazTV: etkinlik 8/1
+12-26 12:13:58.254  4021  4021 V PoyrazTV: klavyeden önce 7/0 yazı=true klavye=true
+12-26 12:13:58.294  4021  4021 V PoyrazTV: klavyeden önce 7/1 yazı=true klavye=true
+12-26 12:13:58.298  4021  4021 V PoyrazTV: etkinlik 7/1
+12-26 12:13:58.307  4021  4021 V PoyrazTV: klavyeden önce 56/0 yazı=true klavye=true
+12-26 12:13:58.322  4021  4021 V PoyrazTV: klavyeden önce 56/1 yazı=true klavye=true
+12-26 12:13:58.323  4021  4021 V PoyrazTV: etkinlik 56/1
+12-26 12:13:58.328  4021  4021 V PoyrazTV: klavyeden önce 7/0 yazı=true klavye=true
+12-26 12:13:58.334  4021  4021 V PoyrazTV: klavyeden önce 7/1 yazı=true klavye=true
+12-26 12:13:58.334  4021  4021 V PoyrazTV: etkinlik 7/1
+12-26 12:13:58.335  4021  4021 V PoyrazTV: klavyeden önce 56/0 yazı=true klavye=true
+12-26 12:13:58.338  4021  4021 V PoyrazTV: klavyeden önce 56/1 yazı=true klavye=true
+12-26 12:13:58.341  4021  4021 V PoyrazTV: etkinlik 56/1
+12-26 12:13:58.357  4021  4021 V PoyrazTV: klavyeden önce 9/0 yazı=true klavye=true
+12-26 12:13:58.364  4021  4021 V PoyrazTV: klavyeden önce 9/1 yazı=true klavye=true
+12-26 12:13:58.364  4021  4021 V PoyrazTV: etkinlik 9/1
+12-26 12:13:58.367  4021  4021 V PoyrazTV: klavyeden önce 56/0 yazı=true klavye=true
+12-26 12:13:58.369  4021  4021 V PoyrazTV: klavyeden önce 56/1 yazı=true klavye=true
+12-26 12:13:58.370  4021  4021 V PoyrazTV: etkinlik 56/1
+12-26 12:13:58.371  4021  4021 V PoyrazTV: klavyeden önce 9/0 yazı=true klavye=true
+12-26 12:13:58.378  4021  4021 V PoyrazTV: klavyeden önce 9/1 yazı=true klavye=true
+12-26 12:13:58.378  4021  4021 V PoyrazTV: etkinlik 9/1
+12-26 12:13:58.379  4021  4021 V PoyrazTV: klavyeden önce 59/0 yazı=true klavye=true
+12-26 12:13:58.390  4021  4021 V PoyrazTV: etkinlik 59/0
+12-26 12:13:58.405  4021  4021 V PoyrazTV: etkinlik 59/0
+12-26 12:13:58.412  4021  4021 V PoyrazTV: klavyeden önce 74/0 yazı=true klavye=true
+12-26 12:13:58.518  4021  4021 V PoyrazTV: klavyeden önce 74/1 yazı=true klavye=true
+12-26 12:13:58.622  4021  4021 V PoyrazTV: etkinlik 74/1
+12-26 12:13:58.648  4021  4021 V PoyrazTV: klavyeden önce 59/1 yazı=true klavye=true
+12-26 12:13:58.703  4021  4021 V PoyrazTV: etkinlik 59/1
+12-26 12:13:58.706  4021  4021 V PoyrazTV: etkinlik 59/1
+12-26 12:13:58.728  4021  4021 V PoyrazTV: klavyeden önce 15/0 yazı=true klavye=true
+12-26 12:13:58.737  4021  4021 V PoyrazTV: klavyeden önce 15/1 yazı=true klavye=true
+12-26 12:13:58.737  4021  4021 V PoyrazTV: etkinlik 15/1
+12-26 12:13:58.742  4021  4021 V PoyrazTV: klavyeden önce 7/0 yazı=true klavye=true
+12-26 12:13:58.746  4021  4021 V PoyrazTV: klavyeden önce 7/1 yazı=true klavye=true
+12-26 12:13:58.747  4021  4021 V PoyrazTV: etkinlik 7/1
+12-26 12:13:58.765  4021  4021 V PoyrazTV: klavyeden önce 16/0 yazı=true klavye=true
+12-26 12:13:58.783  4021  4021 V PoyrazTV: klavyeden önce 16/1 yazı=true klavye=true
+12-26 12:13:58.788  4021  4021 V PoyrazTV: etkinlik 16/1
+12-26 12:13:58.792  4021  4021 V PoyrazTV: klavyeden önce 13/0 yazı=true klavye=true
+12-26 12:13:58.798  4021  4021 V PoyrazTV: klavyeden önce 13/1 yazı=true klavye=true
+12-26 12:13:58.798  4021  4021 V PoyrazTV: etkinlik 13/1
+12-26 12:14:02.171  4021  4021 V PoyrazTV: klavyeden önce 66/0 yazı=true klavye=true
+12-26 12:14:02.184  4021  4021 V PoyrazTV: etkinlik 66/0
+12-26 12:14:02.203  4021  4021 V PoyrazTV: klavyeden önce 66/1 yazı=true klavye=true
+12-26 12:14:02.208  4021  4021 V PoyrazTV: etkinlik 66/1
+12-26 12:14:04.671  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:14:04.671  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:14:04.672  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:14:04.673  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:14:25.585  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:14:25.586  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:14:25.589  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:14:25.590  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:14:25.592  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:14:26.541  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:14:26.542  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:14:26.544  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:14:26.544  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:14:26.545  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:14:27.501  4021  4021 V PoyrazTV: klavyeden önce 22/0 yazı=true klavye=true
+12-26 12:14:27.503  4021  4021 V PoyrazTV: etkinlik 22/0
+12-26 12:14:27.507  4021  4021 V PoyrazTV: klavyeden önce 22/1 yazı=true klavye=true
+12-26 12:14:27.508  4021  4021 V PoyrazTV: etkinlik 22/1
+12-26 12:14:27.510  4021  4021 V PoyrazTV: etkinlik 22/1
+12-26 12:14:30.007  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:14:30.007  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:14:30.009  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:14:30.009  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:14:30.045  4021  4021 I flutter : mpv media_kit error: error: property not found _setProperty(osc, 1)
+12-26 12:14:30.112  4021  4021 V PoyrazTV: film katmanı 1920x803
+12-26 12:14:30.556  4021  4021 V PoyrazTV: film katmanı hazır 9990
+12-26 12:14:30.564  4021  4021 V PoyrazTV: film katmanı değişti 1920x803
+12-26 12:14:30.922  4021  4021 I flutter : mpv cplayer v: Set property: demuxer-max-back-bytes="16777216" -> 1
+12-26 12:14:30.922  4021  4021 I flutter : mpv cplayer v: Set property: vid="no" -> 1
+12-26 12:14:30.922  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:14:30.922  4021  4021 I flutter : mpv cplayer v: Set property: hwdec="mediacodec" -> 1
+12-26 12:14:30.922  4021  4021 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-26 12:14:30.922  4021  4021 I flutter : mpv cplayer v: Set property: wid="9990" -> 1
+12-26 12:14:30.922  4021  4021 I flutter : mpv cplayer v: Set property: vo="mediacodec_embed" -> 1
+12-26 12:14:30.922  4021  4021 I flutter : mpv cplayer v: Set property: vid="auto" -> 1
+12-26 12:14:30.922  4021  4021 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-26 12:14:30.961  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:14:31.014  4021  4021 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/e3166f6e-e64f-4f53-b0ab-76a2d33746e9...
+12-26 12:14:31.015  4021  4021 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/e3166f6e-e64f-4f53-b0ab-76a2d33746e9
+12-26 12:14:31.015  4021  4021 I flutter : mpv demux v: Trying demuxers for level=request.
+12-26 12:14:31.015  4021  4021 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-26 12:14:31.015  4021  4021 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-26 12:14:31.015  4021  4021 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-26 12:14:31.015  4021  4021 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-26 12:14:31.021  4021  4021 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-26 12:14:31.022  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_load
+12-26 12:14:31.022  4021  4021 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=9064b50307ec858b
+12-26 12:14:31.132  4021  4021 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-26 12:14:31.132  4021  4021 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-26 12:14:31.132  4021  4021 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-26 12:14:31.132  4021  4021 I flutter : mpv mkv v: Deferring reading cues.
+12-26 12:14:31.132  4021  4021 I flutter : mpv mkv v: All headers are parsed!
+12-26 12:14:31.214  4021  4021 I flutter : mpv demux v: Detected file format: Matroska
+12-26 12:14:31.215  4021  4021 I flutter : mpv mkv error: Failed to create file cache.
+12-26 12:14:31.216  4021  4021 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=9064b50307ec858b
+12-26 12:14:31.221  4021  4021 I flutter : mpv mkv v: select track 0
+12-26 12:14:31.221  4021  4021 I flutter : mpv mkv v: select track 1
+12-26 12:14:31.221  4021  4021 I flutter : mpv mkv v: select track 2
+12-26 12:14:31.221  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:14:31.221  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:14:31.221  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:14:31.230  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:14:31.230  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:14:31.230  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:14:31.230  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:14:31.230  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:14:31.230  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:14:31.230  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec...
+12-26 12:14:31.230  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec.
+12-26 12:14:31.230  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:14:31.231  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:14:31.231  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:14:31.231  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:14:31.231  4021  4021 I flutter : mpv ffmpeg/video v: h264_mediacodec: Using surface 0x79fdc7d6fc80
+12-26 12:14:31.344  4021  4021 I flutter : mpv ffmpeg/video error: h264_mediacodec: MediaCodec 0x0 failed to start
+12-26 12:14:31.344  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:14:31.344  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec.
+12-26 12:14:31.345  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:14:31.345  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:14:31.345  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:14:31.401  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:14:31.451  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:14:31.451  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:14:31.451  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:14:31.455  4021  4021 I flutter : mpv ad v: Codec list:
+12-26 12:14:31.455  4021  4021 I flutter : mpv ad v: eac3 - (null)
+12-26 12:14:31.455  4021  4021 I flutter : mpv ad v: Opening decoder eac3
+12-26 12:14:31.455  4021  4021 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-26 12:14:31.463  4021  4021 I flutter : mpv ad v: Selected codec: eac3
+12-26 12:14:31.463  4021  4021 I flutter : mpv af v: User filter list:
+12-26 12:14:31.463  4021  4021 I flutter : mpv af v: (empty)
+12-26 12:14:31.463  4021  4021 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-26 12:14:31.463  4021  4021 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-26 12:14:31.466  4021  4021 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-26 12:14:31.466  4021  4021 I flutter : mpv sub/ass v: Setting up fonts...
+12-26 12:14:31.514  4021  4021 I flutter : mpv sub/ass info: can't find selected font provider
+12-26 12:14:31.514  4021  4021 I flutter : mpv sub/ass v: Done.
+12-26 12:14:31.514  4021  4021 I flutter : mpv cplayer v: Starting playback...
+12-26 12:14:31.517  4021  4021 I flutter : mpv af v: [in] 44100Hz 5.1(side) 6ch floatp
+12-26 12:14:31.517  4021  4021 I flutter : mpv af v: [userspeed] 44100Hz 5.1(side) 6ch floatp
+12-26 12:14:31.517  4021  4021 I flutter : mpv af v: [userspeed] (disabled)
+12-26 12:14:31.517  4021  4021 I flutter : mpv af v: [convert] 44100Hz 5.1(side) 6ch floatp
+12-26 12:14:31.595  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:14:31.598  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:31.598  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:14:31.598  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:31.598  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:31.598  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:14:31.598  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:31.598  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:14:31.598  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:31.598  4021  4021 I flutter : mpv hwupload info: no support for this hw format
+12-26 12:14:31.598  4021  4021 I flutter : mpv hwupload info: hardware format not supported
+12-26 12:14:31.598  4021  4021 I flutter : mpv autoconvert error: Failed to create HW uploader for format yuv420p
+12-26 12:14:31.598  4021  4021 I flutter : mpv autoconvert error: can't find video conversion for yuv420p
+12-26 12:14:31.598  4021  4021 I flutter : mpv vf fatal: Cannot convert decoder/filter output to any format supported by the output.
+12-26 12:14:31.598  4021  4021 I flutter : mpv vf v: filter output EOF
+12-26 12:14:31.598  4021  4021 I flutter : mpv cplayer fatal: Could not initialize video chain.
+12-26 12:14:31.748  4021  4021 I flutter : mpv autoconvert v: dropping frame due to pin disconnect
+12-26 12:14:31.758  4021  4021 I flutter : mpv mkv v: deselect track 0
+12-26 12:14:31.768  4021  4021 I flutter : mpv cplayer info: Video: no video
+12-26 12:14:31.768  4021  4021 I flutter : mpv mkv v: queuing seek to 240.000000
+12-26 12:14:31.768  4021  4021 I flutter : mpv mkv v: cached range 0: 0.000000 <-> 1.318186 (bof=1, eof=0)
+12-26 12:14:31.768  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 240.000000 (no framedrop)
+12-26 12:14:31.768  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:14:31.768  4021  4021 I flutter : mpv cplayer info: Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:14:31.768  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:14:31.768  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:14:31.768  4021  4021 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-26 12:14:31.769  4021  4021 I flutter : mpv mkv v: execute seek (to 240.000000 flags 32)
+12-26 12:14:31.784  4021  4021 I flutter : mpv mkv v: Seeking to 566164054 to read header element 0x1c53bb6b.
+12-26 12:14:31.784  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 2087328 to 566164054
+12-26 12:14:31.784  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:14:31.784  4021  4021 I flutter : mpv cplayer info: Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:14:31.784  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:14:31.784  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:14:31.784  4021  4021 I flutter : mpv cplayer v: Set property: sid="1" -> 1
+12-26 12:14:31.784  4021  4021 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-26 12:14:31.802  4021  4021 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-26 12:14:31.811  4021  4021 I flutter : mpv mkv v: Parsing cues...
+12-26 12:14:31.811  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 566169132 to 885
+12-26 12:14:31.812  4021  4021 I flutter : doğrudan yol olmadı: h264 8 hwdec= vo=no 0 ms
+12-26 12:14:31.857  4021  4021 V PoyrazTV: film katmanı gitti 9990
+12-26 12:14:31.936  4021  4021 I flutter : mpv media_kit error: error: property not found _setProperty(osc, 1)
+12-26 12:14:31.943  4021  4021 I flutter : mpv cplayer v: Set property: demuxer-max-back-bytes="16777216" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: hwdec="auto-safe" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: vid="auto" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: opengl-es="yes" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: force-window="yes" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: gpu-context="android" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: sub-use-margins="no" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: sub-font-provider="none" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: sub-scale-with-window="yes" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: scale="bilinear" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: cscale="bilinear" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: dscale="bilinear" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: correct-downscaling="no" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: linear-downscaling="no" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: sigmoid-upscaling="no" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: hdr-compute-peak="no" -> 1
+12-26 12:14:32.006  4021  4021 I flutter : mpv cplayer v: Set property: gpu-debug="yes" -> 1
+12-26 12:14:32.024  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:14:32.123  4021  4021 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/a3b7ada6-067e-41cd-8f0d-1642b4f3403c...
+12-26 12:14:32.123  4021  4021 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/a3b7ada6-067e-41cd-8f0d-1642b4f3403c
+12-26 12:14:32.123  4021  4021 I flutter : mpv demux v: Trying demuxers for level=request.
+12-26 12:14:32.126  4021  4021 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-26 12:14:32.126  4021  4021 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-26 12:14:32.126  4021  4021 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-26 12:14:32.126  4021  4021 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-26 12:14:32.132  4021  4021 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-26 12:14:32.132  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_load
+12-26 12:14:32.136  4021  4021 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=9064b50307ec858b
+12-26 12:14:32.170  4021  4021 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-26 12:14:32.170  4021  4021 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-26 12:14:32.170  4021  4021 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-26 12:14:32.170  4021  4021 I flutter : mpv mkv v: Deferring reading cues.
+12-26 12:14:32.171  4021  4021 I flutter : mpv mkv v: All headers are parsed!
+12-26 12:14:32.226  4021  4021 I flutter : mpv demux v: Detected file format: Matroska
+12-26 12:14:32.228  4021  4021 I flutter : mpv mkv error: Failed to create file cache.
+12-26 12:14:32.229  4021  4021 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=9064b50307ec858b
+12-26 12:14:32.241  4021  4021 I flutter : mpv mkv v: select track 0
+12-26 12:14:32.241  4021  4021 I flutter : mpv mkv v: select track 1
+12-26 12:14:32.241  4021  4021 I flutter : mpv mkv v: select track 2
+12-26 12:14:32.241  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:14:32.241  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:14:32.241  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:14:32.291  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:14:32.291  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:14:32.291  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:14:32.291  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:14:32.291  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:14:32.291  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:14:32.291  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:14:32.291  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:14:32.291  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:14:32.296  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:14:32.296  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:14:32.298  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:14:32.298  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:14:32.299  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:14:32.299  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:14:32.299  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:14:32.299  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:14:32.461  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:14:32.462  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:14:32.462  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:14:32.462  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:14:32.487  4021  4021 I flutter : mpv ad v: Codec list:
+12-26 12:14:32.490  4021  4021 I flutter : mpv ad v: eac3 - (null)
+12-26 12:14:32.490  4021  4021 I flutter : mpv ad v: Opening decoder eac3
+12-26 12:14:32.490  4021  4021 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-26 12:14:32.490  4021  4021 I flutter : mpv ad v: Selected codec: eac3
+12-26 12:14:32.490  4021  4021 I flutter : mpv af v: User filter list:
+12-26 12:14:32.490  4021  4021 I flutter : mpv af v: (empty)
+12-26 12:14:32.490  4021  4021 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-26 12:14:32.490  4021  4021 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-26 12:14:32.490  4021  4021 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-26 12:14:32.490  4021  4021 I flutter : mpv sub/ass v: Setting up fonts...
+12-26 12:14:32.557  4021  4021 I flutter : mpv sub/ass v: Done.
+12-26 12:14:32.557  4021  4021 I flutter : mpv cplayer v: Starting playback...
+12-26 12:14:32.625  4021  4021 I flutter : mpv af v: [in] 44100Hz 5.1(side) 6ch floatp
+12-26 12:14:32.625  4021  4021 I flutter : mpv af v: [userspeed] 44100Hz 5.1(side) 6ch floatp
+12-26 12:14:32.625  4021  4021 I flutter : mpv af v: [userspeed] (disabled)
+12-26 12:14:32.625  4021  4021 I flutter : mpv af v: [convert] 44100Hz 5.1(side) 6ch floatp
+12-26 12:14:32.625  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:14:32.625  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:32.625  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:14:32.625  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:32.625  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:32.625  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:14:32.625  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:32.625  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:14:32.625  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:32.625  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:14:32.625  4021  4021 I flutter : mpv vf v: [out] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:32.625  4021  4021 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-26 12:14:32.625  4021  4021 I flutter : mpv ao/opensles v: requested format: 44100 Hz, 5.1(side) channels, floatp
+12-26 12:14:32.639  4021  4021 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-26 12:14:32.639  4021  4021 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-26 12:14:32.639  4021  4021 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-26 12:14:32.639  4021  4021 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-26 12:14:32.639  4021  4021 I flutter : mpv autoconvert v: inserting resampler
+12-26 12:14:32.639  4021  4021 I flutter : mpv swresample v: format change, reinitializing resampler
+12-26 12:14:32.639  4021  4021 I flutter : mpv swresample v: 44100Hz 5.1(side) floatp -> 44100Hz stereo float
+12-26 12:14:32.639  4021  4021 I flutter : mpv swresample v: Remix: 5.1(side) -> stereo
+12-26 12:14:32.639  4021  4021 I flutter : mpv af v: [out] 44100Hz stereo 2ch float
+12-26 12:14:32.640  4021  4021 I flutter : mpv cplayer info: VO: [null] 1918x802 yuv420p
+12-26 12:14:32.640  4021  4021 I flutter : mpv cplayer v: VO: Description: Null video output
+12-26 12:14:32.640  4021  4021 I flutter : mpv vo/null v: reconfig to 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:32.646  4021  4021 I flutter : mpv cplayer v: first video frame after restart shown
+12-26 12:14:32.646  4021  4021 I flutter : mpv mkv v: queuing seek to 240.000000
+12-26 12:14:32.657  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 240.000000 (no framedrop)
+12-26 12:14:32.657  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:14:32.657  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:14:32.657  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:14:32.658  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:14:32.658  4021  4021 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-26 12:14:32.663  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:14:32.664  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:14:32.664  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:14:32.664  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:14:32.664  4021  4021 I flutter : mpv cplayer v: Set property: sid="1" -> 1
+12-26 12:14:32.664  4021  4021 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-26 12:14:32.700  4021  4021 I flutter : VideoOutput.Resize
+12-26 12:14:32.700  4021  4021 I flutter : {rect: {top: 0, left: 0, width: 1918, height: 802}, wid: 10282, handle: 134130885946960, id: 0}
+12-26 12:14:32.702  4021  4021 I flutter : mpv mkv v: execute seek (to 240.000000 flags 32)
+12-26 12:14:32.702  4021  4021 I flutter : mpv mkv v: Seeking to 566164054 to read header element 0x1c53bb6b.
+12-26 12:14:32.702  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 1584758 to 566164054
+12-26 12:14:32.702  4021  4021 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-26 12:14:32.923  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:14:32.923  4021  4021 I flutter : mpv cplayer v: Set property: android-surface-size="1918x802" -> 1
+12-26 12:14:32.923  4021  4021 I flutter : mpv cplayer v: Set property: wid="10282" -> 1
+12-26 12:14:32.923  4021  4021 I flutter : mpv mkv v: Parsing cues...
+12-26 12:14:32.923  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 566169132 to 313168966
+12-26 12:14:32.923  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: Initializing GPU context 'android'
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_VERSION=1.4 Android META-EGL
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_VENDOR=Android
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_CLIENT_APIS=OpenGL_ES
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: Trying to create GLES 2.x + context.
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_VERSION='OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)'
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: Detected GLES 3.0.
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_VENDOR='Google (Google Inc.)'
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_RENDERER='Android Emulator OpenGL ES Translator (Google SwiftShader)'
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_SHADING_LANGUAGE_VERSION='OpenGL ES GLSL ES 3.00'
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: Loaded extension GL_EXT_color_buffer_half_float.
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu/opengl v: 16 bit UNORM textures not available.
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:14:32.923  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:14:32.924  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:14:32.924  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:14:32.924  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:14:32.924  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:14:32.929  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:14:32.929  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:14:32.929  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:14:32.930  4021  4021 I flutter : mpv vo/gpu v: DR path suspected slow/uncached, disabling.
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:14:32.930  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:14:32.930  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:14:32.930  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:14:32.930  4021  4021 I flutter : mpv mkv v: refresh track 0
+12-26 12:14:32.930  4021  4021 I flutter : mpv mkv v: refresh seek to 239.000000
+12-26 12:14:32.930  4021  4021 I flutter : mpv cplayer v: Set property: vo="gpu" -> 1
+12-26 12:14:32.930  4021  4021 I flutter : mpv cplayer v: Set property: pause=false -> 1
+12-26 12:14:33.154  4021  4021 I flutter : mpv mkv v: queuing seek to 240.000000 (cascade)
+12-26 12:14:33.155  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 240.000000 (no framedrop)
+12-26 12:14:33.654  4021  4021 I flutter : mpv mkv v: execute seek (to 240.000000 flags 32)
+12-26 12:14:33.654  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 318271989 to 313168966
+12-26 12:14:33.724  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:14:34.302  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:14:34.302  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:34.302  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:14:34.302  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:34.302  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:34.302  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:14:34.302  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:34.302  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:14:34.302  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:34.303  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:14:34.303  4021  4021 I flutter : mpv vf v: [out] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:34.681  4021  4021 I flutter : mpv cplayer info: VO: [gpu] 1918x802 yuv420p
+12-26 12:14:34.681  4021  4021 I flutter : mpv cplayer v: VO: Description: Shader-based GPU Renderer
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: reconfig to 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: Resize: 1918x802
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: Window size: 1918x802 (Borders: l=0 t=0 r=0 b=0)
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: Video source: 1918x802 (1:1)
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: Video display: (0, 0) 1918x802 -> (0, 0) 1918x802
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: Video scale: 1.000000/1.000000
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: OSD borders: l=0 t=0 r=0 b=0
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: Video borders: l=0 t=0 r=0 b=0
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: Reported display depth: 8
+12-26 12:14:34.681  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 0: 1918x802
+12-26 12:14:34.682  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 1: 959x401
+12-26 12:14:34.682  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 2: 959x401
+12-26 12:14:34.682  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:14:34.685  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:14:34.685  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:14:34.978  4021  4021 I flutter : mpv cplayer v: first video frame after restart shown
+12-26 12:14:35.000  4021  4021 I flutter : mpv cplayer v: audio ready
+12-26 12:14:35.000  4021  4021 I flutter : mpv cplayer v: starting audio playback
+12-26 12:14:35.001  4021  4021 I flutter : mpv cplayer v: playback restart complete @ 240.031000, audio=playing, video=playing
+12-26 12:15:02.159  4021  4021 V PoyrazTV: klavyeden önce 19/0 yazı=true klavye=true
+12-26 12:15:02.162  4021  4021 V PoyrazTV: etkinlik 19/0
+12-26 12:15:02.171  4021  4021 I flutter : tuş Arrow Up KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:15:02.193  4021  4021 V PoyrazTV: klavyeden önce 19/1 yazı=true klavye=true
+12-26 12:15:02.212  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:15:02.224  4021  4021 I flutter : tuş Arrow Up KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:15:02.242  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:15:04.328  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:15:04.333  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:15:04.333  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:15:04.337  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:15:04.339  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:15:04.342  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:15:06.550  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:15:06.551  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:15:06.561  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:06.588  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:15:06.589  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:06.589  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:06.591  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:07.467  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:15:07.482  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:15:07.485  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:07.498  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:15:07.503  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:07.503  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:07.504  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:08.369  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:15:08.372  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:15:08.373  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:08.374  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:15:08.374  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:08.374  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:08.381  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:09.255  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:15:09.274  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:15:09.308  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:09.338  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:15:09.349  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:09.350  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:09.351  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:10.173  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:15:10.174  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:15:10.175  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:10.176  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:15:10.176  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:10.177  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:10.177  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:11.031  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:15:11.041  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:15:11.049  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:11.057  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:15:11.057  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:15:11.071  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:16.571  4021  4021 V PoyrazTV: klavyeden önce 4/0 yazı=true klavye=true
+12-26 12:15:16.580  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:15:16.581  4021  4021 I flutter : tuş Go Back KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:16.582  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:15:16.586  4021  4021 V PoyrazTV: klavyeden önce 4/1 yazı=true klavye=true
+12-26 12:15:16.588  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:15:16.588  4021  4021 I flutter : tuş Go Back KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:16.589  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:15:23.825  4021  4021 V PoyrazTV: klavyeden önce 19/0 yazı=true klavye=true
+12-26 12:15:23.826  4021  4021 V PoyrazTV: etkinlik 19/0
+12-26 12:15:23.831  4021  4021 I flutter : tuş Arrow Up KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:15:23.863  4021  4021 V PoyrazTV: klavyeden önce 19/1 yazı=true klavye=true
+12-26 12:15:23.872  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:15:23.874  4021  4021 I flutter : tuş Arrow Up KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:15:23.874  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:15:25.810  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:15:25.811  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:15:25.815  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:15:25.821  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:15:25.821  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:15:25.821  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:15:27.994  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:15:27.997  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:15:28.000  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:28.011  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:15:28.012  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:28.014  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:28.018  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:28.707  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:15:28.708  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:15:28.709  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:28.710  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:15:28.719  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:28.719  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:28.720  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:29.633  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:15:29.639  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:15:29.644  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:29.652  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:15:29.656  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:29.659  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:29.659  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:30.324  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:15:30.325  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:15:30.325  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:30.335  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:15:30.360  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:30.373  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:30.377  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:15:31.229  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:15:31.233  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:15:31.241  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:31.258  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:15:31.258  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:15:31.259  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: scale="bilinear" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: cscale="bilinear" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: dscale="bilinear" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: correct-downscaling="no" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: linear-downscaling="no" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: sigmoid-upscaling="no" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: hdr-compute-peak="no" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: gpu-debug="yes" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: EOF code: 4
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_unload
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: http-header-fields=null -> -2
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: start="none" -> 1
+12-26 12:15:32.551  4021  4021 I flutter : mpv cplayer v: Set property: end="none" -> 1
+12-26 12:15:32.565  4021  4021 V PoyrazTV: klavyeden önce 4/0 yazı=true klavye=true
+12-26 12:15:32.567  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:15:32.570  4021  4021 I flutter : tuş Go Back KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:15:32.571  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:15:32.573  4021  4021 V PoyrazTV: klavyeden önce 4/1 yazı=true klavye=true
+12-26 12:15:32.573  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:15:32.573  4021  4021 I flutter : tuş Go Back KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:15:32.574  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:15:32.599  4021  4021 I flutter : mpv cplayer v: finished playback, success (reason 2)
+12-26 12:15:32.599  4021  4021 I flutter : mpv cplayer info: 
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: reconfig to 960x480 yuv444p auto/auto/auto/auto/auto CL=unknown
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: Resize: 1918x802
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: Window size: 1918x802 (Borders: l=0 t=0 r=0 b=0)
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: Video source: 960x480 (1:1)
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: Video display: (0, 0) 960x480 -> (157, 0) 1604x802
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: Video scale: 1.670833/1.670833
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: OSD borders: l=157 t=0 r=157 b=0
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: Video borders: l=157 t=0 r=157 b=0
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: Reported display depth: 8
+12-26 12:15:32.658  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 0: 960x480
+12-26 12:15:32.659  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 1: 960x480
+12-26 12:15:32.679  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 2: 960x480
+12-26 12:15:32.720  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:15:32.735  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:15:32.736  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:15:32.790  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:15:32.868  4021  4021 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/2d930a0b-b69d-4307-a0eb-92b5eb260ed0...
+12-26 12:15:32.868  4021  4021 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/2d930a0b-b69d-4307-a0eb-92b5eb260ed0
+12-26 12:15:32.868  4021  4021 I flutter : mpv demux v: Trying demuxers for level=request.
+12-26 12:15:32.868  4021  4021 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-26 12:15:32.868  4021  4021 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-26 12:15:32.868  4021  4021 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-26 12:15:32.868  4021  4021 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-26 12:15:32.868  4021  4021 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-26 12:15:32.868  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_load
+12-26 12:15:32.873  4021  4021 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=adf131f74ee05db0
+12-26 12:15:32.907  4021  4021 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-26 12:15:32.909  4021  4021 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-26 12:15:32.909  4021  4021 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-26 12:15:32.909  4021  4021 I flutter : mpv mkv v: Deferring reading cues.
+12-26 12:15:32.909  4021  4021 I flutter : mpv mkv v: All headers are parsed!
+12-26 12:15:32.979  4021  4021 I flutter : mpv demux v: Detected file format: Matroska
+12-26 12:15:32.979  4021  4021 I flutter : mpv mkv error: Failed to create file cache.
+12-26 12:15:32.979  4021  4021 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=adf131f74ee05db0
+12-26 12:15:32.980  4021  4021 I flutter : mpv mkv v: select track 0
+12-26 12:15:32.980  4021  4021 I flutter : mpv mkv v: select track 1
+12-26 12:15:32.980  4021  4021 I flutter : mpv mkv v: select track 2
+12-26 12:15:32.980  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:15:32.980  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:15:32.980  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:15:32.987  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:15:32.996  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:15:32.996  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:15:32.997  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:15:32.997  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:15:32.997  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:15:32.997  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:15:32.997  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:15:32.998  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:15:32.998  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:15:32.998  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:15:32.998  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:15:32.998  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:15:33.008  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:15:33.008  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:15:33.008  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:15:33.008  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:15:33.024  4021  4021 I flutter : mpv vo/gpu v: DR path suspected slow/uncached, disabling.
+12-26 12:15:33.025  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:15:33.241  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:15:33.241  4021  4021 I flutter : mpv ad v: Codec list:
+12-26 12:15:33.241  4021  4021 I flutter : mpv ad v: eac3 - (null)
+12-26 12:15:33.241  4021  4021 I flutter : mpv ad v: Opening decoder eac3
+12-26 12:15:33.241  4021  4021 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-26 12:15:33.241  4021  4021 I flutter : mpv ad v: Selected codec: eac3
+12-26 12:15:33.241  4021  4021 I flutter : mpv af v: User filter list:
+12-26 12:15:33.241  4021  4021 I flutter : mpv af v: (empty)
+12-26 12:15:33.241  4021  4021 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-26 12:15:33.241  4021  4021 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-26 12:15:33.241  4021  4021 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-26 12:15:33.241  4021  4021 I flutter : mpv sub/ass v: Setting up fonts...
+12-26 12:15:33.241  4021  4021 I flutter : mpv sub/ass v: Done.
+12-26 12:15:33.241  4021  4021 I flutter : mpv cplayer v: Starting playback...
+12-26 12:15:33.241  4021  4021 I flutter : mpv af v: [in] 44100Hz 5.1(side) 6ch floatp
+12-26 12:15:33.241  4021  4021 I flutter : mpv af v: [userspeed] 44100Hz 5.1(side) 6ch floatp
+12-26 12:15:33.241  4021  4021 I flutter : mpv af v: [userspeed] (disabled)
+12-26 12:15:33.241  4021  4021 I flutter : mpv af v: [convert] 44100Hz 5.1(side) 6ch floatp
+12-26 12:15:33.241  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:15:33.241  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:15:33.241  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:15:33.241  4021  4021 I flutter : mpv vf v: [out] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:15:33.241  4021  4021 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-26 12:15:33.241  4021  4021 I flutter : mpv ao/opensles v: requested format: 44100 Hz, 5.1(side) channels, floatp
+12-26 12:15:33.276  4021  4021 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-26 12:15:33.276  4021  4021 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-26 12:15:33.276  4021  4021 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-26 12:15:33.276  4021  4021 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-26 12:15:33.276  4021  4021 I flutter : mpv autoconvert v: inserting resampler
+12-26 12:15:33.276  4021  4021 I flutter : mpv swresample v: format change, reinitializing resampler
+12-26 12:15:33.277  4021  4021 I flutter : mpv swresample v: 44100Hz 5.1(side) floatp -> 44100Hz stereo float
+12-26 12:15:33.277  4021  4021 I flutter : mpv swresample v: Remix: 5.1(side) -> stereo
+12-26 12:15:33.277  4021  4021 I flutter : mpv af v: [out] 44100Hz stereo 2ch float
+12-26 12:15:33.277  4021  4021 I flutter : mpv cplayer info: VO: [gpu] 1918x802 yuv420p
+12-26 12:15:33.277  4021  4021 I flutter : mpv cplayer v: VO: Description: Shader-based GPU Renderer
+12-26 12:15:33.277  4021  4021 I flutter : mpv vo/gpu v: reconfig to 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:15:33.277  4021  4021 I flutter : mpv vo/gpu v: Resize: 1918x802
+12-26 12:15:33.277  4021  4021 I flutter : mpv vo/gpu v: Window size: 1918x802 (Borders: l=0 t=0 r=0 b=0)
+12-26 12:15:33.277  4021  4021 I flutter : mpv vo/gpu v: Video source: 1918x802 (1:1)
+12-26 12:15:33.277  4021  4021 I flutter : mpv vo/gpu v: Video display: (0, 0) 1918x802 -> (0, 0) 1918x802
+12-26 12:15:33.277  4021  4021 I flutter : mpv vo/gpu v: Video scale: 1.000000/1.000000
+12-26 12:15:33.277  4021  4021 I flutter : mpv vo/gpu v: OSD borders: l=0 t=0 r=0 b=0
+12-26 12:15:33.277  4021  4021 I flutter : mpv vo/gpu v: Video borders: l=0 t=0 r=0 b=0
+12-26 12:15:33.304  4021  4021 I flutter : mpv vo/gpu v: Reported display depth: 8
+12-26 12:15:33.313  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 0: 1918x802
+12-26 12:15:33.314  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 1: 959x401
+12-26 12:15:33.397  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 2: 959x401
+12-26 12:15:33.468  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:15:33.479  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:15:33.489  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:15:33.533  4021  4021 I flutter : mpv cplayer v: first video frame after restart shown
+12-26 12:15:33.533  4021  4021 I flutter : mpv mkv v: queuing seek to 296.630000
+12-26 12:15:33.535  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 296.630000 (no framedrop)
+12-26 12:15:33.535  4021  4021 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-26 12:15:33.537  4021  4021 I flutter : mpv cplayer v: Set property: sid="1" -> 1
+12-26 12:15:33.538  4021  4021 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-26 12:15:33.540  4021  4021 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-26 12:15:33.542  4021  4021 I flutter : mpv cplayer v: Set property: pause=false -> 1
+12-26 12:15:33.542  4021  4021 I flutter : mpv mkv v: execute seek (to 296.630000 flags 32)
+12-26 12:15:33.542  4021  4021 I flutter : mpv mkv v: Seeking to 566164054 to read header element 0x1c53bb6b.
+12-26 12:15:33.542  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 3298359 to 566164054
+12-26 12:15:33.628  4021  4021 I flutter : mpv mkv v: Parsing cues...
+12-26 12:15:33.628  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 566169132 to 394129665
+12-26 12:15:33.659  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:15:34.326  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:15:34.326  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:15:34.379  4021  4021 I flutter : mpv cplayer v: first video frame after restart shown
+12-26 12:15:34.379  4021  4021 I flutter : mpv cplayer v: audio ready
+12-26 12:15:34.379  4021  4021 I flutter : mpv cplayer v: starting audio playback
+12-26 12:15:34.379  4021  4021 I flutter : mpv cplayer v: playback restart complete @ 296.630000, audio=playing, video=playing
+12-26 12:16:03.135  4021  4021 V PoyrazTV: klavyeden önce 19/0 yazı=true klavye=true
+12-26 12:16:03.143  4021  4021 V PoyrazTV: etkinlik 19/0
+12-26 12:16:03.144  4021  4021 I flutter : tuş Arrow Up KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:16:03.160  4021  4021 V PoyrazTV: klavyeden önce 19/1 yazı=true klavye=true
+12-26 12:16:03.161  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:16:03.162  4021  4021 I flutter : tuş Arrow Up KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:16:03.163  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:16:05.019  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:16:05.020  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:16:05.025  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:16:05.039  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:16:05.039  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:16:05.040  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:16:07.036  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:16:07.044  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:16:07.049  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:07.062  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:16:07.062  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:07.063  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:07.064  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:07.775  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:16:07.776  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:16:07.777  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:07.838  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:16:07.839  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:07.840  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:07.840  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:08.828  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:16:08.837  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:16:08.838  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:08.841  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:16:08.841  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:08.841  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:08.842  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:09.736  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:16:09.777  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:16:09.783  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:09.820  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:16:09.821  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:09.821  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:09.828  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:10.656  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:16:10.657  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:16:10.658  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:10.664  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:16:10.665  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:16:10.665  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:11.791  4021  4021 V PoyrazTV: klavyeden önce 4/0 yazı=true klavye=true
+12-26 12:16:11.792  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:16:11.800  4021  4021 I flutter : tuş Go Back KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:11.803  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:16:11.818  4021  4021 V PoyrazTV: klavyeden önce 4/1 yazı=true klavye=true
+12-26 12:16:11.823  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:16:11.824  4021  4021 I flutter : tuş Go Back KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:11.825  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:16:12.130  4021  4021 V PoyrazTV: film katmanı 1920x803
+12-26 12:16:12.133  4021  4021 I flutter : VideoOutput.Resize
+12-26 12:16:12.133  4021  4021 I flutter : {rect: {top: 0, left: 0, width: 1918, height: 802}, wid: 0, handle: 134130885946960, id: 0}
+12-26 12:16:12.150  4021  4021 I flutter : mpv media_kit error: error: property not found _setProperty(osc, 1)
+12-26 12:16:12.352  4021  4021 V PoyrazTV: film katmanı hazır 9986
+12-26 12:16:12.354  4021  4021 V PoyrazTV: film katmanı değişti 1920x803
+12-26 12:16:12.404  4021  4021 I flutter : mpv cplayer v: Set property: demuxer-max-back-bytes="16777216" -> 1
+12-26 12:16:12.404  4021  4021 I flutter : mpv cplayer v: Set property: vid="no" -> 1
+12-26 12:16:12.404  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:16:12.404  4021  4021 I flutter : mpv cplayer v: Set property: hwdec="mediacodec" -> 1
+12-26 12:16:12.404  4021  4021 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-26 12:16:12.404  4021  4021 I flutter : mpv cplayer v: Set property: wid="9986" -> 1
+12-26 12:16:12.404  4021  4021 I flutter : mpv cplayer v: Set property: vo="mediacodec_embed" -> 1
+12-26 12:16:12.404  4021  4021 I flutter : mpv cplayer v: Set property: vid="auto" -> 1
+12-26 12:16:12.404  4021  4021 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-26 12:16:12.418  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:16:12.479  4021  4021 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/7b8b3a65-77f7-4abe-8dd4-0d1c8a48a852...
+12-26 12:16:12.479  4021  4021 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/7b8b3a65-77f7-4abe-8dd4-0d1c8a48a852
+12-26 12:16:12.479  4021  4021 I flutter : mpv demux v: Trying demuxers for level=request.
+12-26 12:16:12.480  4021  4021 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-26 12:16:12.480  4021  4021 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-26 12:16:12.480  4021  4021 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-26 12:16:12.480  4021  4021 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-26 12:16:12.482  4021  4021 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-26 12:16:12.482  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_load
+12-26 12:16:12.484  4021  4021 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=9ff33614be530d15
+12-26 12:16:12.514  4021  4021 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-26 12:16:12.517  4021  4021 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-26 12:16:12.517  4021  4021 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-26 12:16:12.517  4021  4021 I flutter : mpv mkv v: Deferring reading cues.
+12-26 12:16:12.517  4021  4021 I flutter : mpv mkv v: All headers are parsed!
+12-26 12:16:12.604  4021  4021 I flutter : mpv demux v: Detected file format: Matroska
+12-26 12:16:12.604  4021  4021 I flutter : mpv mkv error: Failed to create file cache.
+12-26 12:16:12.604  4021  4021 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=9ff33614be530d15
+12-26 12:16:12.669  4021  4021 I flutter : mpv mkv v: select track 0
+12-26 12:16:12.669  4021  4021 I flutter : mpv mkv v: select track 1
+12-26 12:16:12.669  4021  4021 I flutter : mpv mkv v: select track 2
+12-26 12:16:12.669  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:16:12.669  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:16:12.669  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:16:12.744  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:16:12.744  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:16:12.744  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:16:12.744  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:16:12.744  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:16:12.744  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:16:12.744  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec...
+12-26 12:16:12.744  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec.
+12-26 12:16:12.744  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:16:12.768  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:16:12.768  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:16:12.768  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:16:12.768  4021  4021 I flutter : mpv ffmpeg/video v: h264_mediacodec: Using surface 0x79fde18667c0
+12-26 12:16:12.768  4021  4021 I flutter : mpv ffmpeg/video error: h264_mediacodec: MediaCodec 0x0 failed to start
+12-26 12:16:12.768  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:16:12.769  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec.
+12-26 12:16:12.769  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:16:12.769  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:16:12.769  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:16:12.780  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:16:12.867  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:16:12.868  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:16:12.868  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:16:12.887  4021  4021 I flutter : mpv ad v: Codec list:
+12-26 12:16:12.888  4021  4021 I flutter : mpv ad v: eac3 - (null)
+12-26 12:16:12.888  4021  4021 I flutter : mpv ad v: Opening decoder eac3
+12-26 12:16:12.888  4021  4021 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-26 12:16:12.888  4021  4021 I flutter : mpv ad v: Selected codec: eac3
+12-26 12:16:12.888  4021  4021 I flutter : mpv af v: User filter list:
+12-26 12:16:12.888  4021  4021 I flutter : mpv af v: (empty)
+12-26 12:16:12.893  4021  4021 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-26 12:16:12.895  4021  4021 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-26 12:16:12.896  4021  4021 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-26 12:16:12.912  4021  4021 I flutter : mpv sub/ass v: Setting up fonts...
+12-26 12:16:12.948  4021  4021 I flutter : mpv sub/ass info: can't find selected font provider
+12-26 12:16:12.948  4021  4021 I flutter : mpv sub/ass v: Done.
+12-26 12:16:12.948  4021  4021 I flutter : mpv cplayer v: Starting playback...
+12-26 12:16:12.948  4021  4021 I flutter : mpv af v: [in] 44100Hz 5.1(side) 6ch floatp
+12-26 12:16:12.948  4021  4021 I flutter : mpv af v: [userspeed] 44100Hz 5.1(side) 6ch floatp
+12-26 12:16:12.948  4021  4021 I flutter : mpv af v: [userspeed] (disabled)
+12-26 12:16:12.948  4021  4021 I flutter : mpv af v: [convert] 44100Hz 5.1(side) 6ch floatp
+12-26 12:16:13.036  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:16:13.037  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:13.037  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:16:13.037  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:13.037  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:13.037  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:16:13.037  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:13.037  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:16:13.038  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:13.040  4021  4021 I flutter : mpv hwupload info: no support for this hw format
+12-26 12:16:13.040  4021  4021 I flutter : mpv hwupload info: hardware format not supported
+12-26 12:16:13.041  4021  4021 I flutter : mpv autoconvert error: Failed to create HW uploader for format yuv420p
+12-26 12:16:13.041  4021  4021 I flutter : mpv autoconvert error: can't find video conversion for yuv420p
+12-26 12:16:13.041  4021  4021 I flutter : mpv vf fatal: Cannot convert decoder/filter output to any format supported by the output.
+12-26 12:16:13.041  4021  4021 I flutter : mpv vf v: filter output EOF
+12-26 12:16:13.042  4021  4021 I flutter : mpv cplayer fatal: Could not initialize video chain.
+12-26 12:16:13.228  4021  4021 I flutter : mpv autoconvert v: dropping frame due to pin disconnect
+12-26 12:16:13.228  4021  4021 I flutter : mpv mkv v: deselect track 0
+12-26 12:16:13.228  4021  4021 I flutter : mpv cplayer info: Video: no video
+12-26 12:16:13.228  4021  4021 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-26 12:16:13.228  4021  4021 I flutter : mpv ao/opensles v: requested format: 44100 Hz, 5.1(side) channels, floatp
+12-26 12:16:13.228  4021  4021 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-26 12:16:13.228  4021  4021 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-26 12:16:13.228  4021  4021 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-26 12:16:13.228  4021  4021 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-26 12:16:13.228  4021  4021 I flutter : mpv mkv v: queuing seek to 333.750000
+12-26 12:16:13.228  4021  4021 I flutter : mpv mkv v: cached range 0: 0.000000 <-> 1.666190 (bof=1, eof=0)
+12-26 12:16:13.228  4021  4021 I flutter : mpv mkv v: execute seek (to 333.750000 flags 32)
+12-26 12:16:13.228  4021  4021 I flutter : mpv mkv v: Seeking to 566164054 to read header element 0x1c53bb6b.
+12-26 12:16:13.228  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 2490870 to 566164054
+12-26 12:16:13.228  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 333.750000 (no framedrop)
+12-26 12:16:13.228  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:16:13.228  4021  4021 I flutter : mpv cplayer info: Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:16:13.228  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:16:13.228  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:16:13.228  4021  4021 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-26 12:16:13.229  4021  4021 I flutter : doğrudan yol olmadı: h264 8 hwdec= vo=no 0 ms
+12-26 12:16:13.229  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:16:13.262  4021  4021 V PoyrazTV: film katmanı gitti 9986
+12-26 12:16:13.352  4021  4021 I flutter : mpv media_kit error: error: property not found _setProperty(osc, 1)
+12-26 12:16:13.369  4021  4021 I flutter : mpv cplayer v: Set property: demuxer-max-back-bytes="16777216" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: hwdec="auto-safe" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: vid="auto" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: opengl-es="yes" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: force-window="yes" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: gpu-context="android" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: sub-use-margins="no" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: sub-font-provider="none" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: sub-scale-with-window="yes" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: scale="bilinear" -> 1
+12-26 12:16:13.437  4021  4021 I flutter : mpv cplayer v: Set property: cscale="bilinear" -> 1
+12-26 12:16:13.443  4021  4021 I flutter : mpv cplayer v: Set property: dscale="bilinear" -> 1
+12-26 12:16:13.443  4021  4021 I flutter : mpv cplayer v: Set property: correct-downscaling="no" -> 1
+12-26 12:16:13.443  4021  4021 I flutter : mpv cplayer v: Set property: linear-downscaling="no" -> 1
+12-26 12:16:13.443  4021  4021 I flutter : mpv cplayer v: Set property: sigmoid-upscaling="no" -> 1
+12-26 12:16:13.443  4021  4021 I flutter : mpv cplayer v: Set property: hdr-compute-peak="no" -> 1
+12-26 12:16:13.443  4021  4021 I flutter : mpv cplayer v: Set property: gpu-debug="yes" -> 1
+12-26 12:16:13.443  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:16:13.556  4021  4021 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/65986301-4d6c-4966-b188-b59b3cec61f0...
+12-26 12:16:13.558  4021  4021 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/65986301-4d6c-4966-b188-b59b3cec61f0
+12-26 12:16:13.561  4021  4021 I flutter : mpv demux v: Trying demuxers for level=request.
+12-26 12:16:13.561  4021  4021 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-26 12:16:13.561  4021  4021 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-26 12:16:13.561  4021  4021 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-26 12:16:13.561  4021  4021 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-26 12:16:13.564  4021  4021 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-26 12:16:13.565  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_load
+12-26 12:16:13.565  4021  4021 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=9ff33614be530d15
+12-26 12:16:13.608  4021  4021 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-26 12:16:13.608  4021  4021 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-26 12:16:13.608  4021  4021 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-26 12:16:13.608  4021  4021 I flutter : mpv mkv v: Deferring reading cues.
+12-26 12:16:13.608  4021  4021 I flutter : mpv mkv v: All headers are parsed!
+12-26 12:16:13.696  4021  4021 I flutter : mpv demux v: Detected file format: Matroska
+12-26 12:16:13.696  4021  4021 I flutter : mpv mkv error: Failed to create file cache.
+12-26 12:16:13.696  4021  4021 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=9ff33614be530d15
+12-26 12:16:13.710  4021  4021 I flutter : mpv mkv v: select track 0
+12-26 12:16:13.710  4021  4021 I flutter : mpv mkv v: select track 1
+12-26 12:16:13.710  4021  4021 I flutter : mpv mkv v: select track 2
+12-26 12:16:13.710  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:16:13.712  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:16:13.712  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:16:13.724  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:16:13.724  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:16:13.724  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:16:13.724  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:16:13.724  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:16:13.724  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:16:13.724  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:16:13.724  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:16:13.724  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:16:13.725  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:16:13.725  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:16:13.725  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:16:13.725  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:16:13.726  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:16:13.726  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:16:13.726  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:16:13.726  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:16:13.801  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:16:13.842  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:16:13.842  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:16:13.842  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:16:13.843  4021  4021 I flutter : mpv ad v: Codec list:
+12-26 12:16:13.843  4021  4021 I flutter : mpv ad v: eac3 - (null)
+12-26 12:16:13.843  4021  4021 I flutter : mpv ad v: Opening decoder eac3
+12-26 12:16:13.843  4021  4021 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-26 12:16:13.843  4021  4021 I flutter : mpv ad v: Selected codec: eac3
+12-26 12:16:13.843  4021  4021 I flutter : mpv af v: User filter list:
+12-26 12:16:13.843  4021  4021 I flutter : mpv af v: (empty)
+12-26 12:16:13.843  4021  4021 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-26 12:16:13.843  4021  4021 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-26 12:16:13.844  4021  4021 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-26 12:16:13.845  4021  4021 I flutter : mpv sub/ass v: Setting up fonts...
+12-26 12:16:13.899  4021  4021 I flutter : mpv sub/ass v: Done.
+12-26 12:16:13.904  4021  4021 I flutter : mpv cplayer v: Starting playback...
+12-26 12:16:13.938  4021  4021 I flutter : mpv af v: [in] 44100Hz 5.1(side) 6ch floatp
+12-26 12:16:13.938  4021  4021 I flutter : mpv af v: [userspeed] 44100Hz 5.1(side) 6ch floatp
+12-26 12:16:13.938  4021  4021 I flutter : mpv af v: [userspeed] (disabled)
+12-26 12:16:13.938  4021  4021 I flutter : mpv af v: [convert] 44100Hz 5.1(side) 6ch floatp
+12-26 12:16:13.958  4021  4021 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-26 12:16:13.958  4021  4021 I flutter : mpv ao/opensles v: requested format: 44100 Hz, 5.1(side) channels, floatp
+12-26 12:16:13.989  4021  4021 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-26 12:16:13.989  4021  4021 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-26 12:16:13.990  4021  4021 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-26 12:16:13.990  4021  4021 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-26 12:16:13.990  4021  4021 I flutter : mpv autoconvert v: inserting resampler
+12-26 12:16:13.990  4021  4021 I flutter : mpv swresample v: format change, reinitializing resampler
+12-26 12:16:13.990  4021  4021 I flutter : mpv swresample v: 44100Hz 5.1(side) floatp -> 44100Hz stereo float
+12-26 12:16:14.002  4021  4021 I flutter : mpv swresample v: Remix: 5.1(side) -> stereo
+12-26 12:16:14.002  4021  4021 I flutter : mpv af v: [out] 44100Hz stereo 2ch float
+12-26 12:16:14.045  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:16:14.045  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.045  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:16:14.045  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.045  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.045  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:16:14.045  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.045  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:16:14.045  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.045  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:16:14.045  4021  4021 I flutter : mpv vf v: [out] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.045  4021  4021 I flutter : mpv mkv v: queuing seek to 333.750000
+12-26 12:16:14.061  4021  4021 I flutter : mpv mkv v: execute seek (to 333.750000 flags 32)
+12-26 12:16:14.061  4021  4021 I flutter : mpv mkv v: Seeking to 566164054 to read header element 0x1c53bb6b.
+12-26 12:16:14.061  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 1560630 to 566164054
+12-26 12:16:14.061  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 333.750000 (no framedrop)
+12-26 12:16:14.061  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:16:14.062  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:16:14.062  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:16:14.066  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:16:14.067  4021  4021 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-26 12:16:14.067  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:16:14.067  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:16:14.067  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:16:14.067  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:16:14.067  4021  4021 I flutter : mpv cplayer v: Set property: sid="1" -> 1
+12-26 12:16:14.067  4021  4021 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-26 12:16:14.067  4021  4021 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-26 12:16:14.076  4021  4021 I flutter : VideoOutput.Resize
+12-26 12:16:14.076  4021  4021 I flutter : {rect: {top: 0, left: 0, width: 1918, height: 802}, wid: 10330, handle: 134131261113936, id: 1}
+12-26 12:16:14.264  4021  4021 I flutter : mpv cplayer v: Set property: pause=false -> 1
+12-26 12:16:14.264  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:16:14.264  4021  4021 I flutter : mpv mkv v: Parsing cues...
+12-26 12:16:14.264  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 566169132 to 442704099
+12-26 12:16:14.264  4021  4021 I flutter : mpv cplayer v: Set property: android-surface-size="1918x802" -> 1
+12-26 12:16:14.264  4021  4021 I flutter : mpv cplayer v: Set property: wid="10330" -> 1
+12-26 12:16:14.264  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: Initializing GPU context 'android'
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_VERSION=1.4 Android META-EGL
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_VENDOR=Android
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_CLIENT_APIS=OpenGL_ES
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: Trying to create GLES 2.x + context.
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_VERSION='OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)'
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: Detected GLES 3.0.
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_VENDOR='Google (Google Inc.)'
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_RENDERER='Android Emulator OpenGL ES Translator (Google SwiftShader)'
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_SHADING_LANGUAGE_VERSION='OpenGL ES GLSL ES 3.00'
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: Loaded extension GL_EXT_color_buffer_half_float.
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu/opengl v: 16 bit UNORM textures not available.
+12-26 12:16:14.264  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:16:14.265  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vo/gpu v: DR path suspected slow/uncached, disabling.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:16:14.265  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:16:14.265  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:16:14.265  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:16:14.265  4021  4021 I flutter : mpv mkv v: refresh track 0
+12-26 12:16:14.265  4021  4021 I flutter : mpv mkv v: refresh seek to 332.750000
+12-26 12:16:14.265  4021  4021 I flutter : mpv cplayer v: Set property: vo="gpu" -> 1
+12-26 12:16:14.513  4021  4021 I flutter : mpv mkv v: queuing seek to 333.750000 (cascade)
+12-26 12:16:14.515  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 333.750000 (no framedrop)
+12-26 12:16:14.573  4021  4021 I flutter : mpv mkv v: execute seek (to 333.750000 flags 32)
+12-26 12:16:14.573  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 447671761 to 442704099
+12-26 12:16:14.599  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:16:14.844  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:16:14.844  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.844  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:16:14.844  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.844  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.844  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:16:14.844  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.844  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:16:14.844  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.844  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:16:14.844  4021  4021 I flutter : mpv vf v: [out] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.969  4021  4021 I flutter : mpv cplayer info: VO: [gpu] 1918x802 yuv420p
+12-26 12:16:14.969  4021  4021 I flutter : mpv cplayer v: VO: Description: Shader-based GPU Renderer
+12-26 12:16:14.969  4021  4021 I flutter : mpv vo/gpu v: reconfig to 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:14.969  4021  4021 I flutter : mpv vo/gpu v: Resize: 1918x802
+12-26 12:16:14.969  4021  4021 I flutter : mpv vo/gpu v: Window size: 1918x802 (Borders: l=0 t=0 r=0 b=0)
+12-26 12:16:14.969  4021  4021 I flutter : mpv vo/gpu v: Video source: 1918x802 (1:1)
+12-26 12:16:14.969  4021  4021 I flutter : mpv vo/gpu v: Video display: (0, 0) 1918x802 -> (0, 0) 1918x802
+12-26 12:16:14.969  4021  4021 I flutter : mpv vo/gpu v: Video scale: 1.000000/1.000000
+12-26 12:16:14.969  4021  4021 I flutter : mpv vo/gpu v: OSD borders: l=0 t=0 r=0 b=0
+12-26 12:16:14.969  4021  4021 I flutter : mpv vo/gpu v: Video borders: l=0 t=0 r=0 b=0
+12-26 12:16:14.971  4021  4021 I flutter : mpv vo/gpu v: Reported display depth: 8
+12-26 12:16:14.971  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 0: 1918x802
+12-26 12:16:14.971  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 1: 959x401
+12-26 12:16:14.972  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 2: 959x401
+12-26 12:16:14.973  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:16:14.974  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:16:14.974  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:16:15.263  4021  4021 I flutter : mpv cplayer v: first video frame after restart shown
+12-26 12:16:15.266  4021  4021 I flutter : mpv cplayer v: audio ready
+12-26 12:16:15.266  4021  4021 I flutter : mpv cplayer v: starting audio playback
+12-26 12:16:15.266  4021  4021 I flutter : mpv cplayer v: playback restart complete @ 333.750000, audio=playing, video=playing
+12-26 12:16:42.041  4021  4021 V PoyrazTV: klavyeden önce 19/0 yazı=true klavye=true
+12-26 12:16:42.049  4021  4021 V PoyrazTV: etkinlik 19/0
+12-26 12:16:42.051  4021  4021 I flutter : tuş Arrow Up KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:16:42.061  4021  4021 V PoyrazTV: klavyeden önce 19/1 yazı=true klavye=true
+12-26 12:16:42.070  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:16:42.071  4021  4021 I flutter : tuş Arrow Up KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:16:42.077  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:16:44.145  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:16:44.148  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:16:44.149  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:16:44.159  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:16:44.162  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:16:44.166  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:16:46.273  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:16:46.280  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:16:46.282  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:46.297  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:16:46.297  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:46.301  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:46.302  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:47.182  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:16:47.187  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:16:47.188  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:47.204  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:16:47.211  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:47.212  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:47.213  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:47.983  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:16:47.989  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:16:47.990  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:47.998  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:16:47.999  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:48.002  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:48.006  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:48.766  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:16:48.767  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:16:48.777  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:48.856  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:16:48.857  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:48.858  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:48.866  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:16:49.710  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:16:49.711  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:16:49.711  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:49.712  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:16:49.713  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:16:49.713  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:50.956  4021  4021 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-26 12:16:50.956  4021  4021 I flutter : mpv cplayer v: Set property: scale="bilinear" -> 1
+12-26 12:16:50.956  4021  4021 I flutter : mpv cplayer v: Set property: cscale="bilinear" -> 1
+12-26 12:16:50.956  4021  4021 I flutter : mpv cplayer v: Set property: dscale="bilinear" -> 1
+12-26 12:16:50.956  4021  4021 I flutter : mpv cplayer v: Set property: correct-downscaling="no" -> 1
+12-26 12:16:50.956  4021  4021 I flutter : mpv cplayer v: Set property: linear-downscaling="no" -> 1
+12-26 12:16:50.956  4021  4021 I flutter : mpv cplayer v: Set property: sigmoid-upscaling="no" -> 1
+12-26 12:16:50.956  4021  4021 I flutter : mpv cplayer v: Set property: hdr-compute-peak="no" -> 1
+12-26 12:16:50.956  4021  4021 I flutter : mpv cplayer v: Set property: gpu-debug="yes" -> 1
+12-26 12:16:50.969  4021  4021 I flutter : mpv cplayer v: EOF code: 4
+12-26 12:16:50.969  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_unload
+12-26 12:16:50.969  4021  4021 I flutter : mpv cplayer v: Set property: http-header-fields=null -> -2
+12-26 12:16:50.969  4021  4021 I flutter : mpv cplayer v: Set property: start="none" -> 1
+12-26 12:16:50.969  4021  4021 I flutter : mpv cplayer v: Set property: end="none" -> 1
+12-26 12:16:50.977  4021  4021 V PoyrazTV: klavyeden önce 4/0 yazı=true klavye=true
+12-26 12:16:50.979  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:16:50.993  4021  4021 I flutter : tuş Go Back KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:16:50.998  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:16:51.000  4021  4021 V PoyrazTV: klavyeden önce 4/1 yazı=true klavye=true
+12-26 12:16:51.002  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:16:51.015  4021  4021 I flutter : tuş Go Back KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:16:51.018  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:16:51.036  4021  4021 I flutter : mpv cplayer v: finished playback, success (reason 2)
+12-26 12:16:51.036  4021  4021 I flutter : mpv cplayer info: 
+12-26 12:16:51.072  4021  4021 I flutter : mpv vo/gpu v: reconfig to 960x480 yuv444p auto/auto/auto/auto/auto CL=unknown
+12-26 12:16:51.072  4021  4021 I flutter : mpv vo/gpu v: Resize: 1918x802
+12-26 12:16:51.072  4021  4021 I flutter : mpv vo/gpu v: Window size: 1918x802 (Borders: l=0 t=0 r=0 b=0)
+12-26 12:16:51.072  4021  4021 I flutter : mpv vo/gpu v: Video source: 960x480 (1:1)
+12-26 12:16:51.072  4021  4021 I flutter : mpv vo/gpu v: Video display: (0, 0) 960x480 -> (157, 0) 1604x802
+12-26 12:16:51.072  4021  4021 I flutter : mpv vo/gpu v: Video scale: 1.670833/1.670833
+12-26 12:16:51.072  4021  4021 I flutter : mpv vo/gpu v: OSD borders: l=157 t=0 r=157 b=0
+12-26 12:16:51.072  4021  4021 I flutter : mpv vo/gpu v: Video borders: l=157 t=0 r=157 b=0
+12-26 12:16:51.123  4021  4021 I flutter : mpv vo/gpu v: Reported display depth: 8
+12-26 12:16:51.123  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 0: 960x480
+12-26 12:16:51.123  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 1: 960x480
+12-26 12:16:51.123  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 2: 960x480
+12-26 12:16:51.123  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:16:51.123  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:16:51.123  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:16:51.137  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:16:51.233  4021  4021 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/e2df6896-3a61-42d2-a5af-50eadf42f91a...
+12-26 12:16:51.233  4021  4021 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/e2df6896-3a61-42d2-a5af-50eadf42f91a
+12-26 12:16:51.233  4021  4021 I flutter : mpv demux v: Trying demuxers for level=request.
+12-26 12:16:51.266  4021  4021 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-26 12:16:51.266  4021  4021 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-26 12:16:51.266  4021  4021 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-26 12:16:51.266  4021  4021 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-26 12:16:51.266  4021  4021 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-26 12:16:51.266  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_load
+12-26 12:16:51.271  4021  4021 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=480ad57e84e97d45
+12-26 12:16:51.290  4021  4021 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-26 12:16:51.290  4021  4021 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-26 12:16:51.290  4021  4021 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-26 12:16:51.298  4021  4021 I flutter : mpv mkv v: Deferring reading cues.
+12-26 12:16:51.298  4021  4021 I flutter : mpv mkv v: All headers are parsed!
+12-26 12:16:51.370  4021  4021 I flutter : mpv demux v: Detected file format: Matroska
+12-26 12:16:51.371  4021  4021 I flutter : mpv mkv error: Failed to create file cache.
+12-26 12:16:51.371  4021  4021 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=480ad57e84e97d45
+12-26 12:16:51.452  4021  4021 I flutter : mpv mkv v: select track 0
+12-26 12:16:51.452  4021  4021 I flutter : mpv mkv v: select track 1
+12-26 12:16:51.452  4021  4021 I flutter : mpv mkv v: select track 2
+12-26 12:16:51.452  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:16:51.452  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:16:51.452  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:16:51.461  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:16:51.461  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:16:51.461  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:16:51.461  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:16:51.461  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:16:51.461  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:16:51.461  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:16:51.461  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:16:51.461  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:16:51.479  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:16:51.479  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:16:51.479  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:16:51.479  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:16:51.479  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:16:51.479  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:16:51.479  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:16:51.479  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:16:51.552  4021  4021 I flutter : mpv vo/gpu v: DR path suspected slow/uncached, disabling.
+12-26 12:16:51.555  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:16:51.555  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:16:51.555  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:16:51.555  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:16:51.558  4021  4021 I flutter : mpv ad v: Codec list:
+12-26 12:16:51.559  4021  4021 I flutter : mpv ad v: eac3 - (null)
+12-26 12:16:51.559  4021  4021 I flutter : mpv ad v: Opening decoder eac3
+12-26 12:16:51.580  4021  4021 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-26 12:16:51.580  4021  4021 I flutter : mpv ad v: Selected codec: eac3
+12-26 12:16:51.580  4021  4021 I flutter : mpv af v: User filter list:
+12-26 12:16:51.580  4021  4021 I flutter : mpv af v: (empty)
+12-26 12:16:51.580  4021  4021 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-26 12:16:51.580  4021  4021 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-26 12:16:51.580  4021  4021 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-26 12:16:51.580  4021  4021 I flutter : mpv sub/ass v: Setting up fonts...
+12-26 12:16:51.707  4021  4021 I flutter : mpv sub/ass v: Done.
+12-26 12:16:51.707  4021  4021 I flutter : mpv cplayer v: Starting playback...
+12-26 12:16:51.707  4021  4021 I flutter : mpv mkv v: queuing seek to 369.034000
+12-26 12:16:51.707  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 369.034000 (no framedrop)
+12-26 12:16:51.707  4021  4021 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-26 12:16:51.707  4021  4021 I flutter : mpv cplayer v: Set property: sid="1" -> 1
+12-26 12:16:51.708  4021  4021 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-26 12:16:51.708  4021  4021 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-26 12:16:51.714  4021  4021 I flutter : mpv mkv v: execute seek (to 369.034000 flags 32)
+12-26 12:16:51.718  4021  4021 I flutter : mpv mkv v: Seeking to 566164054 to read header element 0x1c53bb6b.
+12-26 12:16:51.718  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 486390 to 566164054
+12-26 12:16:51.729  4021  4021 I flutter : mpv cplayer v: Set property: pause=false -> 1
+12-26 12:16:51.798  4021  4021 I flutter : mpv mkv v: Parsing cues...
+12-26 12:16:51.798  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 566169132 to 491266248
+12-26 12:16:51.827  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:16:52.300  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:16:52.300  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:52.300  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:16:52.300  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:52.300  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:52.300  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:16:52.300  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:52.300  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:16:52.300  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:52.300  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:16:52.300  4021  4021 I flutter : mpv vf v: [out] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:52.394  4021  4021 I flutter : mpv cplayer info: VO: [gpu] 1918x802 yuv420p
+12-26 12:16:52.408  4021  4021 I flutter : mpv cplayer v: VO: Description: Shader-based GPU Renderer
+12-26 12:16:52.408  4021  4021 I flutter : mpv vo/gpu v: reconfig to 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Resize: 1918x802
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Window size: 1918x802 (Borders: l=0 t=0 r=0 b=0)
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Video source: 1918x802 (1:1)
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Video display: (0, 0) 1918x802 -> (0, 0) 1918x802
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Video scale: 1.000000/1.000000
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: OSD borders: l=0 t=0 r=0 b=0
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Video borders: l=0 t=0 r=0 b=0
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Reported display depth: 8
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 0: 1918x802
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 1: 959x401
+12-26 12:16:52.409  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 2: 959x401
+12-26 12:16:52.426  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:16:52.432  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:16:52.435  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:16:52.455  4021  4021 I flutter : mpv cplayer v: first video frame after restart shown
+12-26 12:16:52.463  4021  4021 I flutter : mpv af v: [in] 44100Hz 5.1(side) 6ch floatp
+12-26 12:16:52.463  4021  4021 I flutter : mpv af v: [userspeed] 44100Hz 5.1(side) 6ch floatp
+12-26 12:16:52.463  4021  4021 I flutter : mpv af v: [userspeed] (disabled)
+12-26 12:16:52.463  4021  4021 I flutter : mpv af v: [convert] 44100Hz 5.1(side) 6ch floatp
+12-26 12:16:52.463  4021  4021 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-26 12:16:52.463  4021  4021 I flutter : mpv ao/opensles v: requested format: 44100 Hz, 5.1(side) channels, floatp
+12-26 12:16:52.476  4021  4021 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-26 12:16:52.477  4021  4021 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-26 12:16:52.477  4021  4021 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-26 12:16:52.477  4021  4021 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-26 12:16:52.491  4021  4021 I flutter : mpv autoconvert v: inserting resampler
+12-26 12:16:52.491  4021  4021 I flutter : mpv swresample v: format change, reinitializing resampler
+12-26 12:16:52.491  4021  4021 I flutter : mpv swresample v: 44100Hz 5.1(side) floatp -> 44100Hz stereo float
+12-26 12:16:52.491  4021  4021 I flutter : mpv swresample v: Remix: 5.1(side) -> stereo
+12-26 12:16:52.495  4021  4021 I flutter : mpv af v: [out] 44100Hz stereo 2ch float
+12-26 12:16:52.525  4021  4021 I flutter : mpv cplayer v: audio ready
+12-26 12:16:52.525  4021  4021 I flutter : mpv cplayer v: starting audio playback
+12-26 12:16:52.525  4021  4021 I flutter : mpv cplayer v: playback restart complete @ 369.035000, audio=playing, video=playing
+12-26 12:17:09.692  4021  4021 I flutter : mpv mkv v: EOF reached.
+12-26 12:17:20.958  4021  4021 V PoyrazTV: klavyeden önce 19/0 yazı=true klavye=true
+12-26 12:17:20.960  4021  4021 V PoyrazTV: etkinlik 19/0
+12-26 12:17:20.965  4021  4021 I flutter : tuş Arrow Up KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:17:20.971  4021  4021 V PoyrazTV: klavyeden önce 19/1 yazı=true klavye=true
+12-26 12:17:20.975  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:17:20.976  4021  4021 I flutter : tuş Arrow Up KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:17:21.047  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:17:22.719  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:17:22.725  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:17:22.726  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of 'FocusNode'
+12-26 12:17:22.732  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:17:22.732  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:17:22.733  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of 'FocusNode'
+12-26 12:17:24.765  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:17:24.771  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:17:24.772  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:17:24.773  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:17:24.773  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:17:24.773  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:17:24.774  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:17:25.439  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:17:25.446  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:17:25.449  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:17:25.454  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:17:25.455  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:17:25.456  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:17:25.459  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:17:26.225  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:17:26.232  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:17:26.233  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:17:26.236  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:17:26.239  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:17:26.239  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:17:26.240  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:17:26.861  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:17:26.866  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:17:26.867  4021  4021 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:17:26.883  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:17:26.884  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:17:26.899  4021  4021 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:17:26.927  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:17:27.703  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:17:27.709  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:17:27.739  4021  4021 I flutter : tuş Select KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:17:27.755  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:17:27.760  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:17:27.760  4021  4021 I flutter : tuş Select KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:17:29.002  4021  4021 V PoyrazTV: klavyeden önce 4/0 yazı=true klavye=true
+12-26 12:17:29.003  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:17:29.005  4021  4021 I flutter : tuş Go Back KeyDownEvent odak=Instance of '_TvNode'
+12-26 12:17:29.005  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:17:29.005  4021  4021 V PoyrazTV: klavyeden önce 4/1 yazı=true klavye=true
+12-26 12:17:29.006  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:17:29.006  4021  4021 I flutter : tuş Go Back KeyUpEvent odak=Instance of '_TvNode'
+12-26 12:17:29.006  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:17:29.232  4021  4021 V PoyrazTV: film katmanı 1920x803
+12-26 12:17:29.272  4021  4021 V PoyrazTV: film katmanı hazır 10282
+12-26 12:17:29.273  4021  4021 V PoyrazTV: film katmanı değişti 1920x803
+12-26 12:17:29.279  4021  4021 I flutter : VideoOutput.Resize
+12-26 12:17:29.280  4021  4021 I flutter : {rect: {top: 0, left: 0, width: 1918, height: 802}, wid: 0, handle: 134131261113936, id: 1}
+12-26 12:17:29.346  4021  4021 I flutter : mpv media_kit error: error: property not found _setProperty(osc, 1)
+12-26 12:17:29.367  4021  4021 I flutter : mpv cplayer v: Set property: demuxer-max-back-bytes="16777216" -> 1
+12-26 12:17:29.368  4021  4021 I flutter : mpv cplayer v: Set property: vid="no" -> 1
+12-26 12:17:29.368  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:17:29.368  4021  4021 I flutter : mpv cplayer v: Set property: hwdec="mediacodec" -> 1
+12-26 12:17:29.368  4021  4021 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-26 12:17:29.368  4021  4021 I flutter : mpv cplayer v: Set property: wid="10282" -> 1
+12-26 12:17:29.368  4021  4021 I flutter : mpv cplayer v: Set property: vo="mediacodec_embed" -> 1
+12-26 12:17:29.368  4021  4021 I flutter : mpv cplayer v: Set property: vid="auto" -> 1
+12-26 12:17:29.368  4021  4021 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-26 12:17:29.443  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:17:29.559  4021  4021 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/b138fc69-53c9-44ea-b4ee-6f71079244c3...
+12-26 12:17:29.559  4021  4021 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/b138fc69-53c9-44ea-b4ee-6f71079244c3
+12-26 12:17:29.559  4021  4021 I flutter : mpv demux v: Trying demuxers for level=request.
+12-26 12:17:29.571  4021  4021 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-26 12:17:29.571  4021  4021 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-26 12:17:29.571  4021  4021 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-26 12:17:29.571  4021  4021 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-26 12:17:29.571  4021  4021 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-26 12:17:29.571  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_load
+12-26 12:17:29.573  4021  4021 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=ee1f8890d2e751f6
+12-26 12:17:29.606  4021  4021 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-26 12:17:29.606  4021  4021 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-26 12:17:29.606  4021  4021 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-26 12:17:29.606  4021  4021 I flutter : mpv mkv v: Deferring reading cues.
+12-26 12:17:29.606  4021  4021 I flutter : mpv mkv v: All headers are parsed!
+12-26 12:17:29.713  4021  4021 I flutter : mpv demux v: Detected file format: Matroska
+12-26 12:17:29.713  4021  4021 I flutter : mpv mkv error: Failed to create file cache.
+12-26 12:17:29.713  4021  4021 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=ee1f8890d2e751f6
+12-26 12:17:29.731  4021  4021 I flutter : mpv mkv v: select track 0
+12-26 12:17:29.731  4021  4021 I flutter : mpv mkv v: select track 1
+12-26 12:17:29.731  4021  4021 I flutter : mpv mkv v: select track 2
+12-26 12:17:29.731  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:17:29.731  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:17:29.731  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:17:29.736  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:17:29.736  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:17:29.736  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:17:29.736  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:17:29.736  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:17:29.736  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:17:29.736  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec...
+12-26 12:17:29.736  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec.
+12-26 12:17:29.736  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:17:29.745  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:17:29.747  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:17:29.747  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:17:29.747  4021  4021 I flutter : mpv ffmpeg/video v: h264_mediacodec: Using surface 0x79fde1866e00
+12-26 12:17:29.747  4021  4021 I flutter : mpv ffmpeg/video error: h264_mediacodec: MediaCodec 0x0 failed to start
+12-26 12:17:29.747  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:17:29.748  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec.
+12-26 12:17:29.748  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:17:29.748  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:17:29.748  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:17:29.813  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:17:29.891  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:17:29.891  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:17:29.891  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:17:29.891  4021  4021 I flutter : mpv ad v: Codec list:
+12-26 12:17:29.891  4021  4021 I flutter : mpv ad v: eac3 - (null)
+12-26 12:17:29.891  4021  4021 I flutter : mpv ad v: Opening decoder eac3
+12-26 12:17:29.891  4021  4021 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-26 12:17:29.892  4021  4021 I flutter : mpv ad v: Selected codec: eac3
+12-26 12:17:29.895  4021  4021 I flutter : mpv af v: User filter list:
+12-26 12:17:29.896  4021  4021 I flutter : mpv af v: (empty)
+12-26 12:17:29.896  4021  4021 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-26 12:17:29.896  4021  4021 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-26 12:17:29.896  4021  4021 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-26 12:17:29.896  4021  4021 I flutter : mpv sub/ass v: Setting up fonts...
+12-26 12:17:29.896  4021  4021 I flutter : mpv sub/ass info: can't find selected font provider
+12-26 12:17:29.896  4021  4021 I flutter : mpv sub/ass v: Done.
+12-26 12:17:29.896  4021  4021 I flutter : mpv cplayer v: Starting playback...
+12-26 12:17:29.896  4021  4021 I flutter : mpv af v: [in] 44100Hz 5.1(side) 6ch floatp
+12-26 12:17:29.896  4021  4021 I flutter : mpv af v: [userspeed] 44100Hz 5.1(side) 6ch floatp
+12-26 12:17:29.896  4021  4021 I flutter : mpv af v: [userspeed] (disabled)
+12-26 12:17:29.896  4021  4021 I flutter : mpv af v: [convert] 44100Hz 5.1(side) 6ch floatp
+12-26 12:17:29.896  4021  4021 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-26 12:17:29.896  4021  4021 I flutter : mpv ao/opensles v: requested format: 44100 Hz, 5.1(side) channels, floatp
+12-26 12:17:29.896  4021  4021 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-26 12:17:29.896  4021  4021 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-26 12:17:29.896  4021  4021 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-26 12:17:29.896  4021  4021 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-26 12:17:29.919  4021  4021 I flutter : mpv autoconvert v: inserting resampler
+12-26 12:17:29.919  4021  4021 I flutter : mpv swresample v: format change, reinitializing resampler
+12-26 12:17:29.919  4021  4021 I flutter : mpv swresample v: 44100Hz 5.1(side) floatp -> 44100Hz stereo float
+12-26 12:17:29.919  4021  4021 I flutter : mpv swresample v: Remix: 5.1(side) -> stereo
+12-26 12:17:29.919  4021  4021 I flutter : mpv af v: [out] 44100Hz stereo 2ch float
+12-26 12:17:29.919  4021  4021 I flutter : mpv mkv v: queuing seek to 405.113000
+12-26 12:17:29.932  4021  4021 I flutter : mpv mkv v: execute seek (to 405.113000 flags 32)
+12-26 12:17:29.932  4021  4021 I flutter : mpv mkv v: Seeking to 566164054 to read header element 0x1c53bb6b.
+12-26 12:17:29.963  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 855030 to 566164054
+12-26 12:17:29.963  4021  4021 I flutter : mpv mkv v: Parsing cues...
+12-26 12:17:29.963  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 566169132 to 539801471
+12-26 12:17:29.973  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:17:29.993  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 405.113000 (no framedrop)
+12-26 12:17:29.993  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:17:29.993  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:17:29.993  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:17:29.993  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:17:29.993  4021  4021 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-26 12:17:29.995  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:17:29.995  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:17:29.995  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:17:29.995  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:17:29.995  4021  4021 I flutter : mpv cplayer v: Set property: sid="1" -> 1
+12-26 12:17:29.995  4021  4021 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-26 12:17:29.999  4021  4021 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-26 12:17:30.478  4021  4021 I flutter : doğrudan yol olmadı: h264 8 hwdec= vo=no 0 ms
+12-26 12:17:30.509  4021  4021 V PoyrazTV: film katmanı gitti 10282
+12-26 12:17:30.629  4021  4021 I flutter : mpv media_kit error: error: property not found _setProperty(osc, 1)
+12-26 12:17:30.647  4021  4021 I flutter : mpv cplayer v: Set property: demuxer-max-back-bytes="16777216" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: hwdec="auto-safe" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: vid="auto" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: opengl-es="yes" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: force-window="yes" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: gpu-context="android" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: sub-use-margins="no" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: sub-font-provider="none" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: sub-scale-with-window="yes" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: scale="bilinear" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: cscale="bilinear" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: dscale="bilinear" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: correct-downscaling="no" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: linear-downscaling="no" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: sigmoid-upscaling="no" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: hdr-compute-peak="no" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: gpu-debug="yes" -> 1
+12-26 12:17:30.690  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:17:30.759  4021  4021 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/5d7421e1-1e74-4649-86ac-93fe0b1f495d...
+12-26 12:17:30.760  4021  4021 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/5d7421e1-1e74-4649-86ac-93fe0b1f495d
+12-26 12:17:30.760  4021  4021 I flutter : mpv demux v: Trying demuxers for level=request.
+12-26 12:17:30.760  4021  4021 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-26 12:17:30.760  4021  4021 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-26 12:17:30.760  4021  4021 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-26 12:17:30.760  4021  4021 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-26 12:17:30.760  4021  4021 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-26 12:17:30.762  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_load
+12-26 12:17:30.763  4021  4021 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=ee1f8890d2e751f6
+12-26 12:17:30.808  4021  4021 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-26 12:17:30.808  4021  4021 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-26 12:17:30.808  4021  4021 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-26 12:17:30.808  4021  4021 I flutter : mpv mkv v: Deferring reading cues.
+12-26 12:17:30.808  4021  4021 I flutter : mpv mkv v: All headers are parsed!
+12-26 12:17:30.896  4021  4021 I flutter : mpv demux v: Detected file format: Matroska
+12-26 12:17:30.896  4021  4021 I flutter : mpv mkv error: Failed to create file cache.
+12-26 12:17:30.896  4021  4021 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/bb82167dbd3e465a50c1cb84f320cd7f/stream?static=true&MediaSourceId=bb82167dbd3e465a50c1cb84f320cd7f&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=ee1f8890d2e751f6
+12-26 12:17:30.907  4021  4021 I flutter : mpv mkv v: select track 0
+12-26 12:17:30.907  4021  4021 I flutter : mpv mkv v: select track 1
+12-26 12:17:30.907  4021  4021 I flutter : mpv mkv v: select track 2
+12-26 12:17:30.907  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:17:30.907  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:17:30.907  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:17:30.914  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:17:30.914  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:17:30.914  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:17:30.914  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:17:30.914  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:17:30.914  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:17:30.914  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:17:30.914  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:17:30.914  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:17:30.917  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:17:30.917  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:17:30.917  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:17:30.918  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:17:30.918  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:17:30.918  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:17:30.918  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:17:30.918  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:17:30.964  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:17:30.993  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:17:30.993  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:17:30.993  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:17:31.013  4021  4021 I flutter : mpv ad v: Codec list:
+12-26 12:17:31.013  4021  4021 I flutter : mpv ad v: eac3 - (null)
+12-26 12:17:31.013  4021  4021 I flutter : mpv ad v: Opening decoder eac3
+12-26 12:17:31.013  4021  4021 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-26 12:17:31.024  4021  4021 I flutter : mpv ad v: Selected codec: eac3
+12-26 12:17:31.024  4021  4021 I flutter : mpv af v: User filter list:
+12-26 12:17:31.024  4021  4021 I flutter : mpv af v: (empty)
+12-26 12:17:31.025  4021  4021 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-26 12:17:31.026  4021  4021 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-26 12:17:31.026  4021  4021 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-26 12:17:31.026  4021  4021 I flutter : mpv sub/ass v: Setting up fonts...
+12-26 12:17:31.089  4021  4021 I flutter : mpv sub/ass v: Done.
+12-26 12:17:31.089  4021  4021 I flutter : mpv cplayer v: Starting playback...
+12-26 12:17:31.089  4021  4021 I flutter : mpv af v: [in] 44100Hz 5.1(side) 6ch floatp
+12-26 12:17:31.089  4021  4021 I flutter : mpv af v: [userspeed] 44100Hz 5.1(side) 6ch floatp
+12-26 12:17:31.089  4021  4021 I flutter : mpv af v: [userspeed] (disabled)
+12-26 12:17:31.089  4021  4021 I flutter : mpv af v: [convert] 44100Hz 5.1(side) 6ch floatp
+12-26 12:17:31.100  4021  4021 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-26 12:17:31.103  4021  4021 I flutter : mpv ao/opensles v: requested format: 44100 Hz, 5.1(side) channels, floatp
+12-26 12:17:31.158  4021  4021 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-26 12:17:31.159  4021  4021 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-26 12:17:31.159  4021  4021 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-26 12:17:31.159  4021  4021 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-26 12:17:31.159  4021  4021 I flutter : mpv autoconvert v: inserting resampler
+12-26 12:17:31.159  4021  4021 I flutter : mpv swresample v: format change, reinitializing resampler
+12-26 12:17:31.159  4021  4021 I flutter : mpv swresample v: 44100Hz 5.1(side) floatp -> 44100Hz stereo float
+12-26 12:17:31.159  4021  4021 I flutter : mpv swresample v: Remix: 5.1(side) -> stereo
+12-26 12:17:31.160  4021  4021 I flutter : mpv af v: [out] 44100Hz stereo 2ch float
+12-26 12:17:31.184  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:17:31.184  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.184  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:17:31.184  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.184  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.184  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:17:31.184  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.184  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:17:31.184  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.184  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:17:31.185  4021  4021 I flutter : mpv vf v: [out] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.185  4021  4021 I flutter : mpv mkv v: queuing seek to 405.113000
+12-26 12:17:31.185  4021  4021 I flutter : mpv mkv v: execute seek (to 405.113000 flags 32)
+12-26 12:17:31.186  4021  4021 I flutter : mpv mkv v: Seeking to 566164054 to read header element 0x1c53bb6b.
+12-26 12:17:31.186  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 1758998 to 566164054
+12-26 12:17:31.230  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 405.113000 (no framedrop)
+12-26 12:17:31.230  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:17:31.230  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:17:31.230  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:17:31.230  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:17:31.230  4021  4021 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-26 12:17:31.230  4021  4021 I flutter : mpv mkv v: Parsing cues...
+12-26 12:17:31.230  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 566169132 to 539801471
+12-26 12:17:31.231  4021  4021 I flutter : VideoOutput.Resize
+12-26 12:17:31.231  4021  4021 I flutter : {rect: {top: 0, left: 0, width: 1918, height: 802}, wid: 10358, handle: 134130886399056, id: 2}
+12-26 12:17:31.448  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:17:31.448  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:17:31.448  4021  4021 I flutter : mpv cplayer v: Set property: android-surface-size="1918x802" -> 1
+12-26 12:17:31.448  4021  4021 I flutter : mpv cplayer v: Set property: wid="10358" -> 1
+12-26 12:17:31.448  4021  4021 I flutter : mpv vo/gpu/opengl v: Initializing GPU context 'android'
+12-26 12:17:31.448  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_VERSION=1.4 Android META-EGL
+12-26 12:17:31.448  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_VENDOR=Android
+12-26 12:17:31.449  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_CLIENT_APIS=OpenGL_ES
+12-26 12:17:31.449  4021  4021 I flutter : mpv vo/gpu/opengl v: Trying to create GLES 2.x + context.
+12-26 12:17:31.449  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_VERSION='OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)'
+12-26 12:17:31.449  4021  4021 I flutter : mpv vo/gpu/opengl v: Detected GLES 3.0.
+12-26 12:17:31.449  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_VENDOR='Google (Google Inc.)'
+12-26 12:17:31.450  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_RENDERER='Android Emulator OpenGL ES Translator (Google SwiftShader)'
+12-26 12:17:31.450  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_SHADING_LANGUAGE_VERSION='OpenGL ES GLSL ES 3.00'
+12-26 12:17:31.450  4021  4021 I flutter : mpv vo/gpu/opengl v: Loaded extension GL_EXT_color_buffer_half_float.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vo/gpu/opengl v: 16 bit UNORM textures not available.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:17:31.450  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Container reported FPS: 23.976024
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vo/gpu v: DR path suspected slow/uncached, disabling.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:17:31.450  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:17:31.450  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:17:31.450  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:17:31.450  4021  4021 I flutter : mpv mkv v: refresh track 0
+12-26 12:17:31.450  4021  4021 I flutter : mpv mkv v: refresh seek to 404.113000
+12-26 12:17:31.450  4021  4021 I flutter : mpv cplayer v: Set property: vo="gpu" -> 1
+12-26 12:17:31.450  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:17:31.450  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1918x802 23.976fps)
+12-26 12:17:31.450  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=eng (eac3 6ch 44100Hz)
+12-26 12:17:31.450  4021  4021 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (subrip)
+12-26 12:17:31.450  4021  4021 I flutter : mpv cplayer v: Set property: sid="1" -> 1
+12-26 12:17:31.450  4021  4021 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-26 12:17:31.450  4021  4021 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-26 12:17:31.450  4021  4021 I flutter : mpv cplayer v: Set property: pause=false -> 1
+12-26 12:17:31.699  4021  4021 I flutter : mpv mkv v: queuing seek to 405.113000 (cascade)
+12-26 12:17:31.708  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 405.113000 (no framedrop)
+12-26 12:17:31.730  4021  4021 I flutter : mpv mkv v: execute seek (to 405.113000 flags 32)
+12-26 12:17:31.730  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 544682734 to 539801471
+12-26 12:17:31.749  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:17:31.997  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:17:31.997  4021  4021 I flutter : mpv vd v: Decoder format: 1918x802 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.997  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:17:31.997  4021  4021 I flutter : mpv vf v: [in] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.997  4021  4021 I flutter : mpv vf v: [userdeint] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.998  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:17:31.998  4021  4021 I flutter : mpv vf v: [autorotate] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:31.998  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:17:31.998  4021  4021 I flutter : mpv vf v: [convert] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:32.004  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:17:32.005  4021  4021 I flutter : mpv vf v: [out] 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:32.055  4021  4021 I flutter : mpv cplayer info: VO: [gpu] 1918x802 yuv420p
+12-26 12:17:32.055  4021  4021 I flutter : mpv cplayer v: VO: Description: Shader-based GPU Renderer
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: reconfig to 1918x802 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1918x802+0+0
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: Resize: 1918x802
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: Window size: 1918x802 (Borders: l=0 t=0 r=0 b=0)
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: Video source: 1918x802 (1:1)
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: Video display: (0, 0) 1918x802 -> (0, 0) 1918x802
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: Video scale: 1.000000/1.000000
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: OSD borders: l=0 t=0 r=0 b=0
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: Video borders: l=0 t=0 r=0 b=0
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: Reported display depth: 8
+12-26 12:17:32.055  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 0: 1918x802
+12-26 12:17:32.056  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 1: 959x401
+12-26 12:17:32.060  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 2: 959x401
+12-26 12:17:32.060  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:17:32.060  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:17:32.060  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:17:32.307  4021  4021 I flutter : mpv cplayer v: first video frame after restart shown
+12-26 12:17:32.335  4021  4021 I flutter : mpv cplayer v: audio ready
+12-26 12:17:32.335  4021  4021 I flutter : mpv cplayer v: starting audio playback
+12-26 12:17:32.335  4021  4021 I flutter : mpv cplayer v: playback restart complete @ 405.113000, audio=playing, video=playing
+12-26 12:17:36.111  4021  4021 I flutter : mpv mkv v: EOF reached.
+12-26 12:17:47.207  4021  4021 I flutter : mpv af v: filter input EOF
+12-26 12:17:47.207  4021  4021 I flutter : mpv af v: filter output EOF
+12-26 12:17:47.207  4021  4021 I flutter : mpv cplayer v: audio filter EOF
+12-26 12:17:47.207  4021  4021 I flutter : mpv cplayer v: audio draining
+12-26 12:17:47.207  4021  4021 I flutter : mpv cplayer v: audio EOF reached
+12-26 12:17:47.573  4021  4021 I flutter : mpv vf v: filter input EOF
+12-26 12:17:47.581  4021  4021 I flutter : mpv vf v: filter output EOF
+12-26 12:17:47.582  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:17:47.646  4021  4021 I flutter : mpv cplayer v: EOF code: 4
+12-26 12:17:47.646  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_unload
+12-26 12:17:47.649  4021  4021 I flutter : mpv cplayer v: Set property: http-header-fields=null -> -2
+12-26 12:17:47.649  4021  4021 I flutter : mpv cplayer v: Set property: start="none" -> 1
+12-26 12:17:47.649  4021  4021 I flutter : mpv cplayer v: Set property: end="none" -> 1
+12-26 12:17:47.768  4021  4021 I flutter : mpv cplayer v: finished playback, success (reason 2)
+12-26 12:17:47.768  4021  4021 I flutter : mpv cplayer info: 
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: reconfig to 960x480 yuv444p auto/auto/auto/auto/auto CL=unknown
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: Resize: 1918x802
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: Window size: 1918x802 (Borders: l=0 t=0 r=0 b=0)
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: Video source: 960x480 (1:1)
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: Video display: (0, 0) 960x480 -> (157, 0) 1604x802
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: Video scale: 1.670833/1.670833
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: OSD borders: l=157 t=0 r=157 b=0
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: Video borders: l=157 t=0 r=157 b=0
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: Reported display depth: 8
+12-26 12:17:47.768  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 0: 960x480
+12-26 12:17:47.772  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 1: 960x480
+12-26 12:17:47.786  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 2: 960x480
+12-26 12:17:47.791  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:17:47.845  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:17:47.845  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:17:48.107  4021  4021 I flutter : VideoOutput.Resize
+12-26 12:17:48.107  4021  4021 I flutter : {rect: {top: 0, left: 0, width: 1918, height: 802}, wid: 0, handle: 134130886399056, id: 2}
+12-26 12:17:57.982  4021  4021 V PoyrazTV: klavyeden önce 19/0 yazı=true klavye=true
+12-26 12:17:57.982  4021  4021 V PoyrazTV: etkinlik 19/0
+12-26 12:17:57.984  4021  4021 V PoyrazTV: klavyeden önce 19/1 yazı=true klavye=true
+12-26 12:17:57.984  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:17:57.985  4021  4021 V PoyrazTV: etkinlik 19/1
+12-26 12:17:59.776  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:17:59.779  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:17:59.784  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:17:59.787  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:18:01.638  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:18:01.639  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:18:01.641  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:18:01.641  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:01.642  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:02.112  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:18:02.113  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:18:02.114  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:18:02.114  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:02.115  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:02.581  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:18:02.582  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:18:02.583  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:18:02.583  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:02.584  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:03.046  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:18:03.046  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:18:03.048  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:18:03.048  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:03.049  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:03.518  4021  4021 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=true
+12-26 12:18:03.518  4021  4021 V PoyrazTV: etkinlik 20/0
+12-26 12:18:03.520  4021  4021 V PoyrazTV: klavyeden önce 20/1 yazı=true klavye=true
+12-26 12:18:03.520  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:03.521  4021  4021 V PoyrazTV: etkinlik 20/1
+12-26 12:18:04.005  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:18:04.006  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:18:04.007  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:18:04.008  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:18:05.165  4021  4021 V PoyrazTV: klavyeden önce 4/0 yazı=true klavye=true
+12-26 12:18:05.167  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:18:05.168  4021  4021 V PoyrazTV: etkinlik 4/0
+12-26 12:18:05.172  4021  4021 V PoyrazTV: klavyeden önce 4/1 yazı=true klavye=true
+12-26 12:18:05.174  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:18:05.192  4021  4021 V PoyrazTV: etkinlik 4/1
+12-26 12:18:06.228  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:18:06.228  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:18:06.230  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:18:06.230  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:18:11.008  4021  4021 V PoyrazTV: klavyeden önce 21/0 yazı=true klavye=true
+12-26 12:18:11.009  4021  4021 V PoyrazTV: etkinlik 21/0
+12-26 12:18:11.010  4021  4021 V PoyrazTV: klavyeden önce 21/1 yazı=true klavye=true
+12-26 12:18:11.011  4021  4021 V PoyrazTV: etkinlik 21/1
+12-26 12:18:11.012  4021  4021 V PoyrazTV: etkinlik 21/1
+12-26 12:18:11.432  4021  4021 V PoyrazTV: klavyeden önce 21/0 yazı=true klavye=true
+12-26 12:18:11.432  4021  4021 V PoyrazTV: etkinlik 21/0
+12-26 12:18:11.434  4021  4021 V PoyrazTV: klavyeden önce 21/1 yazı=true klavye=true
+12-26 12:18:11.434  4021  4021 V PoyrazTV: etkinlik 21/1
+12-26 12:18:11.435  4021  4021 V PoyrazTV: etkinlik 21/1
+12-26 12:18:11.854  4021  4021 V PoyrazTV: klavyeden önce 21/0 yazı=true klavye=true
+12-26 12:18:11.854  4021  4021 V PoyrazTV: etkinlik 21/0
+12-26 12:18:11.856  4021  4021 V PoyrazTV: klavyeden önce 21/1 yazı=true klavye=true
+12-26 12:18:11.856  4021  4021 V PoyrazTV: etkinlik 21/1
+12-26 12:18:11.857  4021  4021 V PoyrazTV: etkinlik 21/1
+12-26 12:18:18.167  4021  4021 V PoyrazTV: klavyeden önce 23/0 yazı=true klavye=true
+12-26 12:18:18.168  4021  4021 V PoyrazTV: etkinlik 23/0
+12-26 12:18:18.169  4021  4021 V PoyrazTV: klavyeden önce 23/1 yazı=true klavye=true
+12-26 12:18:18.169  4021  4021 V PoyrazTV: etkinlik 23/1
+12-26 12:18:18.192  4021  4021 I flutter : mpv media_kit error: error: property not found _setProperty(osc, 1)
+12-26 12:18:18.241  4021  4021 I flutter : mpv cplayer v: Set property: demuxer-max-back-bytes="16777216" -> 1
+12-26 12:18:18.288  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: hwdec="auto-safe" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: vid="auto" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: opengl-es="yes" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: force-window="yes" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: gpu-context="android" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: sub-use-margins="no" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: sub-font-provider="none" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: sub-scale-with-window="yes" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: scale="bilinear" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: cscale="bilinear" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: dscale="bilinear" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: correct-downscaling="no" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: linear-downscaling="no" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: sigmoid-upscaling="no" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: hdr-compute-peak="no" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: gpu-debug="yes" -> 1
+12-26 12:18:18.289  4021  4021 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-26 12:18:18.336  4021  4021 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/eab964db-5bf3-418f-9f9d-bb9927bb1355...
+12-26 12:18:18.336  4021  4021 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/eab964db-5bf3-418f-9f9d-bb9927bb1355
+12-26 12:18:18.336  4021  4021 I flutter : mpv demux v: Trying demuxers for level=request.
+12-26 12:18:18.336  4021  4021 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-26 12:18:18.336  4021  4021 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-26 12:18:18.337  4021  4021 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-26 12:18:18.337  4021  4021 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-26 12:18:18.337  4021  4021 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-26 12:18:18.337  4021  4021 I flutter : mpv cplayer v: Running hook: main/on_load
+12-26 12:18:18.341  4021  4021 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/267d128d04d4a38c74c0098acc4cd755/stream?static=true&MediaSourceId=267d128d04d4a38c74c0098acc4cd755&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=e422fb227c05cdb4
+12-26 12:18:18.373  4021  4021 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-26 12:18:18.374  4021  4021 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-26 12:18:18.374  4021  4021 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-26 12:18:18.374  4021  4021 I flutter : mpv mkv v: Deferring reading cues.
+12-26 12:18:18.374  4021  4021 I flutter : mpv mkv v: All headers are parsed!
+12-26 12:18:18.398  4021  4021 I flutter : mpv demux v: Detected file format: Matroska
+12-26 12:18:18.398  4021  4021 I flutter : mpv mkv error: Failed to create file cache.
+12-26 12:18:18.398  4021  4021 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/267d128d04d4a38c74c0098acc4cd755/stream?static=true&MediaSourceId=267d128d04d4a38c74c0098acc4cd755&DeviceId=1325e979cee76bbe44388e09ea491ea8&ApiKey=8db7043cb0c94cb1b4e5fc5f33686eb8&PlaySessionId=e422fb227c05cdb4
+12-26 12:18:18.398  4021  4021 I flutter : mpv mkv v: select track 0
+12-26 12:18:18.398  4021  4021 I flutter : mpv mkv v: select track 1
+12-26 12:18:18.398  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 3840x2160 6.000fps)
+12-26 12:18:18.398  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 (aac 1ch 44100Hz)
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Container reported FPS: 6.000000
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:18:18.398  4021  4021 I flutter : mpv ffmpeg/video error: h264_mediacodec: Both surface and native_window are NULL
+12-26 12:18:18.398  4021  4021 I flutter : mpv ffmpeg/video v: h264_mediacodec: Using surface 0x0
+12-26 12:18:18.398  4021  4021 I flutter : mpv ffmpeg/video error: h264_mediacodec: MediaCodec 0x0 failed to start
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:18:18.398  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:18:18.535  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:18:18.565  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:18:18.565  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:18:18.565  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:18:18.583  4021  4021 I flutter : mpv ad v: Codec list:
+12-26 12:18:18.583  4021  4021 I flutter : mpv ad v: aac - (null)
+12-26 12:18:18.583  4021  4021 I flutter : mpv ad v: aac_fixed (aac) - (null)
+12-26 12:18:18.583  4021  4021 I flutter : mpv ad v: Opening decoder aac
+12-26 12:18:18.583  4021  4021 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-26 12:18:18.592  4021  4021 I flutter : mpv ad v: Selected codec: aac
+12-26 12:18:18.592  4021  4021 I flutter : mpv af v: User filter list:
+12-26 12:18:18.592  4021  4021 I flutter : mpv af v: (empty)
+12-26 12:18:18.592  4021  4021 I flutter : mpv cplayer v: Starting playback...
+12-26 12:18:18.592  4021  4021 I flutter : mpv af v: [in] 44100Hz mono 1ch floatp
+12-26 12:18:18.592  4021  4021 I flutter : mpv af v: [userspeed] 44100Hz mono 1ch floatp
+12-26 12:18:18.592  4021  4021 I flutter : mpv af v: [userspeed] (disabled)
+12-26 12:18:18.592  4021  4021 I flutter : mpv af v: [convert] 44100Hz mono 1ch floatp
+12-26 12:18:18.592  4021  4021 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-26 12:18:18.592  4021  4021 I flutter : mpv ao/opensles v: requested format: 44100 Hz, mono channels, floatp
+12-26 12:18:18.600  4021  4021 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-26 12:18:18.600  4021  4021 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-26 12:18:18.600  4021  4021 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-26 12:18:18.600  4021  4021 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-26 12:18:18.600  4021  4021 I flutter : mpv autoconvert v: inserting resampler
+12-26 12:18:18.600  4021  4021 I flutter : mpv swresample v: format change, reinitializing resampler
+12-26 12:18:18.600  4021  4021 I flutter : mpv swresample v: 44100Hz mono floatp -> 44100Hz stereo float
+12-26 12:18:18.600  4021  4021 I flutter : mpv swresample v: Remix: mono -> stereo
+12-26 12:18:18.600  4021  4021 I flutter : mpv af v: [out] 44100Hz stereo 2ch float
+12-26 12:18:18.670  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:18:18.670  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 3840x2160 6.000fps)
+12-26 12:18:18.670  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 (aac 1ch 44100Hz)
+12-26 12:18:18.670  4021  4021 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-26 12:18:18.679  4021  4021 I flutter : mpv cplayer info: Track switched:
+12-26 12:18:18.679  4021  4021 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 3840x2160 6.000fps)
+12-26 12:18:18.679  4021  4021 I flutter : mpv cplayer info: (+) Audio --aid=1 (aac 1ch 44100Hz)
+12-26 12:18:18.679  4021  4021 I flutter : mpv cplayer v: Set property: sid="no" -> 1
+12-26 12:18:18.695  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:18:18.695  4021  4021 I flutter : mpv vd v: Decoder format: 3840x2160 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:18.695  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:18:18.695  4021  4021 I flutter : mpv vf v: [in] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:18.695  4021  4021 I flutter : mpv vf v: [userdeint] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:18.695  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:18:18.695  4021  4021 I flutter : mpv vf v: [autorotate] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:18.695  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:18:18.695  4021  4021 I flutter : mpv vf v: [convert] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:18.695  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:18:18.695  4021  4021 I flutter : mpv vf v: [out] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:18.695  4021  4021 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-26 12:18:18.695  4021  4021 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-26 12:18:18.721  4021  4021 I flutter : mpv cplayer info: VO: [null] 3840x2160 yuv420p
+12-26 12:18:18.721  4021  4021 I flutter : mpv cplayer v: VO: Description: Null video output
+12-26 12:18:18.721  4021  4021 I flutter : mpv vo/null v: reconfig to 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:18.728  4021  4021 I flutter : mpv cplayer v: first video frame after restart shown
+12-26 12:18:18.728  4021  4021 I flutter : mpv cplayer v: Set property: pause=false -> 1
+12-26 12:18:18.728  4021  4021 I flutter : mpv cplayer v: audio ready
+12-26 12:18:18.728  4021  4021 I flutter : mpv cplayer v: starting audio playback
+12-26 12:18:18.728  4021  4021 I flutter : mpv cplayer v: playback restart complete @ 0.000000, audio=playing, video=playing
+12-26 12:18:18.729  4021  4021 I flutter : VideoOutput.Resize
+12-26 12:18:18.729  4021  4021 I flutter : {rect: {top: 0, left: 0, width: 1920, height: 1080}, wid: 10358, handle: 134130889081936, id: 3}
+12-26 12:18:19.009  4021  4021 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-26 12:18:19.009  4021  4021 I flutter : mpv cplayer v: Set property: android-surface-size="1920x1080" -> 1
+12-26 12:18:19.009  4021  4021 I flutter : mpv cplayer v: Set property: wid="10358" -> 1
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: Initializing GPU context 'android'
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_VERSION=1.4 Android META-EGL
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_VENDOR=Android
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: EGL_CLIENT_APIS=OpenGL_ES
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: Trying to create GLES 2.x + context.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_VERSION='OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)'
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: Detected GLES 3.0.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_VENDOR='Google (Google Inc.)'
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_RENDERER='Android Emulator OpenGL ES Translator (Google SwiftShader)'
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: GL_SHADING_LANGUAGE_VERSION='OpenGL ES GLSL ES 3.00'
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: Loaded extension GL_EXT_color_buffer_half_float.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu/opengl v: 16 bit UNORM textures not available.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Container reported FPS: 6.000000
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Codec list:
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: h264 - (null)
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Opening decoder h264
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec-copy...
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec-copy.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-26 12:18:19.009  4021  4021 I flutter : mpv ffmpeg/video error: h264_mediacodec: Both surface and native_window are NULL
+12-26 12:18:19.009  4021  4021 I flutter : mpv ffmpeg/video v: h264_mediacodec: Using surface 0x0
+12-26 12:18:19.009  4021  4021 I flutter : mpv ffmpeg/video error: h264_mediacodec: MediaCodec 0x0 failed to start
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd error: Could not open codec.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Attempting next decoding method after failure of h264_mediacodec-mediacodec-copy.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Detected 4 logical cores.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vo/gpu v: DR path suspected slow/uncached, disabling.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: DR failed - disabling.
+12-26 12:18:19.009  4021  4021 I flutter : mpv vd v: Selected codec: h264
+12-26 12:18:19.009  4021  4021 I flutter : mpv vf v: User filter list:
+12-26 12:18:19.010  4021  4021 I flutter : mpv vf v: (empty)
+12-26 12:18:19.010  4021  4021 I flutter : mpv mkv v: refresh track 0
+12-26 12:18:19.010  4021  4021 I flutter : mpv mkv v: refresh seek to -1.000000
+12-26 12:18:19.010  4021  4021 I flutter : mpv cplayer v: Set property: vo="gpu" -> 1
+12-26 12:18:19.010  4021  4021 I flutter : mpv mkv v: queuing seek to 0.000000 (cascade)
+12-26 12:18:19.010  4021  4021 I flutter : mpv cplayer v: hr-seek, skipping to 0.000000 (no framedrop)
+12-26 12:18:19.023  4021  4021 I flutter : mpv mkv v: execute seek (to 0.000000 flags 32)
+12-26 12:18:19.023  4021  4021 I flutter : mpv mkv v: Seeking to 221495444 to read header element 0x1c53bb6b.
+12-26 12:18:19.023  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 4146870 to 221495444
+12-26 12:18:19.199  4021  4021 I flutter : mpv mkv v: Parsing cues...
+12-26 12:18:19.199  4021  4021 I flutter : mpv ffmpeg v: stream level seek from 221497394 to 752
+12-26 12:18:19.199  4021  4021 I flutter : mpv mkv v: seek done
+12-26 12:18:19.236  4021  4021 I flutter : mpv vd v: Using software decoding.
+12-26 12:18:19.236  4021  4021 I flutter : mpv vd v: Decoder format: 3840x2160 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:19.236  4021  4021 I flutter : mpv vd v: Using container aspect ratio.
+12-26 12:18:19.236  4021  4021 I flutter : mpv vf v: [in] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:19.236  4021  4021 I flutter : mpv vf v: [userdeint] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:19.236  4021  4021 I flutter : mpv vf v: [userdeint] (disabled)
+12-26 12:18:19.236  4021  4021 I flutter : mpv vf v: [autorotate] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:19.236  4021  4021 I flutter : mpv vf v: [autorotate] (disabled)
+12-26 12:18:19.236  4021  4021 I flutter : mpv vf v: [convert] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:19.236  4021  4021 I flutter : mpv vf v: [convert] (disabled)
+12-26 12:18:19.236  4021  4021 I flutter : mpv vf v: [out] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:19.299  4021  4021 I flutter : mpv cplayer info: VO: [gpu] 3840x2160 yuv420p
+12-26 12:18:19.299  4021  4021 I flutter : mpv cplayer v: VO: Description: Shader-based GPU Renderer
+12-26 12:18:19.299  4021  4021 I flutter : mpv vo/gpu v: reconfig to 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-26 12:18:19.299  4021  4021 I flutter : mpv vo/gpu v: Resize: 1920x1080
+12-26 12:18:19.299  4021  4021 I flutter : mpv vo/gpu v: Window size: 1920x1080 (Borders: l=0 t=0 r=0 b=0)
+12-26 12:18:19.299  4021  4021 I flutter : mpv vo/gpu v: Video source: 3840x2160 (1:1)
+12-26 12:18:19.300  4021  4021 I flutter : mpv vo/gpu v: Video display: (0, 0) 3840x2160 -> (0, 0) 1920x1080
+12-26 12:18:19.300  4021  4021 I flutter : mpv vo/gpu v: Video scale: 0.500000/0.500000
+12-26 12:18:19.300  4021  4021 I flutter : mpv vo/gpu v: OSD borders: l=0 t=0 r=0 b=0
+12-26 12:18:19.300  4021  4021 I flutter : mpv vo/gpu v: Video borders: l=0 t=0 r=0 b=0
+12-26 12:18:19.315  4021  4021 I flutter : mpv vo/gpu v: Reported display depth: 8
+12-26 12:18:19.356  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 0: 3840x2160
+12-26 12:18:19.381  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 1: 1920x1080
+12-26 12:18:19.381  4021  4021 I flutter : mpv vo/gpu v: Texture for plane 2: 1920x1080
+12-26 12:18:19.381  4021  4021 I flutter : mpv vo/gpu v: Testing FBO format rgba16f
+12-26 12:18:19.381  4021  4021 I flutter : mpv vo/gpu v: Using FBO format rgba16f.
+12-26 12:18:19.381  4021  4021 I flutter : mpv vo/gpu v: No advanced processing required. Enabling dumb mode.
+12-26 12:18:19.769  4021  4021 I flutter : mpv cplayer v: first video frame after restart shown
+12-26 12:18:19.772  4021  4021 I flutter : mpv cplayer v: audio ready
+12-26 12:18:19.772  4021  4021 I flutter : mpv cplayer v: starting audio playback
+12-26 12:18:19.774  4021  4021 I flutter : mpv cplayer v: playback restart complete @ 0.000000, audio=playing, video=playing
