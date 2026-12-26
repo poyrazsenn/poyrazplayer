@@ -468,8 +468,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       } catch (_) {}
     }
     if (!mounted || tok != openTok) return;
-    if (player.state.duration <= Duration.zero && err.isEmpty) {
-      setState(() => err = '${tx('Video açılamadı (sunucudan cevap gelmedi).')}\n\n${_info()}');
+    if (player.state.duration <= Duration.zero) {
+      // ekranda motorun kendi hatası varsa o kalsın (eskiden aşağıda siliniyor, siyah ekran kalıyordu)
+      if (err.isEmpty) setState(() => err = '${tx('Video açılamadı (sunucudan cevap gelmedi).')}\n\n${_info()}');
       return;
     }
     // parça listesi gelsin
