@@ -2,6 +2,7 @@
 
   dene.py sunucu  → docker'da Jellyfin; tool/preview/img'deki uydurma yapımlarla kütüphane kurar
   dene.py donus   → yalnızca ana ekrana gidip dönme (commit iletisinde [yalnız dönüş])
+  dene.py yol     → yalnızca görüntünün yolları: doğrudan, ekran kartı, kopyalama; işlemci yükü (commit iletisinde [yalnız yol])
   dene.py gez     → APK'yı kurar, tuşlarla gezer; ekran görüntülerini /tmp/ekran'a yazar, oynatmayı Jellyfin'in
                     oturum bilgisinden doğrular"""
 import datetime
@@ -93,6 +94,17 @@ def sunucu():
            "-c:v libx264 -preset ultrafast -crf 34 -g 12 -pix_fmt yuv420p -c:a aac -b:a 96k /tmp/ornek4k.mkv")
     assert r.returncode == 0, r.stderr
 
+    # Mi Stick 4K'da kasan filmin eşi: 1918×802, 24 kare, 10 Mb/sn H.264, EAC3 5.1, gömülü Türkçe altyazı
+    r = sh("ffmpeg -loglevel error -y -f lavfi -i testsrc2=s=1918x802:r=24000/1001 -f lavfi -i sine=440:b=4 -i /tmp/tur.srt -t 420 -map 0 -map 1 -map 2 "
+           "-vf noise=alls=10:allf=t -c:v libx264 -preset ultrafast -b:v 10M -maxrate 14M -bufsize 20M -g 96 -pix_fmt yuv420p "
+           "-c:a eac3 -ac 6 -b:a 768k -c:s srt -metadata:s:a:0 language=eng -metadata:s:s:0 language=tur /tmp/ornekstick.mkv")
+    assert r.returncode == 0, r.stderr
+    # çiplerin çözemediği tür (H.264 10 bit): doğrudan yol olmayınca uygulama kendiliğinden öteki yola geçmeli
+    r = sh("ffmpeg -loglevel error -y -f lavfi -i testsrc2=s=1280x720:r=24 -f lavfi -i sine=440:b=4 -t 180 -map 0 -map 1 "
+           "-c:v libx264 -preset ultrafast -crf 26 -g 48 -pix_fmt yuv420p10le -c:a aac -b:a 96k /tmp/ornek10bit.mkv")
+    assert r.returncode == 0, r.stderr
+    print("Mi Stick örneği", os.path.getsize("/tmp/ornekstick.mkv") // 1024 // 1024, "MB")
+
     def art(k, d):
         for a, b in (("p.jpg", "poster.jpg"), ("l.jpg", "backdrop.jpg"), ("logo.png", "logo.png")):
             if (IMG / f"{k}-{a}").exists():
@@ -101,7 +113,8 @@ def sunucu():
     for k, (ad, yil, tur, konu) in FILM.items():
         d = M / "filmler" / f"{ad} ({yil})"
         d.mkdir(parents=True)
-        sh(f"cp --reflink=auto /tmp/ornek{'4k' if k == 'fener' else ''}.mkv '{d}/{ad} ({yil}).mkv'")
+        ornek = {"fener": "4k", "tren": "stick", "mavi": "10bit"}.get(k, "")
+        sh(f"cp --reflink=auto /tmp/ornek{ornek}.mkv '{d}/{ad} ({yil}).mkv'")
         nfo(d / f"{ad} ({yil}).nfo", "movie", title=ad, year=yil, plot=konu, genre=tur, mpaa="13+", rating="7.4")
         art(k, d)
     for k, (ad, yil, tur, konu, sez) in DIZI.items():
@@ -319,6 +332,100 @@ def cik(tok):
         tus("geri"); time.sleep(3)
 
 
+def motor():
+    """Oynatma motorunun günlükteki son görüntü çıkışı: (çıkış, kare biçimi)"""
+    v = re.findall(r"cplayer info: VO: \[(\w+)\] (.*)", adb("logcat", "-d", "-s", "flutter:V"))
+    return (v[-1][0], v[-1][1].strip().split()[-1]) if v else ("", "")
+
+
+def surec():
+    """Uygulamanın şimdiye kadar kullandığı işlemci süresi (sn)"""
+    pid = adb("shell", "pidof", PKT).split()[0]
+    a = adb("shell", "cat", f"/proc/{pid}/stat").rsplit(")", 1)[1].split()
+    return (int(a[11]) + int(a[12])) / 100
+
+
+def yuk(ad, sn=12):
+    a, t = surec(), time.time()
+    time.sleep(sn)
+    v = round((surec() - a) / (time.time() - t) * 100)
+    print(f"   işlemci yükü, {ad}: %{v} (bir çekirdeğin)", flush=True)
+    return v
+
+
+def panel(satir):
+    """Ses ve altyazı menüsünü açar, sol sütunda [satir] aşağı iner"""
+    tus("yukari"); time.sleep(.6)
+    tus("ok"); time.sleep(.8)
+    tus(f"asagi*{satir}", ara=.35)
+
+
+def yol():
+    """Görüntünün ekrana gittiği yollar: üçünde de görüntü çıksın, doğrudan yolda işlemci boş kalsın"""
+    tok = basla()
+    cz = sorted(set(re.findall(r"\b((?:c2|OMX)\.[\w.]*(?:avc|h264)[\w.]*decoder)", adb("shell", "dumpsys", "media.player"))))
+    print("H.264 çözücüler:", cz)
+    cip = any(not c.startswith("OMX.google") for c in cz)  # motor Google'ın eski yazılım çözücüsünü kullanmıyor
+    tus("asagi*2"); cek("devam-karti")
+    tus("ok")
+    wait("oynatma başladı", lambda: oturum(tok), 60, must=False)
+    goruntu("açılışta görüntü çıkıyor", cek("yol-dogrudan", 7))
+    print("motor", motor(), "oturum", oturum(tok))
+    check("film arkadaki katmanda oynuyor", motor() == (("mediacodec_embed", "mediacodec") if cip else motor()), motor())
+    y = {"Doğrudan": yuk("Doğrudan")}
+    # sol sütun: 1 ses parçası, hız, gece modu, giriş atla, görüntü yolu, oynatma bilgisi
+    panel(5); tus("ok"); cek("yol-menu"); tus("geri"); cek("yol-bilgi", 3)
+    for ad in ("Ekran kartı", "Kopyalama", "Doğrudan"):
+        panel(4); tus("ok"); cek("yol-menu-" + ad.split()[0].lower()); tus("geri"); time.sleep(9)
+        goruntu(f"{ad}: görüntü çıkıyor", cek("yol-" + ad.split()[0].lower(), 3))
+        print("motor", motor(), "oturum", oturum(tok))
+        y[ad + (" (yeniden)" if ad in y else "")] = yuk(ad)
+    check("doğrudan yolda işlemci daha boş", not cip or y["Doğrudan"] < y["Kopyalama"], y)
+    # duraklat, sar, sürdür
+    a = oturum(tok)
+    tus("ok"); time.sleep(2)
+    b = oturum(tok)
+    check("duraklattı", b and b[2], (a, b))
+    p1 = cek("yol-duraklatildi")
+    tus("sag*3", ara=.3); time.sleep(4)
+    goruntu("duraklatılmışken sarınca görüntü çıkıyor", cek("yol-sarildi"))
+    tus("ok"); time.sleep(4)
+    c = oturum(tok)
+    check("sardı ve sürdü", c and c[2] is False and 27 <= c[1] - b[1] <= 60, (b, c))
+    ana_ekrana_gidip_don(tok, "yol-donus")
+    print("motor", motor())
+    cik(tok)
+    cek("yol-cikis", 3)
+    # çipin çözemediği film: kendiliğinden öteki yola geçer
+    tus("yukari*8", ara=.4); tus("sag*2"); tus("ok"); time.sleep(2)
+    tus("asagi"); tus("ok"); yaz("mavi"); tus("ENTER"); time.sleep(3)
+    tus("ok"); cek("yol-10bit-film", 5)
+    tus("ok")
+    t = time.time()
+    if wait("10 bit film başladı", lambda: oturum(tok), 60, must=False):
+        print("başlaması", round(time.time() - t, 1), "sn")
+        goruntu("10 bit filmde görüntü çıkıyor", cek("yol-10bit", 7))
+        print("motor", motor())
+        check("10 bit film arkadaki katmanda değil", motor()[0] == "gpu", motor())
+        cik(tok)
+    tus("geri*3"); time.sleep(1)
+    # dizi: bölüm değişince görüntü sürüyor mu
+    tus("yukari*8", ara=.4); tus("ok"); time.sleep(2)
+    cek("yol-ana")
+    tus("asagi*2"); tus("sag"); tus("ok")
+    if wait("bölüm başladı", lambda: oturum(tok), 60, must=False):
+        goruntu("bölümde görüntü çıkıyor", cek("yol-bolum", 6))
+        ilk = oturum(tok)
+        print("motor", motor(), ilk)
+        tus("asagi"); time.sleep(1.5); tus("sag"); tus("ok"); time.sleep(9)
+        check("sonraki bölüme geçti", oturum(tok) and oturum(tok)[0] != ilk[0], (ilk, oturum(tok)))
+        goruntu("sonraki bölümde görüntü çıkıyor", cek("yol-bolum-2", 3))
+        print("motor", motor(), oturum(tok))
+        cik(tok)
+    cek("yol-son", 2)
+    son()
+
+
 def donus():
     """Kısa deneme: yalnızca oynatırken ana ekrana gidip dönme (iki kez)"""
     tok = basla()
@@ -457,4 +564,4 @@ def son():
     sys.exit(1 if fails else 0)
 
 
-{"sunucu": sunucu, "gez": gez, "donus": donus}[sys.argv[1]]()
+{"sunucu": sunucu, "gez": gez, "donus": donus, "yol": yol}[sys.argv[1]]()

@@ -40,7 +40,7 @@ jobs:
           gh release upload tv-deneme "$F" --clobber -R ${{ github.repository }}
 
   # Benzetici + gerçek Jellyfin: kumanda tuşlarıyla gezer, ekran görüntüsü alır.
-  # "tv" gerçek Android TV sistemi (Android 16); "goruntu" aynı tur, Android 14.
+  # "tv" gerçek Android TV sistemi (Android 16); "goruntu" Mi Stick 4K'nın Android'i (11), "eski" 1080p Mi Stick'inki (9).
   dene:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -49,7 +49,8 @@ jobs:
       matrix:
         include:
           - {ad: tv, api: 36, hedef: android-tv, dal: tv-ekran}
-          - {ad: goruntu, api: 34, hedef: google_apis, dal: tv-goruntu}
+          - {ad: goruntu, api: 30, hedef: google_apis, dal: tv-goruntu}
+          - {ad: eski, api: 28, hedef: google_apis, dal: tv-eski}
     name: dene-${{ matrix.ad }}
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +82,7 @@ jobs:
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: false
-          script: python3 -u tool/android/dene.py ${{ contains(github.event.head_commit.message, '[yalnız dönüş]') && 'donus' || 'gez' }}
+          script: python3 -u tool/android/dene.py ${{ contains(github.event.head_commit.message, '[yalnız dönüş]') && 'donus' || contains(github.event.head_commit.message, '[yalnız yol]') && 'yol' || 'gez' }}
       # görüntüler tek commit'lik dala yazılır
       - if: always()
         run: |

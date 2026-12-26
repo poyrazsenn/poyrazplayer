@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 import 'api.dart';
 import 'nav.dart';
 import 'theme_music.dart';
+import 'tv.dart';
 import 'widgets.dart';
 
 const kTrailerModes = {'on': 'Açık', 'wifi': 'Sadece Wi-Fi', 'off': 'Kapalı'};
@@ -77,7 +78,23 @@ class _TrailerBackdropState extends State<TrailerBackdrop> with WidgetsBindingOb
     return px < widget.height * .6;
   }
 
+  /// TV: film açılınca fragman çipin çözücüsünü bırakır. Küçük cihazlarda aynı anda iki çözücü olmayabiliyor; dolu
+  /// bulan film işlemciyle çözülür ve kasar.
+  void _free() {
+    final v = c;
+    if (v == null) return;
+    v.removeListener(_tick);
+    v.dispose();
+    ramp?.cancel();
+    setState(() {
+      c = null;
+      shown = false;
+      ended = true;
+    });
+  }
+
   void _sync() {
+    if (kTv && playerOpen.value) return _free();
     final v = c;
     if (v == null || !v.value.isInitialized || ended) return;
     final go = _visible && active;
@@ -131,7 +148,7 @@ class _TrailerBackdropState extends State<TrailerBackdrop> with WidgetsBindingOb
         v.dispose();
         return;
       }
-      if (!mounted) {
+      if (!mounted || (kTv && playerOpen.value)) {
         v.dispose();
         return;
       }

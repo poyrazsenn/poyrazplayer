@@ -403,6 +403,10 @@ class Api {
     sharedChanged();
   }
 
+  /// TV: görüntünün ekrana gittiği yol (kTvPaths). Cihaza özeldir, hesaba yazılmaz.
+  int get tvPath => (prefs.getInt('tvPath') ?? 0).clamp(0, 2);
+  set tvPath(int v) => prefs.setInt('tvPath', v);
+
   /// 0 alt, 1 biraz yukarı, 2 yukarı, 3 siyah bant
   int get subLift => prefs.getInt('sublift') ?? 0;
   set subLift(int v) {

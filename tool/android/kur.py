@@ -191,22 +191,50 @@ assert "FlutterActivity" in et.read_text(), "MainActivity beklenen yerde değil"
 et.write_text("""package com.poyrazsenn.jellyplus
 
 import android.content.Context
+import android.graphics.Color
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import android.view.Gravity
 import android.view.KeyEvent
+import android.view.Surface
+import android.view.SurfaceHolder
+import android.view.SurfaceView
 import android.view.View
 import android.view.WindowInsets
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.RenderMode
+import io.flutter.embedding.android.TransparencyMode
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 private fun yaz(ne: () -> String) {
     if (Log.isLoggable("PoyrazTV", Log.VERBOSE)) Log.v("PoyrazTV", ne())
 }
 
 class MainActivity : FlutterActivity() {
+    private val film = Film(this)
+
+    // Film arayüzün arkasındaki kendi katmanında oynar; arayüz katmanı saydam olmazsa görünmez
+    override fun getRenderMode(): RenderMode = RenderMode.surface
+    override fun getTransparencyMode(): TransparencyMode = TransparencyMode.transparent
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        film.bagla(flutterEngine.dartExecutor.binaryMessenger)
+    }
+
     override fun setContentView(view: View?) {
-        super.setContentView(TusKutusu(this).apply { addView(view) })
+        val kutu = TusKutusu(this).apply { addView(view) }
+        film.kutu = kutu
+        super.setContentView(kutu)
     }
 
     // Flutter arkaya geçerken görünümünü gizler; dönüşte Android'in odağı boşta kalmasın
@@ -243,6 +271,137 @@ class TusKutusu(c: Context) : FrameLayout(c) {
             return true
         }
         return super.dispatchKeyEventPreIme(event)
+    }
+}
+
+/**
+ * Filmin katmanı (lib/tv_video.dart → TvSurface). Çipin çözücüsü kareleri bu görünümün yüzeyine kendisi çizer, sistem de
+ * ayrı bir ekran katmanı olarak gösterir: kare ne işlemciden ne ekran kartından geçer. Yalnızca film açıkken vardır.
+ */
+class Film(private val baglam: Context) : SurfaceHolder.Callback, MethodChannel.MethodCallHandler {
+    var kutu: FrameLayout? = null
+    private var kanal: MethodChannel? = null
+    private val sira = Handler(Looper.getMainLooper())
+    private var kat: SurfaceView? = null
+    private var adres = 0L
+    private var oran = 16.0 / 9
+    private var hiz = 0f
+
+    fun bagla(m: BinaryMessenger) {
+        kanal = MethodChannel(m, "poyraz_film").also { it.setMethodCallHandler(this) }
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "ac" -> {
+                oran = call.argument<Double>("oran") ?: oran
+                hiz = (call.argument<Double>("hiz") ?: 0.0).toFloat()
+                kutu?.let { k ->
+                    if (kat == null) {
+                        k.setBackgroundColor(Color.BLACK) // geniş ekran filmin üstündeki ve altındaki bant
+                        val v = SurfaceView(baglam)
+                        kat = v
+                        v.holder.addCallback(this)
+                        k.addView(v, 0, FrameLayout.LayoutParams(1, 1, Gravity.CENTER))
+                    }
+                }
+                yerlestir()
+                kareHizi()
+                result.success(adres)
+            }
+            "oran" -> {
+                oran = call.arguments as Double
+                yerlestir()
+                result.success(null)
+            }
+            "kapat" -> {
+                kat?.let { kutu?.removeView(it) }
+                kat = null
+                kutu?.background = null
+                birak()
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    /** Görüntüyü oranını bozmadan ekrana sığdırır */
+    private fun yerlestir() {
+        val k = kutu ?: return
+        val v = kat ?: return
+        if (k.width == 0 || oran <= 0) return
+        var en = min(k.width.toDouble(), k.height * oran)
+        var boy = en / oran
+        // 1918×802 gibi bir filmde kenarda bir iki noktalık şerit kalmasın
+        if (k.width - en < 4) en = k.width.toDouble()
+        if (k.height - boy < 4) boy = k.height.toDouble()
+        val p = v.layoutParams
+        if (p.width == en.roundToInt() && p.height == boy.roundToInt()) return
+        p.width = en.roundToInt()
+        p.height = boy.roundToInt()
+        v.layoutParams = p
+        yaz { "film katmanı ${p.width}x${p.height}" }
+    }
+
+    /** Televizyon filmin kare hızına geçebilsin; geçip geçmeyeceğine sistemin "kare hızını eşleştir" ayarı karar verir */
+    private fun kareHizi() {
+        val y = kat?.holder?.surface ?: return
+        if (hiz <= 0 || !y.isValid) return
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                y.setFrameRate(hiz, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE, Surface.CHANGE_FRAME_RATE_ALWAYS)
+            } else if (Build.VERSION.SDK_INT >= 30) {
+                y.setFrameRate(hiz, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE)
+            }
+        } catch (e: Exception) {
+            yaz { "kare hızı: $e" }
+        }
+    }
+
+    override fun surfaceCreated(holder: SurfaceHolder) {
+        adres = Adres.al(holder.surface)
+        yaz { "film katmanı hazır $adres" }
+        kareHizi()
+        kanal?.invokeMethod("yuzey", adres)
+    }
+
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+        yaz { "film katmanı değişti ${width}x$height" }
+    }
+
+    override fun surfaceDestroyed(holder: SurfaceHolder) {
+        yaz { "film katmanı gitti $adres" }
+        birak()
+        kanal?.invokeMethod("yuzey", 0L)
+    }
+
+    private fun birak() {
+        val eski = adres
+        adres = 0
+        // motor eski katmanı bir süre daha kullanıyor olabilir (media_kit da 5 saniye bekler)
+        if (eski != 0L) sira.postDelayed({ Adres.ver(eski) }, 5000)
+    }
+}
+
+/** Yüzeyin oynatma motoruna verilen adresi; media_kit'in kendi yardımcısıyla alınır (kütüphanesinin parçası) */
+private object Adres {
+    private val sinif = Class.forName("com.alexmercerind.mediakitandroidhelper.MediaKitAndroidHelper")
+    private val yeni = sinif.getDeclaredMethod("newGlobalObjectRef", Any::class.java).apply { isAccessible = true }
+    private val sil = sinif.getDeclaredMethod("deleteGlobalObjectRef", java.lang.Long.TYPE).apply { isAccessible = true }
+
+    fun al(y: Surface): Long = try {
+        yeni.invoke(null, y) as Long
+    } catch (e: Throwable) {
+        Log.e("PoyrazTV", "yüzey adresi", e)
+        0L
+    }
+
+    fun ver(a: Long) {
+        try {
+            sil.invoke(null, a)
+        } catch (e: Throwable) {
+            Log.e("PoyrazTV", "yüzey adresi", e)
+        }
     }
 }
 """)

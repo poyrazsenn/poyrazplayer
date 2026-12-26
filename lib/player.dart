@@ -14,6 +14,7 @@ import 'downloads.dart';
 import 'main.dart' show allowAppOrientations;
 import 'syncplay.dart';
 import 'tv.dart';
+import 'tv_video.dart';
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -53,12 +54,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
   final api = Api.I;
   static const _mpvLog = bool.fromEnvironment('MPVLOG'); // yalnızca deneme derlemesi
   AppLifecycleListener? _life; // yalnızca TV
-  late final Player player =
+  static Player _newPlayer() =>
       Player(configuration: PlayerConfiguration(bufferSize: 64 * 1024 * 1024, logLevel: _mpvLog ? MPVLogLevel.v : MPVLogLevel.error));
-  late final VideoController vctl = VideoController(
+  late Player player = _newPlayer();
+  late VideoController vctl = VideoController(
     player,
     configuration: const VideoControllerConfiguration(enableHardwareAcceleration: true),
   );
+  final _pSubs = <StreamSubscription>[]; // oynatıcının kendi olayları (TV'de yol değişince oynatıcı yenilenir)
   /// mpv'nin kullandığı çözücü: videotoolbox = donanım (az pil), boş/no = yazılım (çok pil)
   String hw = '';
   Object? _lastSeg;
@@ -140,8 +143,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
         });
       }));
     }
-    if (_mpvLog) subs.add(player.stream.log.listen((l) => debugPrint('mpv ${l.prefix} ${l.level}: ${l.text}')));
-    subs.addAll([
+    if (kTv) TvSurface.ref.addListener(_onSurface);
+    _listenPlayer();
+    _start(widget.item, restart: widget.restart, syncTicks: (widget.item['_syncTicks'] as num?)?.toInt());
+  }
+
+  void _listenPlayer() {
+    if (_mpvLog) _pSubs.add(player.stream.log.listen((l) => debugPrint('mpv ${l.prefix} ${l.level}: ${l.text}')));
+    _pSubs.addAll([
       player.stream.position.listen((p) {
         pos = p;
         _onPos();
@@ -184,15 +193,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
           _subFailed();
           return;
         }
+        // doğrudan yol bu dosyayı açamadıysa kopyalama yolu denenecek (_directOk)
+        if (_path == 0 && RegExp(r'video|codec|decod|hwdec', caseSensitive: false).hasMatch(e)) return;
         if (!ready && err.isEmpty) setState(() => err = '${tx('Video açılamadı.')}\n\n${_redact(e)}\n\n${_info()}');
       }),
     ]);
-    _start(widget.item, restart: widget.restart, syncTicks: (widget.item['_syncTicks'] as num?)?.toInt());
   }
 
   @override
   void dispose() {
-    if (kTv) HardwareKeyboard.instance.removeHandler(_anyKey);
+    if (kTv) {
+      HardwareKeyboard.instance.removeHandler(_anyKey);
+      TvSurface.ref.removeListener(_onSurface);
+      _statT?.cancel();
+      _pathT?.cancel();
+    }
     _life?.dispose();
     _scrubT?.cancel();
     _root.dispose();
@@ -208,12 +223,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _syncT?.cancel();
     _bufT?.cancel();
     if (brightTouched) ScreenBrightness().resetScreenBrightness().catchError((_) {});
-    for (final s in subs) {
+    for (final s in [...subs, ..._pSubs]) {
       s.cancel();
     }
     if (!closed) _stopCurrent();
     SyncPlay.I.playerClosed(this);
     player.dispose();
+    if (kTv) TvSurface.close(this);
     WakelockPlus.disable();
     Downloads.I.cleanupWatched();
     Downloads.I.sync();
@@ -357,10 +373,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _bufSent = false;
     _syncT?.cancel();
     if (mounted) setState(() => buffering = true);
+    if (kTv) {
+      await _bindPath();
+      if (!mounted || tok != openTok) return;
+    }
     try {
       await (player.platform as dynamic).setProperty('audio-channels', const ['auto-safe', '5.1,stereo,mono', 'stereo'][api.audioCh.clamp(0, 2)]);
     } catch (_) {}
-    if (kTv) {
+    if (kTv && _path != 0) {
       // televizyonların ekran kartı telefonunkinden zayıf: ağır ölçekleme süzgeçleri kapalı
       for (final e in const {
         'scale': 'bilinear',
@@ -408,6 +428,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
     await _applyDelay();
     await player.setRate(_sync ? 1 : speed); // odada herkes aynı hızda
     if (!mounted || tok != openTok) return;
+    if (_path == 0) {
+      final ok = await _directOk(tok);
+      if (!mounted || closed || tok != openTok) return;
+      if (!ok) {
+        TvSurface.failed.add(_codec);
+        return _open(startAt);
+      }
+    }
     // mpv'nin açılışta verdiği ölümcül olmayan hata ("ses aygıtı", "altyazı") oynayan videonun üstünü kapatmasın
     if (err.isNotEmpty) setState(() => err = '');
     if (_sync) {
@@ -823,7 +851,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (closed) return;
     closed = true;
     await _stopCurrent();
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    if (_clear) setState(() => _clear = false); // kapanış geçişinde arkadaki katman görünmesin
+    Navigator.of(context).pop();
   }
 
   // =================== kontroller ===================
@@ -836,6 +866,218 @@ class _PlayerScreenState extends State<PlayerScreen> {
         if (kTv) _root.requestFocus();
       }
     });
+  }
+
+  // =================== TV: görüntünün yolu ===================
+  /// Bu oynatıcının bağlandığı yol (kTvPaths sırası); null = henüz bağlanmadı (iPhone'da hep null)
+  int? _path;
+
+  /// Doğrudan yol açık: sayfanın zemini saydam, arkadaki film katmanı görünür
+  bool _clear = false;
+  Future<void> _pathQ = Future.value(); // bağlama işleri üst üste binmesin
+  Timer? _pathT, _statT;
+
+  Future<void> _mpv(Map<String, String> m) async {
+    for (final e in m.entries) {
+      try {
+        await (player.platform as dynamic).setProperty(e.key, e.value);
+      } catch (_) {}
+    }
+  }
+
+  Future<String> _mpvGet(String k) async {
+    try {
+      return '${await (player.platform as dynamic).getProperty(k)}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  String get _codec => '${_video?['Codec']} ${_video?['BitDepth'] ?? 8}';
+
+  /// Film açılmadan önce: oynatıcıyı istenen yola bağlar
+  Future<void> _bindPath() => _pathQ = _pathQ.then((_) => _bind()).catchError((Object e) => debugPrint('görüntü yolu: $e'));
+
+  Future<void> _bind() async {
+    if (!mounted || closed) return;
+    var want = api.tvPath;
+    if (want == 0 && TvSurface.failed.contains(_codec)) want = 2;
+    if (_path != null && _path != want) await _swapPlayer();
+    if (!mounted) return;
+    if (want == 0) {
+      double n(dynamic x) => x is num ? x.toDouble() : 0;
+      final v = _video, w = n(v?['Width']), h = n(v?['Height']);
+      final fps = n(v?['RealFrameRate'] ?? v?['AverageFrameRate']);
+      final open = await TvSurface.open(this, w > 0 && h > 0 ? w / h : 16 / 9, fps);
+      if (!mounted) return;
+      if (open) {
+        if (_path == null) {
+          _path = 0;
+          await _mpv(_tvCache);
+          await _attach();
+        }
+        unawaited(_reveal());
+        return;
+      }
+      if (_path == 0) await _swapPlayer();
+      want = 2;
+    }
+    if (_path != null || !mounted) return;
+    unawaited(TvSurface.close(this));
+    await _mpv(_tvCache);
+    // benzeticide de cihazdakiyle aynı seçim yapılsın diye hwdec açıkça yazılır
+    vctl = VideoController(player, configuration: VideoControllerConfiguration(hwdec: want == 1 ? 'mediacodec' : 'auto-safe'));
+    setState(() {
+      _path = want;
+      _clear = false;
+    });
+  }
+
+  /// Küçük cihazların belleği 1–2 GB: geriye doğru saklanan bölüm kısa tutulur
+  static const _tvCache = {'demuxer-max-back-bytes': '16777216'};
+
+  /// Sayfa açılırken saydam olursa altındaki sayfa görünür: önce geçişin bitmesi beklenir
+  Future<void> _reveal() async {
+    final a = ModalRoute.of(context)?.animation;
+    for (var i = 0; i < 20 && a != null && !a.isCompleted; i++) {
+      await Future.delayed(const Duration(milliseconds: 50));
+      if (!mounted) return;
+    }
+    if (!closed && _path == 0 && !_clear) setState(() => _clear = true);
+  }
+
+  /// Motoru arkadaki katmana bağlar. Katman kapanmışsa (uygulama arkada) görüntü bırakılır, ses ve konum kalır.
+  Future<void> _attach() async {
+    final id = TvSurface.ref.value;
+    await _mpv({'vid': 'no', 'vo': 'null'});
+    if (id == 0) return;
+    await _mpv({
+      'hwdec': 'mediacodec',
+      'hwdec-codecs': 'h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1',
+      'wid': '$id',
+      'vo': 'mediacodec_embed',
+      'vid': 'auto', // katman değişince görüntü parçası yeniden seçilmeli, yoksa çözücü eski katmana çizer
+    });
+  }
+
+  /// Uygulama arkaya gidince Android katmanı siler, dönünce yenisini verir
+  void _onSurface() {
+    if (_path != 0 || closed) return;
+    _pathQ = _pathQ.then((_) async {
+      if (!mounted || closed || _path != 0) return;
+      await _attach();
+      if (TvSurface.ref.value != 0 && ready) await player.seek(player.state.position);
+    }).catchError((Object e) => debugPrint('görüntü katmanı: $e'));
+  }
+
+  /// Çözücü filmi gerçekten katmana veriyor mu? Çipin çözemediği dosyada motor görüntüyü kapatır (vid=no).
+  /// Yavaş ağda ilk kare geç gelebilir: süre, veri gelmeye başladıktan sonra sayılır.
+  Future<bool> _directOk(int tok) async {
+    final t = Stopwatch();
+    while (mounted && !closed && tok == openTok) {
+      final hd = await _mpvGet('hwdec-current'), on = await _mpvGet('vo-configured');
+      if (hd == 'mediacodec' && on == 'yes') {
+        final a = double.tryParse(await _mpvGet('video-params/aspect')) ?? 0;
+        if (a > .3) unawaited(TvSurface.shape(a));
+        return true;
+      }
+      if (TvSurface.ref.value == 0) return true; // uygulama arkada; dönünce yeniden bağlanır
+      if (!t.isRunning && (double.tryParse(await _mpvGet('demuxer-cache-duration')) ?? 0) > 1) t.start();
+      if (await _mpvGet('vid') == 'no' || t.elapsed > const Duration(seconds: 6)) {
+        debugPrint('doğrudan yol olmadı: $_codec hwdec=$hd vo=$on ${t.elapsedMilliseconds} ms');
+        return false;
+      }
+      await Future.delayed(const Duration(milliseconds: 60));
+    }
+    return true;
+  }
+
+  /// Motorun görüntü çıkışı çalışırken değişmiyor: yol değişince oynatıcı yenilenir
+  Future<void> _swapPlayer() async {
+    final old = player;
+    for (final s in _pSubs) {
+      s.cancel();
+    }
+    _pSubs.clear();
+    try {
+      await old.stop();
+    } catch (_) {}
+    unawaited(old.dispose());
+    if (!mounted) return;
+    player = _newPlayer();
+    _path = null;
+    playing = false; // yeni oynatıcının ilk "oynuyor" haberi yutulmasın
+    hw = '';
+    _listenPlayer();
+    if (night) await _setNight(true);
+  }
+
+  void _nextPath() {
+    api.tvPath = (api.tvPath + 1) % kTvPaths.length;
+    TvSurface.failed.clear();
+    setState(() {});
+    // art arda basınca her seferinde yeniden açılmasın
+    _pathT?.cancel();
+    _pathT = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted && !closed && it != null) _reopen();
+    });
+  }
+
+  // ---- oynatma bilgisi: ekranın köşesinde, saniyede bir yenilenir ----
+  Map<String, String> _stats = const {};
+
+  void _toggleStats() {
+    if (_statT != null) {
+      _statT!.cancel();
+      return setState(() {
+        _statT = null;
+        _stats = const {};
+      });
+    }
+    setState(() => _statT = Timer.periodic(const Duration(seconds: 1), (_) => _readStats()));
+    _readStats();
+  }
+
+  Future<void> _readStats() async {
+    final m = <String, String>{};
+    for (final k in const ['hwdec-current', 'current-vo', 'container-fps', 'estimated-vf-fps', 'frame-drop-count', 'decoder-frame-drop-count', 'vo-delayed-frame-count', 'avsync', 'demuxer-cache-duration']) {
+      m[k] = await _mpvGet(k);
+    }
+    if (mounted && _statT != null) setState(() => _stats = m);
+  }
+
+  Widget _statCard() {
+    String num_(String k, [int d = 0]) {
+      final v = double.tryParse(_stats[k] ?? '');
+      return v == null ? '–' : v.toStringAsFixed(d).replaceAll('.', ',');
+    }
+
+    final info = {for (final r in _infoRows()) r.$1: r.$2};
+    final hd = _stats['hwdec-current'] ?? '';
+    final rows = [
+      ('Yol', '${kTvPaths[_path ?? 0]} · ${_stats['current-vo'] ?? ''}'),
+      ('Çözücü', hd.isEmpty || hd == 'no' ? 'Yazılım (işlemci)' : 'Çip ($hd)'),
+      ('Video', info['Video'] ?? '–'),
+      ('Kare hızı', '${num_('container-fps', 2)} · gelen ${num_('estimated-vf-fps', 1)}'),
+      ('Atlanan kare', '${num_('frame-drop-count')} · çözücüde ${num_('decoder-frame-drop-count')} · geciken ${num_('vo-delayed-frame-count')}'),
+      ('Ses', info['Ses'] ?? '–'),
+      ('Ses farkı', '${num_('avsync', 3)} sn'),
+      ('Arabellek', '${num_('demuxer-cache-duration')} sn'),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(color: const Color(0xCC000000), borderRadius: BorderRadius.circular(14)),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: 104, child: T(r.$1, style: const TextStyle(fontSize: 13, color: Color(0x99F5F5F7)))),
+              Expanded(child: Text(r.$2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+            ]),
+          ),
+      ]),
+    );
   }
 
   // =================== TV: kumanda ===================
@@ -1265,6 +1507,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                 ),
                               ),
                             )),
+                        if (kTv) ...[
+                          row(const T('Görüntü yolu', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                              right: val(kTvPaths[api.tvPath]), onTap: _nextPath),
+                          row(const T('Oynatma bilgisi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                              right: val(_statT == null ? 'Kapalı' : 'Açık'), onTap: _toggleStats),
+                        ],
                         const SizedBox(height: 8),
                       ]),
                     ),
@@ -1572,7 +1820,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final curV = dragging ? dragV : min(maxV, pos.inMilliseconds / 1000.0);
 
     final body = CupertinoPageScaffold(
-      backgroundColor: Color(0xFF000000),
+      backgroundColor: _clear ? const Color(0x00000000) : const Color(0xFF000000),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -1587,14 +1835,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
         onDoubleTap: () => _seekBy(tapAt.dx < MediaQuery.sizeOf(context).width / 2 ? -10 : 10),
         child: Stack(children: [
           // video
-          Positioned.fill(
-            child: Video(
-              controller: vctl,
-              controls: NoVideoControls,
-              fill: Color(0xFF000000),
-              subtitleViewConfiguration: SubtitleViewConfiguration(visible: false),
+          // (TV'nin doğrudan yolunda film bu sayfanın arkasındaki katmandadır)
+          if (!kTv || (_path ?? 0) > 0)
+            Positioned.fill(
+              child: Video(
+                key: ObjectKey(vctl),
+                controller: vctl,
+                controls: NoVideoControls,
+                fill: Color(0xFF000000),
+                subtitleViewConfiguration: SubtitleViewConfiguration(visible: false),
+              ),
             ),
-          ),
+          if (kTv && _stats.isNotEmpty) Positioned(left: 44, top: 104, width: 400, child: IgnorePointer(child: _statCard())),
           // birlikte izle: kaç kişi, kim katıldı
           if (_sync)
             Positioned(
