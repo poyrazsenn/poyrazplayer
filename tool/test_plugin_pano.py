@@ -38,7 +38,8 @@ def wait(ad, f, n=75):
     sys.exit(f"HATA: {ad} — {v}")
 
 
-bilgi = wait("sunucu açıldı", lambda: req("GET", "/System/Info/Public"))
+# açılırken önce bir bekleme sunucusu cevap veriyor; onda sürüm yok
+wait("sunucu açıldı", lambda: (req("GET", "/System/Info/Public") or {}).get("Version"))
 wait("ilk kullanıcı", lambda: req("GET", "/Startup/User"))
 req("POST", "/Startup/Configuration", body={"UICulture": "en-US", "MetadataCountryCode": "US", "PreferredMetadataLanguage": "en"})
 req("POST", "/Startup/User", body={"Name": "ev", "Password": "deneme123"})
@@ -46,6 +47,7 @@ req("POST", "/Startup/RemoteAccess", body={"EnableRemoteAccess": True, "EnableAu
 req("POST", "/Startup/Complete")
 r = req("POST", "/Users/AuthenticateByName", body={"Username": "ev", "Pw": "deneme123"})
 tok, uid = r["AccessToken"], r["User"]["Id"]
+bilgi = req("GET", "/System/Info/Public")
 print("Jellyfin", bilgi["Version"], "· eklenti", [p["Version"] for p in req("GET", "/Plugins", tok) if p["Name"] == "Poyraz Tema"])
 req("POST", "/Library/VirtualFolders?name=Movies&collectionType=movies&refreshLibrary=true", tok,
     {"LibraryOptions": {"PathInfos": [{"Path": "/media"}], "EnableInternetProviders": False}})
