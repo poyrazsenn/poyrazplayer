@@ -1,6 +1,10 @@
+Türkçe · [English](RELEASE_NOTES.en.md)
+
 ## Poyraz Player 4.0 · Birlikte
 
-Şimdiye kadarki en büyük güncelleme: 3.0.6'dan sonra gelen her şey burada. Uygulamadaki "4.0'a hoş geldin" ve "Tüm yenilikler" sayfaları bu bölümden üretilir.
+Şimdiye kadarki en büyük güncelleme: 3.0.6'dan sonra gelen her şey burada.
+
+<!-- Uygulamadaki "4.0'a hoş geldin" ve "Tüm yenilikler" sayfaları bu bölümden üretilir (tool/gen_whats_new.py). İngilizcesi: RELEASE_NOTES.en.md -->
 
 **Öne çıkanlar**
 
