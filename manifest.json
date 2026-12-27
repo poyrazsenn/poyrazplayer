@@ -3,6 +3,14 @@
     "guid": "5eacc010-65b0-4df5-b3de-6958a110efcb",
     "versions": [
       {
+        "version": "1.15.0.0",
+        "changelog": "Poyraz Tema 1.15.0.0: the settings page, scheduled tasks and this description are now in English too; the page follows your Jellyfin language. / Ayar sayfası, görevler ve bu açıklama artık İngilizce de var; sayfa Jellyfin'in diline uyar",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.15.0.0/poyraz-tema_1.15.0.0.zip",
+        "checksum": "df0f237cb92480480b59a336968cc21d",
+        "timestamp": "2026-12-27T16:04:19Z"
+      },
+      {
         "version": "1.14.0.0",
         "changelog": "Poyraz Tema 1.14.0.0: sunucuda olan bir dizi duyurulunca yalnızca yeni bölümleri gizlenir, eskiler açık kalır; güvenlik düzeltmesi: misafir hesapları şifresiz kalabiliyordu (şifresiz kalanlar kendiliğinden silinir); geçide ulaşılamayınca bildirimler kaybolmaz, geç eklenen dosyalar da bildirilir; fragman ve tema müziğinde yanlış yapım seçilmesi düzeltildi",
         "targetAbi": "12.0.0.0",
@@ -33,19 +41,11 @@
         "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.12.0.0/poyraz-tema_1.12.0.0.zip",
         "checksum": "1fe73179c4692e6812fe0bab9553f4bc",
         "timestamp": "2026-12-22T10:03:59Z"
-      },
-      {
-        "version": "1.11.0.0",
-        "changelog": "Poyraz Tema 1.11.0.0: başka cihaza gönderilen indirmeler için o cihaza bildirim",
-        "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.11.0.0/poyraz-tema_1.11.0.0.zip",
-        "checksum": "596186cd74e3ff23bf650bd84976ff20",
-        "timestamp": "2026-12-21T14:51:55Z"
       }
     ],
     "name": "Poyraz Tema",
-    "description": "Tema müziği olmayan film ve dizilere YouTube'dan tema müziği bulur.",
-    "overview": "Themerr'in boş bıraktığı yapımlar için YouTube'da arar, en uygun sonucu theme.mp3 olarak indirir. Her gece çalışır; panodan elle bağlantı da verilebilir.",
+    "description": "The server side of Poyraz Player, a Jellyfin app for iPhone and iPad. Finds missing theme music and trailers, sends lock screen notifications, and announces upcoming movies and shows. / Poyraz Player'ın sunucu tarafı: eksik tema müziklerini ve fragmanları bulur, kilit ekranı bildirimleri gönderir, gelecek film ve dizileri duyurur.",
+    "overview": "Theme music, trailers, lock screen notifications and announcements for Poyraz Player. / Poyraz Player için tema müziği, fragman, kilit ekranı bildirimi ve duyurular.",
     "owner": "poyrazsenn",
     "category": "General",
     "imageUrl": "https://raw.githubusercontent.com/poyrazsenn/poyrazplayer/plugin-repo/icon.png"
