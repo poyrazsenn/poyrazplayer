@@ -480,7 +480,7 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
     sh(f"sudo chmod -R a+rwX {M}")
     task = next(t for t in A("GET", "/ScheduledTasks") if t["Key"] == "PoyrazTemaCleanup")
     A("POST", f"/ScheduledTasks/Running/{task['Id']}")
-    wait("temizlik bitti", lambda: "temizlik bitti" in logs(), 60, must=False)
+    wait("temizlik bitti", lambda: "cleanup finished" in logs(), 60, must=False)
     full = lambda p: os.path.exists(f"{p}/theme.mp3") and os.path.exists(f"{p}/trailers/trailer.mp4")
     check("bağlantı (symlink) olan filmin teması duruyor", full(link))
     check(".strm filmin teması duruyor", full(strm))
