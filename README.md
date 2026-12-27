@@ -108,16 +108,16 @@ Poyraz Player yalın bir Jellyfin sunucusuyla eksiksiz çalışır. Sunucunun y�
 
 - **Tema müziği ve fragmanlar:** Eksik olanları bulup sunucuya ekler. Film ve dizi sayfaları canlanır.
 - **Kilit ekranı bildirimleri:** Yeni eklenenler, takip edilen dizilerin yeni bölümleri ve yarın çıkacak bölümler. Apple hesabı, anahtar ya da ek kurulum gerekmez.
-- **Yakında sunucunda:** Pano'dan bir film ya da dizi seçip "25 Aralık'ta sunucuda" diye duyurursun. Herkesin ana sayfasında görünür, fragmanı izlenebilir, o gün bildirim gider. Tarihi değiştirirsen herkese "ertelendi" haberi gider.
+- **Yakında sunucunda:** Yönetim Paneli'nden bir film ya da dizi seçip "25 Aralık'ta sunucuda" diye duyurursun. Herkesin ana sayfasında görünür, fragmanı izlenebilir, o gün bildirim gider. Tarihi değiştirirsen herkese "ertelendi" haberi gider.
 - **Gün gelene kadar kilit:** Duyurduğun filmi önceden sunucuya koyabilirsin. Yöneticiler dışında kimse göremez ve oynatamaz, duyuru günü kendiliğinden açılır.
 
-**Kurulum:** Jellyfin'de Pano → Eklentiler → Depoları Yönet'e şu adresi ekle, eklenti listesinden **Poyraz Tema**'yı kur ve Jellyfin'i yeniden başlat:
+**Kurulum:** Jellyfin'de Yönetim Paneli → Eklentiler → Depoları Yönet'e şu adresi ekle, eklenti listesinden **Poyraz Tema**'yı kur ve Jellyfin'i yeniden başlat:
 
 ```
 https://raw.githubusercontent.com/poyrazsenn/poyrazplayer/plugin-repo/manifest.json
 ```
 
-Ayarlar Pano → Eklentiler → Poyraz Tema'da: bildirimleri aç ya da kapat, kendine deneme bildirimi gönder, Seerr'i bağla, Yakında duyurularını yönet.
+Ayarlar Yönetim Paneli → Eklentiler → Poyraz Tema'da: bildirimleri aç ya da kapat, kendine deneme bildirimi gönder, Seerr'i bağla, Yakında duyurularını yönet.
 
 <details>
 <summary>Bildirimler nasıl gidiyor, güvenli mi?</summary>

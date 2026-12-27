@@ -83,7 +83,7 @@ jobs:
             The server side of Poyraz Player, for Jellyfin 12. Install: Dashboard → Plugins → Manage Repositories, add this address, then install Poyraz Tema:
             https://raw.githubusercontent.com/${{ github.repository }}/plugin-repo/manifest.json
 
-            Poyraz Player'ın sunucu tarafı, Jellyfin 12 için. Kurulum: Pano → Eklentiler → Depoları Yönet'e aynı adresi ekle, sonra Poyraz Tema'yı kur.
+            Poyraz Player'ın sunucu tarafı, Jellyfin 12 için. Kurulum: Yönetim Paneli → Eklentiler → Depoları Yönet'e aynı adresi ekle, sonra Poyraz Tema'yı kur.
           files: poyraz-tema_${{ steps.ver.outputs.v }}.zip
           make_latest: false
 

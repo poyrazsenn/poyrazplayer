@@ -102,7 +102,7 @@ with sync_playwright() as p:
         sonra = req("GET", f"/Plugins/{ID}/Configuration", tok)
         check(f"[{ad}] kaydedince ayarlar aynı", once == sonra, (once, sonra))
         for url, dosya, var in ((f"{U}/web/#/dashboard/tasks", "gorevler", GOREV["tr" if ad == "tr" else "en"]),
-                                (f"{U}/web/#/dashboard/plugins/{ID}?name=Poyraz%20Tema", "eklenti", {"kilit ekranı" if ad == "tr" else "lock screen"})):
+                                (f"{U}/web/#/dashboard/plugins/{ID.replace('-', '')}?name=Poyraz%20Tema", "eklenti", {"kilit ekranı" if ad == "tr" else "lock screen"})):
             pg.goto(url)
             try:
                 pg.wait_for_function("t => t.every(x => document.body.innerText.includes(x))", arg=list(var), timeout=30000)

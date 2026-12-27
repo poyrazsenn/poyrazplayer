@@ -11,7 +11,7 @@
             <h2 class="sectionTitle">Poyraz Tema</h2>
             <p data-t>Tema müziği olmayan film ve dizileri YouTube'da arar ve klasörlerine <code>theme.mp3</code> olarak koyar.
                Themerr'in bulduklarına dokunmaz; sadece boş kalanları doldurur. Her gece 03:00'te çalışır
-               (Pano → Zamanlanmış Görevler → <b>Eksik tema müziklerini bul</b>; oradan hemen de başlatabilirsin).</p>
+               (Yönetim Paneli → Zamanlanmış Görevler → <b>Eksik tema müziklerini bul</b>; oradan hemen de başlatabilirsin).</p>
 
             <form id="PoyrazTemaConfigForm">
                 <div class="checkboxContainer checkboxContainer-withDescription">
@@ -145,7 +145,7 @@
             <h2 class="sectionTitle" style="margin-top:2em" data-t>Tema durumu</h2>
             <div id="ptSummary" style="margin-bottom:1em;opacity:.8"></div>
             <div style="margin-bottom:1em">
-                <select id="ptFilter" is="emby-select" style="max-width:240px">
+                <select id="ptFilter" is="emby-select" style="max-width:300px">
                     <option value="todo" data-t>Bulunamayanlar ve hatalar</option>
                     <option value="found" data-t>Bulunanlar</option>
                     <option value="all" data-t>Hepsi</option>
@@ -163,7 +163,7 @@
             <h2 class="sectionTitle" style="margin-top:2em" data-t>Fragman durumu</h2>
             <div id="pfSummary" style="margin-bottom:1em;opacity:.8"></div>
             <div style="margin-bottom:1em">
-                <select id="pfFilter" is="emby-select" style="max-width:240px">
+                <select id="pfFilter" is="emby-select" style="max-width:300px">
                     <option value="todo" data-t>Bulunamayanlar ve hatalar</option>
                     <option value="found" data-t>Bulunanlar</option>
                     <option value="all" data-t>Hepsi</option>
@@ -176,12 +176,12 @@
         (function () {
             var id = '5eacc010-65b0-4df5-b3de-6958a110efcb';
             var page = document.querySelector('#PoyrazTemaConfigPage');
-            // Pano Türkçeyse Türkçe, değilse İngilizce. Metnin Türkçesi anahtardır; {n} tekilse " || " öncesi yazılır.
+            // Yönetim paneli Türkçeyse Türkçe, değilse İngilizce. Metnin Türkçesi anahtardır; {n} tekilse " || " öncesi yazılır.
             // Yeni bir yazı eklenince karşılığı buraya da yazılır (tool/test_plugin_dil.py denetler).
             var TR = /^tr\b/i.test(document.documentElement.lang || navigator.language || '');
             var EN = {
                 // ayar formu
-                'Tema müziği olmayan film ve dizileri YouTube\'da arar ve klasörlerine <code>theme.mp3</code> olarak koyar. Themerr\'in bulduklarına dokunmaz; sadece boş kalanları doldurur. Her gece 03:00\'te çalışır (Pano → Zamanlanmış Görevler → <b>Eksik tema müziklerini bul</b>; oradan hemen de başlatabilirsin).': 'Searches YouTube for movies and shows without theme music and saves it in their folders as <code>theme.mp3</code>. It leaves what Themerr has found alone and only fills the gaps. Runs every night at 03:00 (Dashboard → Scheduled Tasks → <b>Find missing theme music</b>, where you can also start it right away).',
+                'Tema müziği olmayan film ve dizileri YouTube\'da arar ve klasörlerine <code>theme.mp3</code> olarak koyar. Themerr\'in bulduklarına dokunmaz; sadece boş kalanları doldurur. Her gece 03:00\'te çalışır (Yönetim Paneli → Zamanlanmış Görevler → <b>Eksik tema müziklerini bul</b>; oradan hemen de başlatabilirsin).': 'Searches YouTube for movies and shows without theme music and saves it in their folders as <code>theme.mp3</code>. It leaves what Themerr has found alone and only fills the gaps. Runs every night at 03:00 (Dashboard → Scheduled Tasks → <b>Find missing theme music</b>, where you can also start it right away).',
                 'Filmler': 'Movies',
                 'Diziler': 'Shows',
                 'Bir çalıştırmada en fazla': 'Maximum per run',
