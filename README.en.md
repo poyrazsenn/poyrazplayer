@@ -117,7 +117,7 @@ Poyraz Player works with a plain Jellyfin server. If you run the server, the fre
 https://raw.githubusercontent.com/poyrazsenn/poyrazplayer/plugin-repo/manifest.json
 ```
 
-Its settings are under Dashboard → Plugins → Poyraz Tema: turn notifications on or off, send yourself a test notification, connect Seerr and manage announcements. The settings page is in Turkish for now.
+Its settings are under Dashboard → Plugins → Poyraz Tema: turn notifications on or off, send yourself a test notification, connect Seerr and manage announcements. The page follows your Jellyfin language: Turkish if Jellyfin is in Turkish, English otherwise.
 
 <details>
 <summary>How are notifications delivered, and is it safe?</summary>
