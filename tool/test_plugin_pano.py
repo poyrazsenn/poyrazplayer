@@ -51,7 +51,18 @@ bilgi = req("GET", "/System/Info/Public")
 print("Jellyfin", bilgi["Version"], "· eklenti", [p["Version"] for p in req("GET", "/Plugins", tok) if p["Name"] == "Poyraz Tema"])
 req("POST", "/Library/VirtualFolders?name=Movies&collectionType=movies&refreshLibrary=true", tok,
     {"LibraryOptions": {"PathInfos": [{"Path": "/media"}], "EnableInternetProviders": False}})
-wait("film kütüphanede", lambda: req("GET", f"/Items?Recursive=true&IncludeItemTypes=Movie&userId={uid}", tok)["TotalRecordCount"] == 2)
+son = [time.time()]
+
+
+def filmler():
+    if req("GET", f"/Items?Recursive=true&IncludeItemTypes=Movie&userId={uid}", tok)["TotalRecordCount"] == 2:
+        return True
+    if time.time() - son[0] > 25:  # açılış görevleri sürerken istenen ilk tarama bazen boşa gidiyor
+        son[0] = time.time()
+        req("POST", "/Library/Refresh", tok)
+
+
+wait("film kütüphanede", filmler)
 req("POST", "/PoyrazTema/Announce", tok, {"TmdbId": 900009, "Kind": "movie", "Title": "Salt and Stone", "Year": 2026,
                                           "Date": str(dt.date.today() + dt.timedelta(days=9)), "Note": "", "Users": []})
 
