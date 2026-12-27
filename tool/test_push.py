@@ -209,7 +209,7 @@ def device(n, **keys):
 for n in kids:
     device(n, g_deneme=f"{CRED[n]}|1|tr|{tz}")
 
-wait("bildirim servisi hazır", lambda: "Poyraz Push açık" in logs(), 200)
+wait("bildirim servisi hazır", lambda: "Poyraz Push is on" in logs(), 200)
 DATA = os.path.dirname(wait("eklentinin veri klasörü", lambda: sh("sudo find /tmp/jfcfg -name push-state.json").stdout.strip(), 90))
 today = sh("docker exec jf date +%F").stdout.strip()
 tomorrow = str(dt.date.fromisoformat(today) + dt.timedelta(days=1))

@@ -6,6 +6,7 @@ on:
     paths:
       - 'server-plugin/**'
       - 'tool/update_plugin_manifest.py'
+      - 'tool/test_plugin_dil.py'
       - '.github/workflows/plugin.yml'
   workflow_dispatch:
 
@@ -46,7 +47,9 @@ jobs:
           fi
 
       - name: Kuralları dene (puanlama, bağlantı denetimi, kayıt dosyaları)
-        run: dotnet run --project server-plugin/Tests -c Release
+        run: |
+          dotnet run --project server-plugin/Tests -c Release
+          python3 tool/test_plugin_dil.py
 
       - name: Derle
         run: dotnet publish server-plugin/Jellyfin.Plugin.PoyrazTema/Jellyfin.Plugin.PoyrazTema.csproj -c Release -o out
@@ -77,8 +80,10 @@ jobs:
           tag_name: tema-v${{ steps.ver.outputs.v }}
           name: Poyraz Tema ${{ steps.ver.outputs.v }} (Jellyfin eklentisi)
           body: |
-            Jellyfin 12 için tema müziği eklentisi. Kurulum: Pano → Eklentiler → Depolar → şu adresi ekle:
+            The server side of Poyraz Player, for Jellyfin 12. Install: Dashboard → Plugins → Manage Repositories, add this address, then install Poyraz Tema:
             https://raw.githubusercontent.com/${{ github.repository }}/plugin-repo/manifest.json
+
+            Poyraz Player'ın sunucu tarafı, Jellyfin 12 için. Kurulum: Pano → Eklentiler → Depoları Yönet'e aynı adresi ekle, sonra Poyraz Tema'yı kur.
           files: poyraz-tema_${{ steps.ver.outputs.v }}.zip
           make_latest: false
 

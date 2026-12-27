@@ -23,8 +23,10 @@ if plug is None:
     man.append(plug)
 plug.update({
     'name': 'Poyraz Tema',
-    'description': 'Tema müziği olmayan film ve dizilere YouTube\'dan tema müziği bulur.',
-    'overview': 'Themerr\'in boş bıraktığı yapımlar için YouTube\'da arar, en uygun sonucu theme.mp3 olarak indirir. Her gece çalışır; panodan elle bağlantı da verilebilir.',
+    'description': 'The server side of Poyraz Player, a Jellyfin app for iPhone and iPad. Finds missing theme music and trailers, sends lock screen notifications, '
+                   'and announces upcoming movies and shows. / Poyraz Player\'ın sunucu tarafı: eksik tema müziklerini ve fragmanları bulur, kilit ekranı '
+                   'bildirimleri gönderir, gelecek film ve dizileri duyurur.',
+    'overview': 'Theme music, trailers, lock screen notifications and announcements for Poyraz Player. / Poyraz Player için tema müziği, fragman, kilit ekranı bildirimi ve duyurular.',
     'owner': 'poyrazsenn',
     'category': 'General',
     'imageUrl': f'https://raw.githubusercontent.com/{repo}/plugin-repo/icon.png',
@@ -38,6 +40,8 @@ entry = {
         '1.7': ': yaklaşan bölüm bildirimleri (takip edilen dizinin yeni bölümü 24 saat içinde yayındaysa)',
         '1.8': ': Seerr\'den istenen dizilerin yaklaşan bölümleri de bildiriliyor (sunucuda olmasa da)',
         '1.9': ': duyurular (Yakında): yapımı önceden duyur, afişli bildirim ve o gün hatırlatma',
+        '1.15': ': the settings page, scheduled tasks and this description are now in English too; the page follows your Jellyfin language. / '
+                'Ayar sayfası, görevler ve bu açıklama artık İngilizce de var; sayfa Jellyfin\'in diline uyar',
         '1.14': ': sunucuda olan bir dizi duyurulunca yalnızca yeni bölümleri gizlenir, eskiler açık kalır; güvenlik düzeltmesi: misafir hesapları şifresiz kalabiliyordu (şifresiz kalanlar kendiliğinden silinir); geçide ulaşılamayınca bildirimler kaybolmaz, geç eklenen dosyalar da bildirilir; fragman ve tema müziğinde yanlış yapım seçilmesi düzeltildi',
         '1.13': ': duyuru günü gelen film yeni eklenmiş sayılır (dosya önceden yüklenmiş olsa da), Bugün yayında bölümüne geçer ve "Sunucuna eklendi" bildirimi gider',
         '1.12': ': misafir hesapları (süresi dolunca kendiliğinden silinir)',

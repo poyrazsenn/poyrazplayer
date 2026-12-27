@@ -69,7 +69,7 @@ public class ThemeFinder
                 }
 
                 File.Move(tmp, p, true);
-                _log.LogInformation("Poyraz Tema: yt-dlp indirildi ({Asset})", asset);
+                _log.LogInformation(Dil.T("Poyraz Tema: yt-dlp indirildi ({Asset})", "Poyraz Tema: yt-dlp downloaded ({Asset})"), asset);
             }
             catch (Exception e) when (!ct.IsCancellationRequested)
             {
@@ -80,7 +80,7 @@ public class ThemeFinder
 
                 // her aramada 3 dakika beklenmesin; yarın yeniden dene
                 _toolRetry = DateTime.UtcNow.AddDays(1);
-                _log.LogWarning("Poyraz Tema: yt-dlp güncellenemedi, eldeki sürüm kullanılacak: {Msg}", e.Message);
+                _log.LogWarning(Dil.T("Poyraz Tema: yt-dlp güncellenemedi, eldeki sürüm kullanılacak: {Msg}", "Poyraz Tema: couldn't update yt-dlp, using the current version: {Msg}"), e.Message);
             }
 
             return p;

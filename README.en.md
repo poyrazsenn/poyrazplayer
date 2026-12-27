@@ -78,7 +78,7 @@ If it isn't your server, ask the person who runs it for the address and an accou
 ### <img src="docs/readme_icons/notifications.svg" height="20" alt="" align="center" /> Notifications
 - When a new movie, or a new episode of a show you follow, is added to the server[^push]
 - A reminder when a new episode of a show you follow airs within 24 hours[^push]
-- Announcements from your server: "Out December 25", "Postponed to January 15" and "Out today"[^push]
+- Announcements from your server: "Coming December 25", "Postponed to January 15" and "Out today"[^push]
 - A notification center in the app; choose what you hear about under Profile → Notifications
 
 ### <img src="docs/readme_icons/together.svg" height="20" alt="" align="center" /> Together

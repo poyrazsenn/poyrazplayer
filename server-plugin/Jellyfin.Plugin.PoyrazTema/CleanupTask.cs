@@ -37,11 +37,13 @@ public class CleanupTask : IScheduledTask
         _log = log;
     }
 
-    public string Name => "Sahipsiz fragmanları temizle";
+    public string Name => Dil.T("Sahipsiz fragmanları temizle", "Clean up leftover trailers");
 
     public string Key => "PoyrazTemaCleanup";
 
-    public string Description => "Filmi ya da dizisi silinmiş klasörlerde kalan theme.mp3 ve trailers/trailer.mp4 dosyalarını siler. Başka dosyalara dokunmaz.";
+    public string Description => Dil.T(
+        "Filmi ya da dizisi silinmiş klasörlerde kalan theme.mp3 ve trailers/trailer.mp4 dosyalarını siler. Başka dosyalara dokunmaz.",
+        "Deletes theme.mp3 and trailers/trailer.mp4 left behind in folders whose movie or show is gone. Touches no other files.");
 
     public string Category => "Poyraz Tema";
 
@@ -91,7 +93,7 @@ public class CleanupTask : IScheduledTask
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                _log.LogWarning("Poyraz Tema temizlik: {Root} taranamadı: {Msg}", root, e.Message);
+                _log.LogWarning(Dil.T("Poyraz Tema temizlik: {Root} taranamadı: {Msg}", "Poyraz Tema cleanup: couldn't scan {Root}: {Msg}"), root, e.Message);
             }
         }
 
@@ -141,15 +143,15 @@ public class CleanupTask : IScheduledTask
                     Directory.Delete(dir);
                 }
 
-                _log.LogInformation("Poyraz Tema temizlik: sahipsiz dosyalar silindi: {Dir}", dir);
+                _log.LogInformation(Dil.T("Poyraz Tema temizlik: sahipsiz dosyalar silindi: {Dir}", "Poyraz Tema cleanup: orphaned files deleted: {Dir}"), dir);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                _log.LogWarning("Poyraz Tema temizlik: {Dir} temizlenemedi: {Msg}", dir, e.Message);
+                _log.LogWarning(Dil.T("Poyraz Tema temizlik: {Dir} temizlenemedi: {Msg}", "Poyraz Tema cleanup: couldn't clean {Dir}: {Msg}"), dir, e.Message);
             }
         }
 
-        _log.LogInformation("Poyraz Tema temizlik bitti: {Count} dosya silindi", removed);
+        _log.LogInformation(Dil.T("Poyraz Tema temizlik bitti: {Count} dosya silindi", "Poyraz Tema cleanup finished, files deleted: {Count}"), removed);
         progress.Report(100);
         return Task.CompletedTask;
     }

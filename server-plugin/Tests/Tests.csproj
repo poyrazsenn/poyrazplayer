@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Include="../Jellyfin.Plugin.PoyrazTema/Scoring.cs" />
     <Compile Include="../Jellyfin.Plugin.PoyrazTema/JsonFile.cs" />
+    <Compile Include="../Jellyfin.Plugin.PoyrazTema/Dil.cs" />
   </ItemGroup>
 
 </Project>

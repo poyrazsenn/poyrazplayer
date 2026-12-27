@@ -93,7 +93,7 @@ public class PushService : BackgroundService
         }
         catch (Exception e) when (!ct.IsCancellationRequested)
         {
-            _log.LogDebug("Poyraz Push: uzaktan ayar okunamadı: {Msg}", e.Message);
+            _log.LogDebug(Dil.T("Poyraz Push: uzaktan ayar okunamadı: {Msg}", "Poyraz Push: couldn't read the remote settings: {Msg}"), e.Message);
         }
     }
 
@@ -277,7 +277,7 @@ public class PushService : BackgroundService
             state.Since = now;
             _caughtUp = true;
             _added.Clear();
-            _log.LogInformation("Poyraz Push açık; bundan sonra eklenenler bildirilecek");
+            _log.LogInformation(Dil.T("Poyraz Push açık; bundan sonra eklenenler bildirilecek", "Poyraz Push is on; anything added from now on will be notified"));
             return;
         }
 
@@ -349,7 +349,7 @@ public class PushService : BackgroundService
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            _log.LogWarning("Poyraz Push: duyurular okunamadı: {Msg}", e.Message);
+            _log.LogWarning(Dil.T("Poyraz Push: duyurular okunamadı: {Msg}", "Poyraz Push: couldn't read the announcements: {Msg}"), e.Message);
         }
 
         await Flush(state, ct).ConfigureAwait(false);
@@ -386,7 +386,7 @@ public class PushService : BackgroundService
         }
 
         state.Sent[uid] = done.Concat(fresh.Select(i => i.Id.ToString("N"))).TakeLast(2000).ToList();
-        _log.LogInformation("Poyraz Push: {User} için {N} yeni öğe işlendi", user.Username, fresh.Count);
+        _log.LogInformation(Dil.T("Poyraz Push: {User} için {N} yeni öğe işlendi", "Poyraz Push: {User}: new items processed: {N}"), user.Username, fresh.Count);
     }
 
     // ---------------- gönderim ve bekleyenler ----------------
@@ -671,7 +671,7 @@ public class PushService : BackgroundService
         if (cp.Remove(key))
         {
             _prefs.SetCustomItemDisplayPreferences(userId, PrefsId, Client, cp);
-            _log.LogInformation("Poyraz Push: geçersiz cihaz kaydı silindi");
+            _log.LogInformation(Dil.T("Poyraz Push: geçersiz cihaz kaydı silindi", "Poyraz Push: removed an invalid device record"));
         }
     }
 
@@ -705,14 +705,14 @@ public class PushService : BackgroundService
             using var r = await c.SendAsync(req, ct).ConfigureAwait(false);
             if (r.StatusCode != HttpStatusCode.OK)
             {
-                _log.LogWarning("Poyraz Push: geçit {Code} döndü", (int)r.StatusCode);
+                _log.LogWarning(Dil.T("Poyraz Push: geçit {Code} döndü", "Poyraz Push: the gateway returned {Code}"), (int)r.StatusCode);
             }
 
             return r.StatusCode;
         }
         catch (Exception e) when (e is HttpRequestException or UriFormatException or FormatException or InvalidOperationException)
         {
-            _log.LogWarning("Poyraz Push: geçide ulaşılamadı: {Msg}", e.Message);
+            _log.LogWarning(Dil.T("Poyraz Push: geçide ulaşılamadı: {Msg}", "Poyraz Push: couldn't reach the gateway: {Msg}"), e.Message);
             return HttpStatusCode.BadGateway;
         }
         catch (TaskCanceledException) when (!ct.IsCancellationRequested)
@@ -938,7 +938,7 @@ public class PushService : BackgroundService
                 Queue(state, user.Id, d, note, until);
             }
 
-            _log.LogInformation("Poyraz Push: {User} için yaklaşan bölüm bildirildi", user.Username);
+            _log.LogInformation(Dil.T("Poyraz Push: {User} için yaklaşan bölüm bildirildi", "Poyraz Push: {User} was notified of an upcoming episode"), user.Username);
         }
 
         if (_mazeCut)
@@ -1056,7 +1056,7 @@ public class PushService : BackgroundService
             using var r = await c.SendAsync(req, ct).ConfigureAwait(false);
             if (!r.IsSuccessStatusCode)
             {
-                _log.LogWarning("Poyraz Push: Seerr {Code} döndü ({Path})", (int)r.StatusCode, path.Split('?')[0]);
+                _log.LogWarning(Dil.T("Poyraz Push: Seerr {Code} döndü ({Path})", "Poyraz Push: Seerr returned {Code} ({Path})"), (int)r.StatusCode, path.Split('?')[0]);
                 return null;
             }
 
@@ -1066,7 +1066,7 @@ public class PushService : BackgroundService
             || (e is TaskCanceledException && !ct.IsCancellationRequested))
         {
             _seerrSkip = DateTime.UtcNow.AddMinutes(10); // kapalıyken her kullanıcı için 15 saniye beklenmesin
-            _log.LogWarning("Poyraz Push: Seerr'e ulaşılamadı: {Msg}", e.Message);
+            _log.LogWarning(Dil.T("Poyraz Push: Seerr'e ulaşılamadı: {Msg}", "Poyraz Push: couldn't reach Seerr: {Msg}"), e.Message);
             return null;
         }
     }
@@ -1292,7 +1292,7 @@ public class PushService : BackgroundService
         }
 
         _prefs.SetCustomItemDisplayPreferences(userId, PrefsId, Client, cp);
-        _log.LogInformation("Poyraz Push: {N} cihaz kaydı sıfırlandı", devices.Count);
+        _log.LogInformation(Dil.T("Poyraz Push: {N} cihaz kaydı sıfırlandı", "Poyraz Push: device records reset: {N}"), devices.Count);
         return devices.Count;
     }
 
@@ -1359,7 +1359,7 @@ public class PushService : BackgroundService
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
-            _log.LogWarning("Poyraz Push durumu okunamadı: {Msg}", e.Message);
+            _log.LogWarning(Dil.T("Poyraz Push durumu okunamadı: {Msg}", "Poyraz Push: couldn't read its state: {Msg}"), e.Message);
         }
 
         // eski sürüm kimliği gelmemiş dizileri de "0: bulunamadı" diye kalıcı yazıyordu

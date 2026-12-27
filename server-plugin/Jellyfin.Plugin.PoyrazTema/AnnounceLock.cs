@@ -98,7 +98,7 @@ public sealed class AnnounceLock : BackgroundService
                 // Buradan sızan hata yalnızca bu hizmeti değil, bütün Jellyfin'i durdurur (.NET'in varsayılanı).
                 catch (Exception e) when (!ct.IsCancellationRequested)
                 {
-                    _log.LogWarning(e, "Poyraz Tema: duyuru kilidi");
+                    _log.LogWarning(e, Dil.T("Poyraz Tema: duyuru kilidi", "Poyraz Tema: announcement lock"));
                 }
 
                 await Wake.WaitAsync(TimeSpan.FromSeconds(60), ct).ConfigureAwait(false);
@@ -222,7 +222,7 @@ public sealed class AnnounceLock : BackgroundService
                 await it.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, ct).ConfigureAwait(false);
                 if (Label(it, lockIds) is string name)
                 {
-                    _log.LogInformation("Poyraz Tema: {Name} duyuru gününe kadar kilitlendi", name);
+                    _log.LogInformation(Dil.T("Poyraz Tema: {Name} duyuru gününe kadar kilitlendi", "Poyraz Tema: {Name} is locked until its announcement day"), name);
                 }
             }
         }
@@ -241,7 +241,7 @@ public sealed class AnnounceLock : BackgroundService
             await it.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, ct).ConfigureAwait(false);
             if (Label(it, openedIds) is string name)
             {
-                _log.LogInformation("Poyraz Tema: {Name} erişime açıldı", name);
+                _log.LogInformation(Dil.T("Poyraz Tema: {Name} erişime açıldı", "Poyraz Tema: {Name} is now available"), name);
             }
         }
 
@@ -263,7 +263,7 @@ public sealed class AnnounceLock : BackgroundService
                 });
                 return true;
             });
-            _log.LogInformation("Poyraz Tema: {Title} yayında", a.Title);
+            _log.LogInformation(Dil.T("Poyraz Tema: {Title} yayında", "Poyraz Tema: {Title} is out"), a.Title);
         }
     }
 

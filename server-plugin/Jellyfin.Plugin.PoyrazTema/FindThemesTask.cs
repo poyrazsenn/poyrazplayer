@@ -25,11 +25,13 @@ public class FindThemesTask : IScheduledTask
         _log = log;
     }
 
-    public string Name => "Eksik tema müziklerini bul";
+    public string Name => Dil.T("Eksik tema müziklerini bul", "Find missing theme music");
 
     public string Key => "PoyrazTemaFind";
 
-    public string Description => "Tema müziği olmayan film ve dizileri YouTube'da arar ve theme.mp3 olarak indirir.";
+    public string Description => Dil.T(
+        "Tema müziği olmayan film ve dizileri YouTube'da arar ve theme.mp3 olarak indirir.",
+        "Searches YouTube for movies and shows without theme music and saves it as theme.mp3.");
 
     public string Category => "Poyraz Tema";
 
@@ -182,7 +184,7 @@ public class FindThemesTask : IScheduledTask
 
         // En son eklenenler önce: yeni filmler ertesi sabah müzikli olsun
         todo = todo.OrderByDescending(t => t.Item.DateCreated).Take(Math.Max(1, cfg.MaxPerRun)).ToList();
-        _log.LogInformation("Poyraz Tema: {Count} yapım için tema aranacak", todo.Count);
+        _log.LogInformation(Dil.T("Poyraz Tema: {Count} yapım için tema aranacak", "Poyraz Tema: titles to search theme music for: {Count}"), todo.Count);
         var got = 0;
         for (var i = 0; i < todo.Count; i++)
         {
@@ -206,11 +208,11 @@ public class FindThemesTask : IScheduledTask
             }
             catch (Exception e) when (!cancellationToken.IsCancellationRequested)
             {
-                _log.LogWarning("Poyraz Tema: {Name} için tema alınamadı: {Msg}", item.Name, e.Message);
+                _log.LogWarning(Dil.T("Poyraz Tema: {Name} için tema alınamadı: {Msg}", "Poyraz Tema: couldn't get theme music for {Name}: {Msg}"), item.Name, Dil.Neden(e));
                 ThemeStore.Put(Rec(item, "error", null, null, e.Message));
                 if (ThemeFinder.IsBlocked(e))
                 {
-                    _log.LogWarning("Poyraz Tema: YouTube bu sunucuya şimdilik video vermiyor; kalanlar yarın denenecek");
+                    _log.LogWarning(Dil.T("Poyraz Tema: YouTube bu sunucuya şimdilik video vermiyor; kalanlar yarın denenecek", "Poyraz Tema: YouTube isn't serving videos to this server for now; the rest will be tried tomorrow"));
                     break;
                 }
             }

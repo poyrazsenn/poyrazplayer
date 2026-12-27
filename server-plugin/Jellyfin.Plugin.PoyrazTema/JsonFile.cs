@@ -94,7 +94,7 @@ public sealed class JsonFile<T>
 
         if (why != null)
         {
-            throw new IOException(Path.GetFileName(p) + " okunamadı", why);
+            throw new IOException(Path.GetFileName(p) + Dil.T(" okunamadı", " couldn't be read"), why);
         }
 
         // içeriği kurtarılamıyor: kenara koy, baştan başla

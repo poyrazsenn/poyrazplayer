@@ -116,7 +116,7 @@ def aged():
 
 wait("eklenme tarihi eskiye alındı", aged)
 # bildirim servisi ilk turunu (geçmişi bildirmeme) tamamlasın
-wait("bildirim servisi hazır", lambda: "Poyraz Push açık" in subprocess.run(["docker", "logs", "jf"], capture_output=True, text=True).stdout, 100)
+wait("bildirim servisi hazır", lambda: "Poyraz Push is on" in subprocess.run(["docker", "logs", "jf"], capture_output=True, text=True).stdout, 100)
 
 today = subprocess.run(["docker", "exec", "jf", "date", "+%F"], capture_output=True, text=True).stdout.strip()
 tomorrow = str(dt.date.fromisoformat(today) + dt.timedelta(days=1))

@@ -90,7 +90,7 @@ public sealed class GuestService : BackgroundService
             throw;
         }
 
-        _log.LogInformation("Poyraz Tema: misafir hesabı açıldı: {Name} ({Hours} saat)", name, hours);
+        _log.LogInformation(Dil.T("Poyraz Tema: misafir hesabı açıldı: {Name} ({Hours} saat)", "Poyraz Tema: guest account created: {Name} ({Hours} h)"), name, hours);
         return (g, pw);
     }
 
@@ -111,7 +111,7 @@ public sealed class GuestService : BackgroundService
         }
         catch (Exception e)
         {
-            _log.LogWarning("Poyraz Tema: misafir silinemedi, yeniden denenecek: {Msg}", e.Message);
+            _log.LogWarning(Dil.T("Poyraz Tema: misafir silinemedi, yeniden denenecek: {Msg}", "Poyraz Tema: couldn't delete a guest account, will try again: {Msg}"), e.Message);
             var u = _users.GetUserById(id);
             if (u != null)
             {
@@ -137,7 +137,7 @@ public sealed class GuestService : BackgroundService
                     var open = _users.GetUserById(g.UserId) is { } u && string.IsNullOrEmpty(u.Password) && DateTime.UtcNow - g.Created > TimeSpan.FromMinutes(1);
                     if ((open || g.Expires <= DateTime.UtcNow) && await Remove(g.UserId).ConfigureAwait(false))
                     {
-                        _log.LogInformation("Poyraz Tema: {Why} misafir silindi: {Name}", open ? "şifresiz kalmış" : "süresi dolan", g.Name);
+                        _log.LogInformation(Dil.T("Poyraz Tema: {Why} misafir silindi: {Name}", "Poyraz Tema: {Why} guest account deleted: {Name}"), open ? Dil.T("şifresiz kalmış", "passwordless") : Dil.T("süresi dolan", "expired"), g.Name);
                     }
                 }
             }
@@ -145,7 +145,7 @@ public sealed class GuestService : BackgroundService
             // Buradan sızan hata yalnızca bu hizmeti değil, bütün Jellyfin'i durdurur (.NET'in varsayılanı).
             catch (Exception e) when (!ct.IsCancellationRequested)
             {
-                _log.LogWarning(e, "Poyraz Tema: misafir temizliği");
+                _log.LogWarning(e, Dil.T("Poyraz Tema: misafir temizliği", "Poyraz Tema: guest cleanup"));
             }
 
             await Task.Delay(TimeSpan.FromMinutes(5), ct).ConfigureAwait(false);
