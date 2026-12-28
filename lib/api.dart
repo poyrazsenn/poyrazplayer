@@ -319,17 +319,17 @@ class Api {
   String get subLang => prefs.getString('psub') ?? 'tr';
   set subLang(String v) {
     prefs.setString('psub', v);
-    sharedChanged();
+    sharedChanged('psub');
   }
   bool get autoSkip => prefs.getBool('auto') ?? false;
   set autoSkip(bool v) {
     prefs.setBool('auto', v);
-    sharedChanged();
+    sharedChanged('auto');
   }
   bool get themeOn => prefs.getBool('theme') ?? true;
   set themeOn(bool v) {
     prefs.setBool('theme', v);
-    sharedChanged();
+    sharedChanged('theme');
   }
   /// Detay sayfasında fragmanı kendiliğinden oynat: on, wifi, off
   String get trailerMode => prefs.getString('trailers') ?? 'wifi';
@@ -340,42 +340,42 @@ class Api {
   bool get compat => prefs.getBool('compat') ?? false;
   set compat(bool v) {
     prefs.setBool('compat', v);
-    sharedChanged();
+    sharedChanged('compat');
   }
   double get subSize => prefs.getDouble('subsize') ?? 1.0;
   set subSize(double v) {
     prefs.setDouble('subsize', v);
-    sharedChanged();
+    sharedChanged('subsize');
   }
   /// 0 beyaz, 1 sarı
   int get subColor => prefs.getInt('subcolor') ?? 0;
   set subColor(int v) {
     prefs.setInt('subcolor', v);
-    sharedChanged();
+    sharedChanged('subcolor');
   }
   /// 0 gölge, 1 yarı saydam kutu, 2 siyah kutu
   int get subBg => prefs.getInt('subbg') ?? 0;
   set subBg(int v) {
     prefs.setInt('subbg', v);
-    sharedChanged();
+    sharedChanged('subbg');
   }
   /// Ses kanalları: 0 orijinal, 1 en fazla 5.1, 2 stereo
   int get audioCh => prefs.getInt('ach') ?? 0;
   set audioCh(int v) {
     prefs.setInt('ach', v);
-    sharedChanged();
+    sharedChanged('ach');
   }
 
   /// 0 alt, 1 biraz yukarı, 2 yukarı, 3 siyah bant
   int get subLift => prefs.getInt('sublift') ?? 0;
   set subLift(int v) {
     prefs.setInt('sublift', v);
-    sharedChanged();
+    sharedChanged('sublift');
   }
   bool get autoNext => prefs.getBool('autonext') ?? true;
   set autoNext(bool v) {
     prefs.setBool('autonext', v);
-    sharedChanged();
+    sharedChanged('autonext');
   }
 
   // ---------- ortak ayarlar (Jellyfin hesabında saklanır) ----------
@@ -390,20 +390,20 @@ class Api {
   bool get pushMovies => prefs.getBool('pmov') ?? true;
   set pushMovies(bool v) {
     prefs.setBool('pmov', v);
-    sharedChanged();
+    sharedChanged('pmov');
   }
 
   bool get pushEpisodes => prefs.getBool('pep') ?? true;
   set pushEpisodes(bool v) {
     prefs.setBool('pep', v);
-    sharedChanged();
+    sharedChanged('pep');
   }
 
   /// Takip edilen dizinin sıradaki bölümü 24 saat içinde yayındaysa (TVmaze)
   bool get pushUpcoming => prefs.getBool('pup') ?? true;
   set pushUpcoming(bool v) {
     prefs.setBool('pup', v);
-    sharedChanged();
+    sharedChanged('pup');
   }
 
   /// Bildirimler: en son ne zaman okundu ve kaydırılıp silinenler (cihazlar arası ortak)
@@ -411,7 +411,7 @@ class Api {
   set notesSeen(DateTime? v) {
     if (v == null) return;
     prefs.setString('nseen', v.toIso8601String());
-    sharedChanged();
+    sharedChanged('nseen');
   }
 
   Set<String> get notesHidden {
@@ -425,18 +425,23 @@ class Api {
   set notesHidden(Set<String> v) {
     final l = v.toList();
     prefs.setString('nhide', jsonEncode(l.length > 300 ? l.sublist(l.length - 300) : l));
-    sharedChanged();
+    sharedChanged('nhide');
   }
   static const _dpPath = '/DisplayPreferences/poyraz?client=poyraz';
   Timer? _pushT;
-  bool _pulling = false;
 
-  void sharedChanged() {
-    if (_pulling || token.isEmpty) return;
+  /// Bu cihazda değişip henüz hesaba yazılamayan ayarlar. Hesaba yalnızca bunlar yazılır: hepsi yazılsaydı uzun süre açık
+  /// kalmış bir cihaz, başka cihazda yapılan yeni ayarları kendi eskileriyle ezerdi. Kalıcıdır, internetsizken yapılan da gider.
+  Set<String> get _dirty => (prefs.getStringList('sdirty') ?? const []).toSet();
+  set _dirty(Set<String> v) => prefs.setStringList('sdirty', v.toList());
+
+  void sharedChanged(String key) {
+    if (token.isEmpty) return;
+    _dirty = _dirty..add(key);
     final a = me;
     _pushT?.cancel();
     _pushT = Timer(const Duration(seconds: 2), () {
-      if (a.uid == uid && a.url == url) pushShared(); // bu arada profil değiştiyse yanlış hesaba yazma
+      if (a.uid == uid && a.url == url) _pushDirty(); // bu arada profil değiştiyse yanlış hesaba yazma
     });
   }
 
@@ -444,32 +449,47 @@ class Api {
   /// (bildirim kaydı, cihaz listesi, ayarlar) aynı anda yazınca biri öbürünün yazdığını siliyordu;
   /// bu yüzden değişiklikler sıraya girer.
   Future<void> _dpQueue = Future.value();
-  Future<void> _editCustom(Account a, bool Function(Map<String, dynamic> cp) change) {
+  Future<bool> _editCustom(Account a, bool Function(Map<String, dynamic> cp) change) {
     final job = _dpQueue.then((_) async {
       try {
         final d = await getAs(a, '$_dpPath&userId=${a.uid}');
         final m = d is Map ? Map<String, dynamic>.from(d) : <String, dynamic>{};
         final cp = Map<String, dynamic>.from((m['CustomPrefs'] as Map?) ?? const {});
-        if (!change(cp)) return;
+        if (!change(cp)) return true;
         m
           ..['CustomPrefs'] = cp
           ..['Id'] = m['Id'] ?? 'poyraz'
           ..['Client'] = 'poyraz';
         await postAs(a, '$_dpPath&userId=${a.uid}', m);
-      } catch (_) {}
+        return true;
+      } catch (_) {
+        return false;
+      }
     });
     _dpQueue = job;
     return job;
   }
 
-  Future<void> pushShared() => _editCustom(me, (cp) {
-        for (final k in _shared.keys) {
-          final v = prefs.get(k);
-          if (v != null) cp['p_$k'] = '$v';
-        }
-        cp['p_at'] = '${DateTime.now().millisecondsSinceEpoch}';
-        return true;
-      });
+  /// Bu cihazdaki bütün ortak ayarları yazar: hesapta hiç ayar yokken
+  Future<void> pushShared() => _push(_shared.keys.toSet());
+
+  Future<void> _pushDirty() => _push(null);
+
+  Future<void> _push(Set<String>? all) async {
+    final a = me, sent = <String, String>{};
+    final ok = await _editCustom(a, (cp) {
+      if (a.uid != uid || a.url != url) return false; // sıradayken profil değişti: değerler artık başka hesabın
+      for (final k in all ?? _dirty) {
+        final v = prefs.get(k);
+        if (v != null) cp['p_$k'] = sent[k] = '$v';
+      }
+      if (all == null && sent.isEmpty) return false;
+      cp['p_at'] = '${DateTime.now().millisecondsSinceEpoch}';
+      return true;
+    });
+    // yazılırken yeniden değişen ayar sırada kalır
+    if (ok && a.uid == uid && a.url == url) _dirty = _dirty..removeWhere((k) => sent[k] == '${prefs.get(k)}');
+  }
 
   /// Hesaptaki tek bir özel değeri yaz (null → sil). Diğer ayarlara dokunmaz.
   /// [on]: şu anki değil, kayıtlı başka bir hesap (ör. bu telefondan kaldırılan profil)
@@ -489,6 +509,7 @@ class Api {
         if (prev != null) {
           await prefs.remove('nseen');
           await prefs.remove('nhide');
+          await prefs.remove('sdirty');
         }
         await prefs.setString('sharedWho', who);
       }
@@ -498,8 +519,9 @@ class Api {
         await pushShared();
         return;
       }
-      _pulling = true;
+      if (who != '$url|$uid') return; // bu arada başka profile geçildi
       for (final e in _shared.entries) {
+        if (_dirty.contains(e.key)) continue; // burada değişti, hesaba yazılmayı bekliyor
         final v = cp['p_${e.key}'];
         if (v == null) continue;
         final t = '$v';
@@ -517,10 +539,8 @@ class Api {
         }
       }
       sharedBus.value++;
-    } catch (_) {
-    } finally {
-      _pulling = false;
-    }
+      if (_dirty.isNotEmpty) await _pushDirty();
+    } catch (_) {}
   }
 
   // ---------- görseller ----------

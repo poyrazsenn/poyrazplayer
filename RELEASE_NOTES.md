@@ -79,6 +79,14 @@ Türkçe · [English](RELEASE_NOTES.en.md)
 - **Profil fotoğrafı:** Fotoğrafını uygulamadan seç ya da çek; Jellyfin'de de görünür. <!--photo-->
 - **Destekçi paketi:** İsteyene yeni uygulama simgeleri, renkler, ana ekranlar ve açılışlar. Hiçbir özellik ücretli değil. <!--heart-->
 
+## Poyraz Player 4.0 — beta 19
+
+**Düzeltmeler**
+
+- Bir cihazda ayar değiştirince başka cihazda yaptığın yeni ayarlar artık eskisine dönmüyor. İnternetsizken yaptığın değişiklik de bağlanınca hesabına yazılıyor.
+- Başka cihazda değiştirdiğin ayar, ayarlar sayfasında hemen yeni haliyle görünüyor.
+- Açılamayan filmde hata yazısı yarım dakika sonra kaybolup siyah ekran kalmıyor.
+
 ## Poyraz Player 4.0 — beta 18
 
 **Yenilikler**
