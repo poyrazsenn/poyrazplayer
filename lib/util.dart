@@ -57,6 +57,43 @@ class PadScale extends StatelessWidget {
   }
 }
 
+/// Liste sayfaları geniş ekranda uçtan uca uzamasın: içerik en çok [max] genişlikte, ortada durur; kaydırma yine bütün ekranda.
+/// İki yandaki boşluk güvenli alan gibi verilir; başlık çubuğu ve SafeArea buna kendiliğinden uyar, listeler [sideSlivers] ile.
+class Readable extends StatelessWidget {
+  final Widget child;
+  final double max;
+  const Readable({super.key, required this.child, this.max = 680});
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MediaQuery.of(context), side = (m.size.width - max) / 2;
+    if (side < 24) return child;
+    return MediaQuery(data: m.copyWith(padding: m.padding.copyWith(left: m.padding.left + side, right: m.padding.right + side)), child: child);
+  }
+}
+
+List<Widget> sideSlivers(List<Widget> l) => [
+      for (final s in l)
+        s is CupertinoSliverNavigationBar || s is CupertinoSliverRefreshControl ? s : SliverSafeArea(top: false, bottom: false, sliver: s),
+    ];
+
+/// Büyük başlığı içerikle aynı hizaya getirir (iPad'de kenar payı 28, sistemin başlığı 16'da)
+class TitleInset extends StatelessWidget {
+  final Widget child;
+  const TitleInset({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final m = MediaQuery.of(context), d = hPad(context) - 16;
+    return MediaQuery(data: m.copyWith(padding: m.padding.copyWith(left: m.padding.left + d, right: m.padding.right + d)), child: child);
+  }
+}
+
+/// Üstteki büyük görselin yüksekliği: dik iPad'de genişliğe, yatay iPad'de ekranın yarısına göre
+double heroHeight(BuildContext c, double byWidth, [double byHeight = .52]) {
+  final s = MediaQuery.sizeOf(c), a = s.width * byWidth, b = s.height * byHeight;
+  return (a < b ? a : b).roundToDouble();
+}
+
 /// iPad (ya da geniş pencere): üst sekme kapsülü
 bool wideLayout(BuildContext c) => MediaQuery.sizeOf(c).width > kWide;
 
@@ -68,7 +105,7 @@ double hPad(BuildContext c) => MediaQuery.sizeOf(c).width > kWide ? 28 : 16;
 /// Bir sırada kaç kart görünsün: telefon ~2.15, iPad ~3.3, geniş ~5.25
 double cardWidth(BuildContext c) {
   final w = MediaQuery.sizeOf(c).width;
-  final per = w > kSplit ? 5.25 : (w > kWide ? 3.3 : 2.15);
+  final per = w > kSplit ? 4.25 : (w > kWide ? 3.3 : 2.15);
   return (w - 2 * hPad(c) - 12 * per.floor()) / per;
 }
 

@@ -403,7 +403,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             ]),
             // dik duran iPad'de logoya ve düğmelere değmesin
             ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 72 - 2 * 104),
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 72 - 2 * 116),
               child: FittedBox(fit: BoxFit.scaleDown, child: Glass(
               radius: 26,
               color: const Color(0xB326262C),
@@ -422,7 +422,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         height: 38,
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        padding: EdgeInsets.symmetric(horizontal: isSplit(context) ? 18 : 13),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: tab == order[i] ? Color(0xFFFFFFFF).withAlpha(46) : Color(0x00000000),

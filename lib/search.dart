@@ -169,7 +169,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final cols = w > kSplit ? 4 : (w > kWide ? 3 : 2);
     final cw = w > kWide ? cardWidth(context) : w * .43;
     final searching = q.text.trim().isNotEmpty;
-    return CupertinoPageScaffold(
+    return TitleInset(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
@@ -328,6 +328,6 @@ class _SearchScreenState extends State<SearchScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

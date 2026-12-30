@@ -292,8 +292,8 @@ class DownloadsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pad = hPad(context);
-    return CupertinoPageScaffold(
+    const pad = 16.0;
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: ListenableBuilder(
         listenable: Downloads.I,
@@ -323,7 +323,7 @@ class DownloadsScreen extends StatelessWidget {
           }
           return CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-            slivers: [
+            slivers: sideSlivers([
               const CupertinoSliverNavigationBar(
                 largeTitle: T('İndirilenler', style: TextStyle(color: Color(0xFFF5F5F7))),
                 backgroundColor: Color(0xCC0B0B0D),
@@ -440,11 +440,11 @@ class DownloadsScreen extends StatelessWidget {
                 ],
               ],
               const SliverToBoxAdapter(child: SizedBox(height: 130)),
-            ],
+            ]),
           );
         },
       ),
-    );
+    ));
   }
 }
 
@@ -606,8 +606,8 @@ class _BoxDlPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pad = hPad(context);
-    return CupertinoPageScaffold(
+    const pad = 16.0;
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: ListenableBuilder(
         listenable: Downloads.I,
@@ -619,7 +619,7 @@ class _BoxDlPage extends StatelessWidget {
                 .compareTo('${b.item['PremiereDate'] ?? b.item['ProductionYear'] ?? ''}'));
           return CustomScrollView(
             physics: const BouncingScrollPhysics(),
-            slivers: [
+            slivers: sideSlivers([
               CupertinoSliverNavigationBar(
                 largeTitle: T(name, style: const TextStyle(color: Color(0xFFF5F5F7))),
                 previousPageTitle: tx('İndirilenler'),
@@ -639,11 +639,11 @@ class _BoxDlPage extends StatelessWidget {
                 ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 130)),
-            ],
+            ]),
           );
         },
       ),
-    );
+    ));
   }
 }
 
@@ -653,8 +653,8 @@ class _SeriesDlPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pad = hPad(context);
-    return CupertinoPageScaffold(
+    const pad = 16.0;
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: ListenableBuilder(
         listenable: Downloads.I,
@@ -675,7 +675,7 @@ class _SeriesDlPage extends StatelessWidget {
           }
           return CustomScrollView(
             physics: const BouncingScrollPhysics(),
-            slivers: [
+            slivers: sideSlivers([
               CupertinoSliverNavigationBar(
                 largeTitle: T(name, style: const TextStyle(color: Color(0xFFF5F5F7))),
                 previousPageTitle: tx('İndirilenler'),
@@ -712,10 +712,10 @@ class _SeriesDlPage extends StatelessWidget {
                 ),
               ],
               const SliverToBoxAdapter(child: SizedBox(height: 130)),
-            ],
+            ]),
           );
         },
       ),
-    );
+    ));
   }
 }

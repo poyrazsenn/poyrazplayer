@@ -176,8 +176,12 @@ class ActionStrip extends StatelessWidget {
   const ActionStrip(this.children, {super.key});
 
   @override
-  Widget build(BuildContext context) => wideLayout(context)
-      ? Wrap(spacing: 10, runSpacing: 16, children: children)
+  Widget build(BuildContext context) => isSplit(context)
+      ? LayoutBuilder(builder: (_, c) {
+          // iki sütunlu yatay iPad'de eşit aralıklı ızgara
+          final n = max(2, c.maxWidth ~/ 100);
+          return Wrap(runSpacing: 18, children: [for (final x in children) SizedBox(width: c.maxWidth / n, child: Center(child: x))]);
+        })
       : LayoutBuilder(
           builder: (_, c) => SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -518,7 +522,7 @@ class HeroCarousel extends StatefulWidget {
   const HeroCarousel(this.items, {super.key});
   static double heightFor(BuildContext c) {
     final w = MediaQuery.sizeOf(c).width;
-    return (w > kWide ? w * .52 : min(w * 1.28, 560.0)).roundToDouble(); // kesirli yükseklikte resmin altında ince bir çizgi kalıyor
+    return w > kWide ? heroHeight(c, .60, .60) : min(w * 1.28, 560.0).roundToDouble(); // kesirli yükseklikte resmin altında ince bir çizgi kalıyor
   }
 
   @override

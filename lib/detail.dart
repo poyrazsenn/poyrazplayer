@@ -452,8 +452,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
     // iPad: tam ekran. Üstte boydan boya görsel, altında iki sütun bilgi, sonra sekmeler bütün genişlikte.
     if (wideLayout(context)) {
-      final h = MediaQuery.sizeOf(context).height;
-      final heroH = min(h * .6, w * .56).roundToDouble();
+      final heroH = heroHeight(context, .60, .54);
       const side = 48.0;
       return CupertinoPageScaffold(
         backgroundColor: kBg,
@@ -498,7 +497,21 @@ class _DetailScreenState extends State<DetailScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(side, 6, side, 0),
               sliver: SliverList.list(children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (!isSplit(context)) ...[
+                  metaW,
+                  ...topW,
+                  const SizedBox(height: 18),
+                  Row(children: [
+                    Expanded(child: playW),
+                    if (canDl) ...[const SizedBox(width: 12), Expanded(child: dlPill())],
+                  ]),
+                  ...epW,
+                  ...textW,
+                  ...peopleW,
+                  if (nextEp != null) NextEpisodeRow(nextEp!),
+                  const SizedBox(height: 26),
+                  actionsW,
+                ] else Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
                     flex: 3,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -730,7 +743,7 @@ class _DetailScreenState extends State<DetailScreen> {
         }
         return [
           if (similar.isEmpty)
-            const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(20), child: T('Sunucunda benzer yapım yok.', style: TextStyle(color: kMuted))))
+            SliverToBoxAdapter(child: Padding(padding: EdgeInsets.symmetric(horizontal: pad, vertical: 20), child: const T('Sunucunda benzer yapım yok.', style: TextStyle(color: kMuted))))
           else ...[const SliverToBoxAdapter(child: SizedBox(height: 6)), posterGrid(similar, pad, w)],
           if (simMissing.isNotEmpty)
             SliverToBoxAdapter(

@@ -71,7 +71,7 @@ void main() {
       srv.listen((r) async {
         await r.drain<void>();
         r.response.headers.contentType = ContentType.json;
-        r.response.write(jsonEncode(sahte.answer(r.uri)));
+        r.response.write(jsonEncode(cevap(r.uri)));
         await r.response.close();
       });
       final font = File('build/preview_font.ttf');
@@ -244,6 +244,42 @@ void main() {
     await t.runAsync(() => srv.close(force: true));
     expect(bad, isEmpty, reason: bad.toSet().join('\n'));
   }, timeout: const Timeout(Duration(minutes: 14)));
+}
+
+const _hepsi = ['tren', 'tuz', 'vagon', 'mavi', 'kuzey', 'liman', 'kar'];
+
+/// Dolu sayfalar: arama, kütüphane, istekler, benzerler, koleksiyon
+Object? cevap(Uri u) {
+  final p = u.path, q = u.queryParameters;
+  List<J> cok(int n) => [for (var i = 0; i < n; i++) sahte.item(_hepsi[i % _hepsi.length])];
+  if (p.startsWith('/api/v1/request')) {
+    return {
+      'results': [
+        for (var i = 0; i < 7; i++)
+          {
+            'id': i + 1,
+            'type': 'tv',
+            'status': i == 0 ? 1 : 2,
+            'createdAt': '2026-12-2${7 - i}T10:00:00Z',
+            'media': {
+              'tmdbId': 8,
+              'mediaType': 'tv',
+              'status': [2, 3, 5, 5, 4, 5, 5][i],
+              'downloadStatus': [if (i == 1) {'size': 100, 'sizeLeft': 36}]
+            },
+          }
+      ]
+    };
+  }
+  if (p == '/api/v1/search') return {'results': [for (var i = 0; i < 6; i++) sahte.seerr(i.isEven ? 'tv' : 'movie', i + 1)]};
+  if (p.endsWith('/Similar')) return {'Items': cok(9)};
+  if (p.endsWith('/Items')) {
+    if (q['searchTerm'] != null) return {'Items': cok(8)};
+    if (q['ParentId'] == 'tuz' || q['PersonIds'] != null) return {'Items': cok(7)};
+    if (q['StartIndex'] != null || q['SortBy'] == 'SortName' || q['Filters'] == 'IsFavorite') return {'Items': cok(17), 'TotalRecordCount': 17};
+  }
+  if (p.endsWith('/Genres')) return {'Items': [for (final g in ['Aksiyon', 'Animasyon', 'Bilim Kurgu', 'Dram', 'Gerilim', 'Gizem', 'Komedi', 'Korku']) {'Name': g, 'Id': g}]};
+  return sahte.answer(u);
 }
 
 /// Ana sayfa sekmesinin gezgini

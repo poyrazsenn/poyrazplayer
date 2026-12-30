@@ -443,7 +443,7 @@ class _SplashScreenState extends State<SplashScreen> {
     final season = Splash.isNewYear(widget.now ?? DateTime.now());
     return ValueListenableBuilder<bool>(
       valueListenable: Supporter.I.unlocked,
-      builder: (context, open, _) => CupertinoPageScaffold(
+      builder: (context, open, _) => Readable(child: CupertinoPageScaffold(
         backgroundColor: kBg,
         navigationBar: const CupertinoNavigationBar(
           middle: T('Açılış animasyonu'),
@@ -490,7 +490,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ]),
         ),
-      ),
+      )),
     );
   }
 }

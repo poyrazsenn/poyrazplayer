@@ -355,12 +355,12 @@ class _RequestsScreenState extends State<RequestsScreen> {
   @override
   Widget build(BuildContext context) {
     final l = list;
-    final pad = hPad(context);
-    return CupertinoPageScaffold(
+    const pad = 16.0;
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-        slivers: [
+        slivers: sideSlivers([
           iosNav('İsteklerim', back: 'Profil'),
           CupertinoSliverRefreshControl(onRefresh: load),
           if (err.isNotEmpty)
@@ -439,9 +439,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
                 },
               ),
             ),
-        ],
+        ]),
       ),
-    );
+    ));
   }
 }
 
@@ -484,12 +484,12 @@ class _SeerrSettingsScreenState extends State<SeerrSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
-      child: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
+      child: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: sideSlivers([
         iosNav('Seerr', back: 'Profil'),
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(hPad(context), 4, hPad(context), 40),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
           sliver: SliverList.list(children: [
             const T(
                 'Seerr\'de Ayarlar → Genel sayfasındaki "API Anahtarı"nı kopyalayıp buraya yapıştır. '
@@ -508,7 +508,7 @@ class _SeerrSettingsScreenState extends State<SeerrSettingsScreen> {
               ),
           ]),
         ),
-      ]),
-    );
+      ])),
+    ));
   }
 }

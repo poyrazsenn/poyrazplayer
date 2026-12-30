@@ -203,8 +203,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pad = hPad(context);
-    return CupertinoPageScaffold(
+    const pad = 16.0;
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: ValueListenableBuilder<List<Note>>(
         valueListenable: Notes.I.items,
@@ -224,7 +224,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           }
           return CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-            slivers: [
+            slivers: sideSlivers([
               CupertinoSliverNavigationBar(
                 largeTitle: const T('Bildirimler', style: TextStyle(color: Color(0xFFF5F5F7))),
                 backgroundColor: const Color(0xCC0B0B0D),
@@ -251,11 +251,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 )
               else
                 SliverList(delegate: SliverChildListDelegate([...rows, const SizedBox(height: 120)])),
-            ],
+            ]),
           );
         },
       ),
-    );
+    ));
   }
 
   Widget _row(Note n, double pad) {

@@ -993,17 +993,17 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pad = hPad(context);
+    final pad = 16.0;
     final l = list;
     final groups = <String, List<J>>{};
     for (final e in l ?? const <J>[]) {
       (groups[dayLabel(Discover.premiere(e)!)] ??= []).add(e);
     }
-    return CupertinoPageScaffold(
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-        slivers: [
+        slivers: sideSlivers([
           iosNav('Yakında', back: 'Ana sayfa'),
           CupertinoSliverRefreshControl(onRefresh: load),
           if (err.isNotEmpty)
@@ -1059,9 +1059,9 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
               ),
             ],
           const SliverToBoxAdapter(child: SizedBox(height: 60)),
-        ],
+        ]),
       ),
-    );
+    ));
   }
 }
 
@@ -1249,6 +1249,15 @@ class _CollectionScreenState extends State<CollectionScreen> {
         ]),
       );
     }
+    if (l.isEmpty) {
+      return CupertinoPageScaffold(
+        backgroundColor: kBg,
+        child: Stack(children: [
+          const Center(child: T('Sonuç yok', style: TextStyle(color: _muted))),
+          back(),
+        ]),
+      );
+    }
     bool played(J v) => v['UserData']?['Played'] == true;
     num pos(J v) => (v['UserData']?['PlaybackPositionTicks'] as num?) ?? 0;
     final seen = l.where(played).length;
@@ -1261,7 +1270,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
             : seen == l.length
                 ? 'Baştan izle'
                 : tf('Sıradaki · {i}. {n}', {'i': idx, 'n': next['Name'] ?? ''});
-    final heroH = (w > kWide ? w * .42 : w * 9 / 16 + top).roundToDouble();
+    final heroH = w > kWide ? heroHeight(context, .46) : (w * 9 / 16 + top).roundToDouble();
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: Stack(children: [

@@ -173,9 +173,9 @@ class _IosPage extends StatelessWidget {
   final bool back;
   const _IosPage({required this.title, required this.children, this.trailing, this.back = true});
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
+  Widget build(BuildContext context) => Readable(child: CupertinoPageScaffold(
         backgroundColor: kBg,
-        child: CustomScrollView(slivers: [
+        child: CustomScrollView(slivers: sideSlivers([
           CupertinoSliverNavigationBar(
             largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
             backgroundColor: const Color(0xCC0B0B0D),
@@ -185,8 +185,8 @@ class _IosPage extends StatelessWidget {
             trailing: trailing,
           ),
           SliverList.list(children: [...children, const SizedBox(height: 40)]),
-        ]),
-      );
+        ])),
+      ));
 }
 
 // ---------------- Profil ----------------
@@ -791,7 +791,7 @@ class _LicenseText extends StatelessWidget {
   const _LicenseText({required this.name, required this.entries});
 
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
+  Widget build(BuildContext context) => Readable(child: CupertinoPageScaffold(
         backgroundColor: kBg,
         navigationBar: CupertinoNavigationBar(
           middle: Text(name),
@@ -814,5 +814,5 @@ class _LicenseText extends StatelessWidget {
             ],
           ]),
         ),
-      );
+      ));
 }

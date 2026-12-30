@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -134,7 +135,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
     final heroList = rows[0].items.where((e) => '${e['backdropPath'] ?? ''}'.isNotEmpty).toList();
     final hero = heroList.isEmpty ? null : heroList.first;
-    final heroH = (w > kWide ? w * .42 : min2(w * 1.05, 520)).roundToDouble();
+    final heroH = w > kWide ? math.max(heroHeight(context, .56), top + 300) : min2(w * 1.05, 520).roundToDouble();
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(
@@ -452,7 +453,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     final future = when != null && when.isAfter(DateTime.now());
     final cast = (((v['credits'] as Map?)?['cast'] as List?) ?? const []).cast<Map>().take(15).toList();
     // tam sayı: kesirli yükseklikte resmin altında ince, açık renkli bir çizgi kalıyor
-    final imgH = (w > kWide ? w * .45 : w * 9 / 16).roundToDouble();
+    final imgH = w > kWide ? heroHeight(context, .56, .5) : (w * 9 / 16).roundToDouble();
 
     // duyurudan açıldıysa: yönetici ekleyecek, İste gerekmez
     final ann = _s?['_ann'] == true;

@@ -288,7 +288,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: s.unlocked,
-      builder: (context, on, _) => CupertinoPageScaffold(
+      builder: (context, on, _) => Readable(child: CupertinoPageScaffold(
         backgroundColor: kBg,
         navigationBar: const CupertinoNavigationBar(
           middle: T('Geliştiriciyi destekle'),
@@ -328,11 +328,11 @@ class _SupporterScreenState extends State<SupporterScreen> {
               child: ValueListenableBuilder<String?>(
                 valueListenable: s.icon,
                 builder: (context, cur, _) => GridView.count(
-                  crossAxisCount: 3,
+                  crossAxisCount: wideLayout(context) ? 6 : 3,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 12,
-                  childAspectRatio: 1.2,
+                  childAspectRatio: wideLayout(context) ? 1.05 : 1.2,
                   children: [
                     for (final i in Supporter.icons)
                       Pressable(
@@ -539,7 +539,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
             ),
           ]),
         ),
-      ),
+      )),
     );
   }
 }
