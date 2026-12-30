@@ -1,5 +1,13 @@
 Türkçe · [English](RELEASE_NOTES.en.md)
 
+## Poyraz Player 4.0.1
+
+**Düzeltmeler**
+
+- iPad'de yazılar, düğmeler, afişler ve açılan pencereler artık ekranın boyuna göre büyüyor; oynatıcı da.
+- iPad'de film ve dizi sayfası, Kim izliyor, Keşfet ve ana sayfa dik ve yatay ekrana göre yeniden yerleşti; ayarlar ve listeler yatayda uçtan uca uzamıyor.
+- İçi boş bir koleksiyon açılınca sayfa hata vermiyor.
+
 ## Poyraz Player 4.0 · Birlikte
 
 Şimdiye kadarki en büyük güncelleme: 3.0.6'dan sonra gelen her şey burada.

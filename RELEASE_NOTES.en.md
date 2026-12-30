@@ -1,5 +1,13 @@
 [Türkçe](RELEASE_NOTES.md) · English
 
+## Poyraz Player 4.0.1
+
+**Fixes**
+
+- On iPad, text, buttons, posters and pop-ups now grow with the size of the screen, and so does the player.
+- On iPad, movie and show pages, Who's watching, Discover and Home are laid out for both portrait and landscape; settings and lists no longer stretch from edge to edge in landscape.
+- Opening an empty collection no longer shows an error.
+
 ## Poyraz Player 4.0 · Together
 
 The biggest update so far: everything that has arrived since 3.0.6.
