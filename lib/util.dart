@@ -91,7 +91,7 @@ class TitleInset extends StatelessWidget {
 /// Ekranın tam pikseline oturtur: ölçekli iPad'de kesirli yükseklik resmin altında ince, açık bir çizgi bırakıyor
 double snapPx(BuildContext c, double v) {
   final d = MediaQuery.devicePixelRatioOf(c);
-  return (v * d).round() / d;
+  return (v * d / 2).round() * 2 / d;
 }
 
 /// Üstteki büyük görselin yüksekliği: dik iPad'de genişliğe, yatay iPad'de ekranın yarısına göre
