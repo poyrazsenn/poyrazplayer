@@ -216,7 +216,13 @@ class PosterCarousel extends StatefulWidget {
 
   /// Üstteki güvenli alan: ışık oraya taşar, afişler taşmaz
   final double top;
-  const PosterCarousel({super.key, required this.items, required this.posterW, this.top = 0});
+
+  /// Afişin altındaki ad satırının yüksekliği
+  final double cap;
+
+  /// Sağda profillere ayrılan yer (iPad yatayken): afişler kalan alanın ortasında durur, ışık bütün ekrana yayılır
+  final double right;
+  const PosterCarousel({super.key, required this.items, required this.posterW, this.top = 0, this.cap = 44, this.right = 0});
   @override
   State<PosterCarousel> createState() => _PosterCarouselState();
 }
@@ -382,7 +388,7 @@ class _PosterCarouselState extends State<PosterCarousel> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    final items = widget.items, w = widget.posterW;
+    final items = widget.items, w = widget.posterW, cap = widget.cap;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onHorizontalDragStart: (_) => drag = true,
@@ -399,8 +405,8 @@ class _PosterCarouselState extends State<PosterCarousel> with SingleTickerProvid
       },
       child: ExcludeSemantics(
         child: Stack(fit: StackFit.expand, children: [
-          Positioned.fill(child: CustomPaint(painter: _GlowPainter(pos, tints, items))),
-          Column(children: [
+          Positioned.fill(child: CustomPaint(painter: _GlowPainter(pos, tints, items, widget.right))),
+          Positioned.fill(right: widget.right, child: Column(children: [
             SizedBox(height: widget.top),
             Expanded(
               child: Flow(
@@ -417,7 +423,7 @@ class _PosterCarouselState extends State<PosterCarousel> with SingleTickerProvid
                   duration: const Duration(milliseconds: 280),
                   child: SizedBox(
                     key: ValueKey('$i'),
-                    height: _capH(context),
+                    height: cap,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 32),
                       child: Column(children: [
@@ -425,28 +431,39 @@ class _PosterCarouselState extends State<PosterCarousel> with SingleTickerProvid
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textScaler: TextScaler.noScaling,
-                            style: TextStyle(fontSize: _capH(context) * .39, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -.3)),
+                            style: TextStyle(fontSize: cap * .39, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -.3)),
                         if (x.sub.isNotEmpty)
                           T(x.sub,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textScaler: TextScaler.noScaling,
-                              style: TextStyle(fontSize: _capH(context) * .30, height: 1.35, color: const Color(0x99F5F5F7))),
+                              style: TextStyle(fontSize: cap * .30, height: 1.35, color: const Color(0x99F5F5F7))),
                       ]),
                     ),
                   ),
                 );
               },
             ),
-          ]),
+          ])),
+          // sağdaki afişler profillerin altına girerken kararır
+          if (widget.right > 0)
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: widget.right * 1.3,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [kBg.withOpacity(0), kBg.withOpacity(.94), kBg.withOpacity(.94)], stops: const [0, .34, 1])),
+                ),
+              ),
+            ),
         ]),
       ),
     );
   }
 }
-
-/// Afişin altındaki ad satırının yüksekliği
-double _capH(BuildContext c) => MediaQuery.sizeOf(c).width > 700 ? 58 : 44;
 
 class _RingDelegate extends FlowDelegate {
   final ValueNotifier<double> pos;
@@ -495,7 +512,8 @@ class _GlowPainter extends CustomPainter {
   final ValueNotifier<double> pos;
   final ValueNotifier<Map<String, Color>> tints;
   final List<WallItem> items;
-  _GlowPainter(this.pos, this.tints, this.items) : super(repaint: Listenable.merge([pos, tints]));
+  final double right;
+  _GlowPainter(this.pos, this.tints, this.items, this.right) : super(repaint: Listenable.merge([pos, tints]));
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -508,7 +526,7 @@ class _GlowPainter extends CustomPainter {
     canvas.drawRect(
         r,
         Paint()
-          ..shader = ui.Gradient.radial(Offset(s.width / 2, s.height * .34), math.max(s.width, s.height) * .78,
+          ..shader = ui.Gradient.radial(Offset((s.width - right) / 2, s.height * .34), math.max(s.width, s.height) * .78,
               [c.withOpacity(.62), c.withOpacity(.26), c.withOpacity(0)], const [0, .45, 1]));
     // iki yandan ve alttan karanlığa karışır
     canvas.drawRect(
@@ -518,7 +536,7 @@ class _GlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GlowPainter o) => o.items != items;
+  bool shouldRepaint(covariant _GlowPainter o) => o.items != items || o.right != right;
 }
 
 // ======================= Kim izliyor? =======================
@@ -607,7 +625,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
 
   bool _busy(Account a) => busy != null && busy!.url == a.url && busy!.uid == a.uid;
 
-  Widget _profile(Account a, int i, double size) => Pressable(
+  Widget _profile(Account a, int i, double size, double name) => Pressable(
         haptic: true,
         onTap: () => pick(a),
         child: AnimatedOpacity(
@@ -643,18 +661,18 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                   ),
               ]),
               const SizedBox(height: 8),
-              Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, height: 1.3, color: Color(0xCCF5F5F7))),
+              Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: name, height: 1.3, color: const Color(0xCCF5F5F7))),
             ]),
           ),
         ),
       );
 
-  Widget _panel(List<Account> acc, double size) => Column(mainAxisSize: MainAxisSize.min, children: [
+  Widget _panel(List<Account> acc, double size, {double title = 28, double name = 14, double button = 15}) => Column(mainAxisSize: MainAxisSize.min, children: [
         T(edit ? 'Profilleri düzenle' : 'Kim izliyor?',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: size > 100 ? 34 : 28, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.8)),
+            textAlign: TextAlign.center, style: TextStyle(fontSize: title, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.8)),
         const SizedBox(height: 18),
         Wrap(spacing: 12, runSpacing: 16, alignment: WrapAlignment.center, children: [
-          for (var i = 0; i < acc.length; i++) _profile(acc[i], i, size),
+          for (var i = 0; i < acc.length; i++) _profile(acc[i], i, size, name),
           Pressable(
             onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const LoginScreen())),
             child: SizedBox(
@@ -665,8 +683,9 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                     backgroundColor: const Color(0x1FFFFFFF),
                     child: Icon(CupertinoIcons.add, size: size * .38, color: const Color(0xFFFFFFFF))),
                 const SizedBox(height: 8),
-                const FittedBox(
-                    fit: BoxFit.scaleDown, child: T('Profil ekle', maxLines: 1, style: TextStyle(fontSize: 14, height: 1.3, color: Color(0xCCF5F5F7)))),
+                FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: T('Profil ekle', maxLines: 1, style: TextStyle(fontSize: name, height: 1.3, color: const Color(0xCCF5F5F7)))),
               ]),
             ),
           ),
@@ -677,9 +696,9 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
           child: Container(
             height: 44,
             alignment: Alignment.center,
-            width: 220,
+            width: 260,
             child: T(edit ? 'Bitti' : 'Profilleri düzenle',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: edit ? kAccent : const Color(0x99F5F5F7))),
+                style: TextStyle(fontSize: button, fontWeight: FontWeight.w600, color: edit ? kAccent : const Color(0x99F5F5F7))),
           ),
         ),
       ]);
@@ -691,11 +710,17 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
       backgroundColor: kBg,
       child: LayoutBuilder(builder: (context, c) {
         final safe = MediaQuery.paddingOf(context);
-        final wide = c.maxWidth > 700;
-        final size = wide ? 104.0 : acc.length > 2 ? 66.0 : 80.0;
+        final wide = c.maxWidth > 700 && c.maxHeight > 600;
+        final side = wide && c.maxWidth > c.maxHeight * 1.1; // iPad yatay: afiş solda, profiller sağda
+        // iPad'de her şey ekranla büyür: 11 inçte 1, 13 inçte 1,25
+        final u = wide ? (math.min(c.maxWidth, c.maxHeight) / 820).clamp(1.0, 1.28) : 1.0;
+        final rightW = side ? c.maxWidth * .37 : 0.0;
+        final size = !wide ? (acc.length > 2 ? 66.0 : 80.0) : (side && acc.length > 5 ? 96.0 : 128.0) * u;
+        final title = wide ? 42 * u : 28.0, name = wide ? 18 * u : 14.0, button = wide ? 18 * u : 15.0;
+        final cap = wide ? 74 * u : 44.0, logoH = wide ? 26 * u : 19.0, logo = wide ? 56 * u : 44.0;
         final panel = SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, 14, 20, safe.bottom + 6),
-          child: _panel(acc, size),
+          padding: EdgeInsets.fromLTRB(20, side ? safe.top + 14 : 14, 20, safe.bottom + 6),
+          child: _panel(acc, size, title: title, name: name, button: button),
         );
         if (wall.isEmpty) {
           return DecoratedBox(
@@ -704,28 +729,33 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
             child: Center(child: panel),
           );
         }
-        // panelin yüksekliği: başlık + profil satırları + düğme; ekranın yarısını geçerse kendi içinde kayar
-        final perRow = math.max(1, ((c.maxWidth - 40 + 12) / (size + 22)).floor());
-        final rows = ((acc.length + 1) / perRow).ceil();
-        final need = 14 + (wide ? 41 : 34) + 18 + rows * (size + 27) + (rows - 1) * 16 + 8 + 44 + safe.bottom + 6 + 6;
-        final ph = math.min(need, c.maxHeight * .5);
-        final ringH = c.maxHeight - ph;
-        // üstte logo, afişin altında ad satırı
-        const logo = 44.0;
-        final w = math.min(math.min(c.maxWidth * (wide ? .46 : .58), 460.0), (ringH - safe.top - logo - _capH(context) - 34) / 1.5);
-        return Column(children: [
-          SizedBox(
-            height: ringH,
-            child: TweenAnimationBuilder<double>(
+        Widget ring(double w) => TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
               duration: const Duration(milliseconds: 500),
               builder: (_, v, child) => Opacity(opacity: v, child: child),
               child: Stack(children: [
-                Positioned.fill(child: PosterCarousel(items: wall, posterW: w, top: safe.top)),
-                Positioned(top: safe.top + 12, left: 0, right: 0, child: const IgnorePointer(child: Center(child: Logo(size: 19)))),
+                Positioned.fill(child: PosterCarousel(items: wall, posterW: w, top: safe.top, cap: cap, right: rightW)),
+                Positioned(top: safe.top + 12, left: 0, right: rightW, child: IgnorePointer(child: Center(child: Logo(size: logoH)))),
               ]),
-            ),
-          ),
+            );
+        if (side) {
+          final foot = safe.bottom + 20;
+          final w = math.min((c.maxWidth - rightW) * .54, (c.maxHeight - foot - safe.top - logo - cap - 34) / 1.5);
+          return Stack(children: [
+            Positioned.fill(bottom: foot, child: ring(w)),
+            Positioned(top: 0, bottom: 0, right: 0, width: rightW, child: Center(child: panel)),
+          ]);
+        }
+        // panelin yüksekliği: başlık + profil satırları + düğme; ekranın yarısını geçerse kendi içinde kayar
+        final perRow = math.max(1, ((c.maxWidth - 40 + 12) / (size + 22)).floor());
+        final rows = ((acc.length + 1) / perRow).ceil();
+        final need = 14 + title * 1.2 + 1 + 18 + rows * (size + 8 + name * 1.3 + 1) + (rows - 1) * 16 + 8 + 44 + safe.bottom + 6 + 6;
+        final ph = math.min(need, c.maxHeight * .5);
+        final ringH = c.maxHeight - ph;
+        // üstte logo, afişin altında ad satırı
+        final w = math.min(c.maxWidth * (wide ? .56 : .58), (ringH - safe.top - logo - cap - 34) / 1.5);
+        return Column(children: [
+          SizedBox(height: ringH, child: ring(w)),
           SizedBox(height: ph, child: panel),
         ]);
       }),

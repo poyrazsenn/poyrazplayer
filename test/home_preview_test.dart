@@ -468,6 +468,11 @@ void main() {
     await who('kim-kalabalik', const Size(390, 844), 7, [2300]);
     await who('kim-ipad', const Size(1024, 1366), 3, [2300], top: 24);
     await who('kim-ipad-yatay', const Size(1366, 1024), 3, [2300], top: 24);
+    await who('kim-ipad11', const Size(820, 1180), 1, [2300], top: 24);
+    await who('kim-ipad11-yatay', const Size(1180, 820), 1, [2300], top: 24);
+    await who('kim-ipad11-yatay-kalabalik', const Size(1180, 820), 7, [2300], top: 24);
+    await who('kim-ipad-mini', const Size(744, 1133), 7, [2300], top: 24);
+    await who('kim-ipad-bos', const Size(1180, 820), 2, [2300], wall: false, top: 24);
     await who('kim-almanca', const Size(390, 844), 3, [2300], lang: 'de');
     await who('kim-bos', const Size(390, 844), 2, [2300], wall: false);
     // detay: Top 10 sırası, bütün düğmeler
