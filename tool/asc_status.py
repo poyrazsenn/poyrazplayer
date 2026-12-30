@@ -60,3 +60,10 @@ for cc in ("us", "gb", "tr", "de"):
 u = f"https://itunes.apple.com/lookup?bundleId={BID}&country=us"
 for x in json.loads(urllib.request.urlopen(u).read())["results"]:
     print("US SAYFA", json.dumps({k: x.get(k) for k in ("trackName", "version", "languageCodesISO2A", "averageUserRating", "userRatingCount", "genres", "minimumOsVersion", "releaseDate", "trackViewUrl")}, ensure_ascii=False))
+
+# inceleme gönderimi: içinde hangi öğeler var; uygulama içi satın almanın durumu
+for r in get(f"/v1/reviewSubmissions?filter[app]={A}&filter[platform]=IOS&limit=5")["data"]:
+    n = get(f"/v1/reviewSubmissions/{r['id']}/items?limit=20")["data"]
+    print("GÖNDERİM", r["attributes"].get("state"), r["attributes"].get("submittedDate"), [x["attributes"].get("state") for x in n])
+for x in get(f"/v1/apps/{A}/inAppPurchasesV2?limit=20")["data"]:
+    print("SATIN ALMA", x["attributes"].get("productId"), x["attributes"].get("state"))
