@@ -1,7 +1,8 @@
 {
   "_not": "4.0 mağaza sayfası. tool/asc_listing.py okur (taslak: sürüm yoksa açar, incelemeye göndermez). Ad yalnızca 'name' yazılı dilde değişir (en-US, 22 Aralık 2026'da onaylandı); fiyata dokunulmaz.",
-  "version": "4.0.0",
-  "build": "161",
+  "version": "4.0.1",
+  "renames": "4.0.0",
+  "build": "163",
   "promo": {
     "tr": "Seerr sunucunu bağla: Keşfet'te bul, arşivinde olmayanı tek dokunuşla iste, isteğini aynı uygulamadan takip et. Hazır olunca Jellyfin arşivinden izle."
   },

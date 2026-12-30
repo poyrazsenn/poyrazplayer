@@ -68,8 +68,26 @@ for lang, t in M["locales"].items():
     for k, n in (("name", 30), ("subtitle", 30), ("keywords", 100), ("promotionalText", 170), ("description", 4000), ("whatsNew", 4000)):
         assert len(t.get(k, "")) <= n, f"{lang} {k}: {len(t[k])} > {n}"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
+# appstore/TASLAK'ta "geri çek" yazıyorsa bekleyen gönderim önce geri alınır (yalnızca inceleme başlamadıysa)
+if "geri çek" in open("appstore/TASLAK", encoding="utf-8").read():
+    for r in call("GET", f"/v1/reviewSubmissions?filter[app]={app['id']}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW")["data"]:
+        call("PATCH", f"/v1/reviewSubmissions/{r['id']}", {"data": {"type": "reviewSubmissions", "id": r["id"], "attributes": {"canceled": True}}})
+        print("gönderim geri çekildi:", r["attributes"].get("submittedDate"))
+    for _ in range(30):
+        vers = call("GET", f"/v1/apps/{app['id']}/appStoreVersions?filter[platform]=IOS&limit=20")["data"]
+        if not any(state(v) in ("WAITING_FOR_REVIEW", "IN_REVIEW") for v in vers):
+            break
+        time.sleep(10)
+    vers.sort(key=lambda v: v["attributes"]["createdDate"], reverse=True)
+    print("durum:", [(v["attributes"]["versionString"], state(v)) for v in vers[:2]])
 ver = next((v for v in vers if v["attributes"]["versionString"] == M["version"]), None)
-other = [v["attributes"]["versionString"] for v in vers if state(v) in EDITABLE and v is not ver]
+# henüz yayımlanmamış sürüm yeni numarayla sürer (4.0.0 → 4.0.1)
+if not ver and M.get("renames"):
+    ver = next((v for v in vers if v["attributes"]["versionString"] == M["renames"] and state(v) in EDITABLE), None)
+    if ver:
+        ver = call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"], "attributes": {"versionString": M["version"]}}})["data"]
+        print("sürüm adı:", M["renames"], "→", M["version"])
+other = [v["attributes"]["versionString"] for v in vers if state(v) in EDITABLE and (not ver or v["id"] != ver["id"])]
 if other or (ver and state(ver) not in EDITABLE):
     sys.exit(f"Dur: açık başka sürüm {other} ya da {M['version']} düzenlenemez durumda ({ver and state(ver)})")
 attrs = {"copyright": M["copyright"], "releaseType": "MANUAL"}  # onaydan sonra kendiliğinden yayınlanmasın
