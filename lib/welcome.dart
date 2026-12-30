@@ -74,7 +74,7 @@ class _BigNewsPageState extends State<BigNewsPage> with SingleTickerProviderStat
     final h = MediaQuery.sizeOf(context).height;
     // boşluklar ekranın boyuna göre: iPhone SE ve yatay iPad dar, uzun iPhone'lar geniş
     final short = wide ? h < 900 : h < 700, tall = !wide && h > 900;
-    final gap = wide ? (short ? 14.0 : 24.0) : (short ? 14.0 : (tall ? 23.0 : 17.0));
+    final gap = wide ? (short ? 10.0 : 24.0) : (short ? 14.0 : (tall ? 23.0 : 17.0));
     final list = SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(24, short ? 10 : (tall ? 26 : 17), 24, short && wide ? 12 : 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -100,34 +100,34 @@ class _BigNewsPageState extends State<BigNewsPage> with SingleTickerProviderStat
             ),
           ]),
         ),
-        SizedBox(height: short ? 14 : 18),
+        SizedBox(height: short ? (wide ? 8 : 14) : 18),
         _in(
           1,
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Semantics(
               header: true,
               child: Text(tf('{v}’a hoş geldin', {'v': kBigVersion}),
-                  style: TextStyle(fontSize: wide && !short ? 42 : 34, height: 1.12, fontWeight: FontWeight.w800, letterSpacing: -1)),
+                  style: TextStyle(fontSize: wide && short ? 30 : wide ? 42 : 34, height: 1.12, fontWeight: FontWeight.w800, letterSpacing: -1)),
             ),
             const SizedBox(height: 8),
             T('Şimdiye kadarki en büyük güncelleme. En çok fark edeceklerin:',
-                style: TextStyle(fontSize: wide ? 17 : 15, height: 1.45, color: const Color(0xADF5F5F7))),
+                style: TextStyle(fontSize: wide && !short ? 17 : 15, height: 1.45, color: const Color(0xADF5F5F7))),
           ]),
         ),
-        SizedBox(height: short ? 20 : (wide || tall ? 34 : 26)),
+        SizedBox(height: short ? (wide ? 14 : 20) : (wide || tall ? 34 : 26)),
         for (final (i, x) in kHighlights.indexed)
           Padding(
             padding: EdgeInsets.only(bottom: i == kHighlights.length - 1 ? 0 : gap),
             child: _in(
               i + 2,
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _newsTile(x[0], wide && !short ? 50 : 42),
+                _newsTile(x[0], wide ? (short ? 38 : 50) : 42),
                 SizedBox(width: wide ? 18 : 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    T(x[1], style: TextStyle(fontSize: wide ? 18 : 15, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -.1)),
+                    T(x[1], style: TextStyle(fontSize: wide ? (short ? 16 : 18) : 15, height: 1.25, fontWeight: FontWeight.w700, letterSpacing: -.1)),
                     const SizedBox(height: 3),
-                    T(x[2], style: TextStyle(fontSize: wide ? 15.5 : 13, height: 1.42, color: const Color(0xA8F5F5F7))),
+                    T(x[2], style: TextStyle(fontSize: wide ? (short ? 14 : 15.5) : 13, height: 1.42, color: const Color(0xA8F5F5F7))),
                   ]),
                 ),
               ]),
@@ -181,7 +181,7 @@ class _BigNewsPageState extends State<BigNewsPage> with SingleTickerProviderStat
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: wide ? 560 : double.infinity),
+            constraints: BoxConstraints(maxWidth: wide ? (short ? 640 : 560) : double.infinity),
             // telefonda düğmeler altta durur, iPad'de hepsi ortada toplanır
             child: Column(mainAxisSize: wide ? MainAxisSize.min : MainAxisSize.max, children: [
               wide ? Flexible(child: body) : Expanded(child: body),

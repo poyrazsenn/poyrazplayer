@@ -41,7 +41,8 @@ class PadScale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final m = MediaQuery.of(context), k = of(m.size), size = m.size / k;
+    final m = MediaQuery.of(context), w = (m.size.width / of(m.size)).roundToDouble(); // tam sayı: kaydırmalı sayfalarda yuvarlama hatası birikmesin
+    final k = m.size.width / w, size = Size(w, m.size.height / k);
     return MediaQuery(
       data: m.copyWith(
         size: size,

@@ -267,7 +267,7 @@ void main() {
     for (final (name, lang, size) in [
       ('ayarlar', 'tr', const Size(390, 1750)),
       ('ayarlar-se1-de', 'de', const Size(320, 1900)),
-      ('ayarlar-ipad', 'tr', const Size(820, 1700)),
+      ('ayarlar-ipad', 'tr', const Size(820, 2150)),
     ]) {
       debugPrint('· $name');
       L.lang = lang;

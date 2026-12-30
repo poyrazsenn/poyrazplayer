@@ -199,7 +199,7 @@ void main() {
         ('kisi', const PersonScreen(id: 'tuz', name: 'Tuz ve Taş')),
         ('takvim', const UpcomingScreen()),
         ('koleksiyon', const CollectionScreen(id: 'tuz')),
-        ('iste', const SeerrDetailScreen(type: 'tv', id: 8)),
+        ('iste', const SeerrDetailScreen(type: 'tv', id: '8')),
         ('isteklerim', const RequestsScreen()),
         ('bildirimler', const NotificationsScreen()),
         ('destekci', const SupporterScreen()),
