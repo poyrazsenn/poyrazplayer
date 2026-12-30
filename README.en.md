@@ -58,7 +58,7 @@ If it isn't your server, ask the person who runs it for the address and an accou
 
 ### <img src="docs/readme_icons/playback.svg" height="20" alt="" align="center" /> Player
 - MKV, HEVC, 4K, HDR and multichannel audio usually play as they are, so your server doesn't have to transcode
-- HDR movies play with your screen's HDR brightness (iOS 16 or later)
+- HDR brightness on iPhones and iPads with an HDR screen; turn it on in Settings → Playback (iOS 16 or later)
 - Audio language, playback speed, and a night mode that turns down loud sounds and brings dialogue forward
 - Audio channels: pick stereo if dialogue is too quiet on headphones
 - Subtitle language, timing adjustment and online subtitle search

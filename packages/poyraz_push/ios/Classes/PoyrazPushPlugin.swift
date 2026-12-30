@@ -53,6 +53,12 @@ public class PoyrazPushPlugin: NSObject, FlutterPlugin, UNUserNotificationCenter
       let it = launchItem
       launchItem = nil
       result(it)
+    case "model":
+      // iPhone12,1 gibi aygıt adı; simülatör kendi adını ortam değişkeninde verir
+      if let sim = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { result(sim); return }
+      var u = utsname()
+      uname(&u)
+      result(withUnsafeBytes(of: &u.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) })
     case "icon":
       result(UIApplication.shared.alternateIconName)
     case "setIcon":

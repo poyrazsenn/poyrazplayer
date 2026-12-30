@@ -54,7 +54,7 @@ const kAllNews = <(String, List<List<String>>, String)>[
     ['trailer', 'Fragmanlar uygulamanın içinde', 'Fragman uygulamadan çıkmadan, tam ekran oynar.'],
     ['audio', 'Ses kanalları', 'Orijinal, 5.1\'e kadar ya da stereo. Kulaklıkta diyaloglar kısıksa stereo\'yu seç.'],
     ['subtitles', 'Altyazı siyah bantta', 'Geniş ekran filmlerde altyazı görüntünün üstüne binmez.'],
-    ['sun', 'HDR görüntü', 'HDR filmler ekranının HDR parlaklığıyla oynar. iOS 16 ve üstü gerekir.'],
+    ['sun', 'HDR görüntü', 'HDR filmler, ekranı HDR olan iPhone ve iPad\'lerde HDR parlaklığıyla oynayabilir. Ayarlar → Oynatma\'dan açılır.'],
     ['night', 'Gece modu', 'Artık gerçekten çalışıyor: konuşma öne çıkar, patlamalar ve kalın sesler kısılır.'],
     ['info', 'Dosya bilgisi', 'Kodek, çözünürlük, HDR ve oynatma yöntemi.'],
   ], ''),

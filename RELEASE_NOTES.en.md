@@ -55,7 +55,7 @@ The biggest update so far: everything that has arrived since 3.0.6.
 - **Trailers inside the app:** Trailers play full screen without leaving the app.
 - **Audio channels:** Original, up to 5.1 or stereo. Choose stereo if dialogue is too quiet on headphones.
 - **Subtitles in the black bar:** In widescreen movies, subtitles no longer cover the picture.
-- **HDR picture:** HDR movies play with your screen's full HDR brightness. Requires iOS 16 or later.
+- **HDR picture:** On iPhones and iPads with an HDR screen, HDR movies can play with HDR brightness. Turn it on in Settings → Playback.
 - **Night mode:** It really works now: dialogue comes forward, explosions and deep bass are turned down.
 - **File info:** Codec, resolution, HDR and playback method.
 

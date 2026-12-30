@@ -328,7 +328,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 (v) => setState(() => Hdr.on = v)),
         ]),
         _foot('Sonraki bölüm, jenerik başlayınca 10 saniyelik geri sayımla kendiliğinden başlar.'),
-        if (Hdr.supported) _foot('HDR filmler ekranın HDR parlaklığıyla oynar. Görüntüde sorun olursa kapat; film eskisi gibi oynar.'),
+        if (Hdr.supported) _foot('Açınca HDR filmler ekranın HDR parlaklığıyla oynar. Görüntü kasarsa kapat; film eskisi gibi oynar.'),
 
         _head('İNDİRMELER'),
         _group([
