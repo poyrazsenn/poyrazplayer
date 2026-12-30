@@ -150,6 +150,13 @@ for _ in range(20):
 print("\n".join(rows))
 for lang, l in by_loc(f"/v1/appInfos/{info['id']}/appInfoLocalizations").items():
     print(lang, "|", l["attributes"].get("name"), "|", l["attributes"].get("subtitle"), "|", l["attributes"].get("privacyPolicyUrl"))
+# listing.json'daki derleme numarası sürüme bağlanır (Apple işlemeyi bitirmiş olmalı)
+if M.get("build"):
+    bl = call("GET", f"/v1/builds?filter[app]={app['id']}&filter[version]={M['build']}&filter[preReleaseVersion.version]={M['version']}")["data"]
+    if len(bl) == 1 and bl[0]["attributes"].get("processingState") == "VALID" and not bl[0]["attributes"].get("expired"):
+        call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": bl[0]["id"]}})
+    else:
+        bad.append(f"derleme {M['build']} hazır değil: {[x['attributes'].get('processingState') for x in bl]}")
 b = call("GET", f"/v1/appStoreVersions/{ver['id']}/build").get("data")
 print("derleme:", b and b["attributes"]["version"])
 for x in call("GET", f"/v1/apps/{app['id']}/inAppPurchasesV2?limit=20")["data"]:
