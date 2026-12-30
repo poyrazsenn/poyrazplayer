@@ -255,6 +255,7 @@ void main() {
           child: CupertinoApp(
             key: ValueKey('$lang$dev'),
             debugShowCheckedModeBanner: false,
+            builder: (_, w) => PadScale(child: w!),
             theme: CupertinoThemeData(
               brightness: Brightness.dark,
               primaryColor: kAccent,
@@ -314,6 +315,7 @@ void main() {
           child: CupertinoApp(
             key: ValueKey('$lang$dev-who'),
             debugShowCheckedModeBanner: false,
+            builder: (_, w) => PadScale(child: w!),
             theme: CupertinoThemeData(
               brightness: Brightness.dark,
               primaryColor: kAccent,

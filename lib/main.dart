@@ -88,7 +88,7 @@ class JellyPlus extends StatelessWidget {
       // simgeler varsayılan olarak turuncu değil, beyaz olsun
       builder: (context, child) => IconTheme(
         data: const IconThemeData(color: Color(0xFFF5F5F7)),
-        child: SplashGate(child: child ?? const SizedBox()),
+        child: SplashGate(child: isTablet ? PadScale(child: child ?? const SizedBox()) : child ?? const SizedBox()),
       ),
       home: start,
       // ana ekran widget'ından gelen bağlantılar (poyrazplayer://open/item/…)
@@ -322,7 +322,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       [CupertinoIcons.bookmark, CupertinoIcons.bookmark_fill, 'Listem'],
       [CupertinoIcons.arrow_down_to_line, CupertinoIcons.arrow_down_to_line, 'İndirilenler'],
     ];
-    final wide = MediaQuery.sizeOf(context).width > 700;
+    final wide = MediaQuery.sizeOf(context).width > kWide;
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 10),
@@ -401,7 +401,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 ),
               ),
             ]),
-            Glass(
+            // dik duran iPad'de logoya ve düğmelere değmesin
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 72 - 2 * 104),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Glass(
               radius: 26,
               color: const Color(0xB326262C),
               padding: const EdgeInsets.all(5),
@@ -434,7 +437,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     ),
                   ),
               ]),
-            ),
+            ))),
           ]),
         ),
       ),

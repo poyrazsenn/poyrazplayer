@@ -429,7 +429,7 @@ class _DetailScreenState extends State<DetailScreen> {
             alignment: Alignment.centerLeft,
             child: SizedBox(
               height: size * 2,
-              width: w > 700 ? 360 : w * .7,
+              width: w > kWide ? 360 : w * .7,
               child: CachedNetworkImage(
                   imageUrl: lg,
                   fit: BoxFit.contain,
@@ -542,7 +542,7 @@ class _DetailScreenState extends State<DetailScreen> {
       );
     }
 
-    final imgH = w > 700 ? w * .5 : w * 9 / 16;
+    final imgH = w > kWide ? w * .5 : w * 9 / 16;
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
@@ -629,7 +629,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
   List<Widget> _tabBody(BuildContext context, J x, List<num?> seasons, double pad, {double? area}) {
     final w = area ?? MediaQuery.sizeOf(context).width;
-    final cols = w > 1000 ? 4 : (w > 700 ? 3 : 2);
+    final cols = w > kSplit ? 4 : (w > kWide ? 3 : 2);
     SliverPadding grid(List<J> list, {bool play = false}) => SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: pad),
           sliver: SliverGrid(

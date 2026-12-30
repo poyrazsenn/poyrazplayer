@@ -41,7 +41,7 @@ Widget app(Widget home, {double scale = 1}) => RepaintBoundary(
             navActionTextStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 17, letterSpacing: -.4, color: kAccentDefault),
           ),
         ),
-        builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: w!),
+        builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: PadScale(child: w!)),
         home: home,
       ),
     );
@@ -280,10 +280,10 @@ void main() {
       await shot(t, name);
       final right = [for (final e in find.byIcon(CupertinoIcons.chevron_right).evaluate()) t.getRect(find.byElementPredicate((x) => x == e)).right];
       expect(right.length, greaterThan(6));
-      expect(right.every((x) => (x - (size.width - 30)).abs() < 1), isTrue, reason: '$name oklar: $right');
+      expect(right.every((x) => (x - (size.width - 30 * PadScale.of(size))).abs() < 1), isTrue, reason: '$name oklar: $right');
       final out = t.getSize(find.ancestor(of: find.text(tx('Çıkış yap')), matching: find.byType(Container)).first);
-      expect(out.width, lessThan(200));
-      expect(out.height, 44);
+      expect(out.width, lessThan(240));
+      expect(out.height, closeTo(44, .1));
     }
     // yenilikler satırı 4.0 sayfasını açar
     L.lang = 'tr';

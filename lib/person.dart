@@ -69,7 +69,7 @@ class _PersonScreenState extends State<PersonScreen> {
     final x = p;
     final pad = hPad(context);
     final w = MediaQuery.sizeOf(context).width;
-    final cols = w > 1000 ? 4 : (w > 700 ? 3 : 2);
+    final cols = w > kSplit ? 4 : (w > kWide ? 3 : 2);
     final nav = iosNav('${x?['Name'] ?? widget.name}');
     return CupertinoPageScaffold(
       backgroundColor: kBg,

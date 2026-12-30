@@ -710,14 +710,12 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
       backgroundColor: kBg,
       child: LayoutBuilder(builder: (context, c) {
         final safe = MediaQuery.paddingOf(context);
-        final wide = c.maxWidth > 700 && c.maxHeight > 600;
+        final wide = c.maxWidth > kWide && c.maxHeight > 560;
         final side = wide && c.maxWidth > c.maxHeight * 1.1; // iPad yatay: afiş solda, profiller sağda
-        // iPad'de her şey ekranla büyür: 11 inçte 1, 13 inçte 1,25
-        final u = wide ? (math.min(c.maxWidth, c.maxHeight) / 820).clamp(1.0, 1.28) : 1.0;
         final rightW = side ? c.maxWidth * .37 : 0.0;
-        final size = !wide ? (acc.length > 2 ? 66.0 : 80.0) : (side && acc.length > 5 ? 96.0 : 128.0) * u;
-        final title = wide ? 42 * u : 28.0, name = wide ? 18 * u : 14.0, button = wide ? 18 * u : 15.0;
-        final cap = wide ? 74 * u : 44.0, logoH = wide ? 26 * u : 19.0, logo = wide ? 56 * u : 44.0;
+        final size = !wide ? (acc.length > 2 ? 66.0 : 80.0) : side && acc.length > 5 ? 82.0 : 108.0;
+        final title = wide ? 36.0 : 28.0, name = wide ? 15.5 : 14.0, button = wide ? 15.5 : 15.0;
+        final cap = wide ? 63.0 : 44.0, logoH = wide ? 22.0 : 19.0, logo = wide ? 48.0 : 44.0;
         final panel = SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, side ? safe.top + 14 : 14, 20, safe.bottom + 6),
           child: _panel(acc, size, title: title, name: name, button: button),

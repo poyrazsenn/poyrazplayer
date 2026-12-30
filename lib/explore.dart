@@ -134,7 +134,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
     final heroList = rows[0].items.where((e) => '${e['backdropPath'] ?? ''}'.isNotEmpty).toList();
     final hero = heroList.isEmpty ? null : heroList.first;
-    final heroH = (w > 700 ? w * .42 : min2(w * 1.05, 520)).roundToDouble();
+    final heroH = (w > kWide ? w * .42 : min2(w * 1.05, 520)).roundToDouble();
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(
@@ -235,7 +235,7 @@ class _RowView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pad = hPad(context);
-    final cw = MediaQuery.sizeOf(context).width > 700 ? 150.0 : 118.0;
+    final cw = MediaQuery.sizeOf(context).width > kWide ? 150.0 : 118.0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 0),
@@ -422,7 +422,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
     final top = MediaQuery.paddingOf(context).top;
-    final pad = w > 700 ? 48.0 : hPad(context);
+    final pad = w > kWide ? 48.0 : hPad(context);
     final v = x;
     Widget back() => Positioned(
           left: 14,
@@ -452,7 +452,7 @@ class _SeerrDetailScreenState extends State<SeerrDetailScreen> {
     final future = when != null && when.isAfter(DateTime.now());
     final cast = (((v['credits'] as Map?)?['cast'] as List?) ?? const []).cast<Map>().take(15).toList();
     // tam sayı: kesirli yükseklikte resmin altında ince, açık renkli bir çizgi kalıyor
-    final imgH = (w > 700 ? w * .45 : w * 9 / 16).roundToDouble();
+    final imgH = (w > kWide ? w * .45 : w * 9 / 16).roundToDouble();
 
     // duyurudan açıldıysa: yönetici ekleyecek, İste gerekmez
     final ann = _s?['_ann'] == true;

@@ -121,7 +121,7 @@ class TodayShelf extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
     final pad = hPad(context);
-    final wide = MediaQuery.sizeOf(context).width > 700;
+    final wide = MediaQuery.sizeOf(context).width > kWide;
     final w = wide ? 360.0 : items.length == 1 ? MediaQuery.sizeOf(context).width - pad * 2 : 290.0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
@@ -188,7 +188,7 @@ class AnnounceShelf extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final pad = hPad(context);
     final sw = MediaQuery.sizeOf(context).width;
-    final w = sw > 700 ? 150.0 : 118.0;
+    final w = sw > kWide ? 150.0 : 118.0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 2),

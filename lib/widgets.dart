@@ -432,7 +432,7 @@ class Shelf extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final pad = hPad(context);
     final sw = MediaQuery.sizeOf(context).width;
-    final cw = resume ? (sw > 700 ? cardWidth(context) * 1.25 : sw * .56) : cardWidth(context);
+    final cw = resume ? (sw > kWide ? cardWidth(context) * 1.25 : sw * .56) : cardWidth(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 2),
@@ -518,7 +518,7 @@ class HeroCarousel extends StatefulWidget {
   const HeroCarousel(this.items, {super.key});
   static double heightFor(BuildContext c) {
     final w = MediaQuery.sizeOf(c).width;
-    return (w > 700 ? w * .52 : min(w * 1.28, 560.0)).roundToDouble(); // kesirli yükseklikte resmin altında ince bir çizgi kalıyor
+    return (w > kWide ? w * .52 : min(w * 1.28, 560.0)).roundToDouble(); // kesirli yükseklikte resmin altında ince bir çizgi kalıyor
   }
 
   @override
@@ -577,7 +577,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
     final h = HeroCarousel.heightFor(context);
     if (n == 0) return SizedBox(height: MediaQuery.paddingOf(context).top + 64);
     final w = MediaQuery.sizeOf(context).width;
-    final wide = w > 700;
+    final wide = w > kWide;
     final pad = wide ? 56.0 : 20.0;
     return SizedBox(
       height: h,

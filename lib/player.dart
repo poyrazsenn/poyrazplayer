@@ -1144,7 +1144,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final scr = MediaQuery.sizeOf(context);
     final w = min(440.0, scr.width - 32);
     return Positioned(
-      right: scr.width > 700 ? 52 : 16,
+      right: scr.width > kWide ? 52 : 16,
       top: MediaQuery.paddingOf(context).top + 74,
       width: w,
       child: GestureDetector(

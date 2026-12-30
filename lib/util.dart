@@ -27,18 +27,47 @@ void rebuildAll() {
 const kMuted = Color(0xFF9C9CA6);
 const kGlass = Color(0x9926262C); // buğulu cam dolgusu
 
+/// iPad düzeninin başladığı ve iki sütuna geçilen genişlik ([PadScale] uygulandıktan sonra)
+const kWide = 600.0, kSplit = 900.0;
+
+/// iPad'de bütün arayüz ekranla birlikte büyür: yazılar, simgeler, afişler, düğmeler ve açılan pencereler.
+/// iPhone boyutundaki tasarım 11 inçte 1,18, 13 inçte 1,3 kat çizilir; dar pencerede (yan yana iki uygulama) olduğu gibi kalır.
+/// Uygulama açıkken ağacın yapısı değişmesin diye iPad'de her zaman sarılır, iPhone'da hiç sarılmaz.
+class PadScale extends StatelessWidget {
+  final Widget child;
+  const PadScale({super.key, required this.child});
+
+  static double of(Size s) => s.shortestSide < 700 ? 1 : (1.18 * s.shortestSide / 820).clamp(1.1, 1.3);
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MediaQuery.of(context), k = of(m.size), size = m.size / k;
+    return MediaQuery(
+      data: m.copyWith(
+        size: size,
+        devicePixelRatio: m.devicePixelRatio * k,
+        padding: m.padding / k,
+        viewPadding: m.viewPadding / k,
+        viewInsets: m.viewInsets / k,
+        systemGestureInsets: m.systemGestureInsets / k,
+      ),
+      child: FittedBox(fit: BoxFit.fill, child: SizedBox.fromSize(size: size, child: child)),
+    );
+  }
+}
+
 /// iPad (ya da geniş pencere): üst sekme kapsülü
-bool wideLayout(BuildContext c) => MediaQuery.sizeOf(c).width > 700;
+bool wideLayout(BuildContext c) => MediaQuery.sizeOf(c).width > kWide;
 
 /// Yatay iPad: iki sütunlu detay sayfası
-bool isSplit(BuildContext c) => MediaQuery.sizeOf(c).width >= 900;
+bool isSplit(BuildContext c) => MediaQuery.sizeOf(c).width >= kSplit;
 
-double hPad(BuildContext c) => MediaQuery.sizeOf(c).width > 700 ? 28 : 16;
+double hPad(BuildContext c) => MediaQuery.sizeOf(c).width > kWide ? 28 : 16;
 
 /// Bir sırada kaç kart görünsün: telefon ~2.15, iPad ~3.3, geniş ~5.25
 double cardWidth(BuildContext c) {
   final w = MediaQuery.sizeOf(c).width;
-  final per = w > 1000 ? 5.25 : (w > 700 ? 3.3 : 2.15);
+  final per = w > kSplit ? 5.25 : (w > kWide ? 3.3 : 2.15);
   return (w - 2 * hPad(c) - 12 * per.floor()) / per;
 }
 

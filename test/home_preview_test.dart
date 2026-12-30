@@ -254,6 +254,7 @@ void main() {
         child: CupertinoApp(
           key: ValueKey(name),
           debugShowCheckedModeBanner: false,
+          builder: (_, w) => PadScale(child: w!),
           theme: CupertinoThemeData(
             brightness: Brightness.dark,
             primaryColor: kAccent,
@@ -416,6 +417,7 @@ void main() {
         child: CupertinoApp(
           key: ValueKey(name),
           debugShowCheckedModeBanner: false,
+          builder: (_, w) => PadScale(child: w!),
           theme: CupertinoThemeData(
             brightness: Brightness.dark,
             primaryColor: kAccent,
@@ -494,6 +496,7 @@ void main() {
         child: CupertinoApp(
           key: ValueKey(name),
           debugShowCheckedModeBanner: false,
+          builder: (_, w) => PadScale(child: w!),
           theme: CupertinoThemeData(
             brightness: Brightness.dark,
             primaryColor: kAccent,
@@ -561,6 +564,7 @@ void main() {
         child: CupertinoApp(
           key: ValueKey(name),
           debugShowCheckedModeBanner: false,
+          builder: (_, w) => PadScale(child: w!),
           theme: CupertinoThemeData(
             brightness: Brightness.dark,
             primaryColor: kAccent,
