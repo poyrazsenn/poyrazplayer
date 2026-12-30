@@ -11,6 +11,7 @@ import 'package:jellyplus/downloads.dart';
 import 'package:jellyplus/hdr.dart';
 import 'package:jellyplus/l10n.dart';
 import 'package:jellyplus/player.dart';
+import 'package:jellyplus/util.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,7 +62,7 @@ void main() {
 
   Future<void> play(WidgetTester t, String file, String range, String type, String codec, {int w = 0, int h = 0, bool background = false, bool short = false}) async {
     final nav = GlobalKey<NavigatorState>();
-    await t.pumpWidget(CupertinoApp(navigatorKey: nav, home: const ColoredBox(color: Color(0xFF202020))));
+    await t.pumpWidget(CupertinoApp(navigatorKey: nav, builder: (_, w) => PadScale(child: w!), home: const ColoredBox(color: Color(0xFF202020))));
     nav.currentState!.push(CupertinoPageRoute(builder: (_) => PlayerScreen(item: item(file, range, type, codec))));
     for (var i = 0; i < 40 && find.byType(PlayerScreen).evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 16));
@@ -218,6 +219,13 @@ void main() {
       fail('gece modu süzgeci açılmadı');
     }
     st.tracksOpen = false;
+    st.viewOpen = true;
+    st.setState(() {});
+    await rest(t, 500);
+    // ignore: avoid_print
+    print('EKRAN $file-görüntü paneli');
+    await rest(t, 1800);
+    st.viewOpen = false;
     st.setState(() {});
     await st.player.setRate(1.5);
     await moving('hız');

@@ -135,7 +135,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
     final heroList = rows[0].items.where((e) => '${e['backdropPath'] ?? ''}'.isNotEmpty).toList();
     final hero = heroList.isEmpty ? null : heroList.first;
-    final heroH = w > kWide ? math.max(heroHeight(context, .56), top + 300) : min2(w * 1.05, 520).roundToDouble();
+    final heroH = w > kWide ? snapPx(context, math.max(heroHeight(context, .56), top + 300)) : min2(w * 1.05, 520).roundToDouble();
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(

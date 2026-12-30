@@ -84,6 +84,7 @@ void main() {
       await L.init(Api.I.prefs);
       Api.I.use(Account(url: url, uid: 'u', name: 'Deneme', token: 't'));
       await Supporter.I.init();
+      Notes.I.start(); // 15 dakikalık sayacı gerçek saatte kurulsun, denemenin sonunda asılı kalmasın
     });
     sahte.fullDetail = true;
     debugNetImage = sahte.fakeImage;

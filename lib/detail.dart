@@ -810,7 +810,7 @@ class _DetailScreenState extends State<DetailScreen> {
       onTap: () => openPlayer(c, e),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(
-          width: 150,
+          width: wideLayout(context) ? 184 : 150,
           child: AspectRatio(
             aspectRatio: 16 / 9,
             child: ClipRRect(
