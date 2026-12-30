@@ -235,7 +235,7 @@ void main() {
       await t.pumpWidget(app(const AllNewsPage(), scale: scale));
       await t.pumpAndSettle();
       final rest = t.state<ScrollableState>(find.byType(Scrollable).first).position.maxScrollExtent;
-      view(t, Size(size.width, 1500 + rest.ceilToDouble()), top: top, bottom: bottom);
+      view(t, Size(size.width, 1500 + (rest * PadScale.of(Size(size.width, 1500))).ceilToDouble()), top: top, bottom: bottom);
       await t.pumpAndSettle();
       expect(find.text(tx('Destekçi paketi')).hitTestable(), findsOneWidget);
       check();
