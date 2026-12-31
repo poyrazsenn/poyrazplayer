@@ -48,12 +48,17 @@ class Supporter {
     ('AppIcon-Altin', 'Altın', 'Altin'),
   ];
 
-  /// Yılbaşı simgesi: herkese ücretsiz, 24 Aralık – 3 Ocak arasında kendiliğinden gelir; sonra önceki simge döner
+  /// Yılbaşı simgesi: herkese ücretsiz, 31 Aralık – 3 Ocak arasında kendiliğinden gelir; sonra önceki simge döner
   static const snow = ('AppIcon-Kar', 'Kar', 'Kar');
 
   /// Bugün (testler değiştirir)
   DateTime Function() clock = DateTime.now;
-  bool get season => Splash.isNewYear(clock());
+
+  /// 31 Aralık – 3 Ocak. O güne kadar simge uygulamanın hiçbir yerinde görünmez (yılbaşı animasyonu 24 Aralık'ta başlar).
+  bool get season {
+    final d = clock();
+    return (d.month == 12 && d.day == 31) || (d.month == 1 && d.day <= 3);
+  }
 
   static bool isFree(String? name) => name == null || name == snow.$1;
 
@@ -204,7 +209,7 @@ class Supporter {
   /// Kar simgesi kendiliğinden gelsin mi (Ayarlar'daki anahtar; kapatan sonraki yıllarda da görmez)
   bool get snowAuto => Api.I.prefs.getBool('snowOn') ?? true;
 
-  /// 24 Aralık'tan sonraki ilk açılışta varsayılan simgeyi kar simgesine çevirir. Yılbaşı başına bir kez: o günlerde
+  /// 31 Aralık'tan sonraki ilk açılışta varsayılan simgeyi kar simgesine çevirir. Yılbaşı başına bir kez: o günlerde
   /// varsayılana dönen yeniden kar görmez. Paketten simge seçmiş olana dokunmaz.
   Future<void> startSeason() async {
     if (defaultTargetPlatform != TargetPlatform.iOS || !season || !snowAuto || icon.value != null) return;

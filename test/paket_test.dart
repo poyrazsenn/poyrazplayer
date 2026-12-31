@@ -265,7 +265,7 @@ void main() {
     }
 
     test('o günlerde kendiliğinden gelir, varsayılana dönene o yıl yeniden gelmez', () => ios(() async {
-          s.clock = () => DateTime(2027, 12, 23, 23);
+          s.clock = () => DateTime(2027, 12, 30, 23, 59);
           await s.startSeason();
           expect(s.icon.value, isNull);
           s.clock = () => yilbasi;
@@ -275,7 +275,7 @@ void main() {
           s.clock = () => DateTime(2028, 1, 2);
           await s.startSeason();
           expect(s.icon.value, isNull, reason: 'aynı yılbaşı');
-          s.clock = () => DateTime(2028, 12, 24);
+          s.clock = () => DateTime(2028, 12, 31);
           await s.startSeason();
           expect(s.icon.value, kar);
         }));
@@ -295,7 +295,7 @@ void main() {
           await s.startSeason();
           await s.setSnow(false);
           expect(s.icon.value, isNull);
-          s.clock = () => DateTime(2028, 12, 26);
+          s.clock = () => DateTime(2028, 12, 31);
           await s.startSeason();
           expect(s.icon.value, isNull);
         }));
@@ -324,6 +324,12 @@ void main() {
           home: const SupporterScreen(beta: false),
         ),
       );
+      s.clock = () => DateTime(2027, 12, 30, 23, 59);
+      await t.pumpWidget(app());
+      await t.pump();
+      expect(find.text('Yılbaşı simgesi'), findsNothing, reason: '31 Aralık\'a kadar gizli');
+      s.clock = () => yilbasi;
+      await t.pumpWidget(const SizedBox());
       await t.pumpWidget(app());
       await t.pump();
       Future<void> shot(String name) async {
