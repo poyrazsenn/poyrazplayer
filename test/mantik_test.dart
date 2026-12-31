@@ -164,12 +164,14 @@ void main() {
     final prefsOf = <String, Map<String, dynamic>>{}; // kullanıcı → CustomPrefs
     final posts = <String>[];
     final films = <String, List<J>>{};
+    List<J>? messages; // null: eklenti eski, adres yok
 
     setUp(() async {
       kopuk = false;
       prefsOf.clear();
       posts.clear();
       films.clear();
+      messages = null;
       srv = await HttpServer.bind('127.0.0.1', 0);
       url = 'http://127.0.0.1:${srv.port}';
       srv.listen((r) async {
@@ -192,6 +194,10 @@ void main() {
           out = {'Items': films[p.split('/')[2]] ?? []};
         } else if (RegExp(r'^/Users/\w+/Items/\w+$').hasMatch(p)) {
           out = {'Id': p.split('/').last, 'UserData': {}};
+        }
+        if (p == '/PoyrazTema/Message/Mine') {
+          out = messages;
+          code = messages == null ? 404 : 200;
         }
         r.response.statusCode = code;
         r.response.headers.contentType = ContentType.json;
@@ -291,6 +297,21 @@ void main() {
       ];
       await Notes.I.refresh(force: true);
       expect([for (final n in Notes.I.items.value) n.id], ['f0', 'f5', 'f14']);
+    });
+    test('yöneticinin mesajı bildirim merkezinde tarih sırasında görünür, silinince gelmez', () async {
+      films['u1'] = [
+        for (final d in [0, 2]) {'Id': 'f$d', 'Type': 'Movie', 'Name': 'f$d', 'DateCreated': ago(d)},
+      ];
+      await Notes.I.refresh(force: true);
+      expect(Notes.I.items.value.length, 2, reason: 'eski eklentide liste bozulmamalı');
+      messages = [{'Id': 'm', 'Title': 'Mutlu yıllar!', 'Body': 'İyi seyirler', 'At': ago(1)}];
+      await Notes.I.refresh(force: true);
+      expect([for (final n in Notes.I.items.value) n.id], ['f0', 'msg-m', 'f2']);
+      final m = Notes.I.items.value[1];
+      expect([m.title, m.line, m.image], ['Mutlu yıllar!', 'İyi seyirler', null]);
+      Notes.I.hide(m);
+      await Notes.I.refresh(force: true);
+      expect([for (final n in Notes.I.items.value) n.id], ['f0', 'f2']);
     });
     test('yeni eklenenler: eskide durur, sezonda son bölümün tarihine bakar', () async {
       J x(String id, String type, int days, {int? last}) =>

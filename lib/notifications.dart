@@ -46,6 +46,7 @@ class Notes {
     if (!force && _at != null && DateTime.now().difference(_at!).inMinutes < 2) return;
     if (api.uid.isEmpty || api.token.isEmpty) return;
     _at = DateTime.now();
+    final messages = _messages();
     try {
       // Jellyfin eklenme tarihine göre süzemez (öyle bir ayarı yok, gönderilse de yok sayar): son 120 dosya gelir,
       // eskiler aşağıda ayıklanır. Yoksa bütün kütüphane "Sunucuna eklendi" diye sıralanıyordu.
@@ -74,11 +75,29 @@ class Notes {
           out.add(Note('${j['Id']}', j, at));
         }
       }
+      out.addAll(await messages);
+      if (who != _who) return;
+      out.sort((a, b) => b.at.compareTo(a.at));
       final list = out.where((n) => !hidden.contains(n.id)).take(60).toList();
       items.value = list;
       unread.value = list.where((n) => n.at.isAfter(seen)).length;
     } catch (_) {
       if (who == _who) _at = null; // ulaşılamadı: 2 dakika bekleme
+    }
+  }
+
+  /// Yöneticinin yazdığı mesajlar ("Mutlu yıllar!"): Poyraz Tema 1.16+; eskisinde ya da eklenti yoksa boş
+  Future<List<Note>> _messages() async {
+    try {
+      final r = await Api.I.get('/PoyrazTema/Message/Mine');
+      return [
+        if (r is List)
+          for (final m in r)
+            if (m is Map && DateTime.tryParse('${m['At']}') != null)
+              Note('msg-${m['Id']}', {'Type': 'Message', 'Name': m['Title'], 'Body': m['Body']}, DateTime.parse('${m['At']}').toLocal()),
+      ];
+    } catch (_) {
+      return [];
     }
   }
 
@@ -103,8 +122,10 @@ class Note {
   Note(this.id, this.item, this.at);
 
   bool get isEpisode => item['Type'] == 'Episode';
+  bool get isMessage => item['Type'] == 'Message';
   String get title => isEpisode ? '${item['SeriesName'] ?? ''}' : '${item['Name'] ?? ''}';
   String get line {
+    if (isMessage) return '${item['Body'] ?? ''}';
     if (!isEpisode) return 'Sunucuna eklendi';
     if (episodes.length > 1) return tf('{n} yeni bölüm eklendi', {'n': episodes.length});
     final s = item['ParentIndexNumber'], e = item['IndexNumber'];
@@ -112,6 +133,7 @@ class Note {
   }
 
   String? get image {
+    if (isMessage) return null;
     if (isEpisode && item['SeriesId'] != null && item['SeriesPrimaryImageTag'] != null) {
       return '${Api.I.url}/Items/${item['SeriesId']}/Images/Primary?tag=${item['SeriesPrimaryImageTag']}&maxWidth=200&quality=85';
     }
@@ -275,7 +297,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         Notes.I.hide(n);
       },
       child: Pressable(
-        onTap: () => openItem(context, n.target),
+        onTap: n.isMessage ? null : () => openItem(context, n.target),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: pad, vertical: 8),
           child: Row(children: [
@@ -288,14 +310,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             const SizedBox(width: 6),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: SizedBox(width: 54, height: 80, child: img != null ? netImg(img) : Container(color: kCard)),
+              child: n.isMessage
+                  ? Container(width: 54, height: 54, color: kCard, child: Icon(CupertinoIcons.envelope_fill, size: 24, color: kAccent))
+                  : SizedBox(width: 54, height: 80, child: img != null ? netImg(img) : Container(color: kCard)),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(n.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(n.title, maxLines: n.isMessage ? 3 : 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
-                T(n.line, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: Color(0xB3F5F5F7))),
+                if (n.isMessage)
+                  Text(n.line, style: const TextStyle(fontSize: 14, height: 1.35, color: Color(0xB3F5F5F7)))
+                else
+                  T(n.line, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: Color(0xB3F5F5F7))),
               ]),
             ),
             const SizedBox(width: 8),

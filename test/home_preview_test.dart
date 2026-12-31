@@ -169,6 +169,9 @@ Object? answer(Uri u) {
         : [item('liman', days: 1), item('kar', days: 60)];
   }
   if (p == '/PoyrazTema/Announce/Today') return [if (releasedToday) {'Id': 'a0', 'ItemId': 'mavi', 'Title': 'Mavi Saat'}];
+  if (p == '/PoyrazTema/Message/Mine') {
+    return [{'Id': 'm1', 'Title': 'Mutlu yıllar! 🎉', 'Body': 'Yeni yılın bol film ve dizi dolu geçsin. İyi seyirler!', 'At': DateTime.now().toUtc().subtract(const Duration(minutes: 5)).toIso8601String()}];
+  }
   if (p == '/PoyrazTema/Announce/Upcoming') {
     String day(int n) => DateTime.now().add(Duration(days: n)).toIso8601String().split('T').first;
     return [
