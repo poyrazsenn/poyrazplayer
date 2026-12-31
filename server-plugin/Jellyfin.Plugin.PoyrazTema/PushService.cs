@@ -362,7 +362,49 @@ public class PushService : BackgroundService
             _log.LogWarning(Dil.T("Poyraz Push: duyurular okunamadı: {Msg}", "Poyraz Push: couldn't read the announcements: {Msg}"), e.Message);
         }
 
+        try
+        {
+            Messages(state);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _log.LogWarning(Dil.T("Poyraz Push: mesajlar okunamadı: {Msg}", "Poyraz Push: couldn't read the messages: {Msg}"), e.Message);
+        }
+
         await Flush(state, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Zamanı gelen yönetici mesajlarını sıraya koyar. Önce "gönderildi" yazılır: arada kapanırsa iki kez gitmesin.</summary>
+    private void Messages(PushState state)
+    {
+        var now = DateTime.UtcNow;
+        if (!MessageStore.All().Any(m => !m.Sent && m.At <= now))
+        {
+            return;
+        }
+
+        var devices = _users.GetUsers().Where(u => !u.HasPermission(PermissionKind.IsDisabled)).ToDictionary(u => u.Id, u => Devices(u.Id));
+        var due = MessageStore.Update(l =>
+        {
+            var d = l.Where(m => !m.Sent && m.At <= now).ToList();
+            foreach (var m in d)
+            {
+                m.Sent = true;
+                m.Devices = devices.Where(x => m.VisibleTo(x.Key)).Sum(x => x.Value.Count);
+            }
+
+            return d;
+        });
+        foreach (var m in due)
+        {
+            foreach (var (uid, l) in devices.Where(x => m.VisibleTo(x.Key)))
+            {
+                foreach (var d in l)
+                {
+                    Queue(state, uid, d, new Note(m.Title, m.Body, "msg-" + m.Id), now.AddHours(12));
+                }
+            }
+        }
     }
 
     private void NewItems(Jellyfin.Database.Implementations.Entities.User user, List<Device> devices, List<BaseItem> batch, PushState state)

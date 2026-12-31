@@ -135,6 +135,34 @@
             </div>
             <div id="anList"></div>
 
+            <h2 class="sectionTitle" style="margin-top:2em" data-t>Mesaj gönder</h2>
+            <div class="fieldDescription" style="margin-bottom:1em" data-t>Kullanıcılarına kendi mesajını yolla: Poyraz Player'da bildirimleri açmış telefonlara kilit ekranı bildirimi olarak gider.</div>
+            <div style="max-width:640px">
+                <button is="emby-button" type="button" id="msYear" class="raised emby-button" style="margin:0 0 1em"><span data-t>Yeni yıl mesajı</span></button>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="msTitle" data-t>Başlık</label>
+                    <input id="msTitle" type="text" is="emby-input" maxlength="60" />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="msBody" data-t>Mesaj</label>
+                    <input id="msBody" type="text" is="emby-input" maxlength="200" />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="msAt" data-t>Gönderim zamanı (isteğe bağlı)</label>
+                    <input id="msAt" type="datetime-local" is="emby-input" />
+                    <div class="fieldDescription" data-t>Boş bırakırsan hemen gider.</div>
+                </div>
+                <div class="checkboxContainer">
+                    <label class="emby-checkbox-label">
+                        <input id="msAll" type="checkbox" is="emby-checkbox" checked />
+                        <span data-t>Herkes</span>
+                    </label>
+                </div>
+                <div id="msUsers" style="display:none;margin:.2em 0 1em 1.6em"></div>
+                <button is="emby-button" type="button" id="msSend" class="raised button-submit emby-button"><span data-t>Gönder</span></button>
+            </div>
+            <div id="msList" style="margin-top:1em"></div>
+
             <h2 class="sectionTitle" style="margin-top:2em" data-t>Teması olmayanlar</h2>
             <div id="ptMissingSummary" style="margin-bottom:.6em;opacity:.8"></div>
             <div class="inputContainer" style="max-width:420px">
@@ -256,6 +284,29 @@
                 '{s} ve yeni ekleyeceklerin o güne kadar gizlenir.': '{s} and anything you add from now on will be hidden until that day.',
                 'Yeni ekleyeceklerin o güne kadar gizlenir.': 'Anything you add from now on will be hidden until that day.',
                 'Eklenemedi. Tarih geçmişte olabilir.': 'Couldn\'t add it. The date may be in the past.',
+                // mesajlar
+                'Mesaj gönder': 'Send a message',
+                'Kullanıcılarına kendi mesajını yolla: Poyraz Player\'da bildirimleri açmış telefonlara kilit ekranı bildirimi olarak gider.': 'Send your users a message of your own. It arrives as a lock screen notification on phones that have notifications turned on in Poyraz Player.',
+                'Yeni yıl mesajı': 'New Year message',
+                'Başlık': 'Title',
+                'Mesaj': 'Message',
+                'Gönderim zamanı (isteğe bağlı)': 'Send time (optional)',
+                'Boş bırakırsan hemen gider.': 'Leave empty to send it now.',
+                'Gönder': 'Send',
+                'Mutlu yıllar! 🎉': 'Happy New Year! 🎉',
+                'Yeni yılın bol film ve dizi dolu geçsin. İyi seyirler!': 'Here\'s to a year full of great movies and shows. Enjoy!',
+                'Henüz mesaj yok.': 'No messages yet.',
+                'Bir başlık yaz.': 'Enter a title.',
+                'Mesaj sıraya alındı, bir dakika içinde {n} cihaza gider.': 'Message queued. It goes out to {n} device within a minute. || Message queued. It goes out to {n} devices within a minute.',
+                'Mesaj {t} için ayarlandı.': 'The message is scheduled for {t}.',
+                'Seçtiğin kullanıcılarda bildirimi açık cihaz yok; mesaj kimseye ulaşmaz.': 'None of the selected users has a device with notifications on, so nobody will get this message.',
+                'gönderilecek': 'scheduled',
+                '{n} cihaza gönderildi': 'sent to {n} device || sent to {n} devices',
+                'Gönderilemedi.': 'Couldn\'t send it.',
+                'Mesajın başlığı boş ya da mesaj çok uzun.': 'The title is empty or the message is too long.',
+                'Gönderim zamanı geçmişte ya da bir yıldan uzak.': 'The send time is in the past or more than a year away.',
+                'Bildirimler kapalı. Önce bu sayfadaki bildirim ayarını açıp kaydet.': 'Notifications are off. Turn on the notification setting on this page and save first.',
+                'En fazla 20 mesaj sırada bekleyebilir.': 'At most 20 messages can be waiting.',
                 // tema müziği ve fragman listeleri
                 'Teması olmayanlar': 'Titles without theme music',
                 'Ada göre ara (ör. Once Upon a Time)': 'Search by name (e.g. Once Upon a Time)',
@@ -701,6 +752,69 @@
                     .catch(function (r) { why(r, T('Eklenemedi. Tarih geçmişte olabilir.')); });
             });
             page.addEventListener('pageshow', anLoad);
+
+            // ---------------- mesajlar ----------------
+            var ms = function (s) { return page.querySelector('#ms' + s); };
+            var msApi = function (path, type, body) {
+                return ApiClient.fetch({ type: type || 'GET', url: ApiClient.getUrl('PoyrazTema/Message' + (path || '')), dataType: type === 'DELETE' ? undefined : 'json',
+                    data: body ? JSON.stringify(body) : undefined, contentType: body ? 'application/json' : undefined });
+            };
+            var when = function (d) { return new Date(d).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }); };
+            function msLoad() {
+                msApi('').then(function (list) {
+                    var box = ms('List'); box.textContent = '';
+                    if (!list.length) { box.appendChild(el('div', 'opacity:.7', T('Henüz mesaj yok.'))); return; }
+                    list.forEach(function (m) {
+                        var row = el('div', 'display:flex;flex-wrap:wrap;gap:.6em .8em;align-items:center;padding:.6em 0;border-top:1px solid rgba(255,255,255,.08)');
+                        var t = el('div', 'flex:1 1 13em');
+                        t.appendChild(el('div', 'font-weight:600', m.Title));
+                        if (m.Body) t.appendChild(el('div', '', m.Body));
+                        t.appendChild(el('div', 'opacity:.7;font-size:.9em', when(m.At) + ' · ' + (m.Users.length ? T('{n} kullanıcı', { n: m.Users.length }) : T('herkes')) + ' · '
+                            + (m.Sent ? T('{n} cihaza gönderildi', { n: m.Devices }) : T('gönderilecek'))));
+                        row.appendChild(t);
+                        var del = el('button', '', T('Sil')); del.className = 'raised emby-button'; del.type = 'button';
+                        del.addEventListener('click', function () { msApi('/' + m.Id, 'DELETE').then(msLoad, msLoad); });
+                        row.appendChild(del);
+                        box.appendChild(row);
+                    });
+                });
+            }
+            ms('Year').addEventListener('click', function () {
+                ms('Title').value = T('Mutlu yıllar! 🎉');
+                ms('Body').value = T('Yeni yılın bol film ve dizi dolu geçsin. İyi seyirler!');
+            });
+            ms('All').addEventListener('change', function (e) {
+                var box = ms('Users');
+                box.style.display = e.target.checked ? 'none' : '';
+                if (e.target.checked || box.childNodes.length) return;
+                ApiClient.getUsers().then(function (us) {
+                    box.textContent = '';
+                    us.forEach(function (u) {
+                        var l = el('label', 'display:block;margin:.3em 0');
+                        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = u.Id; cb.className = 'msUser';
+                        l.appendChild(cb); l.appendChild(document.createTextNode(' ' + u.Name));
+                        box.appendChild(l);
+                    });
+                });
+            });
+            ms('Send').addEventListener('click', function () {
+                var all = ms('All').checked, at = ms('At').value, title = ms('Title').value.trim();
+                var users = all ? [] : Array.prototype.map.call(page.querySelectorAll('.msUser:checked'), function (c) { return c.value; });
+                if (!title) { Dashboard.alert(T('Bir başlık yaz.')); return; }
+                if (!all && !users.length) { Dashboard.alert(T('En az bir kullanıcı seç.')); return; }
+                ms('Send').disabled = true;
+                msApi('', 'POST', { Title: title, Body: ms('Body').value.trim(), Users: users, At: at ? new Date(at).toISOString() : undefined })
+                    .then(function (r) {
+                        ms('Send').disabled = false;
+                        ms('Title').value = ms('Body').value = ms('At').value = '';
+                        Dashboard.alert(!r.Devices ? T('Seçtiğin kullanıcılarda bildirimi açık cihaz yok; mesaj kimseye ulaşmaz.')
+                            : at ? T('Mesaj {t} için ayarlandı.', { t: when(r.At) })
+                            : T('Mesaj sıraya alındı, bir dakika içinde {n} cihaza gider.', { n: r.Devices }));
+                        msLoad();
+                    })
+                    .catch(function (r) { ms('Send').disabled = false; why(r, T('Gönderilemedi.')); });
+            });
+            page.addEventListener('pageshow', msLoad);
         })();
     </script>
 </div>

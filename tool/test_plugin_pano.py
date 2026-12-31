@@ -105,6 +105,27 @@ with sync_playwright() as p:
         check(f"[{ad}] duyuru listelendi", "Salt and Stone" in metin, metin[-600:])
         pg.evaluate("scrollTo(0, 0)")
         pg.screenshot(path=f"{OUT}/{ad}-ayar.png", full_page=True)
+        # mesaj: hazır yeni yıl metni, ileri saate ayarla, listede gör, sil
+        try:
+            pg.click("#msYear")
+            baslik = "Mutlu yıllar! 🎉" if ad == "tr" else "Happy New Year! 🎉"
+            check(f"[{ad}] yeni yıl metni kutulara geldi", pg.input_value("#msTitle") == baslik and len(pg.input_value("#msBody")) > 20, pg.input_value("#msTitle"))
+            pg.fill("#msAt", time.strftime("%Y-%m-%dT%H:%M", time.localtime(time.time() + 86400)))
+            pg.click("#msSend")
+            pg.wait_for_function("t => document.querySelector('#msList').innerText.includes(t)", arg=baslik, timeout=15000)
+            time.sleep(1)
+            pg.screenshot(path=f"{OUT}/{ad}-mesaj-gitti.png")
+            pg.evaluate("document.querySelectorAll('.dialogContainer, .dialogBackdrop').forEach(e => e.remove())")
+            pg.evaluate("document.querySelector('#msYear').scrollIntoView()")
+            pg.screenshot(path=f"{OUT}/{ad}-mesaj.png")
+            liste = req("GET", "/PoyrazTema/Message", tok)
+            check(f"[{ad}] mesaj yarına ayarlandı", len(liste) == 1 and not liste[0]["Sent"], liste)
+            pg.evaluate("document.querySelector('#msList button').click()")
+            time.sleep(2)
+            check(f"[{ad}] mesaj silindi", req("GET", "/PoyrazTema/Message", tok) == [])
+        except Exception as e:
+            pg.screenshot(path=f"{OUT}/{ad}-mesaj-hata.png")
+            check(f"[{ad}] mesaj bölümü", False, e)
         # kaydedince değerler bozulmamalı
         once = req("GET", f"/Plugins/{ID}/Configuration", tok)
         pg.click("#PoyrazTemaConfigForm button[type=submit]")

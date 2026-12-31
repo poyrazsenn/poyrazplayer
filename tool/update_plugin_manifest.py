@@ -40,6 +40,8 @@ entry = {
         '1.7': ': yaklaşan bölüm bildirimleri (takip edilen dizinin yeni bölümü 24 saat içinde yayındaysa)',
         '1.8': ': Seerr\'den istenen dizilerin yaklaşan bölümleri de bildiriliyor (sunucuda olmasa da)',
         '1.9': ': duyurular (Yakında): yapımı önceden duyur, afişli bildirim ve o gün hatırlatma',
+        '1.16': ': send your users a message of your own (e.g. a New Year greeting), now or at a time you choose. / '
+                'Kullanıcılarına kendi mesajını yolla (ör. yeni yıl mesajı), hemen ya da seçtiğin saatte',
         '1.15': ': the settings page, scheduled tasks and this description are now in English too; the page follows your Jellyfin language. / '
                 'Ayar sayfası, görevler ve bu açıklama artık İngilizce de var; sayfa Jellyfin\'in diline uyar',
         '1.14': ': sunucuda olan bir dizi duyurulunca yalnızca yeni bölümleri gizlenir, eskiler açık kalır; güvenlik düzeltmesi: misafir hesapları şifresiz kalabiliyordu (şifresiz kalanlar kendiliğinden silinir); geçide ulaşılamayınca bildirimler kaybolmaz, geç eklenen dosyalar da bildirilir; fragman ve tema müziğinde yanlış yapım seçilmesi düzeltildi',

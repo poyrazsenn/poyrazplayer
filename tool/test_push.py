@@ -309,6 +309,39 @@ def duyuru():
     check("bozuk dosya öteki duyuruları götürmedi", len(A("GET", "/PoyrazTema/Announce")) == before + 1, (before, [a["Title"] for a in A("GET", "/PoyrazTema/Announce")]))
 
 
+# ---------------- yönetici mesajı ----------------
+def mesaj():
+    print("\n— mesaj —")
+    mark = len(got)
+    P = "/PoyrazTema/Message"
+    iso = lambda s: (dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=s)).isoformat()
+    check("kullanıcı mesaj gönderemiyor", code(lambda: K("izleyen", "POST", P, {"Title": "x"})) == 403)
+    check("kullanıcı bütün mesajları göremiyor", code(lambda: K("izleyen", "GET", P)) == 403)
+    check("başlıksız mesaj olmaz", code(lambda: A("POST", P, {"Title": " ", "Body": "a"})) == 400)
+    check("geçmişe mesaj olmaz", code(lambda: A("POST", P, {"Title": "a", "At": iso(-3600)})) == 400)
+    check("tanınmayan kullanıcı 'herkes' sayılmıyor", code(lambda: A("POST", P, {"Title": "a", "Users": ["yok"]})) == 400)
+    r = A("POST", P, {"Title": "Mutlu yıllar! 🎉", "Body": "Yeni yılın güzel geçsin."})
+    check("kaç cihaza gideceği söyleniyor", r["Devices"] >= 2, r)
+    A("POST", P, {"Title": "Yalnız sana", "Body": "", "Users": [kids["kisitli"][1]]})
+    A("POST", P, {"Title": "Sonra gider", "Body": "b", "At": iso(170)})
+    iptal = A("POST", P, {"Title": "İptal edilen", "Body": "b", "At": iso(120)})["Id"]
+    A("DELETE", f"{P}/{iptal}")
+    hepsi = "Mutlu yıllar! 🎉 | Yeni yılın güzel geçsin."
+    wait("mesaj gitti", lambda: hepsi in titles("izleyen", mark) and hepsi in titles("kisitli", mark), 130, must=False)
+    time.sleep(3)
+    iz, ki = titles("izleyen", mark), titles("kisitli", mark)
+    check("herkese giden mesaj herkese ulaştı", hepsi in iz and hepsi in ki, (iz, ki))
+    check("tek kişiye giden yalnızca ona ulaştı", any("Yalnız sana" in t for t in ki) and not any("Yalnız sana" in t for t in iz), (iz, ki))
+    check("ileri saatli mesaj erken gitmedi", not any("Sonra gider" in t for t in iz), iz)
+    m = K("izleyen", "GET", P + "/Mine")
+    check("uygulama yalnızca kendine gelenleri görüyor", [x["Title"] for x in m] == ["Mutlu yıllar! 🎉"], m)
+    wait("ileri saatli mesaj zamanında gitti", lambda: any("Sonra gider" in t for t in titles("izleyen", mark)), 260, must=False)
+    time.sleep(70)
+    iz = titles("izleyen", mark)
+    check("her mesaj bir kez gitti", iz.count(hepsi) == 1 and sum("Sonra gider" in t for t in iz) == 1, iz)
+    check("silinen mesaj gitmedi", not any("İptal" in t for t in iz), iz)
+
+
 # ---------------- sunucuda olan dizinin yeni sezonu ----------------
 def sezon():
     print("\n— yeni sezon duyurusu —")
@@ -489,7 +522,7 @@ echo tamam > "$(printf '%s' "$out" | sed "s/%(ext)s/$ext/")"
     check("filmi silinmiş klasör temizlendi", not os.path.exists(dead), ls(dead))
 
 
-for part in (misafir, yeniler, kesinti, duyuru, sezon, tema):
+for part in (misafir, yeniler, kesinti, duyuru, mesaj, sezon, tema):
     if want(part.__name__):
         part()
 
