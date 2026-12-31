@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Televizyona kurulacak APK. Taslak sürüme eklenir (herkese görünmez).
+  # Televizyona kurulacak APK. Taslak sürüme eklenir, herkese görünmez.
   apk:
     if: ${{ !contains(github.event.head_commit.message, '[yalnız d') }}
     runs-on: ubuntu-latest
