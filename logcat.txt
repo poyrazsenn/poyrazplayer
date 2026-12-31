@@ -1,0 +1,271 @@
+--------- beginning of main
+--------- beginning of system
+--------- beginning of kernel
+12-31 13:20:12.404  3764  3764 I flutter : [IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.
+12-31 13:20:12.404  3764  3764 I flutter :     The application opted out of Impeller by either using the
+12-31 13:20:12.404  3764  3764 I flutter :     `--no-enable-impeller` flag or the
+12-31 13:20:12.404  3764  3764 I flutter :     `io.flutter.embedding.android.EnableImpeller` `AndroidManifest.xml` entry.
+12-31 13:20:12.404  3764  3764 I flutter :     These options are going to go away in an upcoming Flutter release. Remove
+12-31 13:20:12.404  3764  3764 I flutter :     the explicit opt-out. If you need to opt-out, please report a bug describing
+12-31 13:20:12.404  3764  3764 I flutter :     the issue.
+12-31 13:20:12.404  3764  3764 I flutter : 
+12-31 13:20:12.404  3764  3764 I flutter :     https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+12-31 13:20:12.404  3764  3764 I flutter : 
+12-31 13:20:14.602  3764  3764 V PoyrazTV: pencere true
+12-31 13:20:24.649  3764  3764 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:20:24.678  3764  3764 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:20:24.680  3764  3764 V PoyrazTV: etkinlik 19/1
+12-31 13:20:26.180  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:20:26.186  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:20:34.572  3764  3764 V PoyrazTV: klavyeden önce 8/0 yazı=true klavye=true
+12-31 13:20:34.607  3764  3764 V PoyrazTV: etkinlik 8/0
+12-31 13:20:34.655  3764  3764 V PoyrazTV: klavyeden önce 8/1 yazı=true klavye=true
+12-31 13:20:34.997  3764  3764 V PoyrazTV: etkinlik 8/1
+12-31 13:20:34.998  3764  3764 V PoyrazTV: etkinlik 8/1
+12-31 13:20:35.005  3764  3764 V PoyrazTV: klavyeden önce 7/0 yazı=true klavye=true
+12-31 13:20:35.014  3764  3764 V PoyrazTV: etkinlik 7/0
+12-31 13:20:35.030  3764  3764 V PoyrazTV: klavyeden önce 7/1 yazı=true klavye=true
+12-31 13:20:35.031  3764  3764 V PoyrazTV: etkinlik 7/1
+12-31 13:20:35.032  3764  3764 V PoyrazTV: etkinlik 7/1
+12-31 13:20:35.039  3764  3764 V PoyrazTV: klavyeden önce 56/0 yazı=true klavye=true
+12-31 13:20:35.057  3764  3764 V PoyrazTV: etkinlik 56/0
+12-31 13:20:35.099  3764  3764 V PoyrazTV: klavyeden önce 56/1 yazı=true klavye=true
+12-31 13:20:35.099  3764  3764 V PoyrazTV: etkinlik 56/1
+12-31 13:20:35.111  3764  3764 V PoyrazTV: etkinlik 56/1
+12-31 13:20:35.120  3764  3764 V PoyrazTV: klavyeden önce 7/0 yazı=true klavye=true
+12-31 13:20:35.122  3764  3764 V PoyrazTV: etkinlik 7/0
+12-31 13:20:35.172  3764  3764 V PoyrazTV: klavyeden önce 7/1 yazı=true klavye=true
+12-31 13:20:35.174  3764  3764 V PoyrazTV: etkinlik 7/1
+12-31 13:20:35.176  3764  3764 V PoyrazTV: etkinlik 7/1
+12-31 13:20:35.357  3764  3764 V PoyrazTV: klavyeden önce 56/0 yazı=true klavye=true
+12-31 13:20:35.363  3764  3764 V PoyrazTV: etkinlik 56/0
+12-31 13:20:35.369  3764  3764 V PoyrazTV: klavyeden önce 56/1 yazı=true klavye=true
+12-31 13:20:35.370  3764  3764 V PoyrazTV: etkinlik 56/1
+12-31 13:20:35.375  3764  3764 V PoyrazTV: etkinlik 56/1
+12-31 13:20:35.376  3764  3764 V PoyrazTV: klavyeden önce 9/0 yazı=true klavye=true
+12-31 13:20:35.377  3764  3764 V PoyrazTV: etkinlik 9/0
+12-31 13:20:35.382  3764  3764 V PoyrazTV: klavyeden önce 9/1 yazı=true klavye=true
+12-31 13:20:35.382  3764  3764 V PoyrazTV: etkinlik 9/1
+12-31 13:20:35.394  3764  3764 V PoyrazTV: etkinlik 9/1
+12-31 13:20:35.395  3764  3764 V PoyrazTV: klavyeden önce 56/0 yazı=true klavye=true
+12-31 13:20:35.402  3764  3764 V PoyrazTV: etkinlik 56/0
+12-31 13:20:35.408  3764  3764 V PoyrazTV: klavyeden önce 56/1 yazı=true klavye=true
+12-31 13:20:35.408  3764  3764 V PoyrazTV: etkinlik 56/1
+12-31 13:20:35.412  3764  3764 V PoyrazTV: etkinlik 56/1
+12-31 13:20:35.413  3764  3764 V PoyrazTV: klavyeden önce 9/0 yazı=true klavye=true
+12-31 13:20:35.413  3764  3764 V PoyrazTV: etkinlik 9/0
+12-31 13:20:35.418  3764  3764 V PoyrazTV: klavyeden önce 9/1 yazı=true klavye=true
+12-31 13:20:35.418  3764  3764 V PoyrazTV: etkinlik 9/1
+12-31 13:20:35.425  3764  3764 V PoyrazTV: klavyeden önce 59/0 yazı=true klavye=true
+12-31 13:20:35.425  3764  3764 V PoyrazTV: etkinlik 9/1
+12-31 13:20:35.440  3764  3764 V PoyrazTV: etkinlik 59/0
+12-31 13:20:35.445  3764  3764 V PoyrazTV: klavyeden önce 74/0 yazı=true klavye=true
+12-31 13:20:35.445  3764  3764 V PoyrazTV: etkinlik 59/0
+12-31 13:20:35.457  3764  3764 V PoyrazTV: etkinlik 74/0
+12-31 13:20:35.472  3764  3764 V PoyrazTV: klavyeden önce 74/1 yazı=true klavye=true
+12-31 13:20:35.474  3764  3764 V PoyrazTV: etkinlik 74/1
+12-31 13:20:35.478  3764  3764 V PoyrazTV: klavyeden önce 59/1 yazı=true klavye=true
+12-31 13:20:35.478  3764  3764 V PoyrazTV: etkinlik 74/1
+12-31 13:20:35.485  3764  3764 V PoyrazTV: etkinlik 59/1
+12-31 13:20:35.487  3764  3764 V PoyrazTV: klavyeden önce 15/0 yazı=true klavye=true
+12-31 13:20:35.491  3764  3764 V PoyrazTV: etkinlik 59/1
+12-31 13:20:35.491  3764  3764 V PoyrazTV: etkinlik 15/0
+12-31 13:20:35.492  3764  3764 V PoyrazTV: klavyeden önce 15/1 yazı=true klavye=true
+12-31 13:20:35.494  3764  3764 V PoyrazTV: etkinlik 15/1
+12-31 13:20:35.496  3764  3764 V PoyrazTV: klavyeden önce 7/0 yazı=true klavye=true
+12-31 13:20:35.496  3764  3764 V PoyrazTV: etkinlik 15/1
+12-31 13:20:35.497  3764  3764 V PoyrazTV: etkinlik 7/0
+12-31 13:20:35.500  3764  3764 V PoyrazTV: klavyeden önce 7/1 yazı=true klavye=true
+12-31 13:20:35.501  3764  3764 V PoyrazTV: etkinlik 7/1
+12-31 13:20:35.501  3764  3764 V PoyrazTV: etkinlik 7/1
+12-31 13:20:35.510  3764  3764 V PoyrazTV: klavyeden önce 16/0 yazı=true klavye=true
+12-31 13:20:35.511  3764  3764 V PoyrazTV: etkinlik 16/0
+12-31 13:20:35.516  3764  3764 V PoyrazTV: klavyeden önce 16/1 yazı=true klavye=true
+12-31 13:20:35.516  3764  3764 V PoyrazTV: etkinlik 16/1
+12-31 13:20:35.517  3764  3764 V PoyrazTV: etkinlik 16/1
+12-31 13:20:35.528  3764  3764 V PoyrazTV: klavyeden önce 13/0 yazı=true klavye=true
+12-31 13:20:35.537  3764  3764 V PoyrazTV: etkinlik 13/0
+12-31 13:20:35.550  3764  3764 V PoyrazTV: klavyeden önce 13/1 yazı=true klavye=true
+12-31 13:20:35.550  3764  3764 V PoyrazTV: etkinlik 13/1
+12-31 13:20:35.553  3764  3764 V PoyrazTV: etkinlik 13/1
+12-31 13:20:40.806  3764  3764 V PoyrazTV: klavyeden önce 66/0 yazı=true klavye=true
+12-31 13:20:40.822  3764  3764 V PoyrazTV: etkinlik 66/0
+12-31 13:20:40.862  3764  3764 V PoyrazTV: klavyeden önce 66/1 yazı=true klavye=true
+12-31 13:20:41.011  3764  3764 V PoyrazTV: etkinlik 66/1
+12-31 13:20:44.393  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:20:44.405  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:21:12.333  3764  3764 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:21:12.337  3764  3764 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:21:12.338  3764  3764 V PoyrazTV: etkinlik 19/1
+12-31 13:21:13.355  3764  3764 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:21:13.357  3764  3764 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:21:13.358  3764  3764 V PoyrazTV: etkinlik 19/1
+12-31 13:21:14.346  3764  3764 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:21:14.353  3764  3764 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:21:14.355  3764  3764 V PoyrazTV: etkinlik 19/1
+12-31 13:21:15.341  3764  3764 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:21:15.343  3764  3764 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:21:15.343  3764  3764 V PoyrazTV: etkinlik 19/1
+12-31 13:21:16.324  3764  3764 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:21:16.326  3764  3764 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:21:16.330  3764  3764 V PoyrazTV: etkinlik 19/1
+12-31 13:21:17.327  3764  3764 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:21:17.329  3764  3764 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:21:17.330  3764  3764 V PoyrazTV: etkinlik 19/1
+12-31 13:21:18.412  3764  3764 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:21:18.423  3764  3764 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:21:18.428  3764  3764 V PoyrazTV: etkinlik 19/1
+12-31 13:21:19.767  3764  3764 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:21:19.768  3764  3764 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:21:19.769  3764  3764 V PoyrazTV: etkinlik 19/1
+12-31 13:21:20.776  3764  3764 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:21:20.777  3764  3764 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:21:20.778  3764  3764 V PoyrazTV: etkinlik 22/1
+12-31 13:21:22.152  3764  3764 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:21:22.160  3764  3764 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:21:22.161  3764  3764 V PoyrazTV: etkinlik 22/1
+12-31 13:21:23.647  3764  3764 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:21:23.650  3764  3764 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:21:23.651  3764  3764 V PoyrazTV: etkinlik 22/1
+12-31 13:21:25.108  3764  3764 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:21:25.110  3764  3764 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:21:25.110  3764  3764 V PoyrazTV: etkinlik 22/1
+12-31 13:21:27.362  3764  3764 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:21:27.381  3764  3764 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:21:27.392  3764  3764 V PoyrazTV: etkinlik 22/1
+12-31 13:21:29.114  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:21:29.128  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:21:33.957  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:21:33.967  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:21:33.968  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:21:35.344  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:21:35.347  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:21:35.348  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:21:36.785  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:21:36.791  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:21:36.792  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:21:38.188  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:21:38.190  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:21:38.191  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:21:39.608  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:21:39.610  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:21:43.065  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:21:43.067  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:21:43.068  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:21:44.462  3764  3764 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:21:44.466  3764  3764 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:21:44.467  3764  3764 V PoyrazTV: etkinlik 22/1
+12-31 13:21:45.854  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:21:45.855  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:21:47.251  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:21:47.252  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:21:48.631  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:21:48.634  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:21:48.635  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:21:50.031  3764  3764 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:21:50.034  3764  3764 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:21:50.042  3764  3764 V PoyrazTV: etkinlik 22/1
+12-31 13:21:51.454  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:21:51.455  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:21:54.303  3764  3764 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:21:54.307  3764  3764 V PoyrazTV: etkinlik 4/0
+12-31 13:21:54.315  3764  3764 V PoyrazTV: etkinlik 4/0
+12-31 13:21:54.317  3764  3764 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:21:54.318  3764  3764 V PoyrazTV: etkinlik 4/1
+12-31 13:21:54.319  3764  3764 V PoyrazTV: etkinlik 4/1
+12-31 13:21:56.742  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:21:56.744  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:21:56.745  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:21:58.117  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:21:58.118  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:21:58.119  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:21:59.524  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:21:59.526  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:22:03.029  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:22:03.030  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:22:03.031  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:22:04.416  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:22:04.417  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:22:04.418  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:22:05.800  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:22:05.801  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:22:08.584  3764  3764 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:22:08.586  3764  3764 V PoyrazTV: etkinlik 4/0
+12-31 13:22:08.594  3764  3764 V PoyrazTV: etkinlik 4/0
+12-31 13:22:08.597  3764  3764 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:22:08.597  3764  3764 V PoyrazTV: etkinlik 4/1
+12-31 13:22:08.599  3764  3764 V PoyrazTV: etkinlik 4/1
+12-31 13:22:15.069  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:22:15.071  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:22:15.072  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:22:16.511  3764  3764 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:22:16.513  3764  3764 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:22:16.514  3764  3764 V PoyrazTV: etkinlik 20/1
+12-31 13:22:17.932  3764  3764 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:22:17.938  3764  3764 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:22:27.536  7066  7066 I flutter : [IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.
+12-31 13:22:27.536  7066  7066 I flutter :     The application opted out of Impeller by either using the
+12-31 13:22:27.536  7066  7066 I flutter :     `--no-enable-impeller` flag or the
+12-31 13:22:27.536  7066  7066 I flutter :     `io.flutter.embedding.android.EnableImpeller` `AndroidManifest.xml` entry.
+12-31 13:22:27.536  7066  7066 I flutter :     These options are going to go away in an upcoming Flutter release. Remove
+12-31 13:22:27.536  7066  7066 I flutter :     the explicit opt-out. If you need to opt-out, please report a bug describing
+12-31 13:22:27.536  7066  7066 I flutter :     the issue.
+12-31 13:22:27.536  7066  7066 I flutter : 
+12-31 13:22:27.536  7066  7066 I flutter :     https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+12-31 13:22:27.536  7066  7066 I flutter : 
+12-31 13:22:29.035  7066  7066 V PoyrazTV: pencere true
+12-31 13:22:47.015  7066  7066 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:22:47.028  7066  7066 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:22:47.029  7066  7066 V PoyrazTV: etkinlik 19/1
+12-31 13:22:48.020  7066  7066 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:22:48.022  7066  7066 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:22:48.023  7066  7066 V PoyrazTV: etkinlik 19/1
+12-31 13:22:49.027  7066  7066 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:22:49.029  7066  7066 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:22:49.030  7066  7066 V PoyrazTV: etkinlik 19/1
+12-31 13:22:50.012  7066  7066 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:22:50.013  7066  7066 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:22:50.014  7066  7066 V PoyrazTV: etkinlik 19/1
+12-31 13:22:50.974  7066  7066 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:22:50.975  7066  7066 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:22:50.976  7066  7066 V PoyrazTV: etkinlik 19/1
+12-31 13:22:51.946  7066  7066 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:22:51.947  7066  7066 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:22:51.948  7066  7066 V PoyrazTV: etkinlik 19/1
+12-31 13:22:53.186  7066  7066 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:22:53.201  7066  7066 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:22:53.214  7066  7066 V PoyrazTV: etkinlik 19/1
+12-31 13:22:54.273  7066  7066 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:22:54.274  7066  7066 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:22:54.275  7066  7066 V PoyrazTV: etkinlik 19/1
+12-31 13:22:55.245  7066  7066 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:22:55.247  7066  7066 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:22:55.248  7066  7066 V PoyrazTV: etkinlik 22/1
+12-31 13:22:56.726  7066  7066 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:22:56.730  7066  7066 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:22:56.731  7066  7066 V PoyrazTV: etkinlik 22/1
+12-31 13:22:58.124  7066  7066 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:22:58.125  7066  7066 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:22:58.126  7066  7066 V PoyrazTV: etkinlik 22/1
+12-31 13:22:59.534  7066  7066 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:22:59.536  7066  7066 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:22:59.537  7066  7066 V PoyrazTV: etkinlik 22/1
+12-31 13:23:01.474  7066  7066 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:23:01.477  7066  7066 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:23:01.478  7066  7066 V PoyrazTV: etkinlik 22/1
+12-31 13:23:02.915  7066  7066 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:23:02.917  7066  7066 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:23:07.717  7066  7066 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:23:07.727  7066  7066 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:23:07.728  7066  7066 V PoyrazTV: etkinlik 20/1
+12-31 13:23:09.096  7066  7066 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:23:09.099  7066  7066 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:23:09.100  7066  7066 V PoyrazTV: etkinlik 20/1
+12-31 13:23:10.496  7066  7066 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:23:10.506  7066  7066 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:23:10.521  7066  7066 V PoyrazTV: etkinlik 20/1
+12-31 13:23:11.917  7066  7066 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:23:11.919  7066  7066 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:23:11.920  7066  7066 V PoyrazTV: etkinlik 20/1
+12-31 13:23:13.295  7066  7066 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:23:13.296  7066  7066 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
