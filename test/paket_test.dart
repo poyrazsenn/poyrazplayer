@@ -219,7 +219,23 @@ void main() {
       await s.setIcon(null);
       icons.clear();
     });
-    tearDown(() => s.clock = DateTime.now);
+    tearDown(() => s.clock = () => Api.serverNow);
+
+    test('telefonun tarihine değil sunucunun saatine bakar', () async {
+      s.clock = () => Api.serverNow;
+      expect(s.season, isFalse, reason: 'sunucudan yanıt gelmeden başlamaz');
+      await s.setIcon(kar);
+      await s.endSeason();
+      expect(s.icon.value, kar, reason: 'saat bilinmeden geri de dönmez');
+      Api.stampServer('Fri, 31 Dec 2027 12:00:00 GMT');
+      expect(s.season, isTrue);
+      Api.stampServer('bozuk');
+      expect(s.season, isTrue);
+      Api.stampServer('Thu, 01 Jul 2027 12:00:00 GMT');
+      expect(s.season, isFalse);
+      await s.endSeason();
+      expect(s.icon.value, isNull);
+    });
 
     test('paketi olmayan da kullanır, süre bitince varsayılana döner', () async {
       expect(await s.setIcon('AppIcon-Gece'), isFalse);

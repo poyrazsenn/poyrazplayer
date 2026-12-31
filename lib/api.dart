@@ -168,6 +168,24 @@ class Api {
   static bool _transient(Object e) =>
       e is TimeoutException || e is SocketException || e is HttpException || e is http.ClientException || e is HandshakeException;
 
+  static DateTime? _srvAt;
+  static final _srvSince = Stopwatch();
+
+  /// Yanıtın "Date" başlığı: sunucunun saati
+  static void stampServer(String? date) {
+    if (date == null) return;
+    try {
+      _srvAt = HttpDate.parse(date);
+      _srvSince
+        ..reset()
+        ..start();
+    } catch (_) {}
+  }
+
+  /// Sunucunun saatine göre şimdi (telefonun saat diliminde). Telefonun tarihi değiştirilse de etkilenmez;
+  /// sunucudan henüz yanıt gelmediyse null.
+  static DateTime? get serverNow => _srvAt?.add(_srvSince.elapsed).toLocal();
+
   Future<dynamic> _send(String m, String p, [Object? body]) async {
     final u = Uri.parse('$url$p');
     late http.Response r;
@@ -189,6 +207,7 @@ class Api {
         resetConnections();
       }
     }
+    stampServer(r.headers['date']);
     if (r.statusCode >= 400) throw ApiError(r.statusCode);
     if (r.bodyBytes.isEmpty) return null;
     try {

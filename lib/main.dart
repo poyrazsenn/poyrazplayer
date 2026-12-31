@@ -286,6 +286,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       await Splash.done; // yenilikler penceresi animasyonun altında açılmasın
       if (!mounted) return;
       await showWhatsNew(context);
+      await Supporter.I.endSeason();
       await Supporter.I.startSeason();
       if (Hdr.turnedOff && mounted) {
         Hdr.turnedOff = false;

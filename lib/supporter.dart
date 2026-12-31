@@ -51,12 +51,13 @@ class Supporter {
   /// Yılbaşı simgesi: herkese ücretsiz, 31 Aralık – 3 Ocak arasında kendiliğinden gelir; sonra önceki simge döner
   static const snow = ('AppIcon-Kar', 'Kar', 'Kar');
 
-  /// Bugün (testler değiştirir)
-  DateTime Function() clock = DateTime.now;
+  /// Bugün: telefonun değil sunucunun saati; tarihi ileri alan simgeyi erken görmesin. Bilinmiyorsa null.
+  DateTime? Function() clock = () => Api.serverNow;
 
   /// 31 Aralık – 3 Ocak. O güne kadar simge uygulamanın hiçbir yerinde görünmez (yılbaşı animasyonu 24 Aralık'ta başlar).
   bool get season {
     final d = clock();
+    if (d == null) return false;
     return (d.month == 12 && d.day == 31) || (d.month == 1 && d.day <= 3);
   }
 
@@ -95,7 +96,6 @@ class Supporter {
     try {
       icon.value = await _ch.invokeMethod<String>('icon');
     } catch (_) {}
-    unawaited(Splash.done.then((_) => endSeason()));
     if (!kStore) return;
     _sub = InAppPurchase.instance.purchaseStream.listen(_onPurchases, onError: (_) => busy.value = false);
     // iade denetimi açılışı bekletmesin; simge değişirse iOS'un penceresi de animasyonun üstüne binmesin
@@ -195,9 +195,9 @@ class Supporter {
 
   bool _ending = false;
 
-  /// Yılbaşı geçtiyse kar simgesinden önceki simgeye döner. Olmazsa sonraki açılışta yeniden dener.
+  /// Yılbaşı geçtiyse kar simgesinden önceki simgeye döner. Sunucunun saati bilinmiyorsa bekler, sonraki açılışta yeniden dener.
   Future<void> endSeason() async {
-    if (_ending || season || icon.value != snow.$1) return;
+    if (_ending || clock() == null || season || icon.value != snow.$1) return;
     _ending = true;
     try {
       await _restoreIcon();
@@ -213,7 +213,7 @@ class Supporter {
   /// varsayılana dönen yeniden kar görmez. Paketten simge seçmiş olana dokunmaz.
   Future<void> startSeason() async {
     if (defaultTargetPlatform != TargetPlatform.iOS || !season || !snowAuto || icon.value != null) return;
-    final y = Splash.yearOf(clock());
+    final y = Splash.yearOf(clock()!);
     if (Api.I.prefs.getInt('snowYear') == y) return;
     if (await setIcon(snow.$1)) await Api.I.prefs.setInt('snowYear', y);
   }
@@ -403,6 +403,9 @@ class _SupporterScreenState extends State<SupporterScreen> {
                           HapticFeedback.selectionClick();
                           await s.setIcon(i.$1);
                         },
+                        // yalnızca TestFlight, gizli: Varsayılan'a basılı tutunca kar simgesi tarihi beklemeden denenir
+                        // (uygulama yeniden açılınca geri döner)
+                        onLongPress: i.$1 == null && (widget.beta ?? kBeta) ? () => s.setIcon(Supporter.snow.$1) : null,
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                           Stack(clipBehavior: Clip.none, children: [
                             Container(
