@@ -1,0 +1,91 @@
+12-31 12:55:11.657  2857  2857 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 12:55:11.657  2857  2857 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 12:55:11.657  2857  2857 V GraphicsEnvironment: ANGLE allowlist from config: 
+12-31 12:55:11.657  2857  2857 V GraphicsEnvironment: com.poyrazsenn.poyrazplayer.deneme is not listed in ANGLE allowlist or settings, returning default
+12-31 12:55:11.784  2857  2871 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-31 12:55:11.784  2857  2871 I EGL_emulation: Opening libGLESv2_emulation.so
+12-31 12:55:11.789  2857  2871 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-31 12:55:11.845  2110  2547 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-31 12:55:11.851  2110  2547 I EGL_emulation: Opening libGLESv2_emulation.so
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: Cannot write token, exception in Context lookup [CONTEXT service_id=130 ]
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: java.io.FileNotFoundException: /data/user/0/com.google.android.gsf/files/security_token: open failed: ENOENT (No such file or directory)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at android.app.ContextImpl.openFileOutput(ContextImpl.java:794)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at abih.a(:com.google.android.gms@255034132@25.50.34 (270800-855735097):2217)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at abjr.a(:com.google.android.gms@255034132@25.50.34 (270800-855735097):824)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at com.google.android.gms.checkin.CheckinIntentOperation.onHandleIntent(:com.google.android.gms@255034132@25.50.34 (270800-855735097):30)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@255034132@25.50.34 (270800-855735097):1)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at abwh.onHandleIntent(:com.google.android.gms@255034132@25.50.34 (270800-855735097):84)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at onp.run(:com.google.android.gms@255034132@25.50.34 (270800-855735097):64)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at ono.run(:com.google.android.gms@255034132@25.50.34 (270800-855735097):132)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at cltm.run(:com.google.android.gms@255034132@25.50.34 (270800-855735097):19)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at java.lang.Thread.run(Thread.java:1119)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at libcore.io.Linux.open(Native Method)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8953)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 12:55:11.986  1661  2003 E GoogleSettingsUtils: 	... 13 more
+12-31 12:55:12.748  2110  2441 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-31 12:55:12.753  2110  2441 I EGL_emulation: Opening libGLESv2_emulation.so
+12-31 12:55:12.908  2922  2922 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libapexsupport.so:libavf.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvendorsupport.so:libvndksupport.so:libvulkan.so
+12-31 12:55:12.928  2922  2922 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 12:55:12.928  2922  2922 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 12:55:12.928  2922  2922 V GraphicsEnvironment: ANGLE allowlist from config: 
+12-31 12:55:12.928  2922  2922 V GraphicsEnvironment: com.android.vending is not listed in ANGLE allowlist or settings, returning default
+12-31 12:55:13.972  2110  2212 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-31 12:55:13.982  2110  2212 I EGL_emulation: Opening libGLESv2_emulation.so
+12-31 12:55:14.414  2182  2248 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-31 12:55:14.415  2182  2248 I EGL_emulation: Opening libGLESv2_emulation.so
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: Cannot write token, exception in Context lookup [CONTEXT service_id=130 ]
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: java.io.FileNotFoundException: /data/user/0/com.google.android.gsf/files/security_token: open failed: ENOENT (No such file or directory)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at android.app.ContextImpl.openFileOutput(ContextImpl.java:794)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at abih.a(:com.google.android.gms@255034132@25.50.34 (270800-855735097):2217)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at abjr.a(:com.google.android.gms@255034132@25.50.34 (270800-855735097):824)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at com.google.android.gms.checkin.CheckinIntentOperation.onHandleIntent(:com.google.android.gms@255034132@25.50.34 (270800-855735097):30)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@255034132@25.50.34 (270800-855735097):1)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at abwh.onHandleIntent(:com.google.android.gms@255034132@25.50.34 (270800-855735097):84)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at onp.run(:com.google.android.gms@255034132@25.50.34 (270800-855735097):64)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at ono.run(:com.google.android.gms@255034132@25.50.34 (270800-855735097):132)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at cltm.run(:com.google.android.gms@255034132@25.50.34 (270800-855735097):19)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at java.lang.Thread.run(Thread.java:1119)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at libcore.io.Linux.open(Native Method)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8953)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 12:55:15.915  1661  1932 E GoogleSettingsUtils: 	... 13 more
+12-31 12:55:16.384  2182  2249 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-31 12:55:16.384  2182  2249 I EGL_emulation: Opening libGLESv2_emulation.so
+12-31 12:55:24.884  3270  3270 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 12:55:24.884  3270  3270 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 12:55:24.884  3270  3270 V GraphicsEnvironment: ANGLE allowlist from config: 
+12-31 12:55:24.884  3270  3270 V GraphicsEnvironment: com.google.android.ext.services is not listed in ANGLE allowlist or settings, returning default
+12-31 12:55:25.070  1319  1654 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-31 12:55:25.070  1319  1654 I EGL_emulation: Opening libGLESv2_emulation.so
+12-31 12:55:25.077  1319  1654 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-31 12:55:27.112  3313  3313 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 12:55:27.112  3313  3313 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 12:55:27.112  3313  3313 V GraphicsEnvironment: ANGLE allowlist from config: 
+12-31 12:55:27.112  3313  3313 V GraphicsEnvironment: com.android.vending is not listed in ANGLE allowlist or settings, returning default
+12-31 12:55:27.308  3326  3326 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 12:55:27.308  3326  3326 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 12:55:27.308  3326  3326 V GraphicsEnvironment: ANGLE allowlist from config: 
+12-31 12:55:27.308  3326  3326 V GraphicsEnvironment: com.android.vending is not listed in ANGLE allowlist or settings, returning default
+12-31 12:55:37.839  3326  3398 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-31 12:55:37.839  3326  3398 I EGL_emulation: Opening libGLESv2_emulation.so
+12-31 12:55:50.578  3678  3678 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-31 12:55:50.634  3678  3678 I AconfigPackage: com.android.graphics.egl.flags is mapped to system
+12-31 12:59:47.922  4557  4557 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-31 12:59:47.975  4557  4557 I AconfigPackage: com.android.graphics.egl.flags is mapped to system

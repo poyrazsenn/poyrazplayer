@@ -1,0 +1,1021 @@
+--------- beginning of main
+12-31 12:55:11.774  2857  2857 I flutter : [IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.
+12-31 12:55:11.774  2857  2857 I flutter :     The application opted out of Impeller by either using the
+12-31 12:55:11.774  2857  2857 I flutter :     `--no-enable-impeller` flag or the
+12-31 12:55:11.774  2857  2857 I flutter :     `io.flutter.embedding.android.EnableImpeller` `AndroidManifest.xml` entry.
+12-31 12:55:11.774  2857  2857 I flutter :     These options are going to go away in an upcoming Flutter release. Remove
+12-31 12:55:11.774  2857  2857 I flutter :     the explicit opt-out. If you need to opt-out, please report a bug describing
+12-31 12:55:11.774  2857  2857 I flutter :     the issue.
+12-31 12:55:11.774  2857  2857 I flutter : 
+12-31 12:55:11.774  2857  2857 I flutter :     https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+12-31 12:55:11.774  2857  2857 I flutter : 
+12-31 12:55:12.931  2857  2857 V PoyrazTV: pencere true
+12-31 12:55:23.581  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:55:23.599  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:55:23.602  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:55:24.497  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:55:24.500  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:55:29.599  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=true klavye=true
+12-31 12:55:29.730  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=true klavye=true
+12-31 12:55:30.664  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=true klavye=true
+12-31 12:55:30.668  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=true klavye=true
+12-31 12:55:34.136  2857  2857 V PoyrazTV: klavyeden önce 8/0 yazı=true klavye=true
+12-31 12:55:34.282  2857  2857 V PoyrazTV: klavyeden önce 8/1 yazı=true klavye=true
+12-31 12:55:34.285  2857  2857 V PoyrazTV: etkinlik 8/1
+12-31 12:55:34.291  2857  2857 V PoyrazTV: klavyeden önce 7/0 yazı=true klavye=true
+12-31 12:55:34.301  2857  2857 V PoyrazTV: klavyeden önce 7/1 yazı=true klavye=true
+12-31 12:55:34.302  2857  2857 V PoyrazTV: etkinlik 7/1
+12-31 12:55:34.314  2857  2857 V PoyrazTV: klavyeden önce 56/0 yazı=true klavye=true
+12-31 12:55:34.340  2857  2857 V PoyrazTV: klavyeden önce 56/1 yazı=true klavye=true
+12-31 12:55:34.375  2857  2857 V PoyrazTV: etkinlik 56/1
+12-31 12:55:34.418  2857  2857 V PoyrazTV: klavyeden önce 7/0 yazı=true klavye=true
+12-31 12:55:34.425  2857  2857 V PoyrazTV: klavyeden önce 7/1 yazı=true klavye=true
+12-31 12:55:34.426  2857  2857 V PoyrazTV: etkinlik 7/1
+12-31 12:55:34.427  2857  2857 V PoyrazTV: klavyeden önce 56/0 yazı=true klavye=true
+12-31 12:55:34.479  2857  2857 V PoyrazTV: klavyeden önce 56/1 yazı=true klavye=true
+12-31 12:55:34.484  2857  2857 V PoyrazTV: etkinlik 56/1
+12-31 12:55:34.499  2857  2857 V PoyrazTV: klavyeden önce 9/0 yazı=true klavye=true
+12-31 12:55:34.513  2857  2857 V PoyrazTV: klavyeden önce 9/1 yazı=true klavye=true
+12-31 12:55:34.520  2857  2857 V PoyrazTV: etkinlik 9/1
+12-31 12:55:34.534  2857  2857 V PoyrazTV: klavyeden önce 56/0 yazı=true klavye=true
+12-31 12:55:34.543  2857  2857 V PoyrazTV: klavyeden önce 56/1 yazı=true klavye=true
+12-31 12:55:34.543  2857  2857 V PoyrazTV: etkinlik 56/1
+12-31 12:55:34.551  2857  2857 V PoyrazTV: klavyeden önce 9/0 yazı=true klavye=true
+12-31 12:55:34.559  2857  2857 V PoyrazTV: klavyeden önce 9/1 yazı=true klavye=true
+12-31 12:55:34.559  2857  2857 V PoyrazTV: etkinlik 9/1
+12-31 12:55:34.573  2857  2857 V PoyrazTV: klavyeden önce 59/0 yazı=true klavye=true
+12-31 12:55:34.590  2857  2857 V PoyrazTV: etkinlik 59/0
+12-31 12:55:34.592  2857  2857 V PoyrazTV: etkinlik 59/0
+12-31 12:55:34.597  2857  2857 V PoyrazTV: klavyeden önce 74/0 yazı=true klavye=true
+12-31 12:55:34.781  2857  2857 V PoyrazTV: klavyeden önce 74/1 yazı=true klavye=true
+12-31 12:55:34.782  2857  2857 V PoyrazTV: etkinlik 74/1
+12-31 12:55:34.834  2857  2857 V PoyrazTV: klavyeden önce 59/1 yazı=true klavye=true
+12-31 12:55:34.920  2857  2857 V PoyrazTV: etkinlik 59/1
+12-31 12:55:34.921  2857  2857 V PoyrazTV: etkinlik 59/1
+12-31 12:55:35.058  2857  2857 V PoyrazTV: klavyeden önce 15/0 yazı=true klavye=true
+12-31 12:55:35.238  2857  2857 V PoyrazTV: klavyeden önce 15/1 yazı=true klavye=true
+12-31 12:55:35.339  2857  2857 V PoyrazTV: etkinlik 15/1
+12-31 12:55:35.352  2857  2857 V PoyrazTV: klavyeden önce 7/0 yazı=true klavye=true
+12-31 12:55:35.443  2857  2857 V PoyrazTV: klavyeden önce 7/1 yazı=true klavye=true
+12-31 12:55:35.443  2857  2857 V PoyrazTV: etkinlik 7/1
+12-31 12:55:35.454  2857  2857 V PoyrazTV: klavyeden önce 16/0 yazı=true klavye=true
+12-31 12:55:35.460  2857  2857 V PoyrazTV: klavyeden önce 16/1 yazı=true klavye=true
+12-31 12:55:35.461  2857  2857 V PoyrazTV: etkinlik 16/1
+12-31 12:55:35.476  2857  2857 V PoyrazTV: klavyeden önce 13/0 yazı=true klavye=true
+12-31 12:55:35.478  2857  2857 V PoyrazTV: klavyeden önce 13/1 yazı=true klavye=true
+12-31 12:55:35.478  2857  2857 V PoyrazTV: etkinlik 13/1
+12-31 12:55:39.289  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=true klavye=true
+12-31 12:55:39.317  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=true klavye=true
+12-31 12:55:39.317  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:55:42.860  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=true klavye=false
+12-31 12:55:42.921  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:55:42.940  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:55:45.144  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:55:45.149  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:56:06.470  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:56:06.479  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:56:06.479  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:56:09.121  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:56:09.129  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:56:09.130  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:56:09.950  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:56:09.952  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:56:09.952  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:56:13.134  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:56:13.146  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:56:13.147  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:56:15.820  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:56:15.828  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:56:15.828  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:56:18.291  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:56:18.299  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:56:18.299  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:56:19.191  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:56:19.194  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:56:19.197  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:56:20.126  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:56:20.164  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:56:20.166  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:56:22.657  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:56:22.666  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:56:22.667  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:56:24.971  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:56:24.979  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:56:24.980  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:56:25.804  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:56:25.806  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:56:25.806  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:56:26.626  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:56:26.627  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:56:26.628  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:56:28.837  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:56:28.845  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:56:28.845  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:56:29.664  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:56:29.665  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:56:29.666  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:56:30.487  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:56:30.488  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:56:30.489  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:56:31.308  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:56:31.309  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:56:31.311  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:56:32.135  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:56:32.136  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:56:32.136  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:56:32.956  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:56:32.957  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:56:32.958  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:56:33.777  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:56:33.778  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:56:33.779  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:56:34.597  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:56:34.598  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:56:34.599  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:56:37.209  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:56:37.214  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:56:37.214  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:56:38.033  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:56:38.034  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:56:42.143  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:56:42.152  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:56:42.153  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:56:42.972  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:56:42.973  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:56:47.199  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:56:47.208  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:56:47.209  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:56:49.435  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:56:49.441  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:56:50.349  2857  2857 V PoyrazTV: klavyeden önce 39/0 yazı=true klavye=true
+12-31 12:56:50.368  2857  2857 V PoyrazTV: klavyeden önce 39/1 yazı=true klavye=true
+12-31 12:56:50.369  2857  2857 V PoyrazTV: etkinlik 39/1
+12-31 12:56:50.369  2857  2857 V PoyrazTV: klavyeden önce 49/0 yazı=true klavye=true
+12-31 12:56:50.413  2857  2857 V PoyrazTV: klavyeden önce 49/1 yazı=true klavye=true
+12-31 12:56:50.414  2857  2857 V PoyrazTV: etkinlik 49/1
+12-31 12:56:50.416  2857  2857 V PoyrazTV: klavyeden önce 54/0 yazı=true klavye=true
+12-31 12:56:50.420  2857  2857 V PoyrazTV: klavyeden önce 54/1 yazı=true klavye=true
+12-31 12:56:50.421  2857  2857 V PoyrazTV: etkinlik 54/1
+12-31 12:56:50.422  2857  2857 V PoyrazTV: klavyeden önce 33/0 yazı=true klavye=true
+12-31 12:56:50.429  2857  2857 V PoyrazTV: klavyeden önce 33/1 yazı=true klavye=true
+12-31 12:56:50.430  2857  2857 V PoyrazTV: etkinlik 33/1
+12-31 12:56:50.458  2857  2857 V PoyrazTV: klavyeden önce 53/0 yazı=true klavye=true
+12-31 12:56:50.460  2857  2857 V PoyrazTV: klavyeden önce 53/1 yazı=true klavye=true
+12-31 12:56:50.460  2857  2857 V PoyrazTV: etkinlik 53/1
+12-31 12:56:55.143  2857  2857 V PoyrazTV: klavyeden önce 66/0 yazı=true klavye=true
+12-31 12:56:55.170  2857  2857 V PoyrazTV: klavyeden önce 66/1 yazı=true klavye=true
+12-31 12:56:58.321  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:56:58.327  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:57:04.877  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:57:04.886  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:57:04.888  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:57:07.244  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:57:07.251  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:57:07.252  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:57:09.529  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:57:09.537  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:57:09.538  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:57:11.677  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:57:11.685  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:57:11.686  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:57:12.607  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:57:12.623  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:57:12.624  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:57:14.789  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:57:14.795  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:57:14.796  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:57:15.615  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:57:15.617  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:57:15.617  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:57:16.437  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:57:16.439  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:57:16.440  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:57:17.261  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:57:17.262  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:57:17.263  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:57:18.082  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:57:18.083  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:57:18.084  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:57:18.903  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:57:18.904  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:57:18.905  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:57:19.725  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:57:19.726  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:57:19.727  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:57:22.324  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:57:22.333  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:57:22.334  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:57:24.916  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:57:24.921  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:57:24.956  2857  2857 I flutter : mpv media_kit error: error: property not found _setProperty(osc, 1)
+12-31 12:57:25.019  2857  2857 V PoyrazTV: film katmanı 1920x1080
+12-31 12:57:25.037  2857  2857 V PoyrazTV: film katmanı hazır 14290
+12-31 12:57:25.040  2857  2857 V PoyrazTV: film katmanı değişti 1920x1080
+12-31 12:57:25.072  2857  2857 I flutter : mpv cplayer v: Set property: demuxer-max-back-bytes="16777216" -> 1
+12-31 12:57:25.072  2857  2857 I flutter : mpv cplayer v: Set property: vid="no" -> 1
+12-31 12:57:25.072  2857  2857 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-31 12:57:25.072  2857  2857 I flutter : mpv cplayer v: Set property: hwdec="mediacodec" -> 1
+12-31 12:57:25.072  2857  2857 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-31 12:57:25.072  2857  2857 I flutter : mpv cplayer v: Set property: wid="14290" -> 1
+12-31 12:57:25.072  2857  2857 I flutter : mpv cplayer v: Set property: vo="mediacodec_embed" -> 1
+12-31 12:57:25.093  2857  2857 I flutter : mpv cplayer v: Set property: vid=auto -> 1
+12-31 12:57:25.094  2857  2857 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-31 12:57:25.094  2857  2857 I flutter : mpv cplayer v: Set property: hr-seek="no" -> 1
+12-31 12:57:25.096  2857  2857 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-31 12:57:25.219  2857  2857 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/bbc24d4d-0fa3-4881-a07e-ee91fdd37407...
+12-31 12:57:25.219  2857  2857 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/bbc24d4d-0fa3-4881-a07e-ee91fdd37407
+12-31 12:57:25.219  2857  2857 I flutter : mpv demux v: Trying demuxers for level=request.
+12-31 12:57:25.219  2857  2857 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-31 12:57:25.219  2857  2857 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-31 12:57:25.219  2857  2857 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-31 12:57:25.219  2857  2857 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-31 12:57:25.220  2857  2857 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-31 12:57:25.229  2857  2857 I flutter : mpv cplayer v: Running hook: main/on_load
+12-31 12:57:25.229  2857  2857 I flutter : mpv cplayer v: Set property: start="180.000" -> 1
+12-31 12:57:25.230  2857  2857 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/880f0d8284100e12e6035ac62550c459/stream?static=true&MediaSourceId=880f0d8284100e12e6035ac62550c459&DeviceId=dd587350948cd8a4b0d5463c53d60701&ApiKey=dfb7d7898eca4d7fa1aabd2b17950510&PlaySessionId=54e634ad6f3ef58a
+12-31 12:57:25.318  2857  2857 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-31 12:57:25.318  2857  2857 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-31 12:57:25.318  2857  2857 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-31 12:57:25.318  2857  2857 I flutter : mpv mkv v: Deferring reading cues.
+12-31 12:57:25.318  2857  2857 I flutter : mpv mkv v: All headers are parsed!
+12-31 12:57:25.325  2857  2857 I flutter : mpv demux v: Detected file format: Matroska
+12-31 12:57:25.325  2857  2857 I flutter : mpv mkv error: Failed to create file cache.
+12-31 12:57:25.325  2857  2857 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/880f0d8284100e12e6035ac62550c459/stream?static=true&MediaSourceId=880f0d8284100e12e6035ac62550c459&DeviceId=dd587350948cd8a4b0d5463c53d60701&ApiKey=dfb7d7898eca4d7fa1aabd2b17950510&PlaySessionId=54e634ad6f3ef58a
+12-31 12:57:25.345  2857  2857 I flutter : mpv mkv v: select track 0
+12-31 12:57:25.345  2857  2857 I flutter : mpv mkv v: select track 1
+12-31 12:57:25.345  2857  2857 I flutter : mpv mkv v: select track 3
+12-31 12:57:25.345  2857  2857 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1280x720 24.000fps)
+12-31 12:57:25.345  2857  2857 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=tur (*) (aac 1ch 44100Hz)
+12-31 12:57:25.345  2857  2857 I flutter : mpv cplayer info: Audio --aid=2 --alang=eng (aac 1ch 44100Hz)
+12-31 12:57:25.345  2857  2857 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (*) (subrip)
+12-31 12:57:25.345  2857  2857 I flutter : mpv cplayer info: Subs  --sid=2 --slang=eng (subrip)
+12-31 12:57:25.346  2857  2857 I flutter : mpv vd v: Container reported FPS: 24.000000
+12-31 12:57:25.348  2857  2857 I flutter : mpv vd v: Codec list:
+12-31 12:57:25.348  2857  2857 I flutter : mpv vd v: h264 - (null)
+12-31 12:57:25.348  2857  2857 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-31 12:57:25.348  2857  2857 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-31 12:57:25.348  2857  2857 I flutter : mpv vd v: Opening decoder h264
+12-31 12:57:25.349  2857  2857 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec...
+12-31 12:57:25.349  2857  2857 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec.
+12-31 12:57:25.349  2857  2857 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-31 12:57:25.355  2857  2857 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-31 12:57:25.355  2857  2857 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-31 12:57:25.355  2857  2857 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-31 12:57:25.355  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Using surface 0x7ccdd3307000
+12-31 12:57:25.734  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Output crop parameters top=0 bottom=719 left=0 right=1279, resulting dimensions width=1280 height=720
+12-31 12:57:25.734  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: MediaCodec started successfully: codec = c2.goldfish.h264.decoder, ret = 0
+12-31 12:57:25.734  2857  2857 I flutter : mpv ffmpeg/video warn: h264_mediacodec: Input packet is missing PTS
+12-31 12:57:25.798  2857  2857 I flutter : mpv vd v: Selected codec: h264
+12-31 12:57:25.798  2857  2857 I flutter : mpv vf v: User filter list:
+12-31 12:57:25.798  2857  2857 I flutter : mpv vf v: (empty)
+12-31 12:57:25.807  2857  2857 I flutter : mpv ad v: Codec list:
+12-31 12:57:25.807  2857  2857 I flutter : mpv ad v: aac - (null)
+12-31 12:57:25.807  2857  2857 I flutter : mpv ad v: aac_fixed (aac) - (null)
+12-31 12:57:25.807  2857  2857 I flutter : mpv ad v: Opening decoder aac
+12-31 12:57:25.807  2857  2857 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-31 12:57:25.813  2857  2857 I flutter : mpv ad v: Selected codec: aac
+12-31 12:57:25.813  2857  2857 I flutter : mpv af v: User filter list:
+12-31 12:57:25.813  2857  2857 I flutter : mpv af v: (empty)
+12-31 12:57:25.813  2857  2857 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-31 12:57:25.813  2857  2857 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-31 12:57:25.813  2857  2857 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-31 12:57:25.813  2857  2857 I flutter : mpv sub/ass v: Setting up fonts...
+12-31 12:57:25.919  2857  2857 I flutter : mpv sub/ass info: can't find selected font provider
+12-31 12:57:25.920  2857  2857 I flutter : mpv sub/ass v: Done.
+12-31 12:57:25.920  2857  2857 I flutter : mpv cplayer v: Starting playback...
+12-31 12:57:25.920  2857  2857 I flutter : mpv mkv v: queuing seek to 180.000000
+12-31 12:57:25.921  2857  2857 I flutter : mpv mkv v: execute seek (to 180.000000 flags 0)
+12-31 12:57:25.927  2857  2857 I flutter : mpv mkv v: Seeking to 224437076 to read header element 0x1c53bb6b.
+12-31 12:57:25.927  2857  2857 I flutter : mpv ffmpeg v: stream level seek from 64470 to 224437076
+12-31 12:57:25.977  2857  2857 I flutter : mpv mkv v: Parsing cues...
+12-31 12:57:25.990  2857  2857 I flutter : mpv ffmpeg v: stream level seek from 224445629 to 96181917
+12-31 12:57:26.014  2857  2857 I flutter : mpv mkv v: seek done
+12-31 12:57:26.040  2857  2857 I flutter : mpv af v: [in] 44100Hz mono 1ch floatp
+12-31 12:57:26.040  2857  2857 I flutter : mpv af v: [userspeed] 44100Hz mono 1ch floatp
+12-31 12:57:26.040  2857  2857 I flutter : mpv af v: [userspeed] (disabled)
+12-31 12:57:26.040  2857  2857 I flutter : mpv af v: [convert] 44100Hz mono 1ch floatp
+12-31 12:57:26.275  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Output MediaFormat changed to {crop-right=1279, max-height=720, sar-width=1, color-format=2130708361, mime=video/raw, color-standard=1, color-transfer=3, sar-height=1, crop-bottom=719, max-width=1280, crop-left=0, width=1280, color-range=2, crop-top=0, rotation-degrees=0, height=720}
+12-31 12:57:26.275  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Output crop parameters top=0 bottom=719 left=0 right=1279, resulting dimensions width=1280 height=720
+12-31 12:57:26.276  2857  2857 I flutter : mpv vd info: Using hardware decoding (mediacodec).
+12-31 12:57:26.276  2857  2857 I flutter : mpv vd v: Decoder format: 1280x720 [0:1] mediacodec bt.709/bt.709/bt.1886/limited/auto CL=unknown crop=1280x720+0+0
+12-31 12:57:26.276  2857  2857 I flutter : mpv vd v: Using container aspect ratio.
+12-31 12:57:26.276  2857  2857 I flutter : mpv vf v: [in] 1280x720 mediacodec bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 12:57:26.276  2857  2857 I flutter : mpv vf v: [userdeint] 1280x720 mediacodec bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 12:57:26.276  2857  2857 I flutter : mpv vf v: [userdeint] (disabled)
+12-31 12:57:26.276  2857  2857 I flutter : mpv vf v: [autorotate] 1280x720 mediacodec bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 12:57:26.276  2857  2857 I flutter : mpv vf v: [autorotate] (disabled)
+12-31 12:57:26.285  2857  2857 I flutter : mpv vf v: [convert] 1280x720 mediacodec bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 12:57:26.285  2857  2857 I flutter : mpv vf v: [convert] (disabled)
+12-31 12:57:26.285  2857  2857 I flutter : mpv vf v: [out] 1280x720 mediacodec bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 12:57:26.285  2857  2857 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-31 12:57:26.285  2857  2857 I flutter : mpv ao/opensles v: requested format: 44100 Hz, mono channels, floatp
+12-31 12:57:26.454  2857  2857 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-31 12:57:26.454  2857  2857 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-31 12:57:26.454  2857  2857 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-31 12:57:26.454  2857  2857 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-31 12:57:26.454  2857  2857 I flutter : mpv cplayer info: VO: [mediacodec_embed] 1280x720 mediacodec
+12-31 12:57:26.454  2857  2857 I flutter : mpv cplayer v: VO: Description: Android (Embedded MediaCodec Surface)
+12-31 12:57:26.454  2857  2857 I flutter : mpv vo/mediacodec_embed v: reconfig to 1280x720 mediacodec bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=1280x720+0+0
+12-31 12:57:26.455  2857  2857 I flutter : mpv cplayer v: first video frame after restart shown
+12-31 12:57:26.460  2857  2857 I flutter : mpv autoconvert v: inserting resampler
+12-31 12:57:26.460  2857  2857 I flutter : mpv swresample v: format change, reinitializing resampler
+12-31 12:57:26.460  2857  2857 I flutter : mpv swresample v: 44100Hz mono floatp -> 44100Hz stereo float
+12-31 12:57:26.515  2857  2857 I flutter : mpv swresample v: Remix: mono -> stereo
+12-31 12:57:26.515  2857  2857 I flutter : mpv af v: [out] 44100Hz stereo 2ch float
+12-31 12:57:26.515  2857  2857 I flutter : mpv cplayer v: audio ready
+12-31 12:57:26.515  2857  2857 I flutter : mpv cplayer v: delaying audio start 180.000780 vs. 180.000000, diff=0.000780
+12-31 12:57:26.515  2857  2857 I flutter : mpv cplayer v: playback restart complete @ 180.000000, audio=ready, video=playing (paused)
+12-31 12:57:26.515  2857  2857 I flutter : mpv cplayer v: Set property: hr-seek="yes" -> 1
+12-31 12:57:26.515  2857  2857 I flutter : mpv cplayer info: Track switched:
+12-31 12:57:26.518  2857  2857 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1280x720 24.000fps)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=tur (*) (aac 1ch 44100Hz)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: Audio --aid=2 --alang=eng (aac 1ch 44100Hz)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (*) (subrip)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: Subs  --sid=2 --slang=eng (subrip)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-31 12:57:26.519  2857  2857 I flutter : mpv mkv v: deselect track 3
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: Track switched:
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1280x720 24.000fps)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=tur (*) (aac 1ch 44100Hz)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: Audio --aid=2 --alang=eng (aac 1ch 44100Hz)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: Subs  --sid=1 --slang=tur (*) (subrip)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer info: Subs  --sid=2 --slang=eng (subrip)
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer v: Set property: sid="no" -> 1
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-31 12:57:26.519  2857  2857 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-31 12:57:26.522  2857  2857 I flutter : mpv cplayer v: Set property: pause=false -> 1
+12-31 12:57:26.525  2857  2857 I flutter : mpv cplayer v: starting audio playback
+12-31 12:57:28.530  2857  2857 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-31 12:57:42.854  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:57:42.859  2857  2857 I flutter : tuş Select KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:57:42.861  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:57:42.862  2857  2857 I flutter : tuş Select KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:57:42.866  2857  2857 I flutter : mpv cplayer v: Set property: pause -> 1
+12-31 12:57:47.049  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:57:47.053  2857  2857 I flutter : tuş Arrow Right KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:57:47.055  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:57:47.055  2857  2857 I flutter : tuş Arrow Right KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:57:47.393  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:57:47.393  2857  2857 I flutter : tuş Arrow Right KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:57:47.395  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:57:47.395  2857  2857 I flutter : tuş Arrow Right KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:57:47.722  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:57:47.723  2857  2857 I flutter : tuş Arrow Right KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:57:47.724  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:57:47.724  2857  2857 I flutter : tuş Arrow Right KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:57:48.381  2857  2857 I flutter : mpv mkv v: queuing seek to 226.375000
+12-31 12:57:48.381  2857  2857 I flutter : mpv mkv v: cached range 0: 180.024000 <-> 315.958000 (bof=0, eof=0)
+12-31 12:57:48.381  2857  2857 I flutter : mpv mkv v: ...using this range for in-cache seek.
+12-31 12:57:48.381  2857  2857 I flutter : mpv mkv v: adjust seek target 226.375000 -> 226.000000
+12-31 12:57:48.381  2857  2857 I flutter : mpv mkv v: seeking stream 0 (video) to packet 226.000000/-9223372036854775808.000000
+12-31 12:57:48.381  2857  2857 I flutter : mpv mkv v: seeking stream 1 (audio) to packet 225.976780/-9223372036854775808.000000
+12-31 12:57:48.381  2857  2857 I flutter : mpv mkv v: seeking stream 2 (audio) to nothing
+12-31 12:57:48.381  2857  2857 I flutter : mpv mkv v: seeking stream 3 (sub) to nothing
+12-31 12:57:48.381  2857  2857 I flutter : mpv mkv v: seeking stream 4 (sub) to nothing
+12-31 12:57:48.451  2857  2857 I flutter : mpv vd v: Decoder format: 1280x720 [0:1] mediacodec bt.709/bt.709/bt.1886/limited/auto CL=unknown crop=1280x720+0+0
+12-31 12:57:48.452  2857  2857 I flutter : mpv vd v: Using container aspect ratio.
+12-31 12:57:48.452  2857  2857 I flutter : mpv cplayer v: first video frame after restart shown
+12-31 12:57:48.454  2857  2857 I flutter : mpv cplayer v: audio ready
+12-31 12:57:48.454  2857  2857 I flutter : mpv cplayer v: starting audio playback
+12-31 12:57:48.454  2857  2857 I flutter : mpv cplayer v: playback restart complete @ 226.000000, audio=playing, video=playing (paused)
+12-31 12:57:50.588  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:57:50.590  2857  2857 I flutter : tuş Select KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:57:50.591  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:57:50.591  2857  2857 I flutter : tuş Select KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:57:50.600  2857  2857 I flutter : mpv cplayer v: Set property: pause -> 1
+12-31 12:57:54.545  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:57:54.545  2857  2857 I flutter : tuş Arrow Up KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:57:54.553  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:57:54.554  2857  2857 I flutter : tuş Arrow Up KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:57:54.556  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:57:57.919  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:57:57.927  2857  2857 I flutter : tuş Select KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:57:57.939  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:57:57.940  2857  2857 I flutter : tuş Select KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:58:01.808  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:58:01.816  2857  2857 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:01.821  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:58:01.822  2857  2857 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-31 12:58:01.823  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:58:02.705  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:58:02.706  2857  2857 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:02.709  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:58:02.710  2857  2857 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-31 12:58:02.710  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:58:05.918  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:58:05.944  2857  2857 I flutter : tuş Arrow Right KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:05.961  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:58:05.962  2857  2857 I flutter : tuş Arrow Right KeyUpEvent odak=Instance of '_TvNode'
+12-31 12:58:05.968  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:58:09.214  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:58:09.220  2857  2857 I flutter : tuş Arrow Up KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:09.242  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:58:09.242  2857  2857 I flutter : tuş Arrow Up KeyUpEvent odak=Instance of '_TvNode'
+12-31 12:58:09.243  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:58:10.134  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:58:10.134  2857  2857 I flutter : tuş Arrow Up KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:10.137  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:58:10.138  2857  2857 I flutter : tuş Arrow Up KeyUpEvent odak=Instance of '_TvNode'
+12-31 12:58:10.139  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:58:11.045  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 12:58:11.046  2857  2857 I flutter : tuş Arrow Up KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:11.051  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 12:58:11.052  2857  2857 I flutter : tuş Arrow Up KeyUpEvent odak=Instance of '_TvNode'
+12-31 12:58:11.057  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 12:58:11.940  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:58:11.940  2857  2857 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:11.943  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:58:11.943  2857  2857 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of '_TvNode'
+12-31 12:58:11.943  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:58:12.836  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:58:12.837  2857  2857 I flutter : tuş Select KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:12.843  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:58:12.844  2857  2857 I flutter : tuş Select KeyUpEvent odak=Instance of '_TvNode'
+12-31 12:58:12.854  2857  2857 I flutter : mpv mkv v: select track 3
+12-31 12:58:12.979  2857  2857 I flutter : mpv mkv v: refresh seek to 237.292000
+12-31 12:58:12.979  2857  2857 I flutter : mpv sub/ass v: libass API version: 0x1701000
+12-31 12:58:12.979  2857  2857 I flutter : mpv sub/ass v: libass source: commit: 0.17.1-0-ge8ad72accd3a84268275a9385beb701c9284e5b3
+12-31 12:58:12.979  2857  2857 I flutter : mpv sub/ass v: Shaper: FriBidi 1.0.12 (SIMPLE) HarfBuzz-ng 7.2.0 (COMPLEX)
+12-31 12:58:12.979  2857  2857 I flutter : mpv sub/ass v: Setting up fonts...
+12-31 12:58:12.983  2857  2857 I flutter : mpv mkv v: execute seek (to 237.292000 flags 32)
+12-31 12:58:12.983  2857  2857 I flutter : mpv ffmpeg v: stream level seek from 197129900 to 126130111
+12-31 12:58:13.010  2857  2857 I flutter : mpv mkv v: seek done
+12-31 12:58:13.042  2857  2857 I flutter : mpv sub/ass info: can't find selected font provider
+12-31 12:58:13.042  2857  2857 I flutter : mpv sub/ass v: Done.
+12-31 12:58:13.042  2857  2857 I flutter : mpv cplayer info: Track switched:
+12-31 12:58:13.042  2857  2857 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 1280x720 24.000fps)
+12-31 12:58:13.043  2857  2857 I flutter : mpv cplayer info: (+) Audio --aid=1 --alang=tur (*) (aac 1ch 44100Hz)
+12-31 12:58:13.043  2857  2857 I flutter : mpv cplayer info: Audio --aid=2 --alang=eng (aac 1ch 44100Hz)
+12-31 12:58:13.043  2857  2857 I flutter : mpv cplayer info: (+) Subs  --sid=1 --slang=tur (*) (subrip)
+12-31 12:58:13.043  2857  2857 I flutter : mpv cplayer info: Subs  --sid=2 --slang=eng (subrip)
+12-31 12:58:13.043  2857  2857 I flutter : mpv cplayer v: Set property: sid="1" -> 1
+12-31 12:58:13.047  2857  2857 I flutter : mpv cplayer v: Enter buffering (buffer went from 100% -> 0%) [0.000000s].
+12-31 12:58:14.561  2857  2857 I flutter : mpv cplayer v: End buffering (waited 1.476074 secs) [1.672000s].
+12-31 12:58:26.256  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:58:26.263  2857  2857 I flutter : tuş Arrow Down KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:58:26.269  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:58:26.269  2857  2857 I flutter : tuş Arrow Down KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:58:31.262  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:58:31.270  2857  2857 I flutter : tuş Arrow Right KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:31.277  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:58:31.278  2857  2857 I flutter : tuş Arrow Right KeyUpEvent odak=Instance of '_TvNode'
+12-31 12:58:31.279  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:58:34.706  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:58:34.711  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:34.712  2857  2857 I flutter : tuş Go Back KeyDownEvent odak=Instance of '_TvNode'
+12-31 12:58:34.717  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:58:34.718  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:34.740  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:34.741  2857  2857 I flutter : tuş Go Back KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:58:34.745  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:38.219  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:58:38.230  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:38.235  2857  2857 I flutter : tuş Go Back KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:58:38.236  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:38.246  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:58:38.255  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:38.255  2857  2857 I flutter : tuş Go Back KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:58:38.256  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:40.170  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:58:40.171  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:40.171  2857  2857 I flutter : tuş Go Back KeyDownEvent odak=Instance of 'FocusNode'
+12-31 12:58:40.172  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:40.172  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:58:40.174  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:40.174  2857  2857 I flutter : tuş Go Back KeyUpEvent odak=Instance of 'FocusNode'
+12-31 12:58:40.176  2857  2857 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-31 12:58:40.181  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:40.182  2857  2857 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-31 12:58:40.234  2857  2857 I flutter : mpv cplayer v: EOF code: 4
+12-31 12:58:40.234  2857  2857 I flutter : mpv cplayer v: Running hook: main/on_unload
+12-31 12:58:40.243  2857  2857 I flutter : mpv cplayer v: Set property: http-header-fields=null -> -2
+12-31 12:58:40.243  2857  2857 I flutter : mpv cplayer v: Set property: start="none" -> 1
+12-31 12:58:40.243  2857  2857 I flutter : mpv cplayer v: Set property: end="none" -> 1
+12-31 12:58:40.534  2857  2857 I flutter : mpv cplayer v: finished playback, success (reason 2)
+12-31 12:58:40.535  2857  2857 I flutter : mpv cplayer info: 
+12-31 12:58:40.612  2857  2857 V PoyrazTV: film katmanı gitti 14290
+12-31 12:58:47.753  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:58:47.756  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:47.759  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:47.761  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:58:47.763  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:47.764  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:50.872  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:58:50.875  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:50.878  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:58:50.879  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:58:50.881  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:50.881  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:58:53.007  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:58:53.014  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:58:53.015  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:58:53.835  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:58:53.837  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:58:53.837  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:58:54.657  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:58:54.658  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:58:54.659  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:58:55.481  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:58:55.482  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:58:59.593  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:58:59.600  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:58:59.601  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:01.703  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:01.710  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:01.714  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:02.533  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:02.534  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:02.535  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:03.360  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:03.361  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:03.362  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:05.467  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:59:05.473  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:59:08.615  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:08.623  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:08.623  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:09.446  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:59:09.448  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:59:09.449  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:59:10.271  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:59:10.272  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:59:11.097  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:59:11.098  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:59:13.245  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:13.253  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:13.254  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:14.073  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:59:14.075  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:59:14.076  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:59:14.897  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:59:14.899  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:59:17.048  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:59:17.051  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:17.054  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:17.055  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:59:17.057  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:17.058  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:17.878  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:17.879  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:17.880  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:18.399  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:18.400  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:18.401  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:18.928  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:18.929  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:18.930  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:19.483  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:19.485  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:19.485  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:20.023  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:20.025  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:20.026  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:20.554  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:20.555  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:20.556  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:21.078  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:21.079  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:21.080  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:22.868  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:59:22.873  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:59:27.002  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:27.007  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:27.008  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:27.830  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:59:27.831  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:59:31.935  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:59:31.939  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:31.943  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:31.944  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:59:31.946  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:31.947  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:32.771  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:59:32.771  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:32.772  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:32.772  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:59:32.772  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:32.773  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:33.600  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:33.602  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:33.602  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:35.714  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:59:35.717  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:35.720  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:35.721  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:59:35.722  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:35.723  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:36.543  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:59:36.543  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:36.544  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:36.544  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:59:36.545  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:36.545  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:40.359  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:59:40.367  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:59:40.368  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:59:41.189  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:59:41.190  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:59:41.191  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:59:42.010  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:59:42.011  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:59:42.011  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:59:42.834  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:59:42.835  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:59:42.836  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 12:59:43.659  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 12:59:43.660  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 12:59:49.946  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:49.948  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:49.949  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:52.024  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 12:59:52.027  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:52.030  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 12:59:52.031  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 12:59:52.033  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:52.034  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 12:59:53.855  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 12:59:53.856  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 12:59:53.857  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 12:59:54.278  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 12:59:54.279  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 12:59:54.280  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 12:59:54.722  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 12:59:54.724  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 12:59:54.725  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 12:59:55.227  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 12:59:55.228  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 12:59:55.229  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 12:59:55.660  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 12:59:55.661  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 12:59:55.662  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 12:59:57.887  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:57.894  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:57.895  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:58.716  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 12:59:58.717  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 12:59:58.718  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 12:59:59.539  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 12:59:59.540  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 12:59:59.541  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 13:00:00.359  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:00:00.360  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:00:05.698  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:00:05.707  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:00:05.708  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 13:00:08.043  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:00:08.451  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:00:08.454  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:00:10.936  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:00:10.939  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:00:10.941  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:00:10.942  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:00:10.944  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:00:10.945  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:00:11.766  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:00:11.767  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:00:11.768  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 13:00:14.108  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:00:14.114  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:00:17.324  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:00:17.331  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:00:17.332  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 13:00:19.555  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:00:19.557  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:00:19.561  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:00:19.561  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:00:19.563  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:00:19.564  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:00:20.387  2857  2857 V PoyrazTV: klavyeden önce 19/0 yazı=false klavye=false
+12-31 13:00:20.388  2857  2857 V PoyrazTV: klavyeden önce 19/1 yazı=false klavye=false
+12-31 13:00:20.389  2857  2857 V PoyrazTV: etkinlik 19/1
+12-31 13:00:21.208  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:00:21.209  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:00:21.210  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 13:00:22.035  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:00:22.036  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:00:22.037  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 13:00:22.857  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:00:22.858  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:00:22.858  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 13:00:25.176  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:00:25.182  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:00:29.337  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:00:29.339  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:00:29.342  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:00:29.342  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:00:29.346  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:00:29.347  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:00:31.170  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:00:31.171  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:00:31.172  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 13:00:31.993  2857  2857 V PoyrazTV: klavyeden önce 20/0 yazı=false klavye=false
+12-31 13:00:31.994  2857  2857 V PoyrazTV: klavyeden önce 20/1 yazı=false klavye=false
+12-31 13:00:31.994  2857  2857 V PoyrazTV: etkinlik 20/1
+12-31 13:00:32.813  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 13:00:32.814  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 13:00:32.815  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 13:00:33.637  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 13:00:33.638  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 13:00:33.639  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 13:00:34.463  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 13:00:34.465  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 13:00:34.465  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 13:00:35.286  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 13:00:35.287  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 13:00:35.288  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 13:00:36.107  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 13:00:36.108  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 13:00:36.109  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 13:00:36.927  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:00:36.928  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:00:42.446  2857  2857 V PoyrazTV: klavyeden önce 22/0 yazı=false klavye=false
+12-31 13:00:42.454  2857  2857 V PoyrazTV: klavyeden önce 22/1 yazı=false klavye=false
+12-31 13:00:42.455  2857  2857 V PoyrazTV: etkinlik 22/1
+12-31 13:00:44.990  2857  2857 V PoyrazTV: klavyeden önce 21/0 yazı=false klavye=false
+12-31 13:00:44.999  2857  2857 V PoyrazTV: klavyeden önce 21/1 yazı=false klavye=false
+12-31 13:00:45.000  2857  2857 V PoyrazTV: etkinlik 21/1
+12-31 13:00:45.820  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:00:45.821  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:00:45.854  2857  2857 I flutter : mpv media_kit error: error: property not found _setProperty(osc, 1)
+12-31 13:00:45.891  2857  2857 V PoyrazTV: film katmanı 1920x1080
+12-31 13:00:45.898  2857  2857 V PoyrazTV: film katmanı hazır 14278
+12-31 13:00:45.899  2857  2857 V PoyrazTV: film katmanı değişti 1920x1080
+12-31 13:00:45.949  2857  2857 I flutter : mpv cplayer v: Set property: demuxer-max-back-bytes="16777216" -> 1
+12-31 13:00:45.950  2857  2857 I flutter : mpv cplayer v: Set property: vid="no" -> 1
+12-31 13:00:45.950  2857  2857 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-31 13:00:45.950  2857  2857 I flutter : mpv cplayer v: Set property: hwdec="mediacodec" -> 1
+12-31 13:00:45.950  2857  2857 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-31 13:00:45.950  2857  2857 I flutter : mpv cplayer v: Set property: wid="14278" -> 1
+12-31 13:00:45.950  2857  2857 I flutter : mpv cplayer v: Set property: vo="mediacodec_embed" -> 1
+12-31 13:00:45.950  2857  2857 I flutter : mpv cplayer v: Set property: vid=auto -> 1
+12-31 13:00:45.951  2857  2857 I flutter : mpv cplayer v: Set property: audio-channels="auto-safe" -> 1
+12-31 13:00:45.951  2857  2857 I flutter : mpv cplayer v: Set property: hr-seek="yes" -> 1
+12-31 13:00:45.951  2857  2857 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-31 13:00:45.967  2857  2857 I flutter : mpv playlist_parser v: Parsing playlist file /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/d0291d31-c407-41cd-85c1-53d83c8be8f5...
+12-31 13:00:45.967  2857  2857 I flutter : mpv file v: Opening /data/user/0/com.poyrazsenn.poyrazplayer.deneme/files/d0291d31-c407-41cd-85c1-53d83c8be8f5
+12-31 13:00:45.967  2857  2857 I flutter : mpv demux v: Trying demuxers for level=request.
+12-31 13:00:45.967  2857  2857 I flutter : mpv playlist warn: Reading plaintext playlist.
+12-31 13:00:45.967  2857  2857 I flutter : mpv playlist v: demuxer read all data; closing stream
+12-31 13:00:45.967  2857  2857 I flutter : mpv demux v: Detected file format: txt (Playlist file)
+12-31 13:00:45.967  2857  2857 I flutter : mpv playlist_parser v: Playlist successfully parsed
+12-31 13:00:45.968  2857  2857 I flutter : mpv cplayer v: Set property: playlist-pos=0 -> 1
+12-31 13:00:45.968  2857  2857 I flutter : mpv cplayer v: Running hook: main/on_load
+12-31 13:00:45.968  2857  2857 I flutter : mpv ffmpeg v: Opening http://10.0.2.2:8096/Videos/267d128d04d4a38c74c0098acc4cd755/stream?static=true&MediaSourceId=267d128d04d4a38c74c0098acc4cd755&DeviceId=dd587350948cd8a4b0d5463c53d60701&ApiKey=dfb7d7898eca4d7fa1aabd2b17950510&PlaySessionId=3052b577dc766a7a
+12-31 13:00:46.021  2857  2857 I flutter : mpv ffmpeg v: Could not set AVOption tls_verify='0'
+12-31 13:00:46.021  2857  2857 I flutter : mpv ffmpeg v: Mime-type: 'video/x-matroska'
+12-31 13:00:46.021  2857  2857 I flutter : mpv demux v: Trying demuxers for level=normal.
+12-31 13:00:46.021  2857  2857 I flutter : mpv mkv v: Deferring reading cues.
+12-31 13:00:46.021  2857  2857 I flutter : mpv mkv v: All headers are parsed!
+12-31 13:00:46.031  2857  2857 I flutter : mpv demux v: Detected file format: Matroska
+12-31 13:00:46.031  2857  2857 I flutter : mpv mkv error: Failed to create file cache.
+12-31 13:00:46.031  2857  2857 I flutter : mpv cplayer v: Opening done: http://10.0.2.2:8096/Videos/267d128d04d4a38c74c0098acc4cd755/stream?static=true&MediaSourceId=267d128d04d4a38c74c0098acc4cd755&DeviceId=dd587350948cd8a4b0d5463c53d60701&ApiKey=dfb7d7898eca4d7fa1aabd2b17950510&PlaySessionId=3052b577dc766a7a
+12-31 13:00:46.037  2857  2857 I flutter : mpv mkv v: select track 0
+12-31 13:00:46.037  2857  2857 I flutter : mpv mkv v: select track 1
+12-31 13:00:46.037  2857  2857 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 3840x2160 6.000fps)
+12-31 13:00:46.037  2857  2857 I flutter : mpv cplayer info: (+) Audio --aid=1 (aac 1ch 44100Hz)
+12-31 13:00:46.042  2857  2857 I flutter : mpv vd v: Container reported FPS: 6.000000
+12-31 13:00:46.043  2857  2857 I flutter : mpv vd v: Codec list:
+12-31 13:00:46.043  2857  2857 I flutter : mpv vd v: h264 - (null)
+12-31 13:00:46.043  2857  2857 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-31 13:00:46.043  2857  2857 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-31 13:00:46.043  2857  2857 I flutter : mpv vd v: Opening decoder h264
+12-31 13:00:46.043  2857  2857 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec...
+12-31 13:00:46.043  2857  2857 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec.
+12-31 13:00:46.043  2857  2857 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-31 13:00:46.056  2857  2857 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-31 13:00:46.056  2857  2857 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-31 13:00:46.056  2857  2857 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-31 13:00:46.056  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Using surface 0x7ccdd330bfc0
+12-31 13:00:46.242  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Output crop parameters top=0 bottom=2159 left=0 right=3839, resulting dimensions width=3840 height=2160
+12-31 13:00:46.242  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: MediaCodec started successfully: codec = c2.goldfish.h264.decoder, ret = 0
+12-31 13:00:46.242  2857  2857 I flutter : mpv ffmpeg/video warn: h264_mediacodec: Input packet is missing PTS
+12-31 13:00:46.242  2857  2857 I flutter : mpv vd v: Selected codec: h264
+12-31 13:00:46.242  2857  2857 I flutter : mpv vf v: User filter list:
+12-31 13:00:46.242  2857  2857 I flutter : mpv vf v: (empty)
+12-31 13:00:46.242  2857  2857 I flutter : mpv ad v: Codec list:
+12-31 13:00:46.242  2857  2857 I flutter : mpv ad v: aac - (null)
+12-31 13:00:46.242  2857  2857 I flutter : mpv ad v: aac_fixed (aac) - (null)
+12-31 13:00:46.242  2857  2857 I flutter : mpv ad v: Opening decoder aac
+12-31 13:00:46.242  2857  2857 I flutter : mpv ad v: Requesting 1 threads for decoding.
+12-31 13:00:46.242  2857  2857 I flutter : mpv ad v: Selected codec: aac
+12-31 13:00:46.245  2857  2857 I flutter : mpv af v: User filter list:
+12-31 13:00:46.245  2857  2857 I flutter : mpv af v: (empty)
+12-31 13:00:46.245  2857  2857 I flutter : mpv cplayer v: Starting playback...
+12-31 13:00:46.252  2857  2857 I flutter : mpv af v: [in] 44100Hz mono 1ch floatp
+12-31 13:00:46.252  2857  2857 I flutter : mpv af v: [userspeed] 44100Hz mono 1ch floatp
+12-31 13:00:46.252  2857  2857 I flutter : mpv af v: [userspeed] (disabled)
+12-31 13:00:46.252  2857  2857 I flutter : mpv af v: [convert] 44100Hz mono 1ch floatp
+12-31 13:00:46.252  2857  2857 I flutter : mpv ao v: Trying audio driver 'opensles'
+12-31 13:00:46.252  2857  2857 I flutter : mpv ao/opensles v: requested format: 44100 Hz, mono channels, floatp
+12-31 13:00:46.390  2857  2857 I flutter : mpv ao/opensles v: device buffer: 11025 samples.
+12-31 13:00:46.390  2857  2857 I flutter : mpv ao/opensles v: using soft-buffer of 11025 samples.
+12-31 13:00:46.390  2857  2857 I flutter : mpv cplayer info: AO: [opensles] 44100Hz stereo 2ch float
+12-31 13:00:46.390  2857  2857 I flutter : mpv cplayer v: AO: Description: OpenSL ES audio output
+12-31 13:00:46.390  2857  2857 I flutter : mpv autoconvert v: inserting resampler
+12-31 13:00:46.390  2857  2857 I flutter : mpv swresample v: format change, reinitializing resampler
+12-31 13:00:46.390  2857  2857 I flutter : mpv swresample v: 44100Hz mono floatp -> 44100Hz stereo float
+12-31 13:00:46.390  2857  2857 I flutter : mpv swresample v: Remix: mono -> stereo
+12-31 13:00:46.390  2857  2857 I flutter : mpv af v: [out] 44100Hz stereo 2ch float
+12-31 13:00:46.541  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Output MediaFormat changed to {crop-right=3839, max-height=2160, sar-width=1, color-format=2130708361, mime=video/raw, color-standard=6, color-transfer=3, sar-height=1, crop-bottom=2159, max-width=3840, crop-left=0, width=3840, color-range=2, crop-top=0, rotation-degrees=0, height=2160}
+12-31 13:00:46.541  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Output crop parameters top=0 bottom=2159 left=0 right=3839, resulting dimensions width=3840 height=2160
+12-31 13:00:46.686  2857  2857 I flutter : mpv vd info: Using hardware decoding (mediacodec).
+12-31 13:00:46.686  2857  2857 I flutter : mpv vd v: Decoder format: 3840x2160 [0:1] mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/auto CL=unknown crop=3840x2160+0+0
+12-31 13:00:46.686  2857  2857 I flutter : mpv vd v: Using container aspect ratio.
+12-31 13:00:46.686  2857  2857 I flutter : mpv vf v: [in] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:00:46.686  2857  2857 I flutter : mpv vf v: [userdeint] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:00:46.686  2857  2857 I flutter : mpv vf v: [userdeint] (disabled)
+12-31 13:00:46.686  2857  2857 I flutter : mpv vf v: [autorotate] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:00:46.686  2857  2857 I flutter : mpv vf v: [autorotate] (disabled)
+12-31 13:00:46.686  2857  2857 I flutter : mpv vf v: [convert] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:00:46.686  2857  2857 I flutter : mpv vf v: [convert] (disabled)
+12-31 13:00:46.686  2857  2857 I flutter : mpv vf v: [out] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:00:46.686  2857  2857 I flutter : mpv cplayer info: VO: [mediacodec_embed] 3840x2160 mediacodec
+12-31 13:00:46.686  2857  2857 I flutter : mpv cplayer v: VO: Description: Android (Embedded MediaCodec Surface)
+12-31 13:00:46.686  2857  2857 I flutter : mpv vo/mediacodec_embed v: reconfig to 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer v: first video frame after restart shown
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer v: audio ready
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer v: starting audio playback
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer v: playback restart complete @ 0.000000, audio=playing, video=playing (paused)
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer v: Set property: hr-seek="yes" -> 1
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer info: Track switched:
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 3840x2160 6.000fps)
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer info: (+) Audio --aid=1 (aac 1ch 44100Hz)
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer v: Set property: aid="1" -> 1
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer info: Track switched:
+12-31 13:00:46.766  2857  2857 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 3840x2160 6.000fps)
+12-31 13:00:46.767  2857  2857 I flutter : mpv cplayer info: (+) Audio --aid=1 (aac 1ch 44100Hz)
+12-31 13:00:46.767  2857  2857 I flutter : mpv cplayer v: Set property: sid="no" -> 1
+12-31 13:00:46.767  2857  2857 I flutter : mpv cplayer v: Set property: sub-delay="0.000" -> 1
+12-31 13:00:46.767  2857  2857 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-31 13:00:46.782  2857  2857 I flutter : mpv cplayer v: Set property: pause=false -> 1
+12-31 13:00:48.772  2857  2857 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-31 13:00:58.868  2857  2857 I flutter : tuş yaşam=AppLifecycleState.inactive oynuyor=true odak=Instance of 'FocusNode'
+12-31 13:00:58.872  2857  2857 V PoyrazTV: pencere false
+12-31 13:00:59.885  2857  2857 V PoyrazTV: film katmanı gitti 14278
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: amediacodec: java.lang.IllegalStateException: releaseOutputBuffer() is valid only at Executing states; currently at Released state
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: Invalid to call at Released state; only valid in executing state
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: 
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: amediacodec: java.lang.IllegalStateException:
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg/video error: h264_mediacodec: Failed to dequeue output buffer (status=-542398533)
+12-31 13:01:00.175  2857  2857 I flutter : mpv vd warn: Error while decoding frame (hardware decoding)!
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: amediacodec: java.lang.IllegalStateException: Invalid to call at Released state; only valid in executing state
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: 
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg/video error: h264_mediacodec: Failed to dequeue output buffer (status=-542398533)
+12-31 13:01:00.175  2857  2857 I flutter : mpv vd warn: Error while decoding frame (hardware decoding)!
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: amediacodec: java.lang.IllegalStateException: Invalid to call at Released state; only valid in executing state
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: 
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg/video error: h264_mediacodec: Failed to dequeue output buffer (status=-542398533)
+12-31 13:01:00.175  2857  2857 I flutter : mpv vd warn: Error while decoding frame (hardware decoding)!
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: amediacodec: java.lang.IllegalStateException: flush() is valid only at Executing states; currently at Released state
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg error: 
+12-31 13:01:00.175  2857  2857 I flutter : mpv ffmpeg/video error: h264_mediacodec: Failed to flush codec
+12-31 13:01:00.175  2857  2857 I flutter : mpv vd warn: Attempting next decoding method after failure of h264_mediacodec-mediacodec.
+12-31 13:01:00.175  2857  2857 I flutter : mpv vd v: Using software decoding.
+12-31 13:01:00.175  2857  2857 I flutter : mpv vd v: Detected 4 logical cores.
+12-31 13:01:00.175  2857  2857 I flutter : mpv vd v: Requesting 5 threads for decoding.
+12-31 13:01:00.175  2857  2857 I flutter : mpv vd v: DR failed - disabling.
+12-31 13:01:00.192  2857  2857 I flutter : tuş yaşam=AppLifecycleState.hidden oynuyor=true odak=Instance of 'FocusNode'
+12-31 13:01:00.192  2857  2857 I flutter : tuş yaşam=AppLifecycleState.paused oynuyor=true odak=Instance of 'FocusNode'
+12-31 13:01:00.497  2857  2857 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-31 13:01:00.498  2857  2857 I flutter : mpv cplayer v: Set property: pause -> 1
+12-31 13:01:00.498  2857  2857 I flutter : mpv cplayer warn: Audio device underrun detected.
+12-31 13:01:00.498  2857  2857 I flutter : mpv cplayer v: restarting audio after underrun
+12-31 13:01:00.498  2857  2857 I flutter : mpv vd v: Decoder format: 3840x2160 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:00.498  2857  2857 I flutter : mpv vd v: Using container aspect ratio.
+12-31 13:01:00.498  2857  2857 I flutter : mpv vf v: [in] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:00.498  2857  2857 I flutter : mpv vf v: [userdeint] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:00.498  2857  2857 I flutter : mpv vf v: [autorotate] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:00.498  2857  2857 I flutter : mpv vf v: [convert] 3840x2160 yuv420p bt.709/bt.709/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:00.498  2857  2857 I flutter : mpv hwupload info: no support for this hw format
+12-31 13:01:00.498  2857  2857 I flutter : mpv hwupload info: hardware format not supported
+12-31 13:01:00.498  2857  2857 I flutter : mpv autoconvert error: Failed to create HW uploader for format yuv420p
+12-31 13:01:00.498  2857  2857 I flutter : mpv autoconvert error: can't find video conversion for yuv420p
+12-31 13:01:00.498  2857  2857 I flutter : mpv vf fatal: Cannot convert decoder/filter output to any format supported by the output.
+12-31 13:01:00.498  2857  2857 I flutter : mpv vf v: filter output EOF
+12-31 13:01:00.498  2857  2857 I flutter : mpv autoconvert v: dropping frame due to pin disconnect
+12-31 13:01:00.498  2857  2857 I flutter : mpv vf v: dropping frame due to pin disconnect
+12-31 13:01:00.498  2857  2857 I flutter : mpv mkv v: deselect track 0
+12-31 13:01:00.498  2857  2857 I flutter : mpv cplayer info: Track switched:
+12-31 13:01:00.498  2857  2857 I flutter : mpv cplayer info: Video --vid=1 (h264 3840x2160 6.000fps)
+12-31 13:01:00.498  2857  2857 I flutter : mpv cplayer info: (+) Audio --aid=1 (aac 1ch 44100Hz)
+12-31 13:01:00.498  2857  2857 I flutter : mpv cplayer v: Set property: vid="no" -> 1
+12-31 13:01:00.498  2857  2857 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-31 13:01:01.520  2857  2857 I flutter : tuş yaşam=AppLifecycleState.hidden oynuyor=false odak=Instance of 'FocusNode'
+12-31 13:01:01.520  2857  2857 I flutter : tuş yaşam=AppLifecycleState.inactive oynuyor=false odak=Instance of 'FocusNode'
+12-31 13:01:01.595  2857  2857 V PoyrazTV: film katmanı hazır 13678
+12-31 13:01:01.598  2857  2857 V PoyrazTV: film katmanı değişti 1920x1080
+12-31 13:01:01.639  2857  2857 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-31 13:01:01.639  2857  2857 I flutter : mpv cplayer v: Set property: vid="no" -> 1
+12-31 13:01:01.649  2857  2857 I flutter : mpv cplayer v: Set property: vo="null" -> 1
+12-31 13:01:01.649  2857  2857 I flutter : mpv cplayer v: Set property: hwdec="mediacodec" -> 1
+12-31 13:01:01.649  2857  2857 I flutter : mpv cplayer v: Set property: hwdec-codecs="h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1" -> 1
+12-31 13:01:01.649  2857  2857 I flutter : mpv cplayer v: Set property: wid="13678" -> 1
+12-31 13:01:01.649  2857  2857 I flutter : mpv cplayer v: Set property: vo="mediacodec_embed" -> 1
+12-31 13:01:01.649  2857  2857 I flutter : mpv mkv v: select track 0
+12-31 13:01:01.705  2857  2857 I flutter : mpv mkv v: refresh seek to 12.258594
+12-31 13:01:01.705  2857  2857 I flutter : mpv mkv v: execute seek (to 12.258594 flags 32)
+12-31 13:01:01.705  2857  2857 I flutter : mpv mkv v: Seeking to 221495444 to read header element 0x1c53bb6b.
+12-31 13:01:01.705  2857  2857 I flutter : mpv ffmpeg v: stream level seek from 96208950 to 221495444
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: Container reported FPS: 6.000000
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: Codec list:
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: h264 - (null)
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: h264_v4l2m2m (h264) - (null)
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: h264_mediacodec (h264) - (null)
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: Opening decoder h264
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: Looking at hwdec h264_mediacodec-mediacodec...
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: Trying hardware decoding via h264_mediacodec-mediacodec.
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: Using underlying hw-decoder 'h264_mediacodec'
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: Pixel formats supported by decoder: mediacodec
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: Codec profile: unknown (0x242)
+12-31 13:01:01.705  2857  2857 I flutter : mpv vd v: Requesting pixfmt 'mediacodec' from decoder.
+12-31 13:01:01.705  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Using surface 0x7ccdd330c140
+12-31 13:01:01.705  2857  2857 I flutter : mpv mkv v: Parsing cues...
+12-31 13:01:01.705  2857  2857 I flutter : mpv ffmpeg v: stream level seek from 221497394 to 14635468
+12-31 13:01:01.712  2857  2857 I flutter : mpv mkv v: seek done
+12-31 13:01:01.774  2857  2857 I flutter : tuş yaşam=AppLifecycleState.resumed oynuyor=false odak=Instance of 'FocusNode'
+12-31 13:01:01.774  2857  2857 V PoyrazTV: pencere true
+12-31 13:01:01.828  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Output crop parameters top=0 bottom=2159 left=0 right=3839, resulting dimensions width=3840 height=2160
+12-31 13:01:01.828  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: MediaCodec started successfully: codec = c2.goldfish.h264.decoder, ret = 0
+12-31 13:01:01.828  2857  2857 I flutter : mpv ffmpeg/video warn: h264_mediacodec: Input packet is missing PTS
+12-31 13:01:01.977  2857  2857 I flutter : mpv vd v: Selected codec: h264
+12-31 13:01:01.977  2857  2857 I flutter : mpv vf v: User filter list:
+12-31 13:01:01.977  2857  2857 I flutter : mpv vf v: (empty)
+12-31 13:01:01.977  2857  2857 I flutter : mpv cplayer info: Track switched:
+12-31 13:01:01.977  2857  2857 I flutter : mpv cplayer info: (+) Video --vid=1 (h264 3840x2160 6.000fps)
+12-31 13:01:01.977  2857  2857 I flutter : mpv cplayer info: (+) Audio --aid=1 (aac 1ch 44100Hz)
+12-31 13:01:01.977  2857  2857 I flutter : mpv cplayer v: Set property: vid=auto -> 1
+12-31 13:01:01.977  2857  2857 I flutter : mpv mkv v: queuing seek to 13.258000
+12-31 13:01:01.977  2857  2857 I flutter : mpv mkv v: cached range 0: 13.537000 <-> 13.833000 (bof=0, eof=0)
+12-31 13:01:02.086  2857  2857 I flutter : mpv mkv v: execute seek (to 13.258000 flags 0)
+12-31 13:01:02.086  2857  2857 I flutter : mpv ffmpeg v: stream level seek from 19136571 to 14635468
+12-31 13:01:02.086  2857  2857 I flutter : mpv mkv v: seek done
+12-31 13:01:02.402  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Output MediaFormat changed to {crop-right=3839, max-height=2160, sar-width=1, color-format=2130708361, mime=video/raw, color-standard=6, color-transfer=3, sar-height=1, crop-bottom=2159, max-width=3840, crop-left=0, width=3840, color-range=2, crop-top=0, rotation-degrees=0, height=2160}
+12-31 13:01:02.402  2857  2857 I flutter : mpv ffmpeg/video v: h264_mediacodec: Output crop parameters top=0 bottom=2159 left=0 right=3839, resulting dimensions width=3840 height=2160
+12-31 13:01:02.406  2857  2857 I flutter : mpv vd info: Using hardware decoding (mediacodec).
+12-31 13:01:02.406  2857  2857 I flutter : mpv vd v: Decoder format: 3840x2160 [0:1] mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/auto CL=unknown crop=3840x2160+0+0
+12-31 13:01:02.406  2857  2857 I flutter : mpv vd v: Using container aspect ratio.
+12-31 13:01:02.406  2857  2857 I flutter : mpv vf v: [in] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:02.406  2857  2857 I flutter : mpv vf v: [userdeint] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:02.406  2857  2857 I flutter : mpv vf v: [userdeint] (disabled)
+12-31 13:01:02.406  2857  2857 I flutter : mpv vf v: [autorotate] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:02.406  2857  2857 I flutter : mpv vf v: [autorotate] (disabled)
+12-31 13:01:02.406  2857  2857 I flutter : mpv vf v: [convert] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:02.411  2857  2857 I flutter : mpv vf v: [convert] (disabled)
+12-31 13:01:02.411  2857  2857 I flutter : mpv vf v: [out] 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:02.411  2857  2857 I flutter : mpv cplayer info: VO: [mediacodec_embed] 3840x2160 mediacodec
+12-31 13:01:02.411  2857  2857 I flutter : mpv cplayer v: VO: Description: Android (Embedded MediaCodec Surface)
+12-31 13:01:02.411  2857  2857 I flutter : mpv vo/mediacodec_embed v: reconfig to 3840x2160 mediacodec bt.2020-ncl/bt.2020/bt.1886/limited/display SP=1.000000 CL=mpeg2/4/h264 crop=3840x2160+0+0
+12-31 13:01:02.441  2857  2857 I flutter : mpv cplayer v: first video frame after restart shown
+12-31 13:01:02.442  2857  2857 I flutter : mpv cplayer v: audio ready
+12-31 13:01:02.442  2857  2857 I flutter : mpv cplayer v: starting audio playback
+12-31 13:01:02.443  2857  2857 I flutter : mpv cplayer v: playback restart complete @ 12.000000, audio=playing, video=playing (paused)
+12-31 13:01:02.615  2857  2857 I flutter : mpv mkv v: going to join ranges 12.004000-13.833000 + 13.537000-13.833000
+12-31 13:01:02.616  2857  2857 I flutter : mpv mkv v: stream 0: not enough keyframes for join
+12-31 13:01:04.618  2857  2857 V PoyrazTV: klavyeden önce 23/0 yazı=false klavye=false
+12-31 13:01:04.619  2857  2857 I flutter : tuş Select KeyDownEvent odak=Instance of 'FocusNode'
+12-31 13:01:04.619  2857  2857 V PoyrazTV: klavyeden önce 23/1 yazı=false klavye=false
+12-31 13:01:04.620  2857  2857 I flutter : tuş Select KeyUpEvent odak=Instance of 'FocusNode'
+12-31 13:01:04.622  2857  2857 I flutter : mpv cplayer v: Set property: pause -> 1
+12-31 13:01:15.013  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:01:15.044  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:15.046  2857  2857 I flutter : tuş Go Back KeyDownEvent odak=Instance of 'FocusNode'
+12-31 13:01:15.047  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:15.048  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:01:15.051  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:15.052  2857  2857 I flutter : tuş Go Back KeyUpEvent odak=Instance of 'FocusNode'
+12-31 13:01:15.052  2857  2857 I flutter : mpv cplayer v: Set property: speed=1.000000 -> 1
+12-31 13:01:15.053  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:15.053  2857  2857 I flutter : mpv cplayer v: Set property: pause=true -> 1
+12-31 13:01:15.087  2857  2857 I flutter : mpv cplayer v: EOF code: 4
+12-31 13:01:15.087  2857  2857 I flutter : mpv cplayer v: Running hook: main/on_unload
+12-31 13:01:15.087  2857  2857 I flutter : mpv cplayer v: Set property: http-header-fields=null -> -2
+12-31 13:01:15.087  2857  2857 I flutter : mpv cplayer v: Set property: start="none" -> 1
+12-31 13:01:15.087  2857  2857 I flutter : mpv cplayer v: Set property: end="none" -> 1
+12-31 13:01:15.391  2857  2857 I flutter : mpv cplayer v: finished playback, success (reason 2)
+12-31 13:01:15.391  2857  2857 I flutter : mpv cplayer info: 
+12-31 13:01:15.749  2857  2857 V PoyrazTV: film katmanı gitti 13678
+12-31 13:01:21.602  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:01:21.606  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:21.609  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:21.610  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:01:21.612  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:21.613  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:22.501  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:01:22.506  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:22.509  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:01:22.509  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:22.517  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:22.523  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:23.390  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:01:23.395  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:23.398  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:01:23.398  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:23.399  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:23.400  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:24.225  2857  2857 V PoyrazTV: klavyeden önce 4/0 yazı=false klavye=false
+12-31 13:01:24.225  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:24.226  2857  2857 V PoyrazTV: etkinlik 4/0
+12-31 13:01:24.226  2857  2857 V PoyrazTV: klavyeden önce 4/1 yazı=false klavye=false
+12-31 13:01:24.241  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:24.254  2857  2857 V PoyrazTV: etkinlik 4/1
+12-31 13:01:24.352  2857  2857 V PoyrazTV: pencere false
