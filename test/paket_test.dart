@@ -310,7 +310,7 @@ void main() {
       t.view.physicalSize = const Size(780, 1688);
       addTearDown(t.view.reset);
       final key = GlobalKey();
-      await t.pumpWidget(RepaintBoundary(
+      Widget app() => RepaintBoundary(
         key: key,
         child: CupertinoApp(
           debugShowCheckedModeBanner: false,
@@ -323,7 +323,8 @@ void main() {
           ),
           home: const SupporterScreen(beta: false),
         ),
-      ));
+      );
+      await t.pumpWidget(app());
       await t.pump();
       Future<void> shot(String name) async {
         await t.runAsync(() async {
@@ -346,7 +347,7 @@ void main() {
       await shot('kar-ayarlar');
       s.clock = () => sonra;
       await t.pumpWidget(const SizedBox());
-      await t.pumpWidget(const CupertinoApp(home: SupporterScreen(beta: false)));
+      await t.pumpWidget(app());
       await t.pump();
       expect(find.text('Yılbaşı simgesi'), findsNothing);
     });
