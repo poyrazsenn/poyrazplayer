@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:math' show min;
+import 'dart:math' show max, min;
 import 'dart:ui' show ImageFilter;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -189,8 +189,12 @@ class ActionStrip extends StatelessWidget {
   const ActionStrip(this.children, {super.key});
 
   @override
-  Widget build(BuildContext context) => wideLayout(context)
-      ? Wrap(spacing: 10, runSpacing: 16, children: children)
+  Widget build(BuildContext context) => isSplit(context)
+      ? LayoutBuilder(builder: (_, c) {
+          // iki sütunlu yatay iPad'de eşit aralıklı ızgara
+          final n = max(2, c.maxWidth ~/ 100);
+          return Wrap(runSpacing: 18, children: [for (final x in children) SizedBox(width: c.maxWidth / n, child: Center(child: x))]);
+        })
       : LayoutBuilder(
           builder: (_, c) => SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -451,7 +455,7 @@ class Shelf extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final pad = hPad(context);
     final sw = MediaQuery.sizeOf(context).width;
-    final cw = resume ? (sw > 700 ? cardWidth(context) * 1.25 : sw * .56) : cardWidth(context);
+    final cw = resume ? (sw > kWide ? cardWidth(context) * 1.25 : sw * .56) : cardWidth(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4 - (kTv ? 10 : 0), 22, pad, 2),
@@ -540,7 +544,7 @@ class HeroCarousel extends StatefulWidget {
   static double heightFor(BuildContext c) {
     final w = MediaQuery.sizeOf(c).width;
     if (kTv) return (MediaQuery.sizeOf(c).height * .76).roundToDouble();
-    return (w > 700 ? w * .52 : min(w * 1.28, 560.0)).roundToDouble(); // kesirli yükseklikte resmin altında ince bir çizgi kalıyor
+    return w > kWide ? heroHeight(c, .60, .60) : min(w * 1.28, 560.0).roundToDouble(); // kesirli yükseklikte resmin altında ince bir çizgi kalıyor
   }
 
   @override
@@ -600,7 +604,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
     final h = HeroCarousel.heightFor(context);
     if (n == 0) return SizedBox(height: MediaQuery.paddingOf(context).top + 64);
     final w = MediaQuery.sizeOf(context).width;
-    final wide = w > 700;
+    final wide = w > kWide;
     final pad = wide ? 56.0 : 20.0;
     if (kTv) return _tv(h);
     return SizedBox(

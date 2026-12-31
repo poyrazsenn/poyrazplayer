@@ -28,25 +28,98 @@ void rebuildAll() {
 const kMuted = Color(0xFF9C9CA6);
 const kGlass = Color(0x9926262C); // buğulu cam dolgusu
 
+/// iPad düzeninin başladığı ve iki sütuna geçilen genişlik ([PadScale] uygulandıktan sonra)
+const kWide = 600.0, kSplit = 900.0;
+
+/// iPad'de bütün arayüz ekranla birlikte büyür: yazılar, simgeler, afişler, düğmeler ve açılan pencereler.
+/// iPhone boyutundaki tasarım 11 inçte 1,18, 13 inçte 1,3 kat çizilir; dar pencerede (yan yana iki uygulama) olduğu gibi kalır.
+/// Uygulama açıkken ağacın yapısı değişmesin diye iPad'de her zaman sarılır, iPhone'da hiç sarılmaz.
+class PadScale extends StatelessWidget {
+  final Widget child;
+  const PadScale({super.key, required this.child});
+
+  static double of(Size s) => s.shortestSide < 700 ? 1 : (1.18 * s.shortestSide / 820).clamp(1.1, 1.3);
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MediaQuery.of(context), w = (m.size.width / of(m.size)).roundToDouble(); // tam sayı: kaydırmalı sayfalarda yuvarlama hatası birikmesin
+    final k = m.size.width / w, size = Size(w, m.size.height / k);
+    return MediaQuery(
+      data: m.copyWith(
+        size: size,
+        devicePixelRatio: m.devicePixelRatio * k,
+        padding: m.padding / k,
+        viewPadding: m.viewPadding / k,
+        viewInsets: m.viewInsets / k,
+        systemGestureInsets: m.systemGestureInsets / k,
+      ),
+      child: FittedBox(fit: BoxFit.fill, child: SizedBox.fromSize(size: size, child: child)),
+    );
+  }
+}
+
+/// Liste sayfaları geniş ekranda uçtan uca uzamasın: içerik en çok [max] genişlikte, ortada durur; kaydırma yine bütün ekranda.
+/// İki yandaki boşluk güvenli alan gibi verilir; başlık çubuğu ve SafeArea buna kendiliğinden uyar, listeler [sideSlivers] ile.
+class Readable extends StatelessWidget {
+  final Widget child;
+  final double max;
+  const Readable({super.key, required this.child, this.max = 680});
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MediaQuery.of(context), side = (m.size.width - max) / 2;
+    if (kTv || side < 24) return child; // TV'de bu sayfaların kendi dar sütunu var
+    return MediaQuery(data: m.copyWith(padding: m.padding.copyWith(left: m.padding.left + side, right: m.padding.right + side)), child: child);
+  }
+}
+
+List<Widget> sideSlivers(List<Widget> l) => [
+      for (final s in l)
+        s is CupertinoSliverNavigationBar || s is CupertinoSliverRefreshControl ? s : SliverSafeArea(top: false, bottom: false, sliver: s),
+    ];
+
+/// Büyük başlığı içerikle aynı hizaya getirir (iPad'de kenar payı 28, sistemin başlığı 16'da)
+class TitleInset extends StatelessWidget {
+  final Widget child;
+  const TitleInset({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final m = MediaQuery.of(context), d = hPad(context) - 16;
+    return MediaQuery(data: m.copyWith(padding: m.padding.copyWith(left: m.padding.left + d, right: m.padding.right + d)), child: child);
+  }
+}
+
+/// Ekranın tam pikseline oturtur: ölçekli iPad'de kesirli yükseklik resmin altında ince, açık bir çizgi bırakıyor
+double snapPx(BuildContext c, double v) {
+  final d = MediaQuery.devicePixelRatioOf(c);
+  return (v * d / 2).round() * 2 / d;
+}
+
+/// Üstteki büyük görselin yüksekliği: dik iPad'de genişliğe, yatay iPad'de ekranın yarısına göre
+double heroHeight(BuildContext c, double byWidth, [double byHeight = .52]) {
+  final s = MediaQuery.sizeOf(c), a = s.width * byWidth, b = s.height * byHeight;
+  return snapPx(c, a < b ? a : b);
+}
+
 /// iPad (ya da geniş pencere): üst sekme kapsülü
-bool wideLayout(BuildContext c) => MediaQuery.sizeOf(c).width > 700;
+bool wideLayout(BuildContext c) => MediaQuery.sizeOf(c).width > kWide;
 
 /// Yatay iPad: iki sütunlu detay sayfası
-bool isSplit(BuildContext c) => MediaQuery.sizeOf(c).width >= 900;
+bool isSplit(BuildContext c) => MediaQuery.sizeOf(c).width >= kSplit;
 
 /// Ayar benzeri düz sayfaların yan boşluğu: TV'de içerik ortada, okunur genişlikte durur
 double formPad(BuildContext c) => kTv ? (MediaQuery.sizeOf(c).width - 780) / 2 + 16 : 16;
 
 double hPad(BuildContext c) => kTv
     ? 44 // bazı TV'ler görüntünün kenarını kırpar
-    : MediaQuery.sizeOf(c).width > 700
+    : MediaQuery.sizeOf(c).width > kWide
         ? 28
         : 16;
 
 /// Bir sırada kaç kart görünsün: telefon ~2.15, iPad ~3.3, geniş ~5.25
 double cardWidth(BuildContext c) {
   final w = MediaQuery.sizeOf(c).width;
-  final per = w > 1000 ? 5.25 : (w > 700 ? 3.3 : 2.15);
+  final per = w > kSplit ? (kTv ? 5.25 : 4.25) : (w > kWide ? 3.3 : 2.15);
   return (w - 2 * hPad(c) - 12 * per.floor()) / per;
 }
 

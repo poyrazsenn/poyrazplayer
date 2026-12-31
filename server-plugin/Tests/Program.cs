@@ -25,6 +25,12 @@ foreach (var culture in new[] { "", "tr-TR", "de-DE" })
     Check($"[{culture}] büyük harf, aksan, noktalama", Scoring.Norm("GECİKMİŞ: Bölüm II – Ocean's IŞIĞI") == " gecikmis bolum 2 oceans isigi ", Scoring.Norm("GECİKMİŞ: Bölüm II – Ocean's IŞIĞI"));
 }
 
+foreach (var (culture, want) in new[] { ("tr-TR", "tr"), ("tr", "tr"), ("en-US", "en"), ("de-DE", "en"), ("", "en") })
+{
+    CultureInfo.CurrentUICulture = new CultureInfo(culture);
+    Check($"[{culture}] eklentinin dili: {want}", Dil.T("tr", "en") == want, Dil.T("tr", "en"));
+}
+
 Check("Japonca ad bozulmadan karşılaştırılır", Scoring.Norm("葬送のフリーレン") == Scoring.Norm("葬送のフリーレン 予告").Replace(" " + Scoring.Norm("予告").Trim() + " ", " "), Scoring.Norm("葬送のフリーレン 予告"));
 
 // ---- fragman ----

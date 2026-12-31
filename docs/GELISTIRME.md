@@ -48,7 +48,7 @@ App Store derlemesi `--dart-define=STORE=true` ile yapılır; bu derlemede GitHu
 <summary>Sürüm çıkarma ve çeviriler</summary>
 
 **Sürüm çıkarma**
-1. `RELEASE_NOTES.md`'nin en üstüne yeni sürümün notlarını yaz (`- **Başlık:** açıklama`).
+1. `RELEASE_NOTES.md`'nin en üstüne yeni sürümün notlarını yaz (`- **Başlık:** açıklama`). Kararlı sürümlerde İngilizcesini `RELEASE_NOTES.en.md`'ye de ekle.
 2. `lib/version.dart` (`kVersion`) ve `pubspec.yaml` (`version`) numarasını artır.
 3. Gönder; TestFlight derlemesi kendiliğinden başlar.
 

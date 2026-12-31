@@ -5,8 +5,10 @@ on:
   push:
     paths:
       - 'server-plugin/**/*.cs'
+      - 'server-plugin/**/*.html'
       - 'tool/test_announce.py'
       - 'tool/test_push.py'
+      - 'tool/test_plugin_pano.py'
       - '.github/workflows/announce_test.yml'
 
 permissions:
@@ -36,12 +38,47 @@ jobs:
           mk /tmp/media "Deneme Bir (2020) [tmdbid-900001]"
           mk /tmp/media "Deneme Iki (2021) [tmdbid-900002]"
           mk /tmp/hazir "Deneme Uc (2022) [tmdbid-900003]"
-          docker run -d --name jf -p 8096:8096 -v /tmp/jfcfg:/config -v /tmp/media:/media:ro jellyfin/jellyfin:latest
+          D="/tmp/dizi/Deneme Dizi (2023) [tmdbid-900010]"; mkdir -p "$D/Season 01"
+          for e in 1 2; do cp "/tmp/media/Deneme Bir (2020) [tmdbid-900001]/Deneme Bir (2020) [tmdbid-900001].mp4" "$D/Season 01/Deneme Dizi S01E0$e.mp4"; done
+          docker run -d --name jf -p 8096:8096 -v /tmp/jfcfg:/config -v /tmp/media:/media:ro -v /tmp/dizi:/dizi:ro jellyfin/jellyfin:latest
       - name: Dene
         run: python3 -u tool/test_announce.py
       - name: Sunucu günlüğü
         if: always()
         run: docker logs jf 2>&1 | grep -i "poyraz\|error\|exception" | tail -60
+
+  # ayar sayfası, görevler ve açıklama Pano'da İngilizce, Türkçe ve Almanca tarayıcıyla açılır
+  pano:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet publish server-plugin/Jellyfin.Plugin.PoyrazTema/Jellyfin.Plugin.PoyrazTema.csproj -c Release -o out
+      - name: Sunucu
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          mkdir -p /tmp/jfcfg/plugins/PoyrazTema
+          cp out/Jellyfin.Plugin.PoyrazTema.dll /tmp/jfcfg/plugins/PoyrazTema/
+          for f in "Deneme Bir (2020)" "Deneme Iki (2021)"; do mkdir -p "/tmp/media/$f"; ffmpeg -loglevel error -f lavfi -i testsrc=s=320x180:r=10 -t 5 -pix_fmt yuv420p "/tmp/media/$f/$f.mp4"; done
+          docker run -d --name jf -p 8096:8096 -v /tmp/jfcfg:/config -v /tmp/media:/media:ro jellyfin/jellyfin:latest
+      - name: Panoyu üç dille aç
+        run: |
+          pip install -q playwright
+          python3 -u tool/test_plugin_pano.py
+      - name: Sunucu günlüğü
+        if: always()
+        run: docker logs jf 2>&1 | grep -i "poyraz" | tail -20
+      - name: Görüntüler (eklenti-ekran dalı)
+        if: always()
+        run: |
+          cd /tmp/pano && git init -q -b eklenti-ekran && git add .
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "Eklentinin Pano görüntüleri"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" eklenti-ekran
 
   bildirim:
     runs-on: ubuntu-latest

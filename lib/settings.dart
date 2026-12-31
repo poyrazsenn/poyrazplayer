@@ -1,11 +1,14 @@
-import 'dart:math' show min;
+import 'dart:collection' show SplayTreeMap;
+import 'dart:math' show max;
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show LicenseEntry, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'api.dart';
 import 'downloads.dart';
+import 'hdr.dart';
 import 'main.dart' show LoginScreen;
 import 'nav.dart';
 import 'player.dart' show subtitleText;
@@ -93,6 +96,7 @@ class _RowState extends State<_Row> {
   @override
   Widget build(BuildContext context) {
     final tap = widget.onTap;
+    final labelStyle = TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7));
     return TvFocus(
       onTap: tap,
       inside: true,
@@ -112,30 +116,46 @@ class _RowState extends State<_Row> {
         color: down ? const Color(0x14FFFFFF) : Color(0x00000000),
         constraints: const BoxConstraints(minHeight: _rowH),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Row(children: [
-          if (widget.lead != null) ...[widget.lead!, const SizedBox(width: 14)],
-          Expanded(
-            child: T(widget.label, style: TextStyle(fontSize: 16, color: widget.color ?? const Color(0xFFF5F5F7))),
-          ),
-          // değer sağa yaslanır (iki esnek parça satırı ortadan bölüyor, değer satırın ortasında kalıyordu)
-          if (widget.value != null)
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: min(MediaQuery.sizeOf(context).width * .5, 380)),
-              child: T(widget.value!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(fontSize: 16, color: Color(0x8CF5F5F7))),
-            ),
-          if (widget.trailing != null) widget.trailing!,
-          if (widget.chevron && tap != null && widget.trailing == null)
-            const Padding(
-              padding: EdgeInsets.only(left: 6),
-              child: Icon(CupertinoIcons.chevron_right, size: 17, color: Color(0x59F5F5F7)),
-            ),
-        ]),
+        child: LayoutBuilder(
+          builder: (context, box) => Row(children: [
+            if (widget.lead != null) ...[widget.lead!, const SizedBox(width: 14)],
+            Expanded(child: T(widget.label, style: labelStyle)),
+            // değer sağa yaslanır ve addan artan yeri kullanır (iki esnek parça satırı ortadan bölüyor, değer satırın
+            // ortasında kalıyordu)
+            if (widget.value != null) ...[
+              const SizedBox(width: 10),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: _valueWidth(context, box.maxWidth, labelStyle)),
+                child: T(widget.value!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontSize: 16, color: Color(0x8CF5F5F7))),
+              ),
+            ],
+            if (widget.trailing != null) widget.trailing!,
+            if (widget.chevron && tap != null && widget.trailing == null)
+              const Padding(
+                padding: EdgeInsets.only(left: 6),
+                child: Icon(CupertinoIcons.chevron_right, size: 17, color: Color(0x59F5F5F7)),
+              ),
+          ]),
+        ),
       ),
     ));
+  }
+
+  /// Değere ad yazıldıktan sonra kalan yer; ad uzunsa en az yarısı (o zaman ad iki satıra iner)
+  double _valueWidth(BuildContext context, double full, TextStyle style) {
+    final p = TextPainter(
+      text: TextSpan(text: tx(widget.label), style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final rest = max(0.0, full - 10 - (widget.lead != null ? 44 : 0) - (widget.chevron && widget.onTap != null ? 23 : 0));
+    final w = max(rest * .5, rest - p.width - 2);
+    p.dispose();
+    return w;
   }
 }
 
@@ -160,9 +180,9 @@ class _IosPage extends StatelessWidget {
   final bool back;
   const _IosPage({required this.title, required this.children, this.trailing, this.back = true});
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
+  Widget build(BuildContext context) => Readable(child: CupertinoPageScaffold(
         backgroundColor: kBg,
-        child: CustomScrollView(slivers: [
+        child: CustomScrollView(slivers: sideSlivers([
           CupertinoSliverNavigationBar(
             largeTitle: T(title, style: const TextStyle(color: Color(0xFFF5F5F7))),
             backgroundColor: const Color(0xCC0B0B0D),
@@ -178,8 +198,8 @@ class _IosPage extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: (MediaQuery.sizeOf(context).width - 780) / 2),
               sliver: SliverList.list(children: [...children, const SizedBox(height: 60)]),
             ),
-        ]),
-      );
+        ])),
+      ));
 }
 
 // ---------------- Profil ----------------
@@ -316,8 +336,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               (v) => setState(() => api.autoSkip = v)),
           _toggle(_tile(CupertinoIcons.forward_end_fill, const Color(0xFF30B0C7)), 'Sonraki bölümü başlat', api.autoNext,
               (v) => setState(() => api.autoNext = v)),
+          if (Hdr.supported)
+            _toggle(_tile(CupertinoIcons.sun_max_fill, const Color(0xFFFFB800)), 'HDR görüntü', Hdr.on,
+                (v) => setState(() => Hdr.on = v)),
         ]),
         _foot('Sonraki bölüm, jenerik başlayınca 10 saniyelik geri sayımla kendiliğinden başlar.'),
+        if (Hdr.supported) _foot('Açınca HDR filmler ekranın HDR parlaklığıyla oynar. Görüntü kasarsa kapat; film eskisi gibi oynar.'),
 
         if (!kTv) ...[
         _head('İNDİRMELER'),
@@ -398,6 +422,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             label: 'Bu sürümdeki yenilikler',
             onTap: () => showWhatsNew(context, force: true),
           ),
+          _Row(
+            lead: _tile(CupertinoIcons.doc_text_fill, const Color(0xFF636366)),
+            label: 'Açık kaynak lisansları',
+            onTap: () => push(const _LicensesPage()),
+          ),
           if (!kStore)
             _Row(
               lead: _tile(CupertinoIcons.arrow_down_circle, const Color(0xFF0A84FF)),
@@ -420,8 +449,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 26),
               decoration: BoxDecoration(color: const Color(0x24FF453A), borderRadius: BorderRadius.circular(22)),
               child: const Center(
-                  widthFactor: kTv ? 1 : null,
-                  child: T('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961)))),
+                widthFactor: 1,
+                child: T('Çıkış yap', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFF6961))),
+              ),
             ),
           ),
         ),
@@ -771,4 +801,76 @@ Future<void> _changePhoto(BuildContext context) async {
   } catch (_) {
     if (context.mounted) showIosToast(context, 'Fotoğraf yüklenemedi. Sunucuya ulaşılamadı.');
   }
+}
+
+/// Uygulamanın içindeki açık kaynak parçalar; dokununca lisans metni açılır
+class _LicensesPage extends StatefulWidget {
+  const _LicensesPage();
+  @override
+  State<_LicensesPage> createState() => _LicensesPageState();
+}
+
+class _LicensesPageState extends State<_LicensesPage> {
+  final all = SplayTreeMap<String, List<LicenseEntry>>((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+  @override
+  void initState() {
+    super.initState();
+    () async {
+      await for (final e in LicenseRegistry.licenses) {
+        for (final p in e.packages) {
+          (all[p] ??= []).add(e);
+        }
+      }
+      if (mounted) setState(() {});
+    }();
+  }
+
+  @override
+  Widget build(BuildContext context) => _IosPage(title: 'Açık kaynak lisansları', children: [
+        const SizedBox(height: 6),
+        if (all.isEmpty)
+          const Padding(padding: EdgeInsets.all(40), child: CupertinoActivityIndicator())
+        else
+          _group([
+            for (final e in all.entries)
+              _Row(
+                label: e.key,
+                onTap: () => Navigator.of(context)
+                    .push(CupertinoPageRoute(builder: (_) => _LicenseText(name: e.key, entries: e.value))),
+              ),
+          ]),
+      ]);
+}
+
+class _LicenseText extends StatelessWidget {
+  final String name;
+  final List<LicenseEntry> entries;
+  const _LicenseText({required this.name, required this.entries});
+
+  @override
+  Widget build(BuildContext context) => Readable(child: CupertinoPageScaffold(
+        backgroundColor: kBg,
+        navigationBar: CupertinoNavigationBar(
+          middle: Text(name),
+          previousPageTitle: tx('Geri'),
+          backgroundColor: const Color(0xCC0B0B0D),
+          border: null,
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
+            for (final (i, e) in entries.indexed) ...[
+              if (i > 0) const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Hairline(height: .5, thickness: .5, color: Color(0x33FFFFFF))),
+              for (final p in e.paragraphs)
+                Padding(
+                  padding: EdgeInsets.only(top: 8, left: 12.0 * (p.indent < 0 ? 0 : p.indent)),
+                  child: Text(p.text,
+                      textAlign: p.indent < 0 ? TextAlign.center : null,
+                      style: const TextStyle(fontSize: 12, height: 1.4, color: Color(0xB3F5F5F7))),
+                ),
+            ],
+          ]),
+        ),
+      ));
 }

@@ -1,3 +1,142 @@
+Türkçe · [English](RELEASE_NOTES.en.md)
+
+## Poyraz Player 4.0.1
+
+**Düzeltmeler**
+
+- iPad'de yazılar, düğmeler, afişler ve açılan pencereler artık ekranın boyuna göre büyüyor; oynatıcı da.
+- iPad'de film ve dizi sayfası, Kim izliyor, Keşfet ve ana sayfa dik ve yatay ekrana göre yeniden yerleşti; ayarlar ve listeler yatayda uçtan uca uzamıyor.
+- İçi boş bir koleksiyon açılınca sayfa hata vermiyor.
+
+## Poyraz Player 4.0 · Birlikte
+
+Şimdiye kadarki en büyük güncelleme: 3.0.6'dan sonra gelen her şey burada.
+
+<!-- Uygulamadaki "4.0'a hoş geldin" ve "Tüm yenilikler" sayfaları bu bölümden üretilir (tool/gen_whats_new.py). İngilizcesi: RELEASE_NOTES.en.md -->
+
+**Öne çıkanlar**
+
+- **Tamamen iOS tasarımı:** Sayfalar, menüler, simgeler ve yeni zaman çubuğu iPhone'un kendi tarzında. <!--phone-->
+- **Kilit ekranı bildirimleri:** Yeni filmler, takip ettiğin dizinin yeni bölümü ve yarın çıkacak bölümler. Sunucuda Poyraz Tema eklentisi gerekir. <!--bell-->
+- **Ana ekran widget'ı:** Kaldığın yerden tek dokunuşla devam et. <!--grid-->
+- **Birlikte izle:** Uzaktaki biriyle aynı anda, aynı sahnede izle. <!--people-->
+- **Yeni açılış:** P harfi Poyraz Player yazısına dönüşür. Profil seçerken de arkada filmlerinin afişleri döner. <!--intro-->
+- **Türkçe, İngilizce, Almanca:** Uygulama ve bildirimler seçtiğin dilde. <!--language-->
+
+**Tasarım**
+
+- **Tamamen iOS tasarımı:** Sayfalar, menüler, simgeler ve kaydırıcılar iPhone'un kendi tarzında. <!--phone-->
+- **Yeni açılış animasyonu:** P harfi Poyraz Player yazısına dönüşür. Ayarlar'dan değiştirebilir, sesini kapatabilirsin. <!--intro-->
+- **Yılbaşı animasyonu:** 24 Aralık ile 3 Ocak arasında uygulama kar ve havai fişekle açılır. <!--snow-->
+- **Kim izliyor ekranı:** Profil seçerken arkada filmlerinin afişleri döner, bugün eklenen film en başta durur. <!--person-->
+
+**Bildirimler**
+
+- **Kilit ekranı bildirimleri:** Yeni bir film ya da takip ettiğin dizinin yeni bölümü eklenince haber verir. <!--bell-->
+- **Yaklaşan bölümler:** Takip ettiğin dizinin yeni bölümü 24 saat içinde çıkacaksa hatırlatır. <!--calendar-->
+- **Bildirim merkezi:** Sunucuna eklenenler ana sayfadaki zilde, gün gün. Bir cihazda okuduğun ötekilerde de okunmuş olur. <!--inbox-->
+- **Bildirim ayarları:** Filmleri ve dizi bölümlerini ayrı ayrı aç ya da kapat. <!--sliders-->
+
+*Kilit ekranı bildirimleri için sunucuda Poyraz Tema eklentisi gerekir.*
+
+**Duyurular**
+
+- **Yakında sunucunda:** Sunucu yöneticisinin duyurduğu film ve diziler, gelecekleri günle birlikte ana sayfanda. <!--calendar-->
+- **Bugün yayında:** Günü gelen yapım ana sayfada öne çıkar, bildirimi afişiyle gelir. <!--star-->
+- **Duyurularda fragman:** Duyurulan filmin fragmanını sunucuya gelmeden izle. <!--trailer-->
+- **Ertelendi etiketi:** Tarihi ileri alınan yapımın afişinde "Ertelendi" yazar, yeni günü bildirimle gelir. <!--clock-->
+- **Yeni sezon duyuruları:** Yeni sezon duyurulunca eski bölümleri izlemeye devam edersin. <!--next-->
+
+*Sunucuda Poyraz Tema eklentisi gerekir.*
+
+**Ana ekran ve kütüphane**
+
+- **Ana ekran widget'ı:** İzlemeye devam et widget'ı; küçük, orta ve büyük boy. <!--grid-->
+- **Bugün Top 10:** Dünyada en çok konuşulan 10 film ve 10 dizi, sende olmayanlarla birlikte. Seerr bağlı olmalı. <!--top-->
+- **Top 10 sırası:** Arşivindeki yapım o gün listedeyse sayfasında "Filmlerde 5 numara" yazar. <!--order-->
+- **Yeni kütüphane düzeni:** Büyük afişli ızgara; kalite rozeti, izlendi işareti ve ilerleme çubuğuyla. <!--library-->
+- **Filtreler ve sıralama:** Kalite, tür, yıl ve izlemediklerine göre süz; ad, tarih ya da puana göre sırala. <!--filter-->
+- **Kaldığın yer hep güncel:** Başka cihazda izlediğin, uygulamaya dönünce hemen görünür. <!--sync-->
+- **Yeni eklenenler:** "Yeni" sıralarında yalnızca son 15 günde eklenenler var. <!--plus-->
+
+**Oynatıcı**
+
+- **Yeni zaman çubuğu:** Düğmesiz, sade; sürüklerken kalınlaşır. <!--sliders-->
+- **Fragmanlar uygulamanın içinde:** Fragman uygulamadan çıkmadan, tam ekran oynar. <!--trailer-->
+- **Ses kanalları:** Orijinal, 5.1'e kadar ya da stereo. Kulaklıkta diyaloglar kısıksa stereo'yu seç. <!--audio-->
+- **Altyazı siyah bantta:** Geniş ekran filmlerde altyazı görüntünün üstüne binmez. <!--subtitles-->
+- **HDR görüntü:** HDR filmler, ekranı HDR olan iPhone ve iPad'lerde HDR parlaklığıyla oynayabilir. Ayarlar → Oynatma'dan açılır. <!--sun-->
+- **Gece modu:** Artık gerçekten çalışıyor: konuşma öne çıkar, patlamalar ve kalın sesler kısılır. <!--night-->
+- **Dosya bilgisi:** Kodek, çözünürlük, HDR ve oynatma yöntemi. <!--info-->
+
+**İndirmeler**
+
+- **Başka cihaza indir:** Bir filmi iPad'ine ya da diğer iPhone'una da gönder, orada sıraya girsin. <!--download-->
+- **İndirilenlerde koleksiyonlar:** Aynı seriden filmler bir arada durur, internetsiz de sırasıyla açılır. <!--similar-->
+- **Toplu yeniden deneme:** Başarısız indirmeleri tek dokunuşla yeniden başlat. <!--retry-->
+
+**Birlikte**
+
+- **Birlikte izle:** Bir oda aç, arkadaşın kendi cihazından katılsın. Oynatma, duraklatma ve sarma ikinizde aynı anda olur. <!--people-->
+- **Misafir hesabı:** Sunucu seninse arkadaşına geçici, yalnızca izleyebilen bir hesap aç. Poyraz Tema eklentisi gerekir. <!--guest-->
+- **Uzaktan kumanda:** Televizyonda ya da bilgisayarda açık Jellyfin'i telefonundan yönet. <!--tv-->
+
+**Hesap ve dil**
+
+- **Türkçe, İngilizce, Almanca:** Uygulama ve bildirimler seçtiğin dilde. <!--language-->
+- **Profil fotoğrafı:** Fotoğrafını uygulamadan seç ya da çek; Jellyfin'de de görünür. <!--photo-->
+- **Destekçi paketi:** İsteyene yeni uygulama simgeleri, renkler, ana ekranlar ve açılışlar. Hiçbir özellik ücretli değil. <!--heart-->
+
+## Poyraz Player 4.0 — beta 20
+
+**Düzeltmeler**
+
+- HDR artık yalnızca ekranı HDR olan iPhone ve iPad'lerde var ve kapalı geliyor; Ayarlar → Oynatma'dan açılır. Diğer ekranlarda görüntüyü iyileştirmiyor, cihazı boşuna yoruyordu.
+
+## Poyraz Player 4.0 — beta 19
+
+**Düzeltmeler**
+
+- Bir cihazda ayar değiştirince başka cihazda yaptığın yeni ayarlar artık eskisine dönmüyor. İnternetsizken yaptığın değişiklik de bağlanınca hesabına yazılıyor.
+- Başka cihazda değiştirdiğin ayar, ayarlar sayfasında hemen yeni haliyle görünüyor.
+- Açılamayan filmde hata yazısı yarım dakika sonra kaybolup siyah ekran kalmıyor.
+
+## Poyraz Player 4.0 — beta 18
+
+**Yenilikler**
+
+- **HDR görüntü:** HDR filmler iPhone ve iPad'de artık SDR'a çevrilmeden, ekranın HDR parlaklığıyla oynar. iOS 16 ve üstü gerekir. Görüntüde sorun olursa Ayarlar → Oynatma'dan kapatabilirsin. <!--sun-->
+
+**Düzeltmeler**
+
+- Gece modu artık çalışıyor: konuşma öne çıkar, patlama ve kalın sesler kısılır. Önceden etkisi yoktu; açık bırakınca da sonraki bölüm sessiz başlıyordu.
+
+**Diğer**
+
+- Oynatıcının kütüphanesi yenilendi (mpv 0.42, FFmpeg 8) ve bütün filmler bununla oynuyor. Takılma, ses ya da altyazı sorunu görürsen yaz.
+- Ayarlar'a kullanılan açık kaynak kütüphanelerin lisansları eklendi.
+
+## Poyraz Player 4.0 — beta 17
+
+**Düzeltmeler**
+
+- Apple'ın iade ettiği Destekçi paketi uygulamada açık kalmıyor; renk, ana ekran, açılış ve simge ücretsiz olanlara dönüyor.
+- Yılbaşı animasyonu ayarlarda ve "Tüm yenilikler" listesinde yalnızca 24 Aralık – 3 Ocak arasında görünüyor.
+- TestFlight'ta Ayarlar → Geliştiriciyi destekle sayfasına "Paketi sıfırla" düğmesi eklendi: satın almayı yeniden denemek için paketi kilitler.
+
+## Poyraz Player 4.0 — beta 16
+
+**Yenilikler**
+
+- **4.0'a hoş geldin:** Güncellemeden sonraki ilk açılışta 4.0'ın öne çıkanlarını gösteren sayfa. "Tüm yenilikler"e dokununca 4.0 ile gelen her şey bölüm bölüm listelenir. Sonradan Ayarlar → Bu sürümdeki yenilikler'den açabilirsin. <!--update-->
+
+**Düzeltmeler**
+
+- Ayarlar'da seçili değerler satırın ortasında kalmıyor, sağa yaslanıyor.
+- "Çıkış yap" düğmesi ekran boyunca uzamıyor.
+- Oynatıcıda bölüm şeridi açıkken altyazı şeridin arkasında kalmıyor.
+- İngilizce ve Almancada Türkçe kalan iki başlık çevrildi.
+
 ## Poyraz Player 4.0 — beta 15
 
 **Yenilikler**

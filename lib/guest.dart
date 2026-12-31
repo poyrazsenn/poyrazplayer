@@ -120,7 +120,7 @@ class _GuestScreenState extends State<GuestScreen> {
   Widget build(BuildContext context) {
     final g = guests;
     final c = created;
-    return CupertinoPageScaffold(
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       navigationBar: const CupertinoNavigationBar(
           middle: T('Misafir hesabı'), previousPageTitle: kTv ? null : 'Geri', automaticallyImplyLeading: !kTv, border: null),
@@ -199,6 +199,6 @@ class _GuestScreenState extends State<GuestScreen> {
           ],
         ]),
       ),
-    );
+    ));
   }
 }

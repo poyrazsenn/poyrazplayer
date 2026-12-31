@@ -24,6 +24,7 @@ public class PushController : ControllerBase
         {
             Enabled = Plugin.Instance?.Configuration.Push ?? true,
             Gateway = PushService.GatewayUrl,
+            Starting = PushService.Starting,
             Users = _push.Status(),
         });
     }

@@ -1,4 +1,3 @@
-import 'dart:math' show min;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -445,7 +444,7 @@ class _DetailScreenState extends State<DetailScreen> {
             alignment: Alignment.centerLeft,
             child: SizedBox(
               height: size * 2,
-              width: w > 700 ? 360 : w * .7,
+              width: w > kWide ? 360 : w * .7,
               child: CachedNetworkImage(
                   imageUrl: lg,
                   fit: BoxFit.contain,
@@ -468,8 +467,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
     // iPad: tam ekran. Üstte boydan boya görsel, altında iki sütun bilgi, sonra sekmeler bütün genişlikte.
     if (wideLayout(context)) {
-      final h = MediaQuery.sizeOf(context).height;
-      final heroH = min(h * .6, w * .56).roundToDouble();
+      final heroH = heroHeight(context, .60, kTv ? .60 : .54);
       const side = 48.0;
       return CupertinoPageScaffold(
         backgroundColor: kBg,
@@ -514,7 +512,21 @@ class _DetailScreenState extends State<DetailScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(side, 6, side, 0),
               sliver: SliverList.list(children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (!isSplit(context)) ...[
+                  metaW,
+                  ...topW,
+                  const SizedBox(height: 18),
+                  Row(children: [
+                    Expanded(child: playW),
+                    if (canDl) ...[const SizedBox(width: 12), Expanded(child: dlPill())],
+                  ]),
+                  ...epW,
+                  ...textW,
+                  ...peopleW,
+                  if (nextEp != null) NextEpisodeRow(nextEp!),
+                  const SizedBox(height: 26),
+                  actionsW,
+                ] else Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
                     flex: 3,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -558,7 +570,7 @@ class _DetailScreenState extends State<DetailScreen> {
       );
     }
 
-    final imgH = w > 700 ? w * .5 : w * 9 / 16;
+    final imgH = w > kWide ? w * .5 : w * 9 / 16;
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
@@ -645,7 +657,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
   List<Widget> _tabBody(BuildContext context, J x, List<num?> seasons, double pad, {double? area}) {
     final w = area ?? MediaQuery.sizeOf(context).width;
-    final cols = w > 1000 ? 4 : (w > 700 ? 3 : 2);
+    final cols = w > kSplit ? 4 : (w > kWide ? 3 : 2);
     SliverPadding grid(List<J> list, {bool play = false}) => SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: pad),
           sliver: SliverGrid(
@@ -747,8 +759,7 @@ class _DetailScreenState extends State<DetailScreen> {
         }
         return [
           if (similar.isEmpty)
-            SliverToBoxAdapter(
-                child: Padding(padding: EdgeInsets.symmetric(horizontal: kTv ? pad : 20, vertical: 20), child: const T('Sunucunda benzer yapım yok.', style: TextStyle(color: kMuted))))
+            SliverToBoxAdapter(child: Padding(padding: EdgeInsets.symmetric(horizontal: pad, vertical: 20), child: const T('Sunucunda benzer yapım yok.', style: TextStyle(color: kMuted))))
           else ...[const SliverToBoxAdapter(child: SizedBox(height: 6)), posterGrid(similar, pad, w)],
           if (simMissing.isNotEmpty)
             SliverToBoxAdapter(
@@ -820,7 +831,7 @@ class _DetailScreenState extends State<DetailScreen> {
         padding: kTv ? const EdgeInsets.all(9) : EdgeInsets.zero,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(
-          width: 150,
+          width: wideLayout(context) ? 184 : 150,
           child: AspectRatio(
             aspectRatio: 16 / 9,
             child: ClipRRect(

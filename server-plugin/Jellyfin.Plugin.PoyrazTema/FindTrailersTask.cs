@@ -20,11 +20,13 @@ public class FindTrailersTask : IScheduledTask
         _log = log;
     }
 
-    public string Name => "Eksik fragmanları indir";
+    public string Name => Dil.T("Eksik fragmanları indir", "Download missing trailers");
 
     public string Key => "PoyrazTemaTrailers";
 
-    public string Description => "Fragmanı olmayan film ve dizilerin fragmanını trailers/ klasörüne indirir (Poyraz Player detay sayfasında oynatır).";
+    public string Description => Dil.T(
+        "Fragmanı olmayan film ve dizilerin fragmanını trailers/ klasörüne indirir (Poyraz Player detay sayfasında oynatır).",
+        "Downloads trailers for movies and shows that don't have one into their trailers/ folder (Poyraz Player plays them on the title's page).");
 
     public string Category => "Poyraz Tema";
 
@@ -91,7 +93,7 @@ public class FindTrailersTask : IScheduledTask
         var cfg = Plugin.Instance!.Configuration;
         if (!cfg.Trailers)
         {
-            _log.LogInformation("Poyraz Tema: fragman indirme kapalı (eklenti ayarlarından açılabilir)");
+            _log.LogInformation(Dil.T("Poyraz Tema: fragman indirme kapalı (eklenti ayarlarından açılabilir)", "Poyraz Tema: trailer downloads are off (you can turn them on in the plugin settings)"));
             return;
         }
 
@@ -132,7 +134,7 @@ public class FindTrailersTask : IScheduledTask
         }
 
         todo = todo.OrderByDescending(t => t.Item.DateCreated).Take(Math.Max(1, cfg.TrailerMaxPerRun)).ToList();
-        _log.LogInformation("Poyraz Tema: {Count} yapım için fragman aranacak", todo.Count);
+        _log.LogInformation(Dil.T("Poyraz Tema: {Count} yapım için fragman aranacak", "Poyraz Tema: titles to search trailers for: {Count}"), todo.Count);
         var got = 0;
         for (var i = 0; i < todo.Count; i++)
         {
@@ -149,16 +151,16 @@ public class FindTrailersTask : IScheduledTask
                 {
                     TrailerStore.Put(FindThemesTask.Rec(item, "found", hit.Value.Url, hit.Value.Title, null));
                     got++;
-                    _log.LogInformation("Poyraz Tema: {Name} fragmanı indirildi", item.Name);
+                    _log.LogInformation(Dil.T("Poyraz Tema: {Name} fragmanı indirildi", "Poyraz Tema: trailer downloaded for {Name}"), item.Name);
                 }
             }
             catch (Exception e) when (!cancellationToken.IsCancellationRequested)
             {
-                _log.LogWarning("Poyraz Tema: {Name} fragmanı alınamadı: {Msg}", item.Name, e.Message);
+                _log.LogWarning(Dil.T("Poyraz Tema: {Name} fragmanı alınamadı: {Msg}", "Poyraz Tema: couldn't get a trailer for {Name}: {Msg}"), item.Name, Dil.Neden(e));
                 TrailerStore.Put(FindThemesTask.Rec(item, "error", null, null, e.Message));
                 if (ThemeFinder.IsBlocked(e))
                 {
-                    _log.LogWarning("Poyraz Tema: YouTube bu sunucuya şimdilik video vermiyor; kalanlar yarın denenecek");
+                    _log.LogWarning(Dil.T("Poyraz Tema: YouTube bu sunucuya şimdilik video vermiyor; kalanlar yarın denenecek", "Poyraz Tema: YouTube isn't serving videos to this server for now; the rest will be tried tomorrow"));
                     break;
                 }
             }

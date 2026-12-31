@@ -138,7 +138,7 @@ class _RemoteScreenState extends State<RemoteScreen> {
   @override
   Widget build(BuildContext context) {
     final l = list;
-    return CupertinoPageScaffold(
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       navigationBar: const CupertinoNavigationBar(middle: T('Uzaktan kumanda'), previousPageTitle: 'Geri', border: null),
       child: SafeArea(
@@ -197,7 +197,7 @@ class _RemoteScreenState extends State<RemoteScreen> {
                       ),
                   ]),
       ),
-    );
+    ));
   }
 }
 
@@ -330,7 +330,7 @@ class _RemoteControlScreenState extends State<RemoteControlScreen> {
     final paused = ps['IsPaused'] == true;
     final muted = ps['IsMuted'] == true;
     final frac = drag ?? (_len > 0 ? (_pos / _len).clamp(0.0, 1.0) : 0.0);
-    return CupertinoPageScaffold(
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       navigationBar: CupertinoNavigationBar(
         middle: Text(x != null ? Remote.deviceName(x) : tx('Uzaktan kumanda')),
@@ -418,6 +418,6 @@ class _RemoteControlScreenState extends State<RemoteControlScreen> {
                 ]),
               ]),
       ),
-    );
+    ));
   }
 }

@@ -9,8 +9,10 @@ import 'api.dart';
 import 'downloads.dart';
 import 'downloads_screen.dart';
 import 'explore.dart';
+import 'hdr.dart';
 import 'home.dart';
 import 'library.dart';
+import 'licenses.dart';
 import 'nav.dart';
 import 'player.dart' show subtitleText;
 import 'profiles.dart';
@@ -35,9 +37,11 @@ import 'l10n.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
+  registerLicenses();
   await Api.I.init();
   await L.init(Api.I.prefs);
   await Supporter.I.init();
+  await Hdr.init();
   try {
     await Downloads.I.init();
   } catch (_) {}
@@ -92,7 +96,9 @@ class JellyPlus extends StatelessWidget {
       // simgeler varsayılan olarak turuncu değil, beyaz olsun
       builder: (context, child) => IconTheme(
         data: const IconThemeData(color: Color(0xFFF5F5F7)),
-        child: kTv ? TvFrame(child: SplashGate(child: child ?? const SizedBox())) : SplashGate(child: child ?? const SizedBox()),
+        child: kTv
+            ? TvFrame(child: SplashGate(child: child ?? const SizedBox()))
+            : SplashGate(child: isTablet ? PadScale(child: child ?? const SizedBox()) : child ?? const SizedBox()),
       ),
       home: start,
       // ana ekran widget'ından gelen bağlantılar (poyrazplayer://open/item/…)
@@ -420,6 +426,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       await Splash.done; // yenilikler penceresi animasyonun altında açılmasın
       if (!mounted) return;
       await showWhatsNew(context);
+      if (Hdr.turnedOff && mounted) {
+        Hdr.turnedOff = false;
+        iosToast(context, 'HDR görüntü kapatıldı: son HDR filmde uygulama kapandı.', duration: const Duration(seconds: 6));
+      }
       if (mounted) await checkUpdate(context);
     });
     // geç başladıysa kare beklemesin
@@ -493,7 +503,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       [CupertinoIcons.bookmark, CupertinoIcons.bookmark_fill, 'Listem'],
       [CupertinoIcons.arrow_down_to_line, CupertinoIcons.arrow_down_to_line, 'İndirilenler'],
     ];
-    final wide = MediaQuery.sizeOf(context).width > 700;
+    final wide = MediaQuery.sizeOf(context).width > kWide;
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 10),
@@ -573,7 +583,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 ),
               ),
             ]),
-            Glass(
+            // dik duran iPad'de logoya ve düğmelere değmesin
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 72 - 2 * 116),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Glass(
               radius: 26,
               color: const Color(0xB326262C),
               padding: const EdgeInsets.all(5),
@@ -592,7 +605,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         height: 38,
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        padding: EdgeInsets.symmetric(horizontal: isSplit(context) ? 18 : 13),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: tab == order[i] ? Color(0xFFFFFFFF).withAlpha(46) : Color(0x00000000),
@@ -607,7 +620,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     ),
                   ),
               ]),
-            ),
+            ))),
           ]),
         ),
       ),

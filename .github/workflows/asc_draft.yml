@@ -1,0 +1,46 @@
+name: App Store sayfası (taslak)
+
+# appstore/TASLAK değişince appstore/listing.json'daki sürüm App Store Connect'te açılır ya da güncellenir:
+# üç dilde metinler, görseller ve inceleme notu. İncelemeye göndermez.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [v2]
+    paths: ['appstore/TASLAK']
+
+permissions:
+  contents: write
+
+concurrency: { group: asc-taslak, cancel-in-progress: false }
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: python3 tool/gen_whats_new.py && flutter pub get
+      - name: Uygulama ekranları
+        run: |
+          pip install --quiet numpy opencv-python-headless pillow pyjwt cryptography
+          sh tool/store/fonts.sh build/fonts
+          python3 tool/store/art.py build/fonts build/storeimg
+          flutter test test/store_shots_test.dart
+      - name: Mağaza görselleri
+        run: python3 tool/store/frame.py build/store build/storeimg build/fonts build/magaza && ls -R build/magaza
+      # yüklenenlerin aynısı "magaza" dalında durur (her seferinde baştan)
+      - run: |
+          cd build/magaza && git init -q -b magaza && git add .
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "App Store görselleri"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" magaza
+      - name: App Store Connect
+        env:
+          BUNDLE_ID: com.poyrazsenn.poyrazplayer
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 -u tool/asc_listing.py taslak

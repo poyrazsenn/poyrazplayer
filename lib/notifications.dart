@@ -204,12 +204,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pad = hPad(context);
+    final pad = kTv ? hPad(context) : 16.0;
     final mq = MediaQuery.of(context);
     return MediaQuery(
         // TV: bu sayfa sekme çubuğunun üstüne açılır; başlık ekranın kenarına yapışmasın
         data: kTv ? mq.copyWith(padding: mq.padding.copyWith(top: 20)) : mq,
-        child: CupertinoPageScaffold(
+        child: Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: ValueListenableBuilder<List<Note>>(
         valueListenable: Notes.I.items,
@@ -229,7 +229,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           }
           return CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-            slivers: [
+            slivers: sideSlivers([
               CupertinoSliverNavigationBar(
                 largeTitle: const T('Bildirimler', style: TextStyle(color: Color(0xFFF5F5F7))),
                 backgroundColor: const Color(0xCC0B0B0D),
@@ -257,11 +257,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 )
               else
                 SliverList(delegate: SliverChildListDelegate([...rows, const SizedBox(height: 120)])),
-            ],
+            ]),
           );
         },
       ),
-    ));
+    )));
   }
 
   Widget _row(Note n, double pad, {bool first = false}) {

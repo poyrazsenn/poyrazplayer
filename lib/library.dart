@@ -359,7 +359,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
     final pad = hPad(context);
-    final cols = w > 1000 ? 6 : (w > 700 ? 5 : 3);
+    final cols = w > kSplit ? 6 : (w > kWide ? 5 : 3);
     final canScan = Api.I.admin && RegExp(r'ParentId=([0-9a-f]+)').hasMatch(widget.extra);
     const ink = Color(0xFFF5F5F7);
     final top = MediaQuery.paddingOf(context).top;

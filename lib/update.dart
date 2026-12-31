@@ -39,24 +39,26 @@ int compareVersions(String a, String b) {
   return pre(a).compareTo(pre(b));
 }
 
-/// Güncellemeden sonraki ilk açılışta bir kez: büyük sürümde (3.0 gibi) tam ekran hoş geldin turu,
-/// küçük sürümlerde sürüm notlarından gelen cam yenilikler sayfası.
+/// Güncellemeden sonraki ilk açılışta bir kez: 4.0'a yeni geçene tam ekran karşılama, sonraki küçük güncellemelerde
+/// o sürümün yenilikleri. Uygulamayı yeni kurana açılmaz, onun için zaten her şey yeni.
+/// Ayarlar → "Bu sürümdeki yenilikler" [force] ile açar.
 Future<void> showWhatsNew(BuildContext context, {bool force = false}) async {
   final p = Api.I.prefs;
   final seen = p.getString('seenver') ?? '';
   if (!force && seen == kVersion) return;
+  final tour = 'tour${kVersion.split('.').first}';
+  final first = !(p.getBool(tour) ?? false);
   await p.setString('seenver', kVersion);
+  await p.setBool(tour, true);
+  if (!force && seen.isEmpty) return;
   if (!context.mounted) return;
-  final major = kVersion.split('.').first;
-  final tourDone = p.getBool('tour$major') ?? false;
-  if (major == '3' && (!tourDone || force)) {
-    await p.setBool('tour$major', true);
+  final current = prettyVersion(kVersion).split(' ').first == kBigVersion; // 4.0 ve betaları
+  if (kHighlights.isNotEmpty && (force ? current || kWhatsNew.isEmpty : first)) {
     await Navigator.of(context, rootNavigator: true)
-        .push(CupertinoPageRoute(fullscreenDialog: true, builder: (_) => const WelcomeTour()));
-    return;
+        .push(CupertinoPageRoute(fullscreenDialog: true, builder: (_) => const BigNewsPage()));
+  } else if (kWhatsNew.isNotEmpty) {
+    await showSmallWhatsNew(context);
   }
-  if (kWhatsNew.isEmpty) return;
-  await showSmallWhatsNew(context);
 }
 
 const kRepo = 'poyrazsenn/poyrazplayer';

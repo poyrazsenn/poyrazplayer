@@ -3,6 +3,8 @@
   Poyraz Player
 </h1>
 
+Türkçe · [English](README.en.md)
+
 Kendi Jellyfin sunucundaki film ve dizileri iPhone ve iPad'de izlemenin en rahat yolu. Sade bir iOS arayüzü, neredeyse her dosyayı açan güçlü bir oynatıcı ve internetsiz izleme için indirme.
 
 <p>
@@ -14,7 +16,7 @@ Kendi Jellyfin sunucundaki film ve dizileri iPhone ve iPad'de izlemenin en rahat
 </p>
 
 <p align="center">
-  <img src="docs/screens.png" alt="Poyraz Player: ana sayfa, Keşfet, dizi sayfası ve Profil" width="900" />
+  <img src="docs/screens-tr.png" alt="Poyraz Player: ana sayfa, Keşfet, Bugün Top 10 ve profil seçimi" width="900" />
 </p>
 
 ## Başlarken
@@ -32,7 +34,7 @@ Kendi Jellyfin sunucundaki film ve dizileri iPhone ve iPad'de izlemenin en rahat
 | İsteğe bağlı | [Seerr](https://github.com/seerr-team/seerr): film ve dizi isteme, Keşfet, Bugün Top 10 |
 | Fiyat | Ücretsiz, reklamsız |
 
-Sunucu senin değilse adresi ve hesabını sunucuyu kuran kişiden alırsın. Seerr kullanılıyorsa Profil → Ayarlar → Seerr'den bağlayabilirsin.
+Sunucu senin değilse adresi ve hesabını sunucuyu kuran kişiden alırsın. Seerr kullanılıyorsa Profil → Seerr'den bağlayabilirsin.
 
 > Poyraz Player bir içerik hizmeti değildir; içinde film ya da dizi bulunmaz, yalnızca senin sunucundakileri oynatır. Bağımsız bir projedir, Jellyfin ekibiyle bağlantısı yoktur.
 
@@ -40,13 +42,13 @@ Sunucu senin değilse adresi ve hesabını sunucuyu kuran kişiden alırsın. Se
 
 ### <img src="docs/readme_icons/home.svg" height="20" alt="" align="center" /> Ana sayfa ve keşif
 - Büyük vitrin, İzlemeye devam et, Listem ve kütüphane kütüphane yeni eklenenler
-- Bugün Top 10: dünyada bugün popüler olanlardan sunucunda bulunanlar[^seerr]
+- Bugün Top 10: dünyada en çok konuşulan 10 film ve 10 dizi, sende olmayanlarla birlikte[^seerr]
 - Yakında: takip ettiğin dizilerin yeni bölüm takvimi
-- Yakında sunucunda: sunucuya gelecek film ve diziler, çıkış tarihi ve fragmanıyla[^tema] [^yeni]
+- Yakında sunucunda: sunucuya gelecek film ve diziler, çıkış tarihi ve fragmanıyla[^tema]
 - Koleksiyonlar çıkış sırasıyla, "Sırayla izle" düğmesi
 - Film ve dizi sayfasında tema müziği ve arka planda fragman; fragman uygulamadan çıkmadan izlenir[^tema]
 - Benzer yapımlar, oyuncu sayfaları ve filmografi; karta basılı tutunca önizleme
-- Kütüphanede filtreler ve sıralama[^yeni]
+- Kütüphanede filtreler ve sıralama
 
 ### <img src="docs/readme_icons/requests.svg" height="20" alt="" align="center" /> Arama ve istekler
 - Film, dizi ve oyuncu araması
@@ -56,10 +58,11 @@ Sunucu senin değilse adresi ve hesabını sunucuyu kuran kişiden alırsın. Se
 
 ### <img src="docs/readme_icons/playback.svg" height="20" alt="" align="center" /> Oynatıcı
 - MKV, HEVC, 4K, HDR ve çok kanallı ses çoğu zaman sunucuyu yormadan, olduğu gibi oynar
+- Ekranı HDR olan iPhone ve iPad'lerde HDR parlaklığı; Ayarlar → Oynatma'dan açılır, iOS 16 ve üstü
 - Ses dili, oynatma hızı ve gece modu: yüksek sesleri bastırır, diyaloğu öne çıkarır
-- Ses kanalları: kulaklıkta diyaloglar kısık geliyorsa stereo[^yeni]
+- Ses kanalları: kulaklıkta diyaloglar kısık geliyorsa stereo
 - Altyazı dili, zamanlama ayarı, internetten altyazı arama
-- Altyazı görünümü: boyut, renk, arka plan, konum; geniş ekran filmlerde siyah bantta[^yeni]
+- Altyazı görünümü: boyut, renk, arka plan, konum; geniş ekran filmlerde siyah bantta
 - Görüntü ayarları: parlaklık, kontrast, doygunluk
 - Oynatıcıdan çıkmadan sezon ve bölüm değiştir
 - Giriş ve jenerik atlama[^segment], sonraki bölüme geçiş, kaldığın yerden devam
@@ -69,25 +72,30 @@ Sunucu senin değilse adresi ve hesabını sunucuyu kuran kişiden alırsın. Se
 - Tek bölüm, film ya da bütün sezon; orijinal ya da 720p kalite
 - Telefon kilitliyken de iner, kesilirse kaldığı yerden sürer
 - İnternet gidince indirdiklerine geçer; izlediğin yer bağlantı gelince sunucuya yazılır
-- İzleyince otomatik silme, başarısız indirmeleri tek dokunuşla yeniden deneme[^yeni]
+- Bir filmi iPad'ine ya da diğer iPhone'una da gönder
+- İzleyince otomatik silme, başarısız indirmeleri tek dokunuşla yeniden deneme
 
 ### <img src="docs/readme_icons/notifications.svg" height="20" alt="" align="center" /> Bildirimler
-- Sunucuya yeni film ya da takip ettiğin dizinin yeni bölümü eklenince bildirim[^push] [^yeni]
-- Takip ettiğin dizinin yeni bölümü yarın çıkacaksa hatırlatma[^push] [^yeni]
-- Yakında sunucunda duyuruları: "25 Aralık'ta yayında", ertelenirse "15 Ocak'a ertelendi" ve o gün "Bugün yayında"[^push] [^yeni]
-- Uygulama içinde bildirim merkezi; hangi bildirimleri istediğini Ayarlar → Bildirimler'den seçersin[^yeni]
+- Sunucuya yeni film ya da takip ettiğin dizinin yeni bölümü eklenince bildirim[^push]
+- Takip ettiğin dizinin yeni bölümü 24 saat içinde çıkacaksa hatırlatma[^push]
+- Yakında sunucunda duyuruları: "25 Aralık'ta yayında", ertelenirse "15 Ocak'a ertelendi" ve o gün "Bugün yayında"[^push]
+- Uygulama içinde bildirim merkezi; hangi bildirimleri istediğini Profil → Bildirimler'den seçersin
+
+### <img src="docs/readme_icons/together.svg" height="20" alt="" align="center" /> Birlikte
+- Birlikte izle: bir oda aç, arkadaşın kendi cihazından katılsın. Oynatma, duraklatma ve sarma ikinizde aynı anda olur
+- Misafir hesabı: sunucu seninse arkadaşına geçici, yalnızca izleyebilen bir hesap aç[^push]
+- Uzaktan kumanda: televizyonda ya da bilgisayarda açık Jellyfin'i telefonundan yönet
 
 ### <img src="docs/readme_icons/devices.svg" height="20" alt="" align="center" /> iPhone ve iPad
 - iOS'a özgü arayüz; iPad'de iki sütunlu, geniş düzen
-- Ana ekran widget'ı: İzlemeye devam et[^yeni]
+- Ana ekran widget'ı: İzlemeye devam et
 - Birden fazla sunucu ve kullanıcı arasında hızlı geçiş, profil fotoğrafı
 - Tercihlerin Jellyfin hesabında saklanır; yeni cihaza giriş yapınca geri gelir
-- Türkçe, İngilizce ve Almanca[^yeni]
+- Türkçe, İngilizce ve Almanca
 
 ### Destekçi paketi
-Poyraz Player ücretsiz ve öyle kalacak. İsteyen, Ayarlar → Geliştiriciyi destekle'den tek seferlik küçük bir ödemeyle projeye destek olabilir; karşılığında alternatif uygulama simgeleri, renk temaları ve ana ekran temaları (Vitrin, Bugün, Akış) açılır. Uygulamadaki hiçbir özellik ücretli değildir.[^yeni]
+Poyraz Player ücretsiz ve öyle kalacak. İsteyen, Profil → Geliştiriciyi destekle'den tek seferlik küçük bir ödemeyle projeye destek olabilir; karşılığında alternatif uygulama simgeleri, renk temaları, ana ekran temaları (Vitrin, Bugün, Akış) ve açılış animasyonları açılır. Uygulamadaki hiçbir özellik ücretli değildir.
 
-[^yeni]: 4.0 ile gelir. Şu an [TestFlight betasında](#sık-sorulanlar).
 [^seerr]: Sunucuda Seerr varsa.
 [^tema]: Sunucuda [Poyraz Tema](#sunucuna-poyraz-tema-ekle) eklentisi varsa daha eksiksiz çalışır.
 [^push]: Sunucuda [Poyraz Tema](#sunucuna-poyraz-tema-ekle) eklentisi gerekir.
@@ -96,20 +104,20 @@ Poyraz Player ücretsiz ve öyle kalacak. İsteyen, Ayarlar → Geliştiriciyi d
 
 ## Sunucuna Poyraz Tema ekle
 
-Poyraz Player yalın bir Jellyfin sunucusuyla eksiksiz çalışır. Sunucunun yöneticisiysen, ücretsiz **Poyraz Tema** eklentisiyle şunlar da gelir:
+Poyraz Player yalın bir Jellyfin sunucusuyla eksiksiz çalışır. Sunucunun yöneticisiysen, ücretsiz **Poyraz Tema** eklentisiyle (Jellyfin 12) şunlar da gelir:
 
 - **Tema müziği ve fragmanlar:** Eksik olanları bulup sunucuya ekler. Film ve dizi sayfaları canlanır.
 - **Kilit ekranı bildirimleri:** Yeni eklenenler, takip edilen dizilerin yeni bölümleri ve yarın çıkacak bölümler. Apple hesabı, anahtar ya da ek kurulum gerekmez.
-- **Yakında sunucunda:** Pano'dan bir film ya da dizi seçip "25 Aralık'ta sunucuda" diye duyurursun. Herkesin ana sayfasında görünür, fragmanı izlenebilir, o gün bildirim gider. Tarihi değiştirirsen herkese "ertelendi" haberi gider.
+- **Yakında sunucunda:** Yönetim Paneli'nden bir film ya da dizi seçip "25 Aralık'ta sunucuda" diye duyurursun. Herkesin ana sayfasında görünür, fragmanı izlenebilir, o gün bildirim gider. Tarihi değiştirirsen herkese "ertelendi" haberi gider.
 - **Gün gelene kadar kilit:** Duyurduğun filmi önceden sunucuya koyabilirsin. Yöneticiler dışında kimse göremez ve oynatamaz, duyuru günü kendiliğinden açılır.
 
-**Kurulum:** Jellyfin'de Pano → Eklentiler → Depolar'a şu adresi ekle, Katalog'dan **Poyraz Tema**'yı kur ve Jellyfin'i yeniden başlat:
+**Kurulum:** Jellyfin'de Yönetim Paneli → Eklentiler → Depoları Yönet'e şu adresi ekle, eklenti listesinden **Poyraz Tema**'yı kur ve Jellyfin'i yeniden başlat:
 
 ```
 https://raw.githubusercontent.com/poyrazsenn/poyrazplayer/plugin-repo/manifest.json
 ```
 
-Ayarlar Pano → Eklentiler → Poyraz Tema'da: bildirimleri aç ya da kapat, kendine deneme bildirimi gönder, Seerr'i bağla, Yakında duyurularını yönet.
+Ayarlar Yönetim Paneli → Eklentiler → Poyraz Tema'da: bildirimleri aç ya da kapat, kendine deneme bildirimi gönder, Seerr'i bağla, Yakında duyurularını yönet.
 
 <details>
 <summary>Bildirimler nasıl gidiyor, güvenli mi?</summary>
@@ -138,13 +146,6 @@ Poyraz Player kendi başına içerik sunmaz; Jellyfin sunucundaki filmleri ve di
 </details>
 
 <details>
-<summary>4.0 ne zaman çıkıyor?</summary>
-
-4.0 şu an TestFlight'ta beta olarak deneniyor ve 2027'nin başında App Store'a gelecek. App Store'dan kurduysan güncelleme çıkınca kendiliğinden gelir.
-
-</details>
-
-<details>
 <summary>Video açılmıyor ya da takılıyor</summary>
 
 Önce uygulamada oynatıcının menüsündeki **Dosya bilgisi**'ne bak: dosyanın doğrudan mı oynadığını, sunucuda mı dönüştürüldüğünü gösterir. Dışarıdan bağlanıyorsan sunucunun yükleme hızı yetmeyebilir; filmi indirip izlemek ya da kaliteyi 720p'ye düşürmek çoğu zaman çözer. Sorun sürerse aşağıdan bildir.
@@ -167,9 +168,9 @@ SideStore ile dağıtım 3.0.2 ile sona erdi; yeni sürümler yalnızca App Stor
 
 ## Sırada ne var
 
-| Sürüm | Ne getiriyor |
+| Sürüm | Planlanan |
 | --- | --- |
-| 4.0 · Birlikte | Yukarıda 4.0 diye işaretli her şey; ayrıca uzaktan kumanda, seçtiğin cihazlara indirme, birlikte izle ve misafir hesabı |
+| 4.1 · Seerr ve AirPlay | Seerr'e kendi hesabınla giriş, sezon seçerek isteme, AirPlay ve resim içinde resim |
 | 5.0 · Akıllı keşif | Zevkine göre öneriler, arşivinde unutulanlar, izleme geçmişinden keşif |
 | 5.1 · İzleme deneyimi | Altyazı çevirisi, çift altyazı, uyku zamanlayıcısı ve daha fazlası |
 | 5.2 · Sunucunun kontrol paneli | Sunucuyu uygulamadan yönetme: kullanıcılar, kütüphane taraması, sunucu sağlığı |
@@ -178,11 +179,11 @@ Her sürümde nelerin değiştiği: [Sürüm notları](RELEASE_NOTES.md)
 
 ## Hata bildirimi ve öneriler
 
-[Issues](https://github.com/poyrazsenn/poyrazplayer/issues) sayfasından yaz. Uygulama sürümünü (Ayarlar'ın en altında), iPhone/iPad modelini ve iOS sürümünü ekle. **Sunucu adresini, şifreni ya da API anahtarını paylaşma**; ekran görüntülerinde de bunları kapat.
+[Issues](https://github.com/poyrazsenn/poyrazplayer/issues) sayfasından yaz. Uygulama sürümünü (Profil sayfasının en altında), iPhone/iPad modelini ve iOS sürümünü ekle. **Sunucu adresini, şifreni ya da API anahtarını paylaşma**; ekran görüntülerinde de bunları kapat.
 
 ## Gizlilik
 
-Poyraz Player geliştiriciye hiçbir veri göndermez; analiz, reklam ya da izleme kodu yoktur. Yalnızca senin Jellyfin ve Seerr sunucunla, bölüm takvimi için TVmaze ile ve afişler için TMDB ile konuşur. Ayrıntılar: [Gizlilik politikası](docs/gizlilik.md)
+Analiz, reklam ya da izleme kodu yoktur; hesabın ve izleme geçmişin yalnızca kendi sunucunda durur. Uygulama senin Jellyfin ve Seerr sunucunla, bölüm takvimi için TVmaze, afişler için TMDB, fragman açınca YouTube ve ayar dosyası için GitHub ile konuşur. Bildirimleri açarsan telefonunun Apple bildirim kimliği bildirim geçidinde saklanır; bildirimlerin içeriği saklanmaz. Ayrıntılar: [Gizlilik politikası](docs/gizlilik.md)
 
 ## Geliştiriciler için
 

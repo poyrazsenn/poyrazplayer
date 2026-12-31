@@ -60,7 +60,7 @@ public sealed class AnnounceTrailers : BackgroundService
             // Buradan sızan hata yalnızca bu hizmeti değil, bütün Jellyfin'i durdurur (.NET'in varsayılanı).
             catch (Exception e) when (!ct.IsCancellationRequested)
             {
-                _log.LogWarning(e, "Poyraz Tema: duyuru fragmanları");
+                _log.LogWarning(e, Dil.T("Poyraz Tema: duyuru fragmanları", "Poyraz Tema: announcement trailers"));
             }
 
             await Wake.WaitAsync(TimeSpan.FromMinutes(10), ct).ConfigureAwait(false);
@@ -106,7 +106,7 @@ public sealed class AnnounceTrailers : BackgroundService
                     var dir = Path.Combine(Root, a.Id);
                     Directory.CreateDirectory(dir);
                     await _finder.DownloadTrailerAsync(url, dir, Plugin.Instance!.Configuration.TrailerHeight, ct).ConfigureAwait(false);
-                    _log.LogInformation("Poyraz Tema: duyuru fragmanı indirildi: {Title}", a.Title);
+                    _log.LogInformation(Dil.T("Poyraz Tema: duyuru fragmanı indirildi: {Title}", "Poyraz Tema: announcement trailer downloaded: {Title}"), a.Title);
                 }
             }
             catch (Exception e) when (!ct.IsCancellationRequested)
@@ -115,7 +115,7 @@ public sealed class AnnounceTrailers : BackgroundService
                 error = ThemeFinder.IsBlocked(e)
                     ? "YouTube bu sunucudan indirmeyi engelledi; uygulama fragmanı YouTube'dan oynatır"
                     : e.Message;
-                _log.LogInformation("Poyraz Tema: duyuru fragmanı indirilemedi ({Title}): {Msg}", a.Title, e.Message);
+                _log.LogInformation(Dil.T("Poyraz Tema: duyuru fragmanı indirilemedi ({Title}): {Msg}", "Poyraz Tema: couldn't download the announcement trailer ({Title}): {Msg}"), a.Title, Dil.Neden(e));
             }
 
             // silinmiş olabilir: yalnızca hâlâ duruyorsa güncelle

@@ -5,12 +5,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_hdr/media_kit_hdr.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'api.dart';
 import 'downloads.dart';
+import 'hdr.dart';
 import 'main.dart' show allowAppOrientations;
 import 'syncplay.dart';
 import 'tv.dart';
@@ -60,11 +62,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
   static Player _newPlayer() =>
       Player(configuration: PlayerConfiguration(bufferSize: 64 * 1024 * 1024, logLevel: _mpvLog ? MPVLogLevel.v : MPVLogLevel.error));
   late Player player = _newPlayer();
-  late VideoController vctl = VideoController(
-    player,
-    configuration: const VideoControllerConfiguration(enableHardwareAcceleration: true),
-  );
   final _pSubs = <StreamSubscription>[]; // oynatıcının kendi olayları (TV'de yol değişince oynatıcı yenilenir)
+  // görüntünün çizildiği yer, ilk dosyada seçilir (bkz. _pickOutput): Flutter dokusu ya da HDR yüzeyi
+  VideoController? vctl;
+  HdrVideoController? hctl;
+  Future<void>? _output;
+  bool _hdrShown = false; // HDR yüzeyi görüntü verdi
+  double headroom = 1; // ekranın şu an beyazın kaç katı parlayabildiği
+  Timer? _hdrT, _hdrW;
+  bool _hdrBusy = false;
+  int hdrHeals = 0; // görüntü kaç kez yeniden açıldı (deneme bakar)
+  int _hdrBad = 0;
   /// mpv'nin kullandığı çözücü: videotoolbox = donanım (az pil), boş/no = yazılım (çok pil)
   String hw = '';
   Object? _lastSeg;
@@ -230,13 +238,22 @@ class _PlayerScreenState extends State<PlayerScreen> {
     hudT?.cancel();
     _syncT?.cancel();
     _bufT?.cancel();
+    _hdrT?.cancel();
+    _hdrW?.cancel();
     if (brightTouched) ScreenBrightness().resetScreenBrightness().catchError((_) {});
     for (final s in [...subs, ..._pSubs]) {
       s.cancel();
     }
     if (!closed) _stopCurrent();
     SyncPlay.I.playerClosed(this);
-    if (!_dead) player.dispose();
+    final h = hctl;
+    if (h == null) {
+      if (!_dead) player.dispose();
+    } else {
+      // HDR yüzeyi, oynatıcı kapanmadan önce çözülmeli
+      Hdr.begin();
+      h.detach().then((_) => player.dispose()).whenComplete(Hdr.settled);
+    }
     if (kTv) TvSurface.close(this);
     WakelockPlus.disable();
     Downloads.I.cleanupWatched();
@@ -361,6 +378,104 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return null;
   }
 
+  /// Görüntünün nereye çizileceği ilk dosyada seçilir ve oynatıcı kapanana kadar değişmez:
+  /// HDR film HDR yüzeyinde (iPhone, iOS 16+), gerisi Flutter dokusunda.
+  Future<void> _pickOutput() async {
+    final hdr = Hdr.on && !Hdr.broken && !transcode && loc?.quality != 'small' && Hdr.isHdr(_video);
+    if (!hdr) return _useTexture();
+    final h = HdrVideoController(player);
+    subs.add(h.display.listen((d) => headroom = d.edrHeadroom, onError: (_) {}));
+    await Hdr.begin();
+    if (!mounted) return;
+    setState(() => hctl = h); // yüzey ekranda olmadan bağlanamaz
+    final r = await h.attach();
+    if (!mounted) return; // film açılmadan kapatıldı
+    if (r != HdrAttachResult.attached) {
+      Hdr.broken = true;
+      return _leaveHdr();
+    }
+    // Yüzey ekrana yerleşip boyut alsın: kare hattı en çok iki kare önden gider, dördüncü karede ilki çizilmiştir
+    for (var i = 0; i < 4 && mounted && _front; i++) {
+      await WidgetsBinding.instance.endOfFrame.timeout(const Duration(milliseconds: 250), onTimeout: () {});
+    }
+  }
+
+  void _useTexture() {
+    if (!mounted || vctl != null) return;
+    setState(() => vctl =
+        VideoController(player, configuration: const VideoControllerConfiguration(enableHardwareAcceleration: true)));
+  }
+
+  /// HDR yüzeyi açılamadı: film bildiğimiz görüntüyle sürer
+  Future<void> _leaveHdr() async {
+    Hdr.settled();
+    _hdrW?.cancel();
+    _hdrW = null;
+    await hctl?.detach();
+    if (!mounted) return;
+    // HDR yüzeyinin açtığı ağır görüntü ayarları dokuda gerekmez (media_kit'in kendi değerleri)
+    for (final (k, v) in const [('scale', 'bilinear'), ('dscale', 'bilinear'), ('dither', 'no'), ('correct-downscaling', 'no'),
+        ('linear-downscaling', 'no'), ('sigmoid-upscaling', 'no'), ('hdr-compute-peak', 'no')]) {
+      try {
+        await (player.platform as dynamic).setProperty(k, v);
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() => hctl = null);
+    _useTexture();
+  }
+
+  bool get _front {
+    final s = WidgetsBinding.instance.lifecycleState;
+    return s != AppLifecycleState.hidden && s != AppLifecycleState.paused && s != AppLifecycleState.detached;
+  }
+
+  /// Görüntü HDR yüzeyine gelene kadar bekler. İlk kare, yüzey ekrana yerleşip boyut almadan gelirse mpv "0x0, gizli pencere"
+  /// deyip görüntüyü bırakır (vid=no) ve kendisi bir daha denemez: ses sürer, ekran siyah kalır. Yerleşince yeniden açmak yeter.
+  /// false: yüzey 3 saniyede de açılmadı, film bildiğimiz görüntüyle sürmeli.
+  Future<bool> _hdrStart(HdrVideoController h, int tok) async {
+    final w = Stopwatch()..start();
+    // arkadayken görüntüyü yüzey kendisi kapatır, dönünce kendisi açar: karışma
+    while (mounted && tok == openTok && _front) {
+      if (await _mpvGet('vo-configured') == 'yes') return true;
+      if (await _mpvGet('vid') == 'no') {
+        if (w.elapsedMilliseconds > 3000) return false;
+        await Future.delayed(const Duration(milliseconds: 100));
+        if (!mounted || tok != openTok || !_front) return true;
+        hdrHeals++;
+        await h.setOption('vid', 'auto');
+      } else if (w.elapsedMilliseconds > 5000) {
+        return true; // yavaş ağ: film yine başlasın, gerisini _checkHdr izler
+      }
+      await Future.delayed(const Duration(milliseconds: 50));
+    }
+    return true;
+  }
+
+  /// Oynarken görüntü giderse yeniden açılır; açılamıyorsa film bildiğimiz görüntüyle kaldığı yerden sürer.
+  Future<void> _checkHdr() async {
+    final h = hctl, tok = openTok;
+    if (h == null || !ready || closed || _hdrBusy || !_front) {
+      _hdrBad = 0;
+      return;
+    }
+    _hdrBusy = true;
+    try {
+      final gone = await _mpvGet('vid') == 'no';
+      if (!mounted || closed || tok != openTok || hctl != h || !_front) return;
+      _hdrBad = gone ? _hdrBad + 1 : 0;
+      if (_hdrBad < 3) return;
+      _hdrBad = 0;
+      if (await _hdrStart(h, tok) || !mounted || closed || tok != openTok) return;
+      Hdr.broken = true;
+      final at = pos;
+      await _leaveHdr();
+      if (mounted && !closed && tok == openTok) await _open(at);
+    } finally {
+      _hdrBusy = false;
+    }
+  }
+
   Future<void> _open(Duration startAt) async {
     final tok = ++openTok;
     final id = '${it!['Id']}', msId = '${ms!['Id']}';
@@ -381,10 +496,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _bufSent = false;
     _syncT?.cancel();
     if (mounted) setState(() => buffering = true);
-    if (kTv) {
-      await _bindPath();
-      if (!mounted || tok != openTok) return;
-    }
+    kTv ? await _bindPath() : await (_output ??= _pickOutput());
+    if (!mounted || tok != openTok) return;
     try {
       await (player.platform as dynamic).setProperty('audio-channels', const ['auto-safe', '5.1,stereo,mono', 'stereo'][api.audioCh.clamp(0, 2)]);
     } catch (_) {}
@@ -447,6 +560,22 @@ class _PlayerScreenState extends State<PlayerScreen> {
       } catch (_) {}
     }
     if (!mounted || tok != openTok) return;
+    final h = hctl;
+    if (h != null) {
+      final shown = await _hdrStart(h, tok);
+      if (!mounted || tok != openTok) return;
+      if (!shown) {
+        Hdr.broken = true;
+        await _leaveHdr();
+        if (!mounted || tok != openTok) return;
+        return _open(startAt);
+      }
+      if (!_hdrShown) {
+        _hdrShown = true;
+        _hdrT = Timer(const Duration(seconds: 8), Hdr.settled);
+        _hdrW = Timer.periodic(const Duration(milliseconds: 700), (_) => _checkHdr());
+      }
+    }
     if (from == null && startAt > const Duration(seconds: 1)) await player.seek(startAt);
     if (!transcode) await _applyAudio();
     await _applySub();
@@ -557,6 +686,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
           mbps(v['BitRate']),
         ].where((e) => e.isNotEmpty).join(' · ')),
       if ((player.state.width ?? 0) > 0) ('Ekranda', '${player.state.width}×${player.state.height}'),
+      if (Hdr.supported && Hdr.isHdr(v))
+        ('HDR çıkışı', hctl == null
+            ? 'Kapalı, SDR’a çevriliyor'
+            : headroom > 1.05 ? tf('Açık · {n} kat parlaklık', {'n': headroom.toStringAsFixed(1)}) : 'Açık (HDR)'),
       if (a != null)
         ('Ses', [
           up(a['Codec']),
@@ -1552,7 +1685,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final scr = MediaQuery.sizeOf(context);
     final w = min(440.0, scr.width - 32);
     return Positioned(
-      right: scr.width > 700 ? 52 : 16,
+      right: scr.width > kWide ? 52 : 16,
       top: MediaQuery.paddingOf(context).top + (kTv ? 92 : 74),
       width: w,
       child: GestureDetector(
@@ -1944,13 +2077,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
           // (TV'nin doğrudan yolunda film bu sayfanın arkasındaki katmandadır)
           if (!kTv || (_path ?? 0) > 0)
             Positioned.fill(
-              child: Video(
-                key: ObjectKey(vctl),
-                controller: vctl,
-                controls: NoVideoControls,
-                fill: Color(0xFF000000),
-                subtitleViewConfiguration: SubtitleViewConfiguration(visible: false),
-              ),
+              child: hctl != null
+                  // dokunuşlar oynatıcıya kalsın
+                  ? IgnorePointer(child: HdrVideo(controller: hctl!))
+                  : vctl != null
+                      ? Video(
+                          key: ObjectKey(vctl),
+                          controller: vctl!,
+                          controls: NoVideoControls,
+                          fill: Color(0xFF000000),
+                          subtitleViewConfiguration: SubtitleViewConfiguration(visible: false),
+                        )
+                      : const ColoredBox(color: Color(0xFF000000)),
             ),
           if (kTv && _stats.isNotEmpty) Positioned(left: 44, top: 104, width: 400, child: IgnorePointer(child: _statCard())),
           // birlikte izle: kaç kişi, kim katıldı
@@ -1981,8 +2119,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 ),
               ),
             ),
-          // altyazı
-          if (cue != null)
+          // altyazı (bölüm şeridi açıkken şeridin üstündeki boşlukta, aşağıda)
+          if (cue != null && (kTv || !(ui && epsOpen)))
             AnimatedPositioned(
               duration: const Duration(milliseconds: 200),
               left: 48,
@@ -2053,7 +2191,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ]),
                       Expanded(
                         child: epsOpen
-                            ? const SizedBox()
+                            ? (kTv || cue == null ? const SizedBox() : stripCue(cue))
                             : kTv
                                 ? Center(
                                     child: AnimatedOpacity(
@@ -2574,6 +2712,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 }
+
+/// Bölüm şeridi açıkken altyazı: şeritle üst çubuğun arasında kalan boşluğun altında, sığmazsa küçülerek.
+Widget stripCue(String text) => LayoutBuilder(
+      builder: (_, c) => Align(
+        alignment: Alignment.bottomCenter,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(constraints: BoxConstraints(maxWidth: c.maxWidth - 64), child: subtitleText(text)),
+        ),
+      ),
+    );
 
 /// Ayarlardaki altyazı görünümüyle (boyut, renk, arka plan) altyazı satırı. Ayarlar ekranındaki önizleme de bunu kullanır.
 Widget subtitleText(String text, {double scale = 1}) {

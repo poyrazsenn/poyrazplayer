@@ -93,7 +93,7 @@ class _TogetherScreenState extends State<TogetherScreen> {
   @override
   Widget build(BuildContext context) {
     final r = rooms;
-    return CupertinoPageScaffold(
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       navigationBar: const CupertinoNavigationBar(
           middle: T('Birlikte izle'), previousPageTitle: kTv ? null : 'Geri', automaticallyImplyLeading: !kTv, border: null),
@@ -174,6 +174,6 @@ class _TogetherScreenState extends State<TogetherScreen> {
           ],
         ]),
       ),
-    );
+    ));
   }
 }

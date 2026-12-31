@@ -160,11 +160,13 @@ void main() {
   group('Hesaplar', () {
     late HttpServer srv;
     late String url;
+    var kopuk = false;
     final prefsOf = <String, Map<String, dynamic>>{}; // kullanıcı → CustomPrefs
     final posts = <String>[];
     final films = <String, List<J>>{};
 
     setUp(() async {
+      kopuk = false;
       prefsOf.clear();
       posts.clear();
       films.clear();
@@ -179,6 +181,8 @@ void main() {
         if (r.method == 'POST') posts.add('$p ${r.uri.query} ${r.headers.value('authorization')!.split('Token=').last}');
         if (p == '/Users/AuthenticateByName') {
           code = 401;
+        } else if (kopuk) {
+          code = 500;
         } else if (p.startsWith('/DisplayPreferences')) {
           if (r.method == 'POST') {
             prefsOf[u] = Map<String, dynamic>.from((jsonDecode(body) as Map)['CustomPrefs'] as Map);
@@ -211,6 +215,34 @@ void main() {
         Api.I.setCustomPref('t_cihaz', null),
       ]);
       expect(prefsOf['u1']!.keys, containsAll(['g_cihaz', 'dv_cihaz', 'p_at']));
+    });
+    test('ayar değişince hesaba yalnızca o yazılır; başka cihazın yenisi ezilmez', () async {
+      prefsOf['u1'] = {'p_subsize': '1.0', 'p_autonext': 'true', 'g_cihaz': 'x'};
+      await Api.I.pullShared();
+      prefsOf['u1']!['p_subsize'] = '1.4'; // öteki cihaz değiştirdi, bu cihaz hâlâ 1.0 biliyor
+      Api.I.autoNext = false;
+      await Future<void>.delayed(const Duration(milliseconds: 2300));
+      expect(prefsOf['u1'], containsPair('p_autonext', 'false'));
+      expect(prefsOf['u1'], containsPair('p_subsize', '1.4'));
+      expect(prefsOf['u1'], containsPair('g_cihaz', 'x'));
+      await Api.I.pullShared();
+      expect((Api.I.subSize, Api.I.autoNext), (1.4, false));
+      posts.clear();
+      await Api.I.pullShared();
+      expect(posts, isEmpty, reason: 'yazılan bir daha yazılmaz');
+    });
+    test('sunucuya ulaşılamazken değişen ayar kaybolmaz', () async {
+      prefsOf['u1'] = {'p_subsize': '1.0', 'p_autonext': 'true'};
+      await Api.I.pullShared();
+      kopuk = true;
+      Api.I.subSize = 1.3;
+      await Future<void>.delayed(const Duration(milliseconds: 2300));
+      expect(prefsOf['u1'], containsPair('p_subsize', '1.0'));
+      kopuk = false;
+      prefsOf['u1']!['p_autonext'] = 'false';
+      await Api.I.pullShared(); // sonraki açılış
+      expect((Api.I.subSize, Api.I.autoNext), (1.3, false));
+      expect(prefsOf['u1'], containsPair('p_subsize', '1.3'));
     });
     test('başka profilin kaydı, o profile geçmeden silinir', () async {
       prefsOf['u2'] = {'g_cihaz': 'x', 'p_auto': 'true'};

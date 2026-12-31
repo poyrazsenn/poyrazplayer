@@ -28,7 +28,7 @@ jobs:
       - run: pip install --quiet pillow
       - run: TV_ABI=arm python3 tool/android/kur.py
       - run: python3 tool/gen_whats_new.py && flutter pub get && python3 tool/android/kur.py yama
-      - run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=TV=true --build-name=4.0.0 --build-number=${{ github.run_number }}
+      - run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=TV=true --build-name=4.0.1 --build-number=${{ github.run_number }}
       - name: Taslak sürüme koy
         env:
           GH_TOKEN: ${{ github.token }}

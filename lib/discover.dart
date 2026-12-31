@@ -783,7 +783,7 @@ class Top10Shelf extends StatelessWidget {
   Widget build(BuildContext context) {
     if (top.isEmpty) return const TopNote();
     final pad = hPad(context);
-    final w = MediaQuery.sizeOf(context).width > 700 ? 150.0 : 122.0;
+    final w = MediaQuery.sizeOf(context).width > kWide ? 150.0 : 122.0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 14, pad - 4, 0),
@@ -912,7 +912,7 @@ class UpcomingShelf extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final pad = hPad(context);
     final sw = MediaQuery.sizeOf(context).width;
-    final cw = sw > 700 ? cardWidth(context) : sw * .56;
+    final cw = sw > kWide ? cardWidth(context) : sw * .56;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: EdgeInsets.fromLTRB(pad + 4, 22, pad, 2),
@@ -993,17 +993,17 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pad = hPad(context);
+    final pad = 16.0;
     final l = list;
     final groups = <String, List<J>>{};
     for (final e in l ?? const <J>[]) {
       (groups[dayLabel(Discover.premiere(e)!)] ??= []).add(e);
     }
-    return CupertinoPageScaffold(
+    return Readable(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-        slivers: [
+        slivers: sideSlivers([
           iosNav('Yakında', back: 'Ana sayfa'),
           CupertinoSliverRefreshControl(onRefresh: load),
           if (err.isNotEmpty)
@@ -1028,7 +1028,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(pad + 4, 20, pad, 8),
-                  child: T(g.key.toUpperCase(),
+                  child: Text(upper(tx(g.key)),
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .5, color: _muted)),
                 ),
               ),
@@ -1059,9 +1059,9 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
               ),
             ],
           const SliverToBoxAdapter(child: SizedBox(height: 60)),
-        ],
+        ]),
       ),
-    );
+    ));
   }
 }
 
@@ -1173,7 +1173,7 @@ class PosterTile extends StatelessWidget {
   }
 }
 
-int posterCols(double w) => w > 1000 ? 6 : (w > 700 ? 5 : 3);
+int posterCols(double w) => w > kSplit ? 6 : (w > kWide ? 5 : 3);
 
 SliverPadding posterGrid(List<J> list, double pad, double w, {bool numbered = false, String? current}) => SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: pad),
@@ -1249,6 +1249,15 @@ class _CollectionScreenState extends State<CollectionScreen> {
         ]),
       );
     }
+    if (l.isEmpty) {
+      return CupertinoPageScaffold(
+        backgroundColor: kBg,
+        child: Stack(children: [
+          const Center(child: T('Sonuç yok', style: TextStyle(color: _muted))),
+          back(),
+        ]),
+      );
+    }
     bool played(J v) => v['UserData']?['Played'] == true;
     num pos(J v) => (v['UserData']?['PlaybackPositionTicks'] as num?) ?? 0;
     final seen = l.where(played).length;
@@ -1261,7 +1270,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
             : seen == l.length
                 ? 'Baştan izle'
                 : tf('Sıradaki · {i}. {n}', {'i': idx, 'n': next['Name'] ?? ''});
-    final heroH = (w > 700 ? w * .42 : w * 9 / 16 + top).roundToDouble();
+    final heroH = w > kWide ? heroHeight(context, .46) : (w * 9 / 16 + top).roundToDouble();
     return CupertinoPageScaffold(
       backgroundColor: kBg,
       child: Stack(children: [

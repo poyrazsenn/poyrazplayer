@@ -228,10 +228,10 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
     final pad = hPad(context);
-    final cols = w > 1000 ? 4 : (w > 700 ? 3 : 2);
-    final cw = w > 700 ? cardWidth(context) : w * .43;
+    final cols = w > kSplit ? 4 : (w > kWide ? 3 : 2);
+    final cw = w > kWide ? cardWidth(context) : w * .43;
     final searching = q.text.trim().isNotEmpty;
-    return CupertinoPageScaffold(
+    return TitleInset(child: CupertinoPageScaffold(
       backgroundColor: kBg,
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
@@ -346,6 +346,6 @@ class _SearchScreenState extends State<SearchScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

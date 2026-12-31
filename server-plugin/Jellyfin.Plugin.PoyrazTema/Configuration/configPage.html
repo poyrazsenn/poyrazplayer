@@ -9,164 +9,164 @@
     <div data-role="content">
         <div class="content-primary">
             <h2 class="sectionTitle">Poyraz Tema</h2>
-            <p>Tema müziği olmayan film ve dizileri YouTube'da arar ve klasörlerine <code>theme.mp3</code> olarak koyar.
+            <p data-t>Tema müziği olmayan film ve dizileri YouTube'da arar ve klasörlerine <code>theme.mp3</code> olarak koyar.
                Themerr'in bulduklarına dokunmaz; sadece boş kalanları doldurur. Her gece 03:00'te çalışır
-               (Pano → Zamanlanmış Görevler → <b>Eksik tema müziklerini bul</b>; oradan hemen de başlatabilirsin).</p>
+               (Yönetim Paneli → Zamanlanmış Görevler → <b>Eksik tema müziklerini bul</b>; oradan hemen de başlatabilirsin).</p>
 
             <form id="PoyrazTemaConfigForm">
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
                         <input id="ptMovies" type="checkbox" is="emby-checkbox" />
-                        <span>Filmler</span>
+                        <span data-t>Filmler</span>
                     </label>
                 </div>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
                         <input id="ptSeries" type="checkbox" is="emby-checkbox" />
-                        <span>Diziler</span>
+                        <span data-t>Diziler</span>
                     </label>
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ptMax">Bir çalıştırmada en fazla</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ptMax" data-t>Bir çalıştırmada en fazla</label>
                     <input id="ptMax" type="number" is="emby-input" min="1" max="500" />
-                    <div class="fieldDescription">Her çalıştırmada en yeni eklenenlerden başlayarak bu kadar yapım denenir. İlk kurulumda bütün kütüphaneyi bir kerede taramak için yükselt (ör. 1000).</div>
+                    <div class="fieldDescription" data-t>Her çalıştırmada en yeni eklenenlerden başlayarak bu kadar yapım denenir. İlk kurulumda bütün kütüphaneyi bir kerede taramak için yükselt (en çok 500).</div>
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ptMin">En kısa süre (sn)</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ptMin" data-t>En kısa süre (sn)</label>
                     <input id="ptMin" type="number" is="emby-input" min="5" max="600" />
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ptMaxSec">En uzun süre (sn)</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ptMaxSec" data-t>En uzun süre (sn)</label>
                     <input id="ptMaxSec" type="number" is="emby-input" min="30" max="1800" />
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ptRetry">Bulunamayanları kaç gün sonra yeniden dene</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ptRetry" data-t>Bulunamayanları kaç gün sonra yeniden dene</label>
                     <input id="ptRetry" type="number" is="emby-input" min="1" max="365" />
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ptMovieSuf">Film araması ekleri (| ile ayır)</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ptMovieSuf" data-t>Film araması ekleri (| ile ayır)</label>
                     <input id="ptMovieSuf" type="text" is="emby-input" />
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ptSeriesSuf">Dizi araması ekleri (| ile ayır)</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ptSeriesSuf" data-t>Dizi araması ekleri (| ile ayır)</label>
                     <input id="ptSeriesSuf" type="text" is="emby-input" />
                 </div>
-                <h3 style="margin:1.6em 0 .4em">Fragmanlar</h3>
+                <h3 style="margin:1.6em 0 .4em" data-t>Fragmanlar</h3>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
                         <input id="ptTrailers" type="checkbox" is="emby-checkbox" />
-                        <span>Fragmanları indir</span>
+                        <span data-t>Fragmanları indir</span>
                     </label>
-                    <div class="fieldDescription checkboxFieldDescription">Fragmanı olmayan yapımların fragmanını klasördeki <code>trailers/</code> içine indirir. Poyraz Player detay sayfasında Netflix gibi otomatik oynatır. Her gece 04:00'te çalışır (Zamanlanmış Görevler → <b>Eksik fragmanları indir</b>). Fragman başına ~20–60 MB yer kaplar.</div>
+                    <div class="fieldDescription checkboxFieldDescription" data-t>Fragmanı olmayan yapımların fragmanını klasördeki <code>trailers/</code> içine indirir. Poyraz Player detay sayfasında otomatik oynatır. Her gece 04:00'te çalışır (Zamanlanmış Görevler → <b>Eksik fragmanları indir</b>). Fragman başına ~20–60 MB yer kaplar.</div>
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ptTMax">Bir çalıştırmada en fazla fragman</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ptTMax" data-t>Bir çalıştırmada en fazla fragman</label>
                     <input id="ptTMax" type="number" is="emby-input" min="1" max="1000" />
                 </div>
                 <div class="selectContainer">
-                    <label class="selectLabel" for="ptTH">Fragman kalitesi</label>
+                    <label class="selectLabel" for="ptTH" data-t>Fragman kalitesi</label>
                     <select id="ptTH" is="emby-select">
-                        <option value="480">480p (az yer)</option>
-                        <option value="720">720p (önerilen)</option>
+                        <option value="480" data-t>480p (az yer)</option>
+                        <option value="720" data-t>720p (önerilen)</option>
                         <option value="1080">1080p</option>
                     </select>
                 </div>
-                <h3 style="margin:1.6em 0 .4em">Kilit ekranı bildirimleri</h3>
+                <h3 style="margin:1.6em 0 .4em" data-t>Kilit ekranı bildirimleri</h3>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
                         <input id="ppPush" type="checkbox" is="emby-checkbox" />
-                        <span>Poyraz Player'a bildirim gönder</span>
+                        <span data-t>Poyraz Player'a bildirim gönder</span>
                     </label>
-                    <div class="fieldDescription checkboxFieldDescription">Yeni film ya da takip ettiği dizinin (favori ya da en az bir bölümü izlenmiş) yeni bölümü eklenince, uygulamada bildirimleri açmış kullanıcılara kilit ekranı bildirimi gider. Her kullanıcı yalnızca erişebildiği kütüphanelerin bildirimini alır. Apple anahtarı ya da ek kurulum gerekmez: bildirimler Poyraz Push geçidinden geçer, metinler orada saklanmaz.</div>
+                    <div class="fieldDescription checkboxFieldDescription" data-t>Yeni film ya da takip ettiği dizinin (favori ya da en az bir bölümü izlenmiş) yeni bölümü eklenince, uygulamada bildirimleri açmış kullanıcılara kilit ekranı bildirimi gider. Her kullanıcı yalnızca erişebildiği kütüphanelerin bildirimini alır. Apple anahtarı ya da ek kurulum gerekmez: bildirimler Poyraz Push geçidinden geçer, metinler orada saklanmaz.</div>
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ppGw">Geçit adresi (isteğe bağlı)</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ppGw" data-t>Geçit adresi (isteğe bağlı)</label>
                     <input id="ppGw" type="url" is="emby-input" placeholder="Boş bırak: varsayılan geçit" />
-                    <div class="fieldDescription">Yalnızca kendi geçidini çalıştırıyorsan doldur.</div>
+                    <div class="fieldDescription" data-t>Yalnızca kendi geçidini çalıştırıyorsan doldur.</div>
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ppSeerrUrl">Seerr adresi (isteğe bağlı)</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ppSeerrUrl" data-t>Seerr adresi (isteğe bağlı)</label>
                     <input id="ppSeerrUrl" type="url" is="emby-input" placeholder="http://seerr:5055" />
-                    <div class="fieldDescription">Doldurursan, kullanıcıların Seerr'den istediği dizilerin yaklaşan bölümleri de bildirilir; dizi sunucuda olmasa bile.</div>
+                    <div class="fieldDescription" data-t>Doldurursan, kullanıcıların Seerr'den istediği dizilerin yaklaşan bölümleri de bildirilir; dizi sunucuda olmasa bile.</div>
                 </div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="ppSeerrKey">Seerr API anahtarı</label>
+                    <label class="inputLabel inputLabelUnfocused" for="ppSeerrKey" data-t>Seerr API anahtarı</label>
                     <input id="ppSeerrKey" type="password" is="emby-input" autocomplete="off" />
-                    <div class="fieldDescription">Seerr → Ayarlar → Genel → API Anahtarı. Yalnızca bu sunucuda saklanır.</div>
+                    <div class="fieldDescription" data-t>Seerr → Ayarlar → Genel → API Anahtarı. Yalnızca bu sunucuda saklanır.</div>
                 </div>
                 <div id="ppStatus" style="opacity:.8;margin:.4em 0 .8em"></div>
                 <div id="ppUsers" style="margin-bottom:1.4em"></div>
-                <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Kaydet</span></button>
+                <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span data-t>Kaydet</span></button>
             </form>
 
-            <h2 class="sectionTitle" style="margin-top:2em">Yakında (duyurular)</h2>
-            <div class="fieldDescription" style="margin-bottom:1em">Sunucuya ekleyeceğin bir film ya da diziyi önceden duyur: seçtiğin kullanıcılara hemen "21 Aralık günü yayında" bildirimi gider, Poyraz Player'da ana sayfadaki <b>Yakında sunucunda</b> satırında görünür. Günü gelince <b>Bugün yayında</b> satırına geçer, "Yeni eklendi" sayılır ve sabah 9'da "Sunucuna eklendi" bildirimi gider; dosya o gün henüz sunucuda değilse bunlar eklendiği an olur. Yapımın dosyasını önceden sunucuya ekleyebilirsin: duyuru gününe kadar yöneticiler dışında kimse göremez ve oynatamaz (Poyraz Player, Jellyfin web ve diğer uygulamalar dahil), o gün gece yarısı herkese açılır. Sunucunda olan bir dizinin yeni sezonunu duyurursan yalnızca yeni bölümler gizlenir, eskiler açık kalır. Duyuru günün ertesinde kendiliğinden kapanır. Yapımın fragmanı da (Seerr'den ya da YouTube'da aranarak) sunucuya indirilir; uygulamada <b>Fragmanı izle</b> düğmesi onu Poyraz Player'ın oynatıcısında açar. Bir duyuruyu silersen uygulamadan ve "Sunucuna eklendi" bildirimi gitmez; telefonlara gitmiş bildirim geri alınamaz.</div>
+            <h2 class="sectionTitle" style="margin-top:2em" data-t>Yakında (duyurular)</h2>
+            <div class="fieldDescription" style="margin-bottom:1em" data-t>Sunucuya ekleyeceğin bir film ya da diziyi önceden duyur: seçtiğin kullanıcılara hemen "21 Aralık günü yayında" bildirimi gider, Poyraz Player'da ana sayfadaki <b>Yakında sunucunda</b> satırında görünür. Günü gelince <b>Bugün yayında</b> satırına geçer, "Yeni eklendi" sayılır ve sabah 9'da "Sunucuna eklendi" bildirimi gider; dosya o gün henüz sunucuda değilse bunlar eklendiği an olur. Yapımın dosyasını önceden sunucuya ekleyebilirsin: duyuru gününe kadar yöneticiler dışında kimse göremez ve oynatamaz (Poyraz Player, Jellyfin web ve diğer uygulamalar dahil), o gün gece yarısı herkese açılır. Sunucunda olan bir dizinin yeni sezonunu duyurursan yalnızca yeni bölümler gizlenir, eskiler açık kalır. Duyuru günün ertesinde kendiliğinden kapanır. Yapımın fragmanı da (Seerr'den ya da YouTube'da aranarak) sunucuya indirilir; uygulamada <b>Fragmanı izle</b> düğmesi onu Poyraz Player'ın oynatıcısında açar. Bir duyuruyu silersen uygulamadan kalkar ve "Sunucuna eklendi" bildirimi gitmez; telefonlara gitmiş bildirim geri alınamaz.</div>
             <div style="display:flex;gap:.6em;flex-wrap:wrap;align-items:flex-end;max-width:640px">
                 <div class="inputContainer" style="flex:1 1 260px;margin-bottom:0">
-                    <label class="inputLabel inputLabelUnfocused" for="anQ">Film ya da dizi</label>
+                    <label class="inputLabel inputLabelUnfocused" for="anQ" data-t>Film ya da dizi</label>
                     <input id="anQ" type="search" is="emby-input" placeholder="Adını yaz" />
                 </div>
                 <select id="anKind" is="emby-select" style="max-width:120px">
-                    <option value="movie">Film</option>
-                    <option value="tv">Dizi</option>
+                    <option value="movie" data-t>Film</option>
+                    <option value="tv" data-t>Dizi</option>
                 </select>
-                <button is="emby-button" type="button" id="anSearch" class="raised emby-button"><span>Ara</span></button>
+                <button is="emby-button" type="button" id="anSearch" class="raised emby-button"><span data-t>Ara</span></button>
             </div>
             <div id="anResults" style="display:flex;gap:.8em;flex-wrap:wrap;margin:1em 0"></div>
             <div id="anForm" style="display:none;max-width:640px;padding:1em;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:1em">
                 <div id="anPicked" style="font-weight:600;margin-bottom:.8em"></div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="anDate">Yayın tarihi</label>
+                    <label class="inputLabel inputLabelUnfocused" for="anDate" data-t>Yayın tarihi</label>
                     <input id="anDate" type="date" is="emby-input" />
                 </div>
                 <div id="anSeasons" style="display:none;margin:0 0 1.4em"></div>
                 <div class="inputContainer">
-                    <label class="inputLabel inputLabelUnfocused" for="anNote">Not (isteğe bağlı)</label>
+                    <label class="inputLabel inputLabelUnfocused" for="anNote" data-t>Not (isteğe bağlı)</label>
                     <input id="anNote" type="text" is="emby-input" maxlength="120" placeholder="ör. Sinemalardan sonra ilk kez burada" />
                 </div>
                 <div class="checkboxContainer">
                     <label class="emby-checkbox-label">
                         <input id="anAll" type="checkbox" is="emby-checkbox" checked />
-                        <span>Herkes</span>
+                        <span data-t>Herkes</span>
                     </label>
                 </div>
                 <div id="anUsers" style="display:none;margin:.2em 0 1em 1.6em"></div>
-                <button is="emby-button" type="button" id="anAdd" class="raised button-submit emby-button"><span>Duyuruyu ekle</span></button>
+                <button is="emby-button" type="button" id="anAdd" class="raised button-submit emby-button"><span data-t>Duyuruyu ekle</span></button>
             </div>
             <div id="anList"></div>
 
-            <h2 class="sectionTitle" style="margin-top:2em">Teması olmayanlar</h2>
+            <h2 class="sectionTitle" style="margin-top:2em" data-t>Teması olmayanlar</h2>
             <div id="ptMissingSummary" style="margin-bottom:.6em;opacity:.8"></div>
             <div class="inputContainer" style="max-width:420px">
                 <input id="ptMissingQ" type="search" is="emby-input" placeholder="Ada göre ara (ör. Once Upon a Time)" />
             </div>
             <div id="ptMissing"></div>
 
-            <h2 class="sectionTitle" style="margin-top:2em">Tema durumu</h2>
+            <h2 class="sectionTitle" style="margin-top:2em" data-t>Tema durumu</h2>
             <div id="ptSummary" style="margin-bottom:1em;opacity:.8"></div>
             <div style="margin-bottom:1em">
-                <select id="ptFilter" is="emby-select" style="max-width:240px">
-                    <option value="todo">Bulunamayanlar ve hatalar</option>
-                    <option value="found">Bulunanlar</option>
-                    <option value="all">Hepsi</option>
+                <select id="ptFilter" is="emby-select" style="max-width:300px">
+                    <option value="todo" data-t>Bulunamayanlar ve hatalar</option>
+                    <option value="found" data-t>Bulunanlar</option>
+                    <option value="all" data-t>Hepsi</option>
                 </select>
             </div>
             <div id="ptList"></div>
 
-            <h2 class="sectionTitle" style="margin-top:2.4em">Fragmanı olmayanlar</h2>
+            <h2 class="sectionTitle" style="margin-top:2.4em" data-t>Fragmanı olmayanlar</h2>
             <div id="pfMissingSummary" style="margin-bottom:.6em;opacity:.8"></div>
             <div class="inputContainer" style="max-width:420px">
                 <input id="pfMissingQ" type="search" is="emby-input" placeholder="Ada göre ara" />
             </div>
             <div id="pfMissing"></div>
 
-            <h2 class="sectionTitle" style="margin-top:2em">Fragman durumu</h2>
+            <h2 class="sectionTitle" style="margin-top:2em" data-t>Fragman durumu</h2>
             <div id="pfSummary" style="margin-bottom:1em;opacity:.8"></div>
             <div style="margin-bottom:1em">
-                <select id="pfFilter" is="emby-select" style="max-width:240px">
-                    <option value="todo">Bulunamayanlar ve hatalar</option>
-                    <option value="found">Bulunanlar</option>
-                    <option value="all">Hepsi</option>
+                <select id="pfFilter" is="emby-select" style="max-width:300px">
+                    <option value="todo" data-t>Bulunamayanlar ve hatalar</option>
+                    <option value="found" data-t>Bulunanlar</option>
+                    <option value="all" data-t>Hepsi</option>
                 </select>
             </div>
             <div id="pfList"></div>
@@ -176,8 +176,186 @@
         (function () {
             var id = '5eacc010-65b0-4df5-b3de-6958a110efcb';
             var page = document.querySelector('#PoyrazTemaConfigPage');
-            var labels = { found: 'Bulundu', manual: 'Elle seçildi', notfound: 'Bulunamadı', error: 'Hata', skipped: 'Atlandı' };
-            var waitLabels = { waiting: 'Sırada', notfound: 'Bulunamadı', error: 'Hata', skipped: 'Atlandı' };
+            // Yönetim paneli Türkçeyse Türkçe, değilse İngilizce. Metnin Türkçesi anahtardır; {n} tekilse " || " öncesi yazılır.
+            // Yeni bir yazı eklenince karşılığı buraya da yazılır (tool/test_plugin_dil.py denetler).
+            var TR = /^tr\b/i.test(document.documentElement.lang || navigator.language || '');
+            var EN = {
+                // ayar formu
+                'Tema müziği olmayan film ve dizileri YouTube\'da arar ve klasörlerine <code>theme.mp3</code> olarak koyar. Themerr\'in bulduklarına dokunmaz; sadece boş kalanları doldurur. Her gece 03:00\'te çalışır (Yönetim Paneli → Zamanlanmış Görevler → <b>Eksik tema müziklerini bul</b>; oradan hemen de başlatabilirsin).': 'Searches YouTube for movies and shows without theme music and saves it in their folders as <code>theme.mp3</code>. It leaves what Themerr has found alone and only fills the gaps. Runs every night at 03:00 (Dashboard → Scheduled Tasks → <b>Find missing theme music</b>, where you can also start it right away).',
+                'Filmler': 'Movies',
+                'Diziler': 'Shows',
+                'Bir çalıştırmada en fazla': 'Maximum per run',
+                'Her çalıştırmada en yeni eklenenlerden başlayarak bu kadar yapım denenir. İlk kurulumda bütün kütüphaneyi bir kerede taramak için yükselt (en çok 500).': 'Each run tries this many titles, starting with the most recently added. Raise it (up to 500) to get through a large library faster after installing.',
+                'En kısa süre (sn)': 'Minimum length (seconds)',
+                'En uzun süre (sn)': 'Maximum length (seconds)',
+                'Bulunamayanları kaç gün sonra yeniden dene': 'Days before trying again when nothing was found',
+                'Film araması ekleri (| ile ayır)': 'Words added to movie searches (separate with |)',
+                'Dizi araması ekleri (| ile ayır)': 'Words added to show searches (separate with |)',
+                'Fragmanlar': 'Trailers',
+                'Fragmanları indir': 'Download trailers',
+                'Fragmanı olmayan yapımların fragmanını klasördeki <code>trailers/</code> içine indirir. Poyraz Player detay sayfasında otomatik oynatır. Her gece 04:00\'te çalışır (Zamanlanmış Görevler → <b>Eksik fragmanları indir</b>). Fragman başına ~20–60 MB yer kaplar.': 'Downloads trailers for titles that don\'t have one into the <code>trailers/</code> folder next to them. Poyraz Player plays them automatically on the title\'s page. Runs every night at 04:00 (Scheduled Tasks → <b>Download missing trailers</b>). Each trailer takes up about 20–60 MB.',
+                'Bir çalıştırmada en fazla fragman': 'Maximum trailers per run',
+                'Fragman kalitesi': 'Trailer quality',
+                '480p (az yer)': '480p (smallest)',
+                '720p (önerilen)': '720p (recommended)',
+                'Kilit ekranı bildirimleri': 'Lock screen notifications',
+                'Poyraz Player\'a bildirim gönder': 'Send notifications to Poyraz Player',
+                'Yeni film ya da takip ettiği dizinin (favori ya da en az bir bölümü izlenmiş) yeni bölümü eklenince, uygulamada bildirimleri açmış kullanıcılara kilit ekranı bildirimi gider. Her kullanıcı yalnızca erişebildiği kütüphanelerin bildirimini alır. Apple anahtarı ya da ek kurulum gerekmez: bildirimler Poyraz Push geçidinden geçer, metinler orada saklanmaz.': 'Users who turned on notifications in the app get one on their lock screen when a new movie is added, or a new episode of a show they follow (a favorite, or one they\'ve watched at least one episode of). Each user only hears about libraries they have access to. No Apple key or extra setup needed: notifications go through the Poyraz Push gateway, which doesn\'t store their text.',
+                'Geçit adresi (isteğe bağlı)': 'Gateway address (optional)',
+                'Boş bırak: varsayılan geçit': 'Leave empty for the default gateway',
+                'Yalnızca kendi geçidini çalıştırıyorsan doldur.': 'Only fill this in if you run your own gateway.',
+                'Seerr adresi (isteğe bağlı)': 'Seerr address (optional)',
+                'Doldurursan, kullanıcıların Seerr\'den istediği dizilerin yaklaşan bölümleri de bildirilir; dizi sunucuda olmasa bile.': 'If you fill this in, users also hear about upcoming episodes of the shows they requested in Seerr, even if the show isn\'t on the server.',
+                'Seerr API anahtarı': 'Seerr API key',
+                'Seerr → Ayarlar → Genel → API Anahtarı. Yalnızca bu sunucuda saklanır.': 'Seerr → Settings → General → API Key. Stored only on this server.',
+                'Kaydet': 'Save',
+                // duyurular
+                'Yakında (duyurular)': 'Coming soon (announcements)',
+                'Sunucuya ekleyeceğin bir film ya da diziyi önceden duyur: seçtiğin kullanıcılara hemen "21 Aralık günü yayında" bildirimi gider, Poyraz Player\'da ana sayfadaki <b>Yakında sunucunda</b> satırında görünür. Günü gelince <b>Bugün yayında</b> satırına geçer, "Yeni eklendi" sayılır ve sabah 9\'da "Sunucuna eklendi" bildirimi gider; dosya o gün henüz sunucuda değilse bunlar eklendiği an olur. Yapımın dosyasını önceden sunucuya ekleyebilirsin: duyuru gününe kadar yöneticiler dışında kimse göremez ve oynatamaz (Poyraz Player, Jellyfin web ve diğer uygulamalar dahil), o gün gece yarısı herkese açılır. Sunucunda olan bir dizinin yeni sezonunu duyurursan yalnızca yeni bölümler gizlenir, eskiler açık kalır. Duyuru günün ertesinde kendiliğinden kapanır. Yapımın fragmanı da (Seerr\'den ya da YouTube\'da aranarak) sunucuya indirilir; uygulamada <b>Fragmanı izle</b> düğmesi onu Poyraz Player\'ın oynatıcısında açar. Bir duyuruyu silersen uygulamadan kalkar ve "Sunucuna eklendi" bildirimi gitmez; telefonlara gitmiş bildirim geri alınamaz.': 'Announce a movie or show before you add it to the server. The users you pick get a "Coming December 21" notification right away, and the title appears in the <b>Coming to your server</b> row on Poyraz Player\'s home page. On the day it moves to the <b>Out today</b> row, counts as recently added, and an "Added to your server" notification goes out at 9 in the morning; if the file isn\'t on the server yet, this happens as soon as it\'s added. You can add the file early: until the day, nobody but administrators can see or play it (in Poyraz Player, Jellyfin web or any other app), and it opens to everyone at midnight. If you announce a new season of a show you already have, only the new episodes are hidden; the old ones stay available. An announcement closes by itself the day after. The trailer is downloaded to the server too (from Seerr or by searching YouTube), and the <b>Watch trailer</b> button in the app opens it in Poyraz Player. If you delete an announcement, it disappears from the app and the "Added to your server" notification isn\'t sent; notifications already on phones can\'t be taken back.',
+                'Film ya da dizi': 'Movie or show',
+                'Adını yaz': 'Type its name',
+                'Film': 'Movie',
+                'Dizi': 'Show',
+                'Ara': 'Search',
+                'Yayın tarihi': 'Release date',
+                'Not (isteğe bağlı)': 'Note (optional)',
+                'ör. Sinemalardan sonra ilk kez burada': 'e.g. Straight from the big screen',
+                'ör. {t}': 'e.g. {t}',
+                'Herkes': 'Everyone',
+                'Duyuruyu ekle': 'Add announcement',
+                'Henüz duyuru yok.': 'No announcements yet.',
+                '{n} kullanıcı': '{n} user || {n} users',
+                'herkes': 'everyone',
+                'yalnızca yeni bölümler': 'new episodes only',
+                'fragman indirildi': 'trailer downloaded',
+                'fragman bulunamadı': 'no trailer found',
+                'fragman yeniden denenecek': 'trailer will be tried again',
+                'fragman indiriliyor': 'downloading trailer',
+                'kapandı': 'closed',
+                'duyuruldu': 'announced',
+                'duyurulacak': 'not announced yet',
+                'Yeni tarih': 'New date',
+                'Tarih değişti; kullanıcılara bildirim gidecek.': 'Date changed. Users will get a notification.',
+                'Tarih değişti.': 'Date changed.',
+                'Tarih değiştirilemedi.': 'Couldn\'t change the date.',
+                'Sil': 'Delete',
+                '{n}. sezon': 'Season {n}',
+                'Özel bölümler': 'Specials',
+                'Sezonu bilinmeyenler': 'Unknown season',
+                'Bu dizi sunucunda var. Şu anki bölümler açık kalır; bundan sonra ekleyeceklerin yayın gününe kadar gizlenir. Yeni sezonu önceden yüklediysen onu da işaretle:': 'This show is on your server. Its current episodes stay available; whatever you add from now on is hidden until the release date. If you\'ve already uploaded the new season, select it too:',
+                '{n} bölüm': '{n} episode || {n} episodes',
+                'yeni eklenmiş': 'recently added',
+                'Aranıyor…': 'Searching…',
+                'Bulunamadı.': 'Nothing found.',
+                'Aranamadı.': 'The search failed.',
+                'Yayın tarihini seç.': 'Choose a release date.',
+                'En az bir kullanıcı seç.': 'Select at least one user.',
+                'Duyuru eklendi. Bildirim bir dakika içinde gider.': 'Announcement added. The notification goes out within a minute.',
+                'Bu yapım zaten sunucunda: o güne kadar yöneticiler dışında herkesten gizlenecek.': 'This title is already on your server, so it will be hidden from everyone but administrators until that day.',
+                'Dizinin şu anki {n} bölümü açık kalır.': 'The show\'s current episode stays available. || The show\'s {n} current episodes stay available.',
+                '{s} ve yeni ekleyeceklerin o güne kadar gizlenir.': '{s} and anything you add from now on will be hidden until that day.',
+                'Yeni ekleyeceklerin o güne kadar gizlenir.': 'Anything you add from now on will be hidden until that day.',
+                'Eklenemedi. Tarih geçmişte olabilir.': 'Couldn\'t add it. The date may be in the past.',
+                // tema müziği ve fragman listeleri
+                'Teması olmayanlar': 'Titles without theme music',
+                'Ada göre ara (ör. Once Upon a Time)': 'Search by name (e.g. Once Upon a Time)',
+                'Tema durumu': 'Theme music status',
+                'Fragmanı olmayanlar': 'Titles without a trailer',
+                'Ada göre ara': 'Search by name',
+                'Fragman durumu': 'Trailer status',
+                'Bulunamayanlar ve hatalar': 'Not found and errors',
+                'Bulunanlar': 'Found',
+                'Hepsi': 'All',
+                'Bulundu': 'Found',
+                'Elle seçildi': 'Chosen by hand',
+                'Bulunamadı': 'Not found',
+                'Hata': 'Error',
+                'Atlandı': 'Skipped',
+                'Sırada': 'Waiting',
+                '{a} bulundu · {b} bulunamadı · {c} hata': '{a} found · {b} not found · {c} failed',
+                'Bu listede bir şey yok.': 'Nothing in this list.',
+                'YouTube bağlantısı yapıştır': 'Paste a YouTube link',
+                'Bunu kullan': 'Use this',
+                'Yeniden ara': 'Search again',
+                'Şimdi ara': 'Search now',
+                'Klasör': 'Folder',
+                'Durum alınamadı.': 'Couldn\'t load the status.',
+                'Liste alınamadı.': 'Couldn\'t load the list.',
+                '{n} yapımın tema müziği yok.': '{n} title has no theme music. || {n} titles have no theme music.',
+                '{n} yapımın fragmanı yok.': '{n} title has no trailer. || {n} titles have no trailer.',
+                'Görev her çalıştığında en yeni eklenenlerden başlayarak "Bir çalıştırmada en fazla" kadarını dener; beklemek istemediğin bir yapım için "Şimdi ara"ya bas.': 'Each run works through them, starting with the most recently added, up to "Maximum per run". Press "Search now" for a title you don\'t want to wait for.',
+                'Fragman görevi açıksa her gece en yeni eklenenlerden başlayarak dener; beklemek istemediğin bir yapım için "Şimdi ara"ya bas. Fragman indirmesi kapalıyken de buradan tek tek indirebilirsin.': 'If trailer downloads are on, they are tried every night, starting with the most recently added. Press "Search now" for a title you don\'t want to wait for. You can also download them one by one here while trailer downloads are off.',
+                '{n} film atlandı: kendi klasöründe değil (aynı klasörde birden fazla film var). Jellyfin tema müziğini ve fragmanı klasör başına tanıdığı için her filmi kendi klasörüne taşıman gerekir.': '{n} movie was skipped because it isn\'t in its own folder (several movies share it). Jellyfin reads theme music and trailers per folder, so each movie needs its own. || {n} movies were skipped because they aren\'t in their own folders (several movies share one). Jellyfin reads theme music and trailers per folder, so each movie needs its own.',
+                'Bulundu ve indirildi: {t}': 'Found and downloaded: {t}',
+                'Bulunamadı. Durum listesinden bağlantıyı elle verebilirsin.': 'Not found. You can paste a link yourself in the status list.',
+                'Arama başarısız oldu.': 'The search failed.',
+                'Önce bir YouTube bağlantısı yapıştır.': 'Paste a YouTube link first.',
+                'İndirilemedi. Bağlantıyı ve klasör izinlerini kontrol et.': 'The download failed. Check the link and the folder permissions.',
+                'Bir sonraki çalıştırmada yeniden aranacak.': 'It will be searched for again on the next run.',
+                'Tema müziği indirildi.': 'Theme music downloaded.',
+                'Fragman indirildi.': 'Trailer downloaded.',
+                // bildirim alan hesaplar
+                'Bildirimler açılıyor, bir dakika içinde hazır olur.': 'Notifications are starting up and will be ready within a minute.',
+                'Bildirim geçidinin adresi alınamadı; birkaç dakikada bir yeniden denenir. Sunucunun internete çıkabildiğini denetle.': 'Couldn\'t get the notification gateway\'s address; it is retried every few minutes. Check that the server can reach the internet.',
+                'Bildirim alan hesaplar:': 'Accounts that get notifications:',
+                'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Profil → Bildirimler).': 'No device has turned on notifications yet (Poyraz Player → Profile → Notifications).',
+                '{n} cihaz': '{n} device || {n} devices',
+                'Deneme gönder': 'Send a test',
+                'Sıfırla': 'Reset',
+                '{u}: {a} / {b} cihaza gönderildi.': '{u}: sent to {a} of {b} devices.',
+                'Gönderilemedi. Geçit adresini kontrol et.': 'Couldn\'t send it. Check the gateway address.',
+                '{u} hesabının bütün cihaz kayıtları silinir (eski kurulumlardan kalanlar dahil). Bildirim alacak telefonda Poyraz Player\'ı bu hesapla bir kez açmak yeterli, kendiliğinden yeniden kaydolur.': 'This deletes all device records for {u}, including those left from old installs. To get notifications again, just open Poyraz Player once with this account on the phone; it registers by itself.',
+                'Cihaz kayıtlarını sıfırla': 'Reset device records',
+                '{n} kayıt silindi. Şimdi telefonda Poyraz Player\'ı aç.': '{n} record deleted. Now open Poyraz Player on the phone. || {n} records deleted. Now open Poyraz Player on the phone.',
+                'Sıfırlanamadı.': 'The reset failed.',
+                // sunucunun yazdığı nedenler
+                'Klasör okunamadı': 'Couldn\'t read the folder',
+                'Film kendi klasöründe değil; tema müziği bütün filmlere uygulanırdı.': 'The movie isn\'t in its own folder, so its theme music would apply to every movie there.',
+                'Uygun sonuç bulunamadı.': 'No suitable result was found.',
+                'Uygun fragman bulunamadı.': 'No suitable trailer was found.',
+                'Uygun sonuç bulunamadı. Bağlantıyı elle verebilirsin.': 'No suitable result was found. You can paste a link yourself.',
+                'Uygun fragman bulunamadı. Bağlantıyı elle verebilirsin.': 'No suitable trailer was found. You can paste a link yourself.',
+                'TMDB fragmanı': 'TMDB trailer',
+                'İndirilemedi.': 'The download failed.',
+                'Klasör bulunamadı.': 'The folder wasn\'t found.',
+                'Klasöre yazılamıyor (medya klasörü salt okunur bağlanmış olabilir).': 'Can\'t write to the folder (the media folder may be mounted read-only).',
+                'yt-dlp indirilemedi': 'yt-dlp couldn\'t be downloaded',
+                'yt-dlp başlatılamadı': 'yt-dlp couldn\'t be started',
+                'yt-dlp hatası': 'yt-dlp error',
+                'yt-dlp {n} dakikada bitiremedi.': 'yt-dlp didn\'t finish within {n} minutes.',
+                'Fragman bulunamadı': 'no trailer was found',
+                'YouTube bu sunucudan indirmeyi engelledi; uygulama fragmanı YouTube\'dan oynatır': 'YouTube blocked downloads from this server; the app plays the trailer from YouTube instead',
+                'Geçerli bir bağlantı gerekli (https://…).': 'A valid link is needed (https://…).',
+                'itemId gerekli.': 'itemId is required.',
+                'Yapım, tarih ya da not geçersiz.': 'The title, date or note isn\'t valid.',
+                'Tarih geçmişte.': 'The date is in the past.',
+                'Tarih geçersiz.': 'The date isn\'t valid.',
+                'Bu yapımın duyurusu zaten var. Tarihini aşağıdaki listeden değiştirebilirsin; yeni bir duyuru için önce onu sil.': 'This title already has an announcement. You can change its date in the list below; to make a new one, delete it first.',
+                'Kullanıcı bulunamadı.': 'User not found.',
+                'Bildirim geçidi ayarlı değil.': 'The notification gateway isn\'t set up.'
+            };
+            function T(s, v) {
+                if (!TR && EN.hasOwnProperty(s)) {
+                    var a = EN[s].split(' || ');
+                    s = a[a.length > 1 && v && v.n !== 1 ? 1 : 0];
+                }
+                return v ? s.replace(/\{(\w)\}/g, function (_, k) { return v[k]; }) : s;
+            }
+
+            // Sunucunun yazdığı neden: "Klasör okunamadı: …" gibiyse yalnızca başı çevrilir, bilinmeyen (yt-dlp) olduğu gibi kalır
+            function S(t) {
+                t = t || '';
+                var i = t.indexOf(': '), n = /\d+/.exec(t);
+                if (!TR && n && EN.hasOwnProperty(t.replace(n[0], '{n}'))) return T(t.replace(n[0], '{n}'), { n: n[0] });
+                return EN.hasOwnProperty(t) || i < 0 ? T(t) : T(t.slice(0, i)) + t.slice(i);
+            }
+
+            if (!TR) {
+                page.querySelectorAll('[data-t]').forEach(function (e) { e.innerHTML = T(e.innerHTML.replace(/\s+/g, ' ').trim()); });
+                page.querySelectorAll('[placeholder]').forEach(function (e) { e.placeholder = T(e.placeholder); });
+            }
+            var labels = { found: T('Bulundu'), manual: T('Elle seçildi'), notfound: T('Bulunamadı'), error: T('Hata'), skipped: T('Atlandı') };
+            var waitLabels = { waiting: T('Sırada'), notfound: T('Bulunamadı'), error: T('Hata'), skipped: T('Atlandı') };
 
             function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -195,19 +373,19 @@
                     });
                     var c = { found: 0, notfound: 0, error: 0 };
                     all.forEach(function (r) { if (r.Status === 'found' || r.Status === 'manual') c.found++; else if (r.Status === 'notfound') c.notfound++; else if (r.Status === 'error') c.error++; });
-                    $('Summary').textContent = c.found + ' bulundu · ' + c.notfound + ' bulunamadı · ' + c.error + ' hata';
-                    if (!list.length) { $('List').innerHTML = '<p style="opacity:.7">Bu listede bir şey yok.</p>'; return; }
+                    $('Summary').textContent = T('{a} bulundu · {b} bulunamadı · {c} hata', { a: c.found, b: c.notfound, c: c.error });
+                    if (!list.length) { $('List').innerHTML = '<p style="opacity:.7">' + T('Bu listede bir şey yok.') + '</p>'; return; }
                     $('List').innerHTML = list.map(function (r) {
                         var info = r.Status === 'found' || r.Status === 'manual'
-                            ? '<a href="' + esc(r.Url) + '" target="_blank" rel="noopener">' + esc(r.VideoTitle || r.Url) + '</a>'
-                            : esc(r.Message || '');
+                            ? '<a href="' + esc(r.Url) + '" target="_blank" rel="noopener">' + esc(S(r.VideoTitle) || r.Url) + '</a>'
+                            : esc(S(r.Message));
                         return '<div class="paperList" style="padding:.8em 1em;margin-bottom:.6em">'
-                            + '<div><b>' + esc(r.Name) + '</b>' + (r.Year ? ' (' + r.Year + ')' : '') + ' · ' + esc(r.Type) + ' · <span style="opacity:.8">' + (labels[r.Status] || r.Status) + '</span></div>'
+                            + '<div><b>' + esc(r.Name) + '</b>' + (r.Year ? ' (' + r.Year + ')' : '') + ' · ' + esc(T(r.Type)) + ' · <span style="opacity:.8">' + (labels[r.Status] || r.Status) + '</span></div>'
                             + '<div style="opacity:.75;margin:.3em 0">' + info + '</div>'
                             + '<div style="display:flex;gap:.5em;flex-wrap:wrap;align-items:center">'
-                            + '<input is="emby-input" type="url" placeholder="YouTube bağlantısı yapıştır" data-url="' + r.ItemId + '" style="flex:1;min-width:220px" />'
-                            + '<button is="emby-button" class="raised emby-button" data-set="' + r.ItemId + '"><span>Bunu kullan</span></button>'
-                            + '<button is="emby-button" class="raised emby-button" data-retry="' + r.ItemId + '"><span>Yeniden ara</span></button>'
+                            + '<input is="emby-input" type="url" placeholder="' + T('YouTube bağlantısı yapıştır') + '" data-url="' + r.ItemId + '" style="flex:1;min-width:220px" />'
+                            + '<button is="emby-button" class="raised emby-button" data-set="' + r.ItemId + '"><span>' + T('Bunu kullan') + '</span></button>'
+                            + '<button is="emby-button" class="raised emby-button" data-retry="' + r.ItemId + '"><span>' + T('Yeniden ara') + '</span></button>'
                             + '</div></div>';
                     }).join('');
                 }
@@ -215,28 +393,27 @@
                 function load() {
                     ApiClient.fetch({ type: 'GET', url: ApiClient.getUrl(o.base + '/Status'), dataType: 'json' })
                         .then(function (l) { all = l || []; render(); })
-                        .catch(function () { $('Summary').textContent = 'Durum alınamadı.'; });
+                        .catch(function () { $('Summary').textContent = T('Durum alınamadı.'); });
                 }
 
                 function loadMissing() {
                     var q = $('MissingQ').value.trim();
                     ApiClient.fetch({ type: 'GET', url: ApiClient.getUrl(o.base + '/Missing', q ? { q: q } : {}), dataType: 'json' })
                         .then(function (r) {
-                            $('MissingSummary').innerHTML = esc(r.Total + ' yapımın ' + o.what + ' yok. ' + o.hint)
-                                + (r.Skipped ? '<div style="margin-top:.5em;color:#ffb36b">' + r.Skipped + ' film atlandı: kendi klasöründe değil (aynı klasörde birden fazla film var). '
-                                    + 'Jellyfin ' + o.what + ' klasör başına tanıdığı için her filmi kendi klasörüne taşıman gerekir.</div>' : '');
+                            $('MissingSummary').innerHTML = esc(T(o.none, { n: r.Total }) + ' ' + o.hint)
+                                + (r.Skipped ? '<div style="margin-top:.5em;color:#ffb36b">' + T('{n} film atlandı: kendi klasöründe değil (aynı klasörde birden fazla film var). Jellyfin tema müziğini ve fragmanı klasör başına tanıdığı için her filmi kendi klasörüne taşıman gerekir.', { n: r.Skipped }) + '</div>' : '');
                             var items = r.Items || [];
-                            $('Missing').innerHTML = !items.length ? '<p style="opacity:.7">Bulunamadı.</p>' : items.map(function (i) {
+                            $('Missing').innerHTML = !items.length ? '<p style="opacity:.7">' + T('Bulunamadı.') + '</p>' : items.map(function (i) {
                                 return '<div class="paperList" style="padding:.7em 1em;margin-bottom:.5em;display:flex;gap:.8em;align-items:center;flex-wrap:wrap">'
-                                    + '<div style="flex:1;min-width:200px"><b>' + esc(i.Name) + '</b>' + (i.Year ? ' (' + i.Year + ')' : '') + ' · ' + esc(i.Type)
+                                    + '<div style="flex:1;min-width:200px"><b>' + esc(i.Name) + '</b>' + (i.Year ? ' (' + i.Year + ')' : '') + ' · ' + esc(T(i.Type))
                                     + ' · <span style="opacity:.75">' + (waitLabels[i.Status] || i.Status) + '</span>'
-                                    + (i.Message ? '<div style="opacity:.6;font-size:.9em">' + esc(i.Message) + '</div>' : '')
-                                    + (i.Status === 'skipped' && i.Folder ? '<div style="opacity:.5;font-size:.85em">Klasör: ' + esc(i.Folder) + '</div>' : '') + '</div>'
-                                    + (i.Status === 'skipped' ? '' : '<button is="emby-button" class="raised emby-button" data-find="' + i.ItemId + '"><span>Şimdi ara</span></button>')
+                                    + (i.Message ? '<div style="opacity:.6;font-size:.9em">' + esc(S(i.Message)) + '</div>' : '')
+                                    + (i.Status === 'skipped' && i.Folder ? '<div style="opacity:.5;font-size:.85em">' + T('Klasör') + ': ' + esc(i.Folder) + '</div>' : '') + '</div>'
+                                    + (i.Status === 'skipped' ? '' : '<button is="emby-button" class="raised emby-button" data-find="' + i.ItemId + '"><span>' + T('Şimdi ara') + '</span></button>')
                                     + '</div>';
                             }).join('');
                         })
-                        .catch(function () { $('MissingSummary').textContent = 'Liste alınamadı.'; });
+                        .catch(function () { $('MissingSummary').textContent = T('Liste alınamadı.'); });
                 }
 
                 $('MissingQ').addEventListener('input', function () { clearTimeout(qTimer); qTimer = setTimeout(loadMissing, 350); });
@@ -247,15 +424,15 @@
                     if (!b) return;
                     e.preventDefault();
                     b.disabled = true;
-                    b.querySelector('span').textContent = 'Aranıyor…';
+                    b.querySelector('span').textContent = T('Aranıyor…');
                     ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl(o.base + '/Find', { itemId: b.getAttribute('data-find') }), dataType: 'json' })
                         .then(function (r) {
                             Dashboard.alert(r.Status === 'found'
-                                ? 'Bulundu ve indirildi: ' + (r.VideoTitle || r.Url)
-                                : (r.Message || 'Bulunamadı. Durum listesinden bağlantıyı elle verebilirsin.'));
+                                ? T('Bulundu ve indirildi: {t}', { t: S(r.VideoTitle) || r.Url })
+                                : (S(r.Message) || T('Bulunamadı. Durum listesinden bağlantıyı elle verebilirsin.')));
                             loadMissing(); load();
                         })
-                        .catch(function () { Dashboard.alert('Arama başarısız oldu.'); loadMissing(); load(); });
+                        .catch(function () { Dashboard.alert(T('Arama başarısız oldu.')); loadMissing(); load(); });
                 });
 
                 $('List').addEventListener('click', function (e) {
@@ -265,15 +442,15 @@
                         e.preventDefault();
                         var itemId = set.getAttribute('data-set');
                         var url = $('List').querySelector('[data-url="' + itemId + '"]').value.trim();
-                        if (!url) { Dashboard.alert('Önce bir YouTube bağlantısı yapıştır.'); return; }
+                        if (!url) { Dashboard.alert(T('Önce bir YouTube bağlantısı yapıştır.')); return; }
                         Dashboard.showLoadingMsg();
                         ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl(o.base + '/Set', { itemId: itemId, url: url }) })
                             .then(function () { Dashboard.hideLoadingMsg(); Dashboard.alert(o.done); load(); loadMissing(); })
-                            .catch(function (r) { Dashboard.hideLoadingMsg(); why(r, 'İndirilemedi. Bağlantıyı ve klasör izinlerini kontrol et.'); load(); });
+                            .catch(function (r) { Dashboard.hideLoadingMsg(); why(r, T('İndirilemedi. Bağlantıyı ve klasör izinlerini kontrol et.')); load(); });
                     } else if (retry) {
                         e.preventDefault();
                         ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl(o.base + '/Retry', { itemId: retry.getAttribute('data-retry') }) })
-                            .then(function () { Dashboard.alert('Bir sonraki çalıştırmada yeniden aranacak.'); load(); });
+                            .then(function () { Dashboard.alert(T('Bir sonraki çalıştırmada yeniden aranacak.')); load(); });
                     }
                 });
 
@@ -281,10 +458,10 @@
             }
 
             var panels = [
-                panel({ p: 'pt', base: 'PoyrazTema', what: 'tema müziği', done: 'Tema müziği indirildi.',
-                    hint: 'Görev her çalıştığında en yeni eklenenlerden başlayarak "Bir çalıştırmada en fazla" kadarını dener; beklemek istemediğin bir yapım için "Şimdi ara"ya bas.' }),
-                panel({ p: 'pf', base: 'PoyrazTema/Trailers', what: 'fragmanı', done: 'Fragman indirildi.',
-                    hint: 'Fragman görevi açıksa her gece en yeni eklenenlerden başlayarak dener; beklemek istemediğin bir yapım için "Şimdi ara"ya bas. Fragman indirmesi kapalıyken de buradan tek tek indirebilirsin.' }),
+                panel({ p: 'pt', base: 'PoyrazTema', none: '{n} yapımın tema müziği yok.', done: T('Tema müziği indirildi.'),
+                    hint: T('Görev her çalıştığında en yeni eklenenlerden başlayarak "Bir çalıştırmada en fazla" kadarını dener; beklemek istemediğin bir yapım için "Şimdi ara"ya bas.') }),
+                panel({ p: 'pf', base: 'PoyrazTema/Trailers', none: '{n} yapımın fragmanı yok.', done: T('Fragman indirildi.'),
+                    hint: T('Fragman görevi açıksa her gece en yeni eklenenlerden başlayarak dener; beklemek istemediğin bir yapım için "Şimdi ara"ya bas. Fragman indirmesi kapalıyken de buradan tek tek indirebilirsin.') }),
             ];
 
             page.addEventListener('pageshow', function () {
@@ -318,18 +495,22 @@
                 ApiClient.fetch({ type: 'GET', url: ApiClient.getUrl('PoyrazTema/Push/Status'), dataType: 'json' })
                     .then(function (r) {
                         var users = r.Users || [];
-                        st.textContent = !r.Gateway
-                            ? 'Bu eklenti sürümünde geçit adresi yok; bildirimler kapalı.'
-                            : (users.length ? 'Bildirim alan hesaplar:' : 'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Ayarlar → Bildirimler).');
+                        // sunucu yeni açıldı: geçidin adresi ilk dakikanın sonunda alınır, satır kendiliğinden yenilenir
+                        if (r.Starting) setTimeout(function () { if (document.body.contains(page)) pushStatus(); }, 10000);
+                        st.textContent = r.Starting
+                            ? T('Bildirimler açılıyor, bir dakika içinde hazır olur.')
+                            : !r.Gateway
+                            ? T('Bildirim geçidinin adresi alınamadı; birkaç dakikada bir yeniden denenir. Sunucunun internete çıkabildiğini denetle.')
+                            : T(users.length ? 'Bildirim alan hesaplar:' : 'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Profil → Bildirimler).');
                         box.textContent = '';
                         users.forEach(function (u) {
                             var row = document.createElement('div');
                             row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:.4em;padding:.5em 0;border-top:1px solid rgba(128,128,128,.3)';
                             var name = document.createElement('div');
                             name.style.cssText = 'flex:1 1 9em';
-                            name.textContent = u.User + ' · ' + u.Devices + ' cihaz';
+                            name.textContent = u.User + ' · ' + T('{n} cihaz', { n: u.Devices });
                             row.appendChild(name);
-                            [['Deneme gönder', pushTest], ['Sıfırla', pushReset]].forEach(function (b) {
+                            [[T('Deneme gönder'), pushTest], [T('Sıfırla'), pushReset]].forEach(function (b) {
                                 var x = document.createElement('button');
                                 x.type = 'button';
                                 x.className = 'raised emby-button';
@@ -347,18 +528,18 @@
             function pushTest(u) {
                 ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl('PoyrazTema/Push/Test', { userId: u.UserId }), dataType: 'json' })
                     .then(function (r) {
-                        Dashboard.alert(u.User + ': ' + r.Sent + ' / ' + r.Devices + ' cihaza gönderildi.');
+                        Dashboard.alert(T('{u}: {a} / {b} cihaza gönderildi.', { u: u.User, a: r.Sent, b: r.Devices }));
                         pushStatus();
                     })
-                    .catch(function () { Dashboard.alert('Gönderilemedi. Geçit adresini kontrol et.'); });
+                    .catch(function (r) { why(r, T('Gönderilemedi. Geçit adresini kontrol et.')); });
             }
 
             function pushReset(u) {
-                Dashboard.confirm(u.User + ' hesabının bütün cihaz kayıtları silinir (eski kurulumlardan kalanlar dahil). Bildirim alacak telefonda Poyraz Player\'ı bu hesapla bir kez açmak yeterli, kendiliğinden yeniden kaydolur.', 'Cihaz kayıtlarını sıfırla', function (ok) {
+                Dashboard.confirm(T('{u} hesabının bütün cihaz kayıtları silinir (eski kurulumlardan kalanlar dahil). Bildirim alacak telefonda Poyraz Player\'ı bu hesapla bir kez açmak yeterli, kendiliğinden yeniden kaydolur.', { u: u.User }), T('Cihaz kayıtlarını sıfırla'), function (ok) {
                     if (!ok) return;
                     ApiClient.fetch({ type: 'POST', url: ApiClient.getUrl('PoyrazTema/Push/Reset', { userId: u.UserId }), dataType: 'json' })
-                        .then(function (r) { Dashboard.alert(r.Removed + ' kayıt silindi. Şimdi telefonda Poyraz Player\'ı aç.'); pushStatus(); })
-                        .catch(function () { Dashboard.alert('Sıfırlanamadı.'); });
+                        .then(function (r) { Dashboard.alert(T('{n} kayıt silindi. Şimdi telefonda Poyraz Player\'ı aç.', { n: r.Removed })); pushStatus(); })
+                        .catch(function () { Dashboard.alert(T('Sıfırlanamadı.')); });
                 });
             }
 
@@ -390,7 +571,7 @@
             function why(r, text) {
                 (r && r.text ? r.text() : Promise.resolve('')).then(function (t) {
                     try { t = JSON.parse(t); } catch (e) { }
-                    Dashboard.alert(typeof t === 'string' && t && t.length < 300 && t.charAt(0) !== '<' ? t : text);
+                    Dashboard.alert(typeof t === 'string' && t && t.length < 300 && t.charAt(0) !== '<' ? S(t) : text);
                 }, function () { Dashboard.alert(text); });
             }
 
@@ -405,49 +586,50 @@
             function anLoad() {
                 anGet('').then(function (list) {
                     var box = page.querySelector('#anList'); box.textContent = '';
-                    if (!list.length) { box.appendChild(el('div', 'opacity:.7', 'Henüz duyuru yok.')); return; }
+                    if (!list.length) { box.appendChild(el('div', 'opacity:.7', T('Henüz duyuru yok.'))); return; }
                     list.forEach(function (a) {
                         var row = el('div', 'display:flex;flex-wrap:wrap;gap:.6em .8em;align-items:center;padding:.6em 0;border-top:1px solid rgba(255,255,255,.08)' + (a.Done ? ';opacity:.5' : ''));
                         var im = el('img', 'width:40px;height:60px;object-fit:cover;border-radius:4px;background:#222'); if (a.PosterPath) im.src = img(a.PosterPath); row.appendChild(im);
                         var t = el('div', 'flex:1 1 13em');
                         t.appendChild(el('div', 'font-weight:600', a.Title + (a.Year ? ' (' + a.Year + ')' : '')));
-                        t.appendChild(el('div', 'opacity:.7;font-size:.9em', a.Date + (a.Note ? ' · ' + a.Note : '') + ' · ' + (a.Users.length ? a.Users.length + ' kullanıcı' : 'herkes') + (a.Open && a.Open.length && !a.Done ? ' · yalnızca yeni bölümler' : '') +
-                            (a.Done ? '' : a.HasTrailer ? ' · fragman indirildi' : a.TrailerTries >= 3 ? ' · fragman bulunamadı' + (a.TrailerError ? ' (' + a.TrailerError + ')' : '') : a.TrailerError ? ' · fragman yeniden denenecek (' + a.TrailerError + ')' : ' · fragman indiriliyor') + (a.Done ? ' · kapandı' : a.Announced ? ' · duyuruldu' : ' · duyurulacak')));
+                        t.appendChild(el('div', 'opacity:.7;font-size:.9em', a.Date + (a.Note ? ' · ' + a.Note : '') + ' · ' + (a.Users.length ? T('{n} kullanıcı', { n: a.Users.length }) : T('herkes')) + (a.Open && a.Open.length && !a.Done ? ' · ' + T('yalnızca yeni bölümler') : '') +
+                            (a.Done ? '' : ' · ' + (a.HasTrailer ? T('fragman indirildi') : a.TrailerTries >= 3 ? T('fragman bulunamadı') : a.TrailerError ? T('fragman yeniden denenecek') : T('fragman indiriliyor'))
+                                + (a.HasTrailer || !a.TrailerError ? '' : ' (' + S(a.TrailerError) + ')')) + ' · ' + T(a.Done ? 'kapandı' : a.Announced ? 'duyuruldu' : 'duyurulacak')));
                         row.appendChild(t);
                         if (!a.Done) {
                             var dt = el('input', 'width:9.5em;margin-right:.4em'); dt.type = 'date'; dt.value = a.Date; dt.min = new Date().toISOString().slice(0, 10);
-                            dt.setAttribute('aria-label', 'Yeni tarih');
+                            dt.setAttribute('aria-label', T('Yeni tarih'));
                             dt.addEventListener('change', function () {
                                 if (!dt.value || dt.value === a.Date) return;
                                 anGet('/' + a.Id + '/Date', 'POST', { Date: dt.value })
-                                    .then(function () { Dashboard.alert(a.Announced ? 'Tarih değişti; kullanıcılara bildirim gidecek.' : 'Tarih değişti.'); anLoad(); })
-                                    .catch(function (r) { why(r, 'Tarih değiştirilemedi.'); dt.value = a.Date; });
+                                    .then(function () { Dashboard.alert(T(a.Announced ? 'Tarih değişti; kullanıcılara bildirim gidecek.' : 'Tarih değişti.')); anLoad(); })
+                                    .catch(function (r) { why(r, T('Tarih değiştirilemedi.')); dt.value = a.Date; });
                             });
                             row.appendChild(dt);
                         }
-                        var del = el('button', '', 'Sil'); del.className = 'raised emby-button'; del.setAttribute('is', 'emby-button'); del.type = 'button';
+                        var del = el('button', '', T('Sil')); del.className = 'raised emby-button'; del.setAttribute('is', 'emby-button'); del.type = 'button';
                         del.addEventListener('click', function () { anGet('/' + a.Id, 'DELETE').then(anLoad); });
                         row.appendChild(del);
                         box.appendChild(row);
                     });
                 });
             }
-            var seasonName = function (n) { return n > 0 ? n + '. sezon' : n === 0 ? 'Özel bölümler' : 'Sezonu bilinmeyenler'; };
+            var seasonName = function (n) { return n > 0 ? T('{n}. sezon', { n: n }) : T(n === 0 ? 'Özel bölümler' : 'Sezonu bilinmeyenler'); };
             // Dizi sunucudaysa: şimdiki bölümler açık kalır, yeni gelenler gizlenir. Önceden yüklenmiş yeni sezon da seçilebilir.
             function anSeasons(x) {
                 var box = page.querySelector('#anSeasons'); box.style.display = 'none'; box.textContent = '';
-                var note = page.querySelector('#anNote'); note.placeholder = 'ör. Sinemalardan sonra ilk kez burada';
+                var note = page.querySelector('#anNote'); note.placeholder = T('ör. Sinemalardan sonra ilk kez burada');
                 if (x.Kind !== 'tv') return;
                 anGet('/Seasons?tmdbId=' + x.TmdbId + '&title=' + encodeURIComponent(x.Title) + (x.Year ? '&year=' + x.Year : '')).then(function (l) {
                     if (anPick !== x || !l.length) return;
                     var last = l.reduce(function (a, b) { return b.Number > a.Number ? b : a; });
-                    note.placeholder = 'ör. ' + (Math.max(last.Number, 0) + (last.Fresh ? 0 : 1)) + '. sezon';
-                    box.appendChild(el('div', 'margin-bottom:.5em', 'Bu dizi sunucunda var. Şu anki bölümler açık kalır; bundan sonra ekleyeceklerin yayın gününe kadar gizlenir. Yeni sezonu önceden yüklediysen onu da işaretle:'));
+                    note.placeholder = T('ör. {t}', { t: seasonName(Math.max(last.Number, 0) + (last.Fresh ? 0 : 1)) });
+                    box.appendChild(el('div', 'margin-bottom:.5em', T('Bu dizi sunucunda var. Şu anki bölümler açık kalır; bundan sonra ekleyeceklerin yayın gününe kadar gizlenir. Yeni sezonu önceden yüklediysen onu da işaretle:')));
                     l.forEach(function (s) {
                         var lb = el('label', 'display:block;margin:.35em 0');
                         var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = s.Number; cb.checked = s.Fresh; cb.className = 'anSeason';
                         lb.appendChild(cb);
-                        lb.appendChild(document.createTextNode(' ' + seasonName(s.Number) + ' (' + s.Episodes + ' bölüm)' + (s.Fresh ? ' · yeni eklenmiş' : '')));
+                        lb.appendChild(document.createTextNode(' ' + seasonName(s.Number) + ' (' + T('{n} bölüm', { n: s.Episodes }) + ')' + (s.Fresh ? ' · ' + T('yeni eklenmiş') : '')));
                         box.appendChild(lb);
                     });
                     box.style.display = '';
@@ -457,10 +639,10 @@
             page.querySelector('#anSearch').addEventListener('click', function () {
                 var q = page.querySelector('#anQ').value.trim(); if (!q) return;
                 var kind = page.querySelector('#anKind').value;
-                var box = page.querySelector('#anResults'); box.textContent = 'Aranıyor…';
+                var box = page.querySelector('#anResults'); box.textContent = T('Aranıyor…');
                 anGet('/Search?q=' + encodeURIComponent(q) + '&kind=' + kind).then(function (r) {
                     box.textContent = '';
-                    if (!r.length) { box.textContent = 'Bulunamadı.'; return; }
+                    if (!r.length) { box.textContent = T('Bulunamadı.'); return; }
                     r.forEach(function (x) {
                         var c = el('button', 'width:110px;padding:0;border:2px solid transparent;border-radius:8px;background:none;color:inherit;text-align:left;cursor:pointer');
                         c.type = 'button';
@@ -477,7 +659,7 @@
                         });
                         box.appendChild(c);
                     });
-                }).catch(function () { box.textContent = 'Aranamadı.'; });
+                }).catch(function () { box.textContent = T('Aranamadı.'); });
             });
             page.querySelector('#anQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); page.querySelector('#anSearch').click(); } });
             page.querySelector('#anAll').addEventListener('change', function (e) {
@@ -497,10 +679,10 @@
             page.querySelector('#anAdd').addEventListener('click', function () {
                 if (!anPick) return;
                 var date = page.querySelector('#anDate').value;
-                if (!date) { Dashboard.alert('Yayın tarihini seç.'); return; }
+                if (!date) { Dashboard.alert(T('Yayın tarihini seç.')); return; }
                 var users = page.querySelector('#anAll').checked ? [] :
                     Array.prototype.map.call(page.querySelectorAll('.anUser:checked'), function (c) { return c.value; });
-                if (!page.querySelector('#anAll').checked && !users.length) { Dashboard.alert('En az bir kullanıcı seç.'); return; }
+                if (!page.querySelector('#anAll').checked && !users.length) { Dashboard.alert(T('En az bir kullanıcı seç.')); return; }
                 anGet('', 'POST', { TmdbId: anPick.TmdbId, Kind: anPick.Kind, Title: anPick.Title, Year: anPick.Year, PosterPath: anPick.PosterPath,
                     Overview: anPick.Overview, Date: date, Note: page.querySelector('#anNote').value.trim(), Users: users,
                     HideSeasons: page.querySelector('#anSeasons').style.display === 'none' ? undefined
@@ -510,12 +692,13 @@
                         page.querySelector('#anSeasons').style.display = 'none';
                         page.querySelector('#anNote').value = ''; anLoad();
                         var s = r.HiddenSeasons || [];
-                        Dashboard.alert('Duyuru eklendi. Bildirim bir dakika içinde gider.'
-                            + (!r.InLibrary ? '' : !r.Open ? ' Bu yapım zaten sunucunda: o güne kadar yöneticiler dışında herkesten gizlenecek.'
-                                : ' Dizinin şu anki ' + r.Open + ' bölümü açık kalır; ' + (s.length ? s.map(seasonName).join(', ') + ' ve ' : '')
-                                    + 'yeni ekleyeceklerin o güne kadar gizlenir.'));
+                        Dashboard.alert(T('Duyuru eklendi. Bildirim bir dakika içinde gider.')
+                            + (!r.InLibrary ? '' : ' ' + (!r.Open ? T('Bu yapım zaten sunucunda: o güne kadar yöneticiler dışında herkesten gizlenecek.')
+                                : T('Dizinin şu anki {n} bölümü açık kalır.', { n: r.Open }) + ' ' + (s.length
+                                    ? T('{s} ve yeni ekleyeceklerin o güne kadar gizlenir.', { s: s.map(seasonName).join(', ') })
+                                    : T('Yeni ekleyeceklerin o güne kadar gizlenir.')))));
                     })
-                    .catch(function (r) { why(r, 'Eklenemedi. Tarih geçmişte olabilir.'); });
+                    .catch(function (r) { why(r, T('Eklenemedi. Tarih geçmişte olabilir.')); });
             });
             page.addEventListener('pageshow', anLoad);
         })();

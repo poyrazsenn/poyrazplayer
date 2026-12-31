@@ -6,7 +6,7 @@ using MediaBrowser.Model.Serialization;
 
 namespace Jellyfin.Plugin.PoyrazTema;
 
-/// <summary>Poyraz Tema: tema müziği olmayan film ve dizilere YouTube'dan tema müziği bulur.</summary>
+/// <summary>Poyraz Tema: tema müziği, fragman, kilit ekranı bildirimi, duyuru ve misafir hesabı.</summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
     public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
@@ -21,7 +21,9 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public override Guid Id => Guid.Parse("5eacc010-65b0-4df5-b3de-6958a110efcb");
 
-    public override string Description => "Tema müziği olmayan film ve dizilere YouTube'dan tema müziği bulur (Themerr'in boş bıraktıkları için).";
+    public override string Description => Dil.T(
+        "Poyraz Player'ın sunucu tarafı: eksik tema müziklerini ve fragmanları bulur, kilit ekranı bildirimleri gönderir, gelecek film ve dizileri duyurur.",
+        "The server side of Poyraz Player: finds missing theme music and trailers, sends lock screen notifications and announces upcoming movies and shows.");
 
     public IEnumerable<PluginPageInfo> GetPages()
     {
