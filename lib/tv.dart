@@ -172,6 +172,14 @@ bool tvMove(TraversalDirection d) {
         }
         if (best == null || side(x.$2) < side(best.$2)) best = x;
       }
+      // sayfanın ana düğmesi (Oynat) aşağı inerken yanındaki, az daha yukarıda başlayan simgelere yenilmesin
+      if (down && !(best!.$1 is _TvNode && (best!.$1 as _TvNode).prefer)) {
+        final main = [
+          for (final x in l)
+            if (x.$1 is _TvNode && (x.$1 as _TvNode).first && gap(x.$2) <= near + 44) x,
+        ]..sort((a, b) => side(a.$2).compareTo(side(b.$2)));
+        if (main.isNotEmpty) best = main.first;
+      }
     }
   }
   if (best == null) return _scroll(f.context!, d);

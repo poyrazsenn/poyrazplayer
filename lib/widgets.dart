@@ -192,7 +192,7 @@ class ActionStrip extends StatelessWidget {
   Widget build(BuildContext context) => isSplit(context)
       ? LayoutBuilder(builder: (_, c) {
           // iki sütunlu yatay iPad'de eşit aralıklı ızgara
-          final n = max(2, c.maxWidth ~/ 100);
+          final n = max(2, c.maxWidth ~/ (kTv ? 90 : 100));
           return Wrap(runSpacing: 18, children: [for (final x in children) SizedBox(width: c.maxWidth / n, child: Center(child: x))]);
         })
       : LayoutBuilder(

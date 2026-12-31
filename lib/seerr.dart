@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'api.dart';
 import 'discover.dart' show Discover;
 import 'nav.dart';
+import 'tv.dart' show kTv;
 import 'util.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -492,6 +493,8 @@ class _SeerrSettingsScreenState extends State<SeerrSettingsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
           sliver: SliverList.list(children: [
             const T(
+                kTv ? 'Anahtar Seerr\'de Ayarlar → Genel sayfasında. Uzun olduğu için telefonuna Google TV uygulamasını kur: '
+                'kutu seçiliyken oradaki klavyeye yapıştırabilirsin. Anahtar sadece bu televizyonda saklanır.' :
                 'Seerr\'de Ayarlar → Genel sayfasındaki "API Anahtarı"nı kopyalayıp buraya yapıştır. '
                 'Anahtar sadece bu telefonda saklanır.',
                 style: TextStyle(color: Color(0x8CF5F5F7), height: 1.4)),

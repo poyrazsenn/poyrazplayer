@@ -249,6 +249,7 @@ const Map<String, String> kEn = {
   'Henüz istek yok. Ara sekmesinde sunucuda olmayan bir film arayınca "İste" çıkar.': 'No requests yet. Search for a movie that isn’t on your server and a "Request" button appears.',
   '{d} istendi': 'Requested on {d}',
   'Bağlandı. Artık aramada "İste" düğmesi çıkar.': 'Connected. Search now shows a "Request" button.',
+  'Anahtar Seerr\'de Ayarlar → Genel sayfasında. Uzun olduğu için telefonuna Google TV uygulamasını kur: kutu seçiliyken oradaki klavyeye yapıştırabilirsin. Anahtar sadece bu televizyonda saklanır.': 'The key is in Seerr under Settings → General. It is long, so install the Google TV app on your phone: with the box selected, you can paste it using the keyboard there. The key is stored only on this TV.',
   'Seerr\'de Ayarlar → Genel sayfasındaki "API Anahtarı"nı kopyalayıp buraya yapıştır. Anahtar sadece bu telefonda saklanır.': 'Copy the "API Key" from Settings → General in Seerr and paste it here. The key is only stored on this phone.',
   'Seerr adresi (http://sunucu:5055)': 'Seerr address (http://server:5055)',
   'API anahtarı': 'API key',
