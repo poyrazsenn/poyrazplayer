@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart' show SK2Transaction;
@@ -47,6 +48,17 @@ class Supporter {
     ('AppIcon-Altin', 'Altın', 'Altin'),
   ];
 
+  /// Yılbaşı simgesi: herkese ücretsiz, yalnızca 24 Aralık – 3 Ocak arasında sunulur; sonra önceki simge geri gelir
+  static const snow = ('AppIcon-Kar', 'Kar', 'Kar');
+
+  /// Bugün (testler değiştirir)
+  DateTime Function() clock = DateTime.now;
+  bool get season => Splash.isNewYear(clock());
+
+  /// Ayarlar'da görünen simgeler
+  List<(String?, String, String)> get shownIcons => [if (season) snow, ...icons];
+  static bool isFree(String? name) => name == null || name == snow.$1;
+
   /// (anahtar, ad) — Cam bugünkü ana sayfa, herkese açık
   static const homes = [
     ('cam', 'Cam'),
@@ -80,6 +92,7 @@ class Supporter {
     try {
       icon.value = await _ch.invokeMethod<String>('icon');
     } catch (_) {}
+    unawaited(Splash.done.then((_) => endSeason()));
     if (!kStore) return;
     _sub = InAppPurchase.instance.purchaseStream.listen(_onPurchases, onError: (_) => busy.value = false);
     // iade denetimi açılışı bekletmesin; simge değişirse iOS'un penceresi de animasyonun üstüne binmesin
@@ -131,7 +144,8 @@ class Supporter {
     home.value = 'cam';
     _applyTheme('light');
     rebuildAll();
-    if (icon.value != null) await setIcon(null);
+    await p.remove('snowPrev'); // yılbaşından sonra paketin simgesine dönmesin
+    if (!isFree(icon.value)) await setIcon(null);
   }
 
   void _applyTheme(String key) {
@@ -153,15 +167,45 @@ class Supporter {
 
   /// iOS bir onay penceresi gösterir ("Simgesini değiştirdin"); geri dönüş: başarılı mı
   Future<bool> setIcon(String? name) async {
-    if (name != null && !unlocked.value) return false;
+    if (!isFree(name) && !unlocked.value) return false;
+    final before = icon.value;
     try {
       final ok = await _ch.invokeMethod<bool>('setIcon', name) ?? false;
-      if (ok) icon.value = name;
-      return ok;
+      if (!ok) return false;
+      icon.value = name;
+      if (name != snow.$1) {
+        await Api.I.prefs.remove('snowPrev');
+      } else if (before != name) {
+        await Api.I.prefs.setString('snowPrev', before ?? '');
+      }
+      return true;
     } catch (_) {
       return false;
     }
   }
+
+  bool _ending = false;
+
+  /// Yılbaşı geçtiyse kar simgesinden önceki simgeye döner. Olmazsa sonraki açılışta yeniden dener.
+  Future<void> endSeason() async {
+    if (_ending || season || icon.value != snow.$1) return;
+    _ending = true;
+    try {
+      final prev = Api.I.prefs.getString('snowPrev') ?? '';
+      await setIcon(unlocked.value && icons.any((i) => i.$1 == prev) ? prev : null);
+    } finally {
+      _ending = false;
+    }
+  }
+
+  /// Yılbaşı simgesi sorulsun mu: yılda bir kez, yalnızca iPhone ve iPad'de
+  bool get askSnow =>
+      defaultTargetPlatform == TargetPlatform.iOS &&
+      season &&
+      icon.value != snow.$1 &&
+      Api.I.prefs.getInt('snowAsk') != Splash.yearOf(clock());
+
+  Future<void> snowAsked() => Api.I.prefs.setInt('snowAsk', Splash.yearOf(clock()));
 
   /// Fiyatı App Store'dan (ülkenin para birimiyle) al
   Future<ProductDetails?> load() async {
@@ -247,6 +291,37 @@ class Supporter {
   void dispose() => _sub?.cancel();
 }
 
+/// Yılbaşında bir kez: "Yılbaşı simgesini kullanmak ister misin?"
+Future<void> askSnowIcon(BuildContext context) async {
+  final s = Supporter.I;
+  if (!s.askSnow) return;
+  await s.snowAsked();
+  if (!context.mounted) return;
+  final yes = await showIosSheet<bool>(
+    context,
+    maxWidth: 480,
+    builder: (c) => SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(32, 30, 32, 20),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ClipRRect(borderRadius: BorderRadius.circular(24), child: Image.asset('assets/alt_icons/${Supporter.snow.$3}.png', width: 104, height: 104)),
+        const SizedBox(height: 20),
+        const T('Yılbaşı simgesini kullanmak ister misin?',
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.5)),
+        const SizedBox(height: 10),
+        const T('Ana ekrandaki simge kar yağışlı olur. 3 Ocak\'tan sonra uygulamayı açtığında şimdiki simgen geri gelir.',
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.4, color: Color(0xB3F5F5F7))),
+        const SizedBox(height: 26),
+        PillButton('Kullan', height: 54, expand: true, onTap: () => Navigator.pop(c, true)),
+        const SizedBox(height: 6),
+        CupertinoButton(onPressed: () => Navigator.pop(c, false), child: const T('Şimdi değil', style: TextStyle(fontSize: 16, color: Color(0xB3F5F5F7)))),
+      ]),
+    ),
+  );
+  if (yes != true) return;
+  final ok = await s.setIcon(Supporter.snow.$1);
+  if (!ok && context.mounted) iosToast(context, 'Simge değiştirilemedi.');
+}
+
 /// Ayarlar → Geliştiriciyi destekle
 class SupporterScreen extends StatefulWidget {
   final bool? beta; // yalnızca testler verir
@@ -303,7 +378,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
               child: Row(children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: Image.asset('assets/alt_icons/${Supporter.icons.firstWhere((i) => i.$1 == s.icon.value, orElse: () => Supporter.icons.first).$3}.png',
+                  child: Image.asset('assets/alt_icons/${[...Supporter.icons, Supporter.snow].firstWhere((i) => i.$1 == s.icon.value, orElse: () => Supporter.icons.first).$3}.png',
                       width: 60, height: 60),
                 ),
                 const SizedBox(width: 14),
@@ -334,10 +409,10 @@ class _SupporterScreenState extends State<SupporterScreen> {
                   mainAxisSpacing: 12,
                   childAspectRatio: wideLayout(context) ? 1.05 : 1.2,
                   children: [
-                    for (final i in Supporter.icons)
+                    for (final i in s.shownIcons)
                       Pressable(
                         onTap: () async {
-                          if (i.$1 != null && !on) return _locked();
+                          if (!Supporter.isFree(i.$1) && !on) return _locked();
                           HapticFeedback.selectionClick();
                           await s.setIcon(i.$1);
                         },
@@ -354,7 +429,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
                                 child: Image.asset('assets/alt_icons/${i.$3}.png', width: 60, height: 60),
                               ),
                             ),
-                            if (i.$1 != null && !on)
+                            if (!Supporter.isFree(i.$1) && !on)
                               const Positioned(
                                 right: -4,
                                 bottom: -4,

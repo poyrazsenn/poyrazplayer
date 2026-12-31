@@ -209,6 +209,123 @@ void main() {
     expect(s.unlocked.value, isFalse);
   });
 
+  group('yılbaşı simgesi', () {
+    const kar = 'AppIcon-Kar';
+    final yilbasi = DateTime(2027, 12, 31, 21), sonra = DateTime(2028, 1, 4, 9);
+    setUp(() async {
+      await Api.I.prefs.clear();
+      s.unlocked.value = false;
+      s.clock = () => yilbasi;
+      await s.setIcon(null);
+      icons.clear();
+    });
+    tearDown(() => s.clock = DateTime.now);
+
+    test('paketi olmayan da kullanır, süre bitince varsayılana döner', () async {
+      expect(await s.setIcon('AppIcon-Gece'), isFalse);
+      expect(await s.setIcon(kar), isTrue);
+      await s.endSeason();
+      expect(s.icon.value, kar, reason: 'süre bitmeden dönmemeli');
+      s.clock = () => sonra;
+      await s.endSeason();
+      expect(s.icon.value, isNull);
+      expect(icons, [kar, null]);
+      await s.endSeason();
+      expect(icons.length, 2, reason: 'bir kez dönmeli');
+    });
+
+    test('destekçinin kendi simgesi geri gelir', () async {
+      s.unlocked.value = true;
+      await s.setIcon('AppIcon-Gece');
+      await s.setIcon(kar);
+      await s.setIcon(kar);
+      s.clock = () => sonra;
+      await s.endSeason();
+      expect(s.icon.value, 'AppIcon-Gece');
+    });
+
+    test('kar simgesindeyken paket iade edilirse kar kalır, sonra varsayılana döner', () async {
+      s.unlocked.value = true;
+      await s.setIcon('AppIcon-Gece');
+      await s.setIcon(kar);
+      await s.lock();
+      expect(s.icon.value, kar);
+      s.clock = () => sonra;
+      await s.endSeason();
+      expect(s.icon.value, isNull);
+    });
+
+    test('yalnızca o günlerde, yılda bir kez sorulur', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        expect(s.askSnow, isTrue);
+        await s.snowAsked();
+        expect(s.askSnow, isFalse);
+        s.clock = () => DateTime(2028, 1, 2);
+        expect(s.askSnow, isFalse, reason: 'aynı yılbaşı');
+        s.clock = () => DateTime(2028, 12, 24);
+        expect(s.askSnow, isTrue);
+        s.clock = () => DateTime(2028, 12, 23);
+        expect(s.askSnow, isFalse);
+        expect(s.shownIcons.any((i) => i.$1 == kar), isFalse);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('soru açılır, Kullan simgeyi değiştirir', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      t.view.devicePixelRatio = 2;
+      t.view.physicalSize = const Size(780, 1688);
+      addTearDown(t.view.reset);
+      final key = GlobalKey();
+      late BuildContext ctx;
+      await t.pumpWidget(RepaintBoundary(
+        key: key,
+        child: CupertinoApp(
+          debugShowCheckedModeBanner: false,
+          theme: const CupertinoThemeData(
+            brightness: Brightness.dark,
+            primaryColor: kAccentDefault,
+            scaffoldBackgroundColor: kBg,
+            textTheme: CupertinoTextThemeData(
+                textStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7))),
+          ),
+          home: Builder(builder: (c) {
+            ctx = c;
+            return const SupporterScreen(beta: false);
+          }),
+        ),
+      ));
+      await t.pump();
+      Future<void> shot(String name) async {
+        await t.runAsync(() async {
+          for (final e in find.byType(Image).evaluate()) {
+            await precacheImage((e.widget as Image).image, e);
+          }
+        });
+        await t.pump(const Duration(milliseconds: 500));
+        await t.runAsync(() async {
+          final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 2);
+          File('build/preview/$name.png').writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+        });
+      }
+
+      await shot('kar-ayarlar');
+      unawaited(askSnowIcon(ctx));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.text('Yılbaşı simgesini kullanmak ister misin?'), findsOneWidget);
+      await shot('kar-soru');
+      await t.tap(find.text('Kullan'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+      expect(s.icon.value, kar);
+      expect(s.askSnow, isFalse);
+      debugDefaultTargetPlatformOverride = null;
+    });
+  });
+
   testWidgets('beta sürümde "Paketi sıfırla" görünür ve kilitler; App Store sürümünde yoktur', (t) async {
     expect(kBeta, kVersion.contains('beta'));
     await t.runAsync(decorated);
