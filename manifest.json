@@ -3,6 +3,14 @@
     "guid": "5eacc010-65b0-4df5-b3de-6958a110efcb",
     "versions": [
       {
+        "version": "1.16.0.0",
+        "changelog": "Poyraz Tema 1.16.0.0: send your users a message of your own (e.g. a New Year greeting), now or at a time you choose. / Kullanıcılarına kendi mesajını yolla (ör. yeni yıl mesajı), hemen ya da seçtiğin saatte",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.16.0.0/poyraz-tema_1.16.0.0.zip",
+        "checksum": "088800c9ab5317b9a1fdbcc4b8701e30",
+        "timestamp": "2026-12-31T21:51:56Z"
+      },
+      {
         "version": "1.15.1.0",
         "changelog": "Poyraz Tema 1.15.1.0: the settings page, scheduled tasks and this description are now in English too; the page follows your Jellyfin language. / Ayar sayfası, görevler ve bu açıklama artık İngilizce de var; sayfa Jellyfin'in diline uyar; a show's new season can be announced right after an earlier announcement of it has gone live; the notification status is clearer while the server starts. / Günü gelmiş duyurusu olan diziye hemen yeni sezon duyurusu yapılabilir; sunucu açılırken bildirim durumu doğru yazar",
         "targetAbi": "12.0.0.0",
@@ -33,14 +41,6 @@
         "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.13.0.0/poyraz-tema_1.13.0.0.zip",
         "checksum": "7fa0d74c943bb22d129c702340975b1a",
         "timestamp": "2026-12-23T10:50:04Z"
-      },
-      {
-        "version": "1.12.1.0",
-        "changelog": "Poyraz Tema 1.12.1.0: misafir hesapları (süresi dolunca kendiliğinden silinir); deneme bildirimi ve cihaz sıfırlama hesap başına, okunmayan düğmeler düzeltildi",
-        "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/poyrazsenn/poyrazplayer/releases/download/tema-v1.12.1.0/poyraz-tema_1.12.1.0.zip",
-        "checksum": "2a27d15e5b1d5b24f7b12a228db18a15",
-        "timestamp": "2026-12-22T13:54:53Z"
       }
     ],
     "name": "Poyraz Tema",
