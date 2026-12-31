@@ -53,6 +53,11 @@ public class PushService : BackgroundService
     private const string RemoteConfigUrl = "https://raw.githubusercontent.com/poyrazsenn/poyrazplayer/sidestore/config.json";
 
     private static string _remoteGateway = string.Empty;
+    private static volatile bool _remoteTried;
+
+    /// <summary>Sunucu yeni açıldı, geçidin adresi daha sorulmadı (ilk dakika).</summary>
+    public static bool Starting => !_remoteTried && GatewayUrl.Length == 0;
+
     private DateTime _remoteAt = DateTime.MinValue;
 
     /// <summary>Geçit adresi: ayarlardaki (kendi geçidini çalıştıranlar) → uzaktan ayar → derlemedeki.</summary>
@@ -93,7 +98,12 @@ public class PushService : BackgroundService
         }
         catch (Exception e) when (!ct.IsCancellationRequested)
         {
+            _remoteAt = DateTime.UtcNow.AddMinutes(-55); // bir saat değil, beş dakika sonra yeniden dene
             _log.LogDebug(Dil.T("Poyraz Push: uzaktan ayar okunamadı: {Msg}", "Poyraz Push: couldn't read the remote settings: {Msg}"), e.Message);
+        }
+        finally
+        {
+            _remoteTried = true;
         }
     }
 

@@ -295,7 +295,8 @@
                 'Tema müziği indirildi.': 'Theme music downloaded.',
                 'Fragman indirildi.': 'Trailer downloaded.',
                 // bildirim alan hesaplar
-                'Bu eklenti sürümünde geçit adresi yok; bildirimler kapalı.': 'This build of the plugin has no gateway address, so notifications are off.',
+                'Bildirimler açılıyor, bir dakika içinde hazır olur.': 'Notifications are starting up and will be ready within a minute.',
+                'Bildirim geçidinin adresi alınamadı; birkaç dakikada bir yeniden denenir. Sunucunun internete çıkabildiğini denetle.': 'Couldn\'t get the notification gateway\'s address; it is retried every few minutes. Check that the server can reach the internet.',
                 'Bildirim alan hesaplar:': 'Accounts that get notifications:',
                 'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Profil → Bildirimler).': 'No device has turned on notifications yet (Poyraz Player → Profile → Notifications).',
                 '{n} cihaz': '{n} device || {n} devices',
@@ -329,7 +330,7 @@
                 'Yapım, tarih ya da not geçersiz.': 'The title, date or note isn\'t valid.',
                 'Tarih geçmişte.': 'The date is in the past.',
                 'Tarih geçersiz.': 'The date isn\'t valid.',
-                'Bu yapım zaten duyuruldu. Tarihini aşağıdaki listeden değiştirebilirsin.': 'This title has already been announced. You can change its date in the list below.',
+                'Bu yapımın duyurusu zaten var. Tarihini aşağıdaki listeden değiştirebilirsin; yeni bir duyuru için önce onu sil.': 'This title already has an announcement. You can change its date in the list below; to make a new one, delete it first.',
                 'Kullanıcı bulunamadı.': 'User not found.',
                 'Bildirim geçidi ayarlı değil.': 'The notification gateway isn\'t set up.'
             };
@@ -494,8 +495,12 @@
                 ApiClient.fetch({ type: 'GET', url: ApiClient.getUrl('PoyrazTema/Push/Status'), dataType: 'json' })
                     .then(function (r) {
                         var users = r.Users || [];
-                        st.textContent = !r.Gateway
-                            ? T('Bu eklenti sürümünde geçit adresi yok; bildirimler kapalı.')
+                        // sunucu yeni açıldı: geçidin adresi ilk dakikanın sonunda alınır, satır kendiliğinden yenilenir
+                        if (r.Starting) setTimeout(function () { if (document.body.contains(page)) pushStatus(); }, 10000);
+                        st.textContent = r.Starting
+                            ? T('Bildirimler açılıyor, bir dakika içinde hazır olur.')
+                            : !r.Gateway
+                            ? T('Bildirim geçidinin adresi alınamadı; birkaç dakikada bir yeniden denenir. Sunucunun internete çıkabildiğini denetle.')
                             : T(users.length ? 'Bildirim alan hesaplar:' : 'Henüz bildirim açmış bir cihaz yok (Poyraz Player → Profil → Bildirimler).');
                         box.textContent = '';
                         users.forEach(function (u) {

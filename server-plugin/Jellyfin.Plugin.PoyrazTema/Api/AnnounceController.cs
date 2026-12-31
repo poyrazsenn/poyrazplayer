@@ -177,10 +177,17 @@ public class AnnounceController : ControllerBase
 
         var error = AnnouncementStore.Update(l =>
         {
+            // Günü gelip açılmış dizi duyurusu ertesi güne kadar listede durur; yeni sezonun duyurusuna engel olmasın.
+            // ("Bugün yayında" kapanmış duyuruyu da gösterir.)
+            if (a.Kind == "tv")
+            {
+                l.Where(x => !x.Done && x.Kind == "tv" && x.TmdbId == a.TmdbId && x.Released.Length > 0).ToList().ForEach(x => x.Done = true);
+            }
+
             // aynı yapımın iki tarihi olursa biri kilitler, öbürü açar
             if (l.Any(x => !x.Done && x.Kind == a.Kind && x.TmdbId == a.TmdbId))
             {
-                return "Bu yapım zaten duyuruldu. Tarihini aşağıdaki listeden değiştirebilirsin.";
+                return "Bu yapımın duyurusu zaten var. Tarihini aşağıdaki listeden değiştirebilirsin; yeni bir duyuru için önce onu sil.";
             }
 
             if (l.Count(x => !x.Done) >= 50)
