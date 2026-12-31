@@ -286,7 +286,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       await Splash.done; // yenilikler penceresi animasyonun altında açılmasın
       if (!mounted) return;
       await showWhatsNew(context);
-      if (mounted) await askSnowIcon(context);
+      await Supporter.I.startSeason();
       if (Hdr.turnedOff && mounted) {
         Hdr.turnedOff = false;
         iosToast(context, 'HDR görüntü kapatıldı: son HDR filmde uygulama kapandı.', duration: const Duration(seconds: 6));
@@ -500,7 +500,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (away >= 10 && Api.I.token.isNotEmpty) resumeBus.value++;
       _boot();
       _online();
-      unawaited(Supporter.I.endSeason());
       Notes.I.refresh();
       if (mounted) checkRequired(context);
     }

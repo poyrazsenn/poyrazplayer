@@ -48,15 +48,13 @@ class Supporter {
     ('AppIcon-Altin', 'Altın', 'Altin'),
   ];
 
-  /// Yılbaşı simgesi: herkese ücretsiz, yalnızca 24 Aralık – 3 Ocak arasında sunulur; sonra önceki simge geri gelir
+  /// Yılbaşı simgesi: herkese ücretsiz, 24 Aralık – 3 Ocak arasında kendiliğinden gelir; sonra önceki simge döner
   static const snow = ('AppIcon-Kar', 'Kar', 'Kar');
 
   /// Bugün (testler değiştirir)
   DateTime Function() clock = DateTime.now;
   bool get season => Splash.isNewYear(clock());
 
-  /// Ayarlar'da görünen simgeler
-  List<(String?, String, String)> get shownIcons => [if (season) snow, ...icons];
   static bool isFree(String? name) => name == null || name == snow.$1;
 
   /// (anahtar, ad) — Cam bugünkü ana sayfa, herkese açık
@@ -184,6 +182,12 @@ class Supporter {
     }
   }
 
+  /// Kar simgesinden önceki simge (paket kapandıysa varsayılan)
+  Future<bool> _restoreIcon() {
+    final prev = Api.I.prefs.getString('snowPrev') ?? '';
+    return setIcon(unlocked.value && icons.any((i) => i.$1 == prev) ? prev : null);
+  }
+
   bool _ending = false;
 
   /// Yılbaşı geçtiyse kar simgesinden önceki simgeye döner. Olmazsa sonraki açılışta yeniden dener.
@@ -191,21 +195,30 @@ class Supporter {
     if (_ending || season || icon.value != snow.$1) return;
     _ending = true;
     try {
-      final prev = Api.I.prefs.getString('snowPrev') ?? '';
-      await setIcon(unlocked.value && icons.any((i) => i.$1 == prev) ? prev : null);
+      await _restoreIcon();
     } finally {
       _ending = false;
     }
   }
 
-  /// Yılbaşı simgesi sorulsun mu: yılda bir kez, yalnızca iPhone ve iPad'de
-  bool get askSnow =>
-      defaultTargetPlatform == TargetPlatform.iOS &&
-      season &&
-      icon.value != snow.$1 &&
-      Api.I.prefs.getInt('snowAsk') != Splash.yearOf(clock());
+  /// Kar simgesi kendiliğinden gelsin mi (Ayarlar'daki anahtar; kapatan sonraki yıllarda da görmez)
+  bool get snowAuto => Api.I.prefs.getBool('snowOn') ?? true;
 
-  Future<void> snowAsked() => Api.I.prefs.setInt('snowAsk', Splash.yearOf(clock()));
+  /// 24 Aralık'tan sonraki ilk açılışta varsayılan simgeyi kar simgesine çevirir. Yılbaşı başına bir kez: o günlerde
+  /// varsayılana dönen yeniden kar görmez. Paketten simge seçmiş olana dokunmaz.
+  Future<void> startSeason() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS || !season || !snowAuto || icon.value != null) return;
+    final y = Splash.yearOf(clock());
+    if (Api.I.prefs.getInt('snowYear') == y) return;
+    if (await setIcon(snow.$1)) await Api.I.prefs.setInt('snowYear', y);
+  }
+
+  /// Ayarlar'daki anahtar
+  Future<bool> setSnow(bool on) async {
+    await Api.I.prefs.setBool('snowOn', on);
+    if (on) return setIcon(snow.$1);
+    return icon.value != snow.$1 || await _restoreIcon();
+  }
 
   /// Fiyatı App Store'dan (ülkenin para birimiyle) al
   Future<ProductDetails?> load() async {
@@ -289,37 +302,6 @@ class Supporter {
   }
 
   void dispose() => _sub?.cancel();
-}
-
-/// Yılbaşında bir kez: "Yılbaşı simgesini kullanmak ister misin?"
-Future<void> askSnowIcon(BuildContext context) async {
-  final s = Supporter.I;
-  if (!s.askSnow) return;
-  await s.snowAsked();
-  if (!context.mounted) return;
-  final yes = await showIosSheet<bool>(
-    context,
-    maxWidth: 480,
-    builder: (c) => SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(32, 30, 32, 20),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ClipRRect(borderRadius: BorderRadius.circular(24), child: Image.asset('assets/alt_icons/${Supporter.snow.$3}.png', width: 104, height: 104)),
-        const SizedBox(height: 20),
-        const T('Yılbaşı simgesini kullanmak ister misin?',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.5)),
-        const SizedBox(height: 10),
-        const T('Ana ekrandaki simge kar yağışlı olur. 3 Ocak\'tan sonra uygulamayı açtığında şimdiki simgen geri gelir.',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.4, color: Color(0xB3F5F5F7))),
-        const SizedBox(height: 26),
-        PillButton('Kullan', height: 54, expand: true, onTap: () => Navigator.pop(c, true)),
-        const SizedBox(height: 6),
-        CupertinoButton(onPressed: () => Navigator.pop(c, false), child: const T('Şimdi değil', style: TextStyle(fontSize: 16, color: Color(0xB3F5F5F7)))),
-      ]),
-    ),
-  );
-  if (yes != true) return;
-  final ok = await s.setIcon(Supporter.snow.$1);
-  if (!ok && context.mounted) iosToast(context, 'Simge değiştirilemedi.');
 }
 
 /// Ayarlar → Geliştiriciyi destekle
@@ -409,7 +391,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
                   mainAxisSpacing: 12,
                   childAspectRatio: wideLayout(context) ? 1.05 : 1.2,
                   children: [
-                    for (final i in s.shownIcons)
+                    for (final i in Supporter.icons)
                       Pressable(
                         onTap: () async {
                           if (!Supporter.isFree(i.$1) && !on) return _locked();
@@ -448,6 +430,36 @@ class _SupporterScreenState extends State<SupporterScreen> {
                 ),
               ),
             ),
+
+            if (s.season) ...[
+              const SizedBox(height: 10),
+              _card(
+                child: ValueListenableBuilder<String?>(
+                  valueListenable: s.icon,
+                  builder: (context, cur, _) => Row(children: [
+                    ClipRRect(borderRadius: BorderRadius.circular(9), child: Image.asset('assets/alt_icons/${Supporter.snow.$3}.png', width: 40, height: 40)),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        T('Yılbaşı simgesi', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                        SizedBox(height: 2),
+                        T('3 Ocak\'tan sonra önceki simgen geri gelir.', style: TextStyle(fontSize: 12.5, height: 1.35, color: Color(0x8CF5F5F7))),
+                      ]),
+                    ),
+                    const SizedBox(width: 10),
+                    CupertinoSwitch(
+                      value: cur == Supporter.snow.$1,
+                      activeTrackColor: const Color(0xFF34C759),
+                      onChanged: (v) async {
+                        HapticFeedback.selectionClick();
+                        final ok = await s.setSnow(v);
+                        if (!ok && context.mounted) iosToast(context, 'Simge değiştirilemedi.');
+                      },
+                    ),
+                  ]),
+                ),
+              ),
+            ],
 
             _head(tx('RENK TEMASI')),
             _card(

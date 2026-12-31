@@ -255,31 +255,61 @@ void main() {
       expect(s.icon.value, isNull);
     });
 
-    test('yalnızca o günlerde, yılda bir kez sorulur', () async {
+    Future<void> ios(Future<void> Function() f) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       try {
-        expect(s.askSnow, isTrue);
-        await s.snowAsked();
-        expect(s.askSnow, isFalse);
-        s.clock = () => DateTime(2028, 1, 2);
-        expect(s.askSnow, isFalse, reason: 'aynı yılbaşı');
-        s.clock = () => DateTime(2028, 12, 24);
-        expect(s.askSnow, isTrue);
-        s.clock = () => DateTime(2028, 12, 23);
-        expect(s.askSnow, isFalse);
-        expect(s.shownIcons.any((i) => i.$1 == kar), isFalse);
+        await f();
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
+    }
+
+    test('o günlerde kendiliğinden gelir, varsayılana dönene o yıl yeniden gelmez', () => ios(() async {
+          s.clock = () => DateTime(2027, 12, 23, 23);
+          await s.startSeason();
+          expect(s.icon.value, isNull);
+          s.clock = () => yilbasi;
+          await s.startSeason();
+          expect(s.icon.value, kar);
+          await s.setIcon(null);
+          s.clock = () => DateTime(2028, 1, 2);
+          await s.startSeason();
+          expect(s.icon.value, isNull, reason: 'aynı yılbaşı');
+          s.clock = () => DateTime(2028, 12, 24);
+          await s.startSeason();
+          expect(s.icon.value, kar);
+        }));
+
+    test('paketten simge seçmiş olana dokunmaz', () => ios(() async {
+          s.unlocked.value = true;
+          await s.setIcon('AppIcon-Gece');
+          await s.startSeason();
+          expect(s.icon.value, 'AppIcon-Gece');
+          expect(await s.setSnow(true), isTrue);
+          expect(s.icon.value, kar);
+          expect(await s.setSnow(false), isTrue);
+          expect(s.icon.value, 'AppIcon-Gece');
+        }));
+
+    test('anahtarı kapatan sonraki yıl da görmez', () => ios(() async {
+          await s.startSeason();
+          await s.setSnow(false);
+          expect(s.icon.value, isNull);
+          s.clock = () => DateTime(2028, 12, 26);
+          await s.startSeason();
+          expect(s.icon.value, isNull);
+        }));
+
+    test('Android\'de denenmez', () async {
+      await s.startSeason();
+      expect(icons, isEmpty);
     });
 
-    testWidgets('soru açılır, Kullan simgeyi değiştirir', (t) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    testWidgets('Ayarlar\'daki anahtar; o günler dışında görünmez', (t) async {
       t.view.devicePixelRatio = 2;
       t.view.physicalSize = const Size(780, 1688);
       addTearDown(t.view.reset);
       final key = GlobalKey();
-      late BuildContext ctx;
       await t.pumpWidget(RepaintBoundary(
         key: key,
         child: CupertinoApp(
@@ -291,10 +321,7 @@ void main() {
             textTheme: CupertinoTextThemeData(
                 textStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, letterSpacing: -.1, color: Color(0xFFF5F5F7))),
           ),
-          home: Builder(builder: (c) {
-            ctx = c;
-            return const SupporterScreen(beta: false);
-          }),
+          home: const SupporterScreen(beta: false),
         ),
       ));
       await t.pump();
@@ -311,18 +338,17 @@ void main() {
         });
       }
 
-      await shot('kar-ayarlar');
-      unawaited(askSnowIcon(ctx));
+      expect(find.text('Yılbaşı simgesi'), findsOneWidget);
+      await t.tap(find.byType(CupertinoSwitch).first);
       await t.pump();
-      await t.pump(const Duration(milliseconds: 600));
-      expect(find.text('Yılbaşı simgesini kullanmak ister misin?'), findsOneWidget);
-      await shot('kar-soru');
-      await t.tap(find.text('Kullan'));
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: 400));
       expect(s.icon.value, kar);
-      expect(s.askSnow, isFalse);
-      debugDefaultTargetPlatformOverride = null;
+      await shot('kar-ayarlar');
+      s.clock = () => sonra;
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(const CupertinoApp(home: SupporterScreen(beta: false)));
+      await t.pump();
+      expect(find.text('Yılbaşı simgesi'), findsNothing);
     });
   });
 
