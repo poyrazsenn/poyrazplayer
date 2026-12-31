@@ -1,6 +1,6 @@
 """Duyuru günü uçtan uca denemesi: gerçek bir Jellyfin (docker, localhost:8096) + eklentinin deneme derlemesi.
 Bildirimler gerçek geçide değil, buradaki sahte geçide gelir. Yalnızca CI'da, geçici sunucuda çalışır."""
-import datetime as dt, json, subprocess, sys, threading, time, urllib.request
+import datetime as dt, json, subprocess, sys, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 U = "http://localhost:8096"
@@ -167,4 +167,40 @@ print("✓ kullanıcı başına tek bildirim")
 log = subprocess.run("docker logs jf 2>&1", shell=True, capture_output=True, text=True).stdout
 assert log.count("is now available") == 1, "kilit etiketi geri gelmemeli"
 print("✓ kilit bir kez açıldı")
+print("— günü gelmiş dizi duyurusunun üstüne yeni sezon —")
+A("POST", "/Library/VirtualFolders?name=Diziler&collectionType=tvshows&refreshLibrary=true",
+  {"LibraryOptions": {"PathInfos": [{"Path": "/dizi"}], "EnableInternetProviders": False}})
+
+
+def eps(n=None):
+    q = "/Items?Recursive=true&IncludeItemTypes=Episode"
+    return sorted((x["ParentIndexNumber"], x["IndexNumber"]) for x in
+                  (K(n, "GET", q + f"&userId={kids[n][1]}") if n else A("GET", q + f"&userId={uid}"))["Items"])
+
+
+wait("iki bölüm kütüphanede", lambda: eps() == [(1, 1), (1, 2)])
+dizi = {"TmdbId": 900010, "Kind": "tv", "Title": "Deneme Dizi", "Year": 2023}
+A("POST", "/PoyrazTema/Announce", {**dizi, "Date": today, "HideSeasons": [1]})
+wait("ilk sezon açıldı", lambda: any(x["TmdbId"] == 900010 for x in td()))
+r = A("POST", "/PoyrazTema/Announce", {**dizi, "Date": tomorrow, "Note": "2. sezon", "HideSeasons": []})
+assert r["Open"] == 2 and r["HiddenSeasons"] == [], r
+time.sleep(15)
+assert eps("izleyen") == [(1, 1), (1, 2)], ("açılmış bölümler kapanmamalı", eps("izleyen"))
+x = next(x for x in up() if x["TmdbId"] == 900010)
+assert x["SeriesId"] and x["Date"] == tomorrow and x["Note"] == "2. sezon", x
+assert any(x["TmdbId"] == 900010 for x in td()), "ilk sezon Bugün yayında'da kalmalı"
+print("✓ yeni sezon duyuruldu, ilk sezon açık")
+try:
+    A("POST", "/PoyrazTema/Announce", {**dizi, "Date": tomorrow})
+    sys.exit("HATA: bekleyen duyurunun üstüne ikincisi eklenmemeli")
+except urllib.error.HTTPError as e:
+    m = e.read().decode()
+    assert e.code == 400 and "duyurusu zaten var" in json.loads(m), m
+print("✓ bekleyen duyuruda uyarı")
+D = "/tmp/dizi/Deneme Dizi (2023) [tmdbid-900010]"
+subprocess.run(["mkdir", "-p", D + "/Season 02"], check=True)
+subprocess.run(["cp", D + "/Season 01/Deneme Dizi S01E01.mp4", D + "/Season 02/Deneme Dizi S02E01.mp4"], check=True)
+A("POST", "/Library/Refresh")
+wait("yeni bölüm geldi", lambda: (2, 1) in eps())
+wait("yeni bölüm gününe kadar gizli", lambda: eps("izleyen") == [(1, 1), (1, 2)])
 print("TAMAM")

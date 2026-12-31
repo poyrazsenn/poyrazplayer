@@ -38,7 +38,9 @@ jobs:
           mk /tmp/media "Deneme Bir (2020) [tmdbid-900001]"
           mk /tmp/media "Deneme Iki (2021) [tmdbid-900002]"
           mk /tmp/hazir "Deneme Uc (2022) [tmdbid-900003]"
-          docker run -d --name jf -p 8096:8096 -v /tmp/jfcfg:/config -v /tmp/media:/media:ro jellyfin/jellyfin:latest
+          D="/tmp/dizi/Deneme Dizi (2023) [tmdbid-900010]"; mkdir -p "$D/Season 01"
+          for e in 1 2; do cp "/tmp/media/Deneme Bir (2020) [tmdbid-900001]/Deneme Bir (2020) [tmdbid-900001].mp4" "$D/Season 01/Deneme Dizi S01E0$e.mp4"; done
+          docker run -d --name jf -p 8096:8096 -v /tmp/jfcfg:/config -v /tmp/media:/media:ro -v /tmp/dizi:/dizi:ro jellyfin/jellyfin:latest
       - name: Dene
         run: python3 -u tool/test_announce.py
       - name: Sunucu günlüğü
