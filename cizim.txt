@@ -1,0 +1,1336 @@
+12-31 12:55:41.900  3419  3433 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:41.900  3419  3433 D EGL_emulation: eglCreateContext: 0x7c0e2cdf87e0: maj 3 min 0 rcv 3
+12-31 12:55:41.900  3419  3433 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf87e0: ver 3 0 (tinfo 0x7c0e24d7dbc0)
+12-31 12:55:42.745  3419  3432 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e26844720, tid 3432
+12-31 12:55:42.777  3419  3432 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:42.781  3419  3432 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:42.781  3419  3432 D EGL_emulation: eglCreateContext: 0x7c0e26844900: maj 3 min 0 rcv 3
+12-31 12:55:42.786  3419  3432 D EGL_emulation: eglMakeCurrent: 0x7c0e26844900: ver 3 0 (tinfo 0x7c0e2680dfc0)
+12-31 12:55:44.710  2944  3300 D EGL_emulation: eglMakeCurrent: 0xdafb43e0: ver 3 0 (tinfo 0xdc7109f0)
+12-31 12:55:44.714  2857  3104 D EGL_emulation: eglMakeCurrent: 0x7c0e16928440: ver 3 0 (tinfo 0x7c0e168db780)
+12-31 12:55:45.055  4171  4171 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e2cdf7020, tid 4171
+12-31 12:55:45.060  4171  4171 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:45.065  4171  4171 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:45.065  4171  4171 D EGL_emulation: eglCreateContext: 0x7c0e2cdf7340: maj 3 min 0 rcv 3
+12-31 12:55:45.065  4171  4171 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:45.066  4171  4171 D EGL_emulation: eglCreateContext: 0x7c0e2cdf73e0: maj 3 min 0 rcv 3
+12-31 12:55:45.068  4171  4211 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e2cdf7520, tid 4211
+12-31 12:55:45.075  4171  4211 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:45.076  4171  4211 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf73e0: ver 3 0 (tinfo 0x7c0e269353c0)
+12-31 12:55:45.262  4171  4223 I OpenGLRenderer: Initialized EGL, version 1.4
+12-31 12:55:45.262  4171  4223 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e2cdf84c0, tid 4223
+12-31 12:55:45.339  4171  4223 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:45.340  4171  4223 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:45.340  4171  4223 D EGL_emulation: eglCreateContext: 0x7c0e2cdf8e20: maj 3 min 0 rcv 3
+12-31 12:55:45.341  4171  4223 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf8e20: ver 3 0 (tinfo 0x7c0e23381580)
+12-31 12:55:45.383  4171  4223 D HostConnection: createUnique: call
+12-31 12:55:45.384  4171  4223 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e24c76180, tid 4223
+12-31 12:55:45.425  4171  4223 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:45.425  4171  4223 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:55:45.434  4171  4206 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e2cdf7840, tid 4206
+12-31 12:55:45.484  4171  4206 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:45.485  4171  4206 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7340: ver 3 0 (tinfo 0x7c0e232973a0)
+12-31 12:55:45.495  4171  4206 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:45.495  4171  4206 D EGL_emulation: eglCreateContext: 0x7c0e2cdf7980: maj 3 min 0 rcv 3
+12-31 12:55:45.495  4171  4206 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7980: ver 3 0 (tinfo 0x7c0e232973a0)
+12-31 12:55:45.497  4171  4206 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7340: ver 3 0 (tinfo 0x7c0e232973a0)
+12-31 12:55:45.511  4171  4206 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7340: ver 3 0 (tinfo 0x7c0e232973a0)
+12-31 12:55:45.536  4221  4221 D HostConnection: createUnique: call
+12-31 12:55:45.536  4221  4221 D HostConnection: HostConnection::get() New Host Connection established 0x7100bf841640, tid 4221
+12-31 12:55:45.636  4221  4221 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:45.636  4221  4221 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:55:45.646  2544  3132 I CheckinCompat: Done disabling old GoogleServicesFramework version [CONTEXT service_id=130 ]
+12-31 12:55:46.293  4171  4223 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf8e20: ver 3 0 (tinfo 0x7c0e23381580)
+12-31 12:55:46.294  4171  4223 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 1 2
+12-31 12:55:46.613  4171  4206 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 1 0
+12-31 12:55:47.884  3419  3432 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:47.884  3419  3432 D EGL_emulation: eglCreateContext: 0x7c0e26845620: maj 3 min 0 rcv 3
+12-31 12:55:47.885  3419  3432 D EGL_emulation: eglMakeCurrent: 0x7c0e26845620: ver 3 0 (tinfo 0x7c0e2680dfc0)
+12-31 12:55:50.182  3419  3870 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e2cdf78e0, tid 3870
+12-31 12:55:50.184  3419  3870 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:50.186  3419  3870 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:50.186  3419  3870 D EGL_emulation: eglCreateContext: 0x7c0e2cdf7980: maj 3 min 0 rcv 3
+12-31 12:55:50.187  3419  3870 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7980: ver 3 0 (tinfo 0x7c0e2ccf3fe0)
+12-31 12:55:52.696  3419  4306 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e268458a0, tid 4306
+12-31 12:55:52.704  3419  4306 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:52.713  3419  4306 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:52.713  3419  4306 D EGL_emulation: eglCreateContext: 0x7c0e268459e0: maj 3 min 0 rcv 3
+12-31 12:55:52.713  3419  4306 D EGL_emulation: eglMakeCurrent: 0x7c0e268459e0: ver 3 0 (tinfo 0x7c0e269ed1a0)
+12-31 12:55:53.520  3419  3494 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e2cdf7520, tid 3494
+12-31 12:55:53.522  3419  3494 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:53.525  3419  3494 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:53.525  3419  3494 D EGL_emulation: eglCreateContext: 0x7c0e2cdf7660: maj 3 min 0 rcv 3
+12-31 12:55:53.527  3419  3494 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7660: ver 3 0 (tinfo 0x7c0e2ccf3900)
+12-31 12:55:55.730  4461  4461 D HostConnection: createUnique: call
+12-31 12:55:55.730  4461  4461 D HostConnection: HostConnection::get() New Host Connection established 0x7219d9a41640, tid 4461
+12-31 12:55:55.733  4461  4461 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:55.733  4461  4461 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:55:58.299  2885  4548 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e13017fe0, tid 4548
+12-31 12:55:58.340  2885  4548 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:58.431  2885  4548 I OpenGLRenderer: Initialized EGL, version 1.4
+12-31 12:55:58.451  2885  4548 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:55:58.451  2885  4548 D EGL_emulation: eglCreateContext: 0x7c0e13018260: maj 3 min 0 rcv 3
+12-31 12:55:58.480  2885  4548 D EGL_emulation: eglMakeCurrent: 0x7c0e13018260: ver 3 0 (tinfo 0x7c0e1301e320)
+12-31 12:55:58.839  2885  4548 D HostConnection: createUnique: call
+12-31 12:55:58.839  2885  4548 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e130184e0, tid 4548
+12-31 12:55:58.902  2885  4548 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:55:58.902  2885  4548 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:55:58.924  2885  4548 D EGL_emulation: eglMakeCurrent: 0x7c0e13018260: ver 3 0 (tinfo 0x7c0e1301e320)
+12-31 12:55:59.059  2885  4548 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 3 2
+12-31 12:56:00.235  3419  3433 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:56:00.235  3419  3433 D EGL_emulation: eglCreateContext: 0x7c0e24d18220: maj 3 min 0 rcv 3
+12-31 12:56:00.236  3419  3433 D EGL_emulation: eglMakeCurrent: 0x7c0e24d18220: ver 3 0 (tinfo 0x7c0e24d7dbc0)
+12-31 12:56:00.800  4576  4576 D HostConnection: createUnique: call
+12-31 12:56:00.803  4576  4576 D HostConnection: HostConnection::get() New Host Connection established 0x7c4341841640, tid 4576
+12-31 12:56:00.836  4576  4576 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:00.836  4576  4576 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:04.435  3419  3806 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e26844e00, tid 3806
+12-31 12:56:04.446  3419  3806 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:04.453  3419  3806 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:56:04.453  3419  3806 D EGL_emulation: eglCreateContext: 0x7c0e26844c20: maj 3 min 0 rcv 3
+12-31 12:56:04.455  3419  3806 D EGL_emulation: eglMakeCurrent: 0x7c0e26844c20: ver 3 0 (tinfo 0x7c0e268790a0)
+12-31 12:56:05.065  4652  4652 D HostConnection: createUnique: call
+12-31 12:56:05.066  4652  4652 D HostConnection: HostConnection::get() New Host Connection established 0x7a9bdf041640, tid 4652
+12-31 12:56:05.071  4652  4652 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:05.072  4652  4652 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:08.491  2885  4548 D EGL_emulation: eglMakeCurrent: 0x7c0e13018260: ver 3 0 (tinfo 0x7c0e1301e320)
+12-31 12:56:10.396  4851  4851 D HostConnection: createUnique: call
+12-31 12:56:10.396  4851  4851 D HostConnection: HostConnection::get() New Host Connection established 0x78280ca41640, tid 4851
+12-31 12:56:10.406  4851  4851 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:10.406  4851  4851 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:14.072  3419  5120 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e2cdf82e0, tid 5120
+12-31 12:56:14.080  3419  5120 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:14.082  3419  5120 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:56:14.082  3419  5120 D EGL_emulation: eglCreateContext: 0x7c0e2cdf84c0: maj 3 min 0 rcv 3
+12-31 12:56:14.119  3419  5120 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf84c0: ver 3 0 (tinfo 0x7c0e24d24ba0)
+12-31 12:56:14.515  3419  3870 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:56:14.515  3419  3870 D EGL_emulation: eglCreateContext: 0x7c0e2cdf7700: maj 3 min 0 rcv 3
+12-31 12:56:14.517  3419  3870 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7700: ver 3 0 (tinfo 0x7c0e2ccf3fe0)
+12-31 12:56:16.087  5269  5269 D HostConnection: createUnique: call
+12-31 12:56:16.087  5269  5269 D HostConnection: HostConnection::get() New Host Connection established 0x7daba9241640, tid 5269
+12-31 12:56:16.151  5269  5269 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:16.154  5269  5269 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:32.161  5684  5684 D HostConnection: createUnique: call
+12-31 12:56:32.161  5684  5684 D HostConnection: HostConnection::get() New Host Connection established 0x7dd4ce841640, tid 5684
+12-31 12:56:32.163  5684  5684 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:32.164  5684  5684 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:35.680  5732  5732 D HostConnection: createUnique: call
+12-31 12:56:35.680  5732  5732 D HostConnection: HostConnection::get() New Host Connection established 0x7fc353841640, tid 5732
+12-31 12:56:35.685  5732  5732 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:35.685  5732  5732 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:40.848  5809  5809 D HostConnection: createUnique: call
+12-31 12:56:40.849  5809  5809 D HostConnection: HostConnection::get() New Host Connection established 0x7a911e241640, tid 5809
+12-31 12:56:40.856  5809  5809 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:40.856  5809  5809 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:44.257  5851  5851 D HostConnection: createUnique: call
+12-31 12:56:44.258  5851  5851 D HostConnection: HostConnection::get() New Host Connection established 0x7a9620641640, tid 5851
+12-31 12:56:44.262  5851  5851 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:44.262  5851  5851 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:47.517  5898  5898 D HostConnection: createUnique: call
+12-31 12:56:47.518  5898  5898 D HostConnection: HostConnection::get() New Host Connection established 0x7e8bf4241640, tid 5898
+12-31 12:56:47.520  5898  5898 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:47.520  5898  5898 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:51.967  5934  5934 D HostConnection: createUnique: call
+12-31 12:56:51.967  5934  5934 D HostConnection: HostConnection::get() New Host Connection established 0x7827a4641640, tid 5934
+12-31 12:56:51.970  5934  5934 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:51.970  5934  5934 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:54.686  5961  5961 D HostConnection: createUnique: call
+12-31 12:56:54.687  5961  5961 D HostConnection: HostConnection::get() New Host Connection established 0x78b574c41640, tid 5961
+12-31 12:56:54.689  5961  5961 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:54.689  5961  5961 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:56:58.875  5996  5996 D HostConnection: createUnique: call
+12-31 12:56:58.875  5996  5996 D HostConnection: HostConnection::get() New Host Connection established 0x722328a41640, tid 5996
+12-31 12:56:58.877  5996  5996 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:56:58.877  5996  5996 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:07.934  6087  6087 D HostConnection: createUnique: call
+12-31 12:57:07.935  6087  6087 D HostConnection: HostConnection::get() New Host Connection established 0x75c6b2041640, tid 6087
+12-31 12:57:07.936  6087  6087 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:07.937  6087  6087 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:13.742  6111  6111 D HostConnection: createUnique: call
+12-31 12:57:13.743  6111  6111 D HostConnection: HostConnection::get() New Host Connection established 0x7d63faa41640, tid 6111
+12-31 12:57:13.745  6111  6111 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:13.745  6111  6111 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:18.817  6189  6189 D HostConnection: createUnique: call
+12-31 12:57:18.817  6189  6189 D HostConnection: HostConnection::get() New Host Connection established 0x7d2f6d841640, tid 6189
+12-31 12:57:18.820  6189  6189 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:18.820  6189  6189 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:21.085  6204  6204 D HostConnection: createUnique: call
+12-31 12:57:21.085  6204  6204 D HostConnection: HostConnection::get() New Host Connection established 0x764ed6a41640, tid 6204
+12-31 12:57:21.089  6204  6204 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:21.089  6204  6204 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:21.719  2885  4548 D EGL_emulation: eglMakeCurrent: 0x7c0e13018260: ver 3 0 (tinfo 0x7c0e1301e320)
+12-31 12:57:26.538  6234  6234 D HostConnection: createUnique: call
+12-31 12:57:26.538  6234  6234 D HostConnection: HostConnection::get() New Host Connection established 0x736fc2e41640, tid 6234
+12-31 12:57:26.567  6234  6234 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:26.567  6234  6234 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:27.203  2885  4548 D EGL_emulation: eglMakeCurrent: 0x7c0e13018260: ver 3 0 (tinfo 0x7c0e1301e320)
+12-31 12:57:30.060  6276  6276 D HostConnection: createUnique: call
+12-31 12:57:30.061  6276  6276 D HostConnection: HostConnection::get() New Host Connection established 0x7f3425641640, tid 6276
+12-31 12:57:30.063  6276  6276 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:30.063  6276  6276 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:36.210  6296  6296 D HostConnection: createUnique: call
+12-31 12:57:36.212  6296  6296 D HostConnection: HostConnection::get() New Host Connection established 0x7e572da41640, tid 6296
+12-31 12:57:36.215  6296  6296 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:36.215  6296  6296 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:38.900  6316  6316 D HostConnection: createUnique: call
+12-31 12:57:38.900  6316  6316 D HostConnection: HostConnection::get() New Host Connection established 0x7378b4041640, tid 6316
+12-31 12:57:38.902  6316  6316 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:38.902  6316  6316 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:41.317  6330  6330 D HostConnection: createUnique: call
+12-31 12:57:41.317  6330  6330 D HostConnection: HostConnection::get() New Host Connection established 0x7e2659241640, tid 6330
+12-31 12:57:41.320  6330  6330 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:41.320  6330  6330 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:43.637  6344  6344 D HostConnection: createUnique: call
+12-31 12:57:43.637  6344  6344 D HostConnection: HostConnection::get() New Host Connection established 0x7c62d5041640, tid 6344
+12-31 12:57:43.639  6344  6344 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:43.639  6344  6344 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:47.012  6370  6370 D HostConnection: createUnique: call
+12-31 12:57:47.013  6370  6370 D HostConnection: HostConnection::get() New Host Connection established 0x7bc08c241640, tid 6370
+12-31 12:57:47.015  6370  6370 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:47.015  6370  6370 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:54.903  6449  6449 D HostConnection: createUnique: call
+12-31 12:57:54.903  6449  6449 D HostConnection: HostConnection::get() New Host Connection established 0x7dbf7ee41640, tid 6449
+12-31 12:57:54.905  6449  6449 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:54.906  6449  6449 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:57:57.615  6463  6463 D HostConnection: createUnique: call
+12-31 12:57:57.616  6463  6463 D HostConnection: HostConnection::get() New Host Connection established 0x77b014241640, tid 6463
+12-31 12:57:57.618  6463  6463 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:57:57.618  6463  6463 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:00.315  4171  6501 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e2683d8e0, tid 6501
+12-31 12:58:00.317  4171  6501 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:00.322  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:00.322  4171  6501 D EGL_emulation: eglCreateContext: 0x7c0e2683d980: maj 3 min 0 rcv 3
+12-31 12:58:00.337  4171  6501 D EGL_emulation: eglMakeCurrent: 0x7c0e2683d980: ver 3 0 (tinfo 0x7c0e269fc200)
+12-31 12:58:00.892  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 1 0
+12-31 12:58:00.894  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 1 0
+12-31 12:58:00.895  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:00.895  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:01.240  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:01.240  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:01.280  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:01.281  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:01.457  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:01.457  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:01.480  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:01.480  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:01.584  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:01.584  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:01.647  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:01.647  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:01.728  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:01.728  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:01.820  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:01.820  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:01.891  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:01.891  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.068  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.068  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.090  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.090  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.130  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.130  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.191  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.191  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.266  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.266  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.339  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.339  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.380  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.380  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.432  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.432  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.451  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.451  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.526  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.526  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.603  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.603  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.672  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.672  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.781  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.781  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.884  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.884  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.939  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.939  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:02.998  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:02.998  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.197  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.197  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.326  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.326  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.354  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.354  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.470  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.471  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.492  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.492  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.590  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.593  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.692  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.692  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.762  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.762  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.801  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.801  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.822  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.823  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.912  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.912  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:03.935  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:03.935  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.005  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.005  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.053  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.053  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.074  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.074  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.126  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.126  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.190  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.190  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.233  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.233  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.326  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.326  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.348  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.348  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.408  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.408  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.424  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.424  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.480  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.480  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.553  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.553  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.619  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.619  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.649  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.649  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.666  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.666  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.733  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.733  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.755  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.755  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.849  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.849  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:04.886  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:04.886  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.056  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.057  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.137  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.137  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.177  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.177  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.235  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.235  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.257  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.257  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.296  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.296  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.320  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.320  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.361  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.361  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.422  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.422  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.462  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.462  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.513  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.513  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.557  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.557  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.688  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.688  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.717  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.717  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.795  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.796  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.864  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.864  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:05.897  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:05.897  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.022  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.022  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.113  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.113  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.159  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.159  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.194  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.194  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.212  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.212  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.280  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.280  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.339  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.339  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.419  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.419  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.467  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.467  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.500  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.500  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.528  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.528  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.552  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.552  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.608  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.608  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.642  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.642  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.698  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.698  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.725  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.725  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.788  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.788  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.841  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.841  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.897  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.897  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.953  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.953  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:06.976  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:06.976  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.006  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.006  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.056  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.056  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.103  6509  6509 D HostConnection: createUnique: call
+12-31 12:58:07.104  6509  6509 D HostConnection: HostConnection::get() New Host Connection established 0x77079f241640, tid 6509
+12-31 12:58:07.117  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.117  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.141  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.141  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.217  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.217  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.254  6509  6509 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:07.254  6509  6509 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:07.295  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.295  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.377  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.377  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.457  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.457  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.479  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.479  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.616  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.616  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.663  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.666  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.710  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.711  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.752  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.752  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.773  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.773  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.800  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.800  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.829  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.829  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.882  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.882  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.929  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.929  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:07.971  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:07.971  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.007  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.007  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.039  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.039  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.108  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.108  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.159  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.159  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.205  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.205  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.256  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.256  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.286  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.286  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.336  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.336  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.358  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.358  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.398  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.398  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.453  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.453  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.503  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.503  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.569  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.569  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.600  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.600  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.650  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.650  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.724  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.724  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.750  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.750  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.799  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.799  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.854  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.855  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:08.933  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:08.933  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.007  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.007  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.057  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.057  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.149  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.149  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.182  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.182  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.242  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.242  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.303  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.303  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.356  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.356  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.411  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.411  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.459  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.459  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.501  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.501  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.568  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.569  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.639  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.639  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.668  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.668  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.683  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.683  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.734  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.734  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.772  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.772  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.851  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.851  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.864  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.865  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.947  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.947  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:09.986  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:09.986  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.028  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.028  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.102  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.102  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.158  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.159  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.193  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.193  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.246  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.246  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.312  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.312  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.339  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.339  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.377  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.377  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.449  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.449  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.540  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.540  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.587  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.587  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.620  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.620  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.644  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.644  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:10.680  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:10.680  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:14.632  6524  6524 D HostConnection: createUnique: call
+12-31 12:58:14.633  6524  6524 D HostConnection: HostConnection::get() New Host Connection established 0x7a207c641640, tid 6524
+12-31 12:58:14.635  6524  6524 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:14.635  6524  6524 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:16.639  6558  6558 D HostConnection: createUnique: call
+12-31 12:58:16.639  6558  6558 D HostConnection: HostConnection::get() New Host Connection established 0x775187641640, tid 6558
+12-31 12:58:16.641  6558  6558 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:16.641  6558  6558 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:16.790  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:16.790  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.389  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.389  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.455  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.455  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.483  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.484  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.558  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.558  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.586  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.586  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.602  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.602  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.644  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.644  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.705  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.705  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.764  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.764  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.833  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.833  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:19.863  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:19.863  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.011  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.011  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.047  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.047  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.108  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.108  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.134  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.134  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.150  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.150  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.251  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.251  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.277  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.277  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.322  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.322  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.441  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.441  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.520  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.520  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.539  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.539  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.559  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.559  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.697  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.697  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.760  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.760  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.866  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.866  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.882  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.882  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:20.998  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:20.998  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.039  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.039  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.104  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.104  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.123  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.123  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.160  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.160  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.297  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.297  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.376  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.376  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.506  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.506  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.608  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.608  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.767  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.767  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.816  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.816  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.844  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.844  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.919  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.919  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:21.945  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:21.945  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.055  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.055  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.164  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.164  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.211  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.211  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.227  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.227  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.281  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.281  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.302  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.302  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.386  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.386  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.420  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.420  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.493  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.493  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.601  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.601  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.763  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.763  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.879  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.880  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.912  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.912  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:22.999  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:22.999  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.027  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.027  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.113  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.113  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.135  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.135  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.158  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.158  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.249  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.249  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.293  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.293  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.482  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.482  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.507  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.507  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.545  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.545  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.576  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.576  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.636  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.636  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.660  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.660  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.735  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.735  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.778  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.778  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.801  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.801  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.845  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.845  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.872  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.872  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.931  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.931  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:23.972  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:23.972  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.074  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.074  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.097  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.097  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.188  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.188  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.210  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.210  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.260  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.260  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.397  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.397  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.468  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.468  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.484  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.484  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.541  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.542  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.563  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.564  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.651  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.651  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.675  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.675  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.720  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.720  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.782  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.782  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.802  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.802  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.845  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.845  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.907  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.907  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:24.935  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:24.935  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.008  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.008  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.039  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.039  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.087  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.087  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.159  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.159  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.262  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.262  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.288  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.288  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.336  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.336  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.402  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.402  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.433  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.433  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.515  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.515  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.646  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.646  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.831  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.831  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.904  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.904  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:25.963  6588  6588 D HostConnection: createUnique: call
+12-31 12:58:25.965  6588  6588 D HostConnection: HostConnection::get() New Host Connection established 0x71f888641640, tid 6588
+12-31 12:58:25.983  6588  6588 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:25.983  6588  6588 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:25.998  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:25.998  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.071  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.071  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.134  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.134  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.160  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.160  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.219  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.219  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.263  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.263  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.277  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.277  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.324  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.324  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.349  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.349  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.418  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.418  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.471  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.471  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.526  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.526  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.668  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.668  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.707  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.709  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.868  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.868  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:26.937  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:26.937  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.012  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.013  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.041  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.041  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.117  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.117  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.167  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.167  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.327  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.327  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.386  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.387  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.427  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.427  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.561  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.561  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.604  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.604  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.656  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.656  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.682  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.682  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.724  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.724  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.774  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.774  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.793  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.794  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.816  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.816  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.872  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.872  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.927  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.927  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:27.976  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:27.976  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.024  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.024  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.141  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.141  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.174  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.174  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.321  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.321  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.418  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.418  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.465  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.465  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.515  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.515  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.563  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.563  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.587  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.587  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.644  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.644  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.689  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.689  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.756  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.759  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.814  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.814  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.877  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.877  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.906  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.906  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.921  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.921  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:28.991  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 12:58:28.991  4171  6501 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 12:58:31.095  6607  6607 D HostConnection: createUnique: call
+12-31 12:58:31.096  6607  6607 D HostConnection: HostConnection::get() New Host Connection established 0x71a191441640, tid 6607
+12-31 12:58:31.099  6607  6607 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:31.099  6607  6607 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:34.842  6639  6639 D HostConnection: createUnique: call
+12-31 12:58:34.843  6639  6639 D HostConnection: HostConnection::get() New Host Connection established 0x766434241640, tid 6639
+12-31 12:58:34.871  6639  6639 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:34.875  6639  6639 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:37.332  6653  6653 D HostConnection: createUnique: call
+12-31 12:58:37.332  6653  6653 D HostConnection: HostConnection::get() New Host Connection established 0x7c0f3f841640, tid 6653
+12-31 12:58:37.334  6653  6653 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:37.334  6653  6653 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:43.878  6709  6709 D HostConnection: createUnique: call
+12-31 12:58:43.878  6709  6709 D HostConnection: HostConnection::get() New Host Connection established 0x7a7233441640, tid 6709
+12-31 12:58:43.880  6709  6709 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:43.880  6709  6709 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:52.165  6714  6714 D HostConnection: createUnique: call
+12-31 12:58:52.166  6714  6714 D HostConnection: HostConnection::get() New Host Connection established 0x78e2e9e41640, tid 6714
+12-31 12:58:52.168  6714  6714 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:52.168  6714  6714 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:55.460  6728  6728 D HostConnection: createUnique: call
+12-31 12:58:55.460  6728  6728 D HostConnection: HostConnection::get() New Host Connection established 0x7e3a71441640, tid 6728
+12-31 12:58:55.463  6728  6728 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:55.463  6728  6728 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:57.677  6742  6742 D HostConnection: createUnique: call
+12-31 12:58:57.677  6742  6742 D HostConnection: HostConnection::get() New Host Connection established 0x7ee07ce41640, tid 6742
+12-31 12:58:57.679  6742  6742 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:57.679  6742  6742 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:58:59.902  6757  6757 D HostConnection: createUnique: call
+12-31 12:58:59.902  6757  6757 D HostConnection: HostConnection::get() New Host Connection established 0x751bb5a41640, tid 6757
+12-31 12:58:59.904  6757  6757 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:58:59.904  6757  6757 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:05.214  6771  6771 D HostConnection: createUnique: call
+12-31 12:59:05.215  6771  6771 D HostConnection: HostConnection::get() New Host Connection established 0x741108c41640, tid 6771
+12-31 12:59:05.217  6771  6771 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:05.217  6771  6771 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:05.818  4171  4171 I VideoOutput: deleteGlobalObjectRef: ref = 10298
+12-31 12:59:08.888  6788  6788 D HostConnection: createUnique: call
+12-31 12:59:08.889  6788  6788 D HostConnection: HostConnection::get() New Host Connection established 0x703ac1241640, tid 6788
+12-31 12:59:08.891  6788  6788 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:08.891  6788  6788 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:11.012  6802  6802 D HostConnection: createUnique: call
+12-31 12:59:11.012  6802  6802 D HostConnection: HostConnection::get() New Host Connection established 0x7b51f8841640, tid 6802
+12-31 12:59:11.014  6802  6802 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:11.015  6802  6802 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:17.961  6848  6848 D HostConnection: createUnique: call
+12-31 12:59:17.961  6848  6848 D HostConnection: HostConnection::get() New Host Connection established 0x7743d1e41640, tid 6848
+12-31 12:59:17.963  6848  6848 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:17.963  6848  6848 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:20.083  6862  6862 D HostConnection: createUnique: call
+12-31 12:59:20.083  6862  6862 D HostConnection: HostConnection::get() New Host Connection established 0x7af582841640, tid 6862
+12-31 12:59:20.086  6862  6862 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:20.086  6862  6862 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:24.072  6897  6897 D HostConnection: createUnique: call
+12-31 12:59:24.072  6897  6897 D HostConnection: HostConnection::get() New Host Connection established 0x78c215441640, tid 6897
+12-31 12:59:24.075  6897  6897 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:24.075  6897  6897 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:27.195  6911  6911 D HostConnection: createUnique: call
+12-31 12:59:27.195  6911  6911 D HostConnection: HostConnection::get() New Host Connection established 0x71acd1841640, tid 6911
+12-31 12:59:27.199  6911  6911 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:27.199  6911  6911 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:32.201  6958  6958 D HostConnection: createUnique: call
+12-31 12:59:32.201  6958  6958 D HostConnection: HostConnection::get() New Host Connection established 0x727e30441640, tid 6958
+12-31 12:59:32.203  6958  6958 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:32.203  6958  6958 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:36.267  6995  6995 D HostConnection: createUnique: call
+12-31 12:59:36.267  6995  6995 D HostConnection: HostConnection::get() New Host Connection established 0x79d80d841640, tid 6995
+12-31 12:59:36.270  6995  6995 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:36.270  6995  6995 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:43.007  7082  7082 D HostConnection: createUnique: call
+12-31 12:59:43.008  7082  7082 D HostConnection: HostConnection::get() New Host Connection established 0x7a6d5a241640, tid 7082
+12-31 12:59:43.010  7082  7082 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:43.010  7082  7082 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:47.127  7096  7096 D HostConnection: createUnique: call
+12-31 12:59:47.127  7096  7096 D HostConnection: HostConnection::get() New Host Connection established 0x7ce86c441640, tid 7096
+12-31 12:59:47.130  7096  7096 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:47.130  7096  7096 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:52.232  7124  7124 D HostConnection: createUnique: call
+12-31 12:59:52.232  7124  7124 D HostConnection: HostConnection::get() New Host Connection established 0x70538a441640, tid 7124
+12-31 12:59:52.234  7124  7124 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:52.234  7124  7124 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 12:59:56.236  7160  7160 D HostConnection: createUnique: call
+12-31 12:59:56.237  7160  7160 D HostConnection: HostConnection::get() New Host Connection established 0x79d4dac41640, tid 7160
+12-31 12:59:56.239  7160  7160 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 12:59:56.239  7160  7160 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:00.314  7185  7185 D HostConnection: createUnique: call
+12-31 13:00:00.314  7185  7185 D HostConnection: HostConnection::get() New Host Connection established 0x7a194c041640, tid 7185
+12-31 13:00:00.316  7185  7185 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:00.317  7185  7185 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:09.023  7248  7248 D HostConnection: createUnique: call
+12-31 13:00:09.023  7248  7248 D HostConnection: HostConnection::get() New Host Connection established 0x78a530441640, tid 7248
+12-31 13:00:09.025  7248  7248 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:09.025  7248  7248 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:12.431  7277  7277 D HostConnection: createUnique: call
+12-31 13:00:12.432  7277  7277 D HostConnection: HostConnection::get() New Host Connection established 0x7cc2d4441640, tid 7277
+12-31 13:00:12.434  7277  7277 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:12.434  7277  7277 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:18.355  7343  7343 D HostConnection: createUnique: call
+12-31 13:00:18.355  7343  7343 D HostConnection: HostConnection::get() New Host Connection established 0x7514b2a41640, tid 7343
+12-31 13:00:18.357  7343  7343 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:18.358  7343  7343 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:27.219  7396  7396 D HostConnection: createUnique: call
+12-31 13:00:27.219  7396  7396 D HostConnection: HostConnection::get() New Host Connection established 0x7afb34041640, tid 7396
+12-31 13:00:27.221  7396  7396 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:27.221  7396  7396 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:29.623  7412  7412 D HostConnection: createUnique: call
+12-31 13:00:29.624  7412  7412 D HostConnection: HostConnection::get() New Host Connection established 0x73be36c41640, tid 7412
+12-31 13:00:29.626  7412  7412 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:29.626  7412  7412 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:32.292  7427  7427 D HostConnection: createUnique: call
+12-31 13:00:32.292  7427  7427 D HostConnection: HostConnection::get() New Host Connection established 0x7635a0c41640, tid 7427
+12-31 13:00:32.294  7427  7427 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:32.295  7427  7427 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:35.571  7451  7451 D HostConnection: createUnique: call
+12-31 13:00:35.571  7451  7451 D HostConnection: HostConnection::get() New Host Connection established 0x7be53c641640, tid 7451
+12-31 13:00:35.574  7451  7451 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:35.574  7451  7451 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:38.975  7469  7469 D HostConnection: createUnique: call
+12-31 13:00:38.975  7469  7469 D HostConnection: HostConnection::get() New Host Connection established 0x7abad9e41640, tid 7469
+12-31 13:00:38.977  7469  7469 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:38.978  7469  7469 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:41.262  7484  7484 D HostConnection: createUnique: call
+12-31 13:00:41.263  7484  7484 D HostConnection: HostConnection::get() New Host Connection established 0x757308041640, tid 7484
+12-31 13:00:41.265  7484  7484 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:41.265  7484  7484 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:47.394  7554  7554 D HostConnection: createUnique: call
+12-31 13:00:47.395  7554  7554 D HostConnection: HostConnection::get() New Host Connection established 0x749590e41640, tid 7554
+12-31 13:00:47.396  7554  7554 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:47.397  7554  7554 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:00:51.793  7570  7570 D HostConnection: createUnique: call
+12-31 13:00:51.793  7570  7570 D HostConnection: HostConnection::get() New Host Connection established 0x7fb133241640, tid 7570
+12-31 13:00:51.796  7570  7570 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:00:51.796  7570  7570 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:01:05.543  7667  7667 D HostConnection: createUnique: call
+12-31 13:01:05.544  7667  7667 D HostConnection: HostConnection::get() New Host Connection established 0x7107d7041640, tid 7667
+12-31 13:01:05.546  7667  7667 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:01:05.546  7667  7667 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:01:08.190  7686  7686 D HostConnection: createUnique: call
+12-31 13:01:08.190  7686  7686 D HostConnection: HostConnection::get() New Host Connection established 0x7ef854441640, tid 7686
+12-31 13:01:08.192  7686  7686 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:01:08.192  7686  7686 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:01:10.861  4171  7720 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e08bea540, tid 7720
+12-31 13:01:10.861  4171  7720 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:01:10.864  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:10.864  4171  7720 D EGL_emulation: eglCreateContext: 0x7c0e08bea5e0: maj 3 min 0 rcv 3
+12-31 13:01:10.866  4171  7720 D EGL_emulation: eglMakeCurrent: 0x7c0e08bea5e0: ver 3 0 (tinfo 0x7c0e09ca2420)
+12-31 13:01:11.639  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 1 0
+12-31 13:01:11.639  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 1 0
+12-31 13:01:11.639  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:11.640  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:11.986  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:11.986  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:12.142  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:12.142  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:12.281  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:12.282  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:12.418  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:12.418  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:12.605  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:12.605  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:12.785  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:12.785  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:12.936  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:12.936  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:13.103  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:13.103  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:13.270  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:13.270  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:13.443  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:13.443  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:13.595  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:13.595  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:13.773  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:13.773  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:13.930  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:13.930  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:14.126  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:14.126  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:14.271  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:14.271  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:14.438  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:14.438  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:14.626  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:14.626  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:14.783  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:14.783  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:14.948  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:14.948  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:15.090  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:15.091  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:15.266  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:15.266  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:15.433  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:15.433  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:15.603  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:15.604  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:15.777  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:15.777  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:15.943  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:15.943  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:16.103  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:16.103  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:16.278  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:16.278  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:16.445  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:16.445  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:16.607  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:16.607  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:16.767  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:16.767  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:16.925  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:16.925  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:17.107  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:17.107  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:17.272  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:17.272  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:17.438  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:17.438  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:17.611  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:17.611  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:17.778  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:17.778  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:17.947  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:17.947  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:18.105  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:18.106  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:18.270  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:18.270  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:18.437  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:18.438  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:18.594  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:18.594  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:18.788  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:18.788  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:18.944  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:18.944  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:19.132  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:19.132  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:19.333  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:19.333  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:19.453  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:19.453  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:19.621  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:19.621  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:19.785  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:19.785  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:19.949  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:19.949  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:20.113  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:20.113  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:20.276  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:20.276  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:20.435  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:20.435  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:20.619  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:20.619  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:20.792  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:20.792  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:20.947  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:20.947  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:21.104  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:21.104  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:21.279  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:21.279  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:21.447  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:21.447  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:21.602  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:21.602  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:21.782  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:21.783  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:21.949  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:21.949  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:22.106  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:22.106  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:22.284  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:22.284  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:22.452  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:22.452  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:22.531  7733  7733 D HostConnection: createUnique: call
+12-31 13:01:22.531  7733  7733 D HostConnection: HostConnection::get() New Host Connection established 0x7c4e7de41640, tid 7733
+12-31 13:01:22.547  7733  7733 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:01:22.547  7733  7733 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:01:22.626  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:22.626  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:22.772  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:22.772  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:22.939  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:22.939  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:23.130  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:23.130  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:23.273  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:23.273  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:23.449  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:23.449  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:23.559  4171  4223 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf8e20: ver 3 0 (tinfo 0x7c0e23381580)
+12-31 13:01:23.657  2944  3300 D EGL_emulation: eglMakeCurrent: 0xdafb43e0: ver 3 0 (tinfo 0xdc7109f0)
+12-31 13:01:23.675  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:23.675  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:23.719  4171  4206 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7340: ver 3 0 (tinfo 0x7c0e232973a0)
+12-31 13:01:23.781  2857  3104 D EGL_emulation: eglMakeCurrent: 0x7c0e16928440: ver 3 0 (tinfo 0x7c0e168db780)
+12-31 13:01:23.881  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:23.881  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:24.993  2018  7760 D HostConnection: HostConnection::get() New Host Connection established 0x7c0e0f4c7c80, tid 7760
+12-31 13:01:25.013  2018  7760 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:01:25.021  2018  7760 I OpenGLRenderer: Initialized EGL, version 1.4
+12-31 13:01:25.029  2018  7760 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:25.029  2018  7760 D EGL_emulation: eglCreateContext: 0x7c0e0f4c82c0: maj 3 min 0 rcv 3
+12-31 13:01:25.056  2018  7760 D EGL_emulation: eglMakeCurrent: 0x7c0e0f4c82c0: ver 3 0 (tinfo 0x7c0e0f4e3e20)
+12-31 13:01:25.228  2018  7760 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 1 2
+12-31 13:01:25.878  4171  4206 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7340: ver 3 0 (tinfo 0x7c0e232973a0)
+12-31 13:01:25.916  4171  4206 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7340: ver 3 0 (tinfo 0x7c0e232973a0)
+12-31 13:01:25.919  2944  3300 D EGL_emulation: eglMakeCurrent: 0xdafb43e0: ver 3 0 (tinfo 0xdc7109f0)
+12-31 13:01:25.928  2857  3104 D EGL_emulation: eglMakeCurrent: 0x7c0e16928440: ver 3 0 (tinfo 0x7c0e168db780)
+12-31 13:01:25.952  4171  4223 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf8e20: ver 3 0 (tinfo 0x7c0e23381580)
+12-31 13:01:29.991  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:29.991  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:30.118  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:30.118  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:30.279  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:30.279  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:30.442  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:30.442  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:30.628  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:30.628  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:30.838  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:30.838  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:31.001  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:31.001  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:31.160  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:31.160  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:31.372  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:31.372  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:31.502  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:31.502  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:31.654  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:31.654  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:31.890  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:31.890  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:32.001  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:32.001  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:32.190  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:32.190  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:32.375  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:32.375  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:32.510  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:32.510  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:32.680  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:32.680  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:32.856  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:32.856  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:33.010  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:33.010  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:33.188  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:33.188  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:33.364  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:33.364  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:33.542  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:33.542  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:33.684  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:33.684  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:33.841  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:33.841  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:34.014  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:34.015  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:34.181  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:34.181  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:34.346  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:34.346  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:34.517  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:34.517  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:34.676  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:34.676  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:34.835  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:34.835  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:35.001  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:35.001  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:35.188  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:35.188  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:35.349  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:35.349  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:35.516  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:35.516  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:35.678  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:35.678  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:35.837  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:35.837  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:36.004  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:36.004  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:36.163  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:36.163  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:36.338  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:36.338  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:36.505  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:36.505  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:36.670  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:36.670  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:36.842  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:36.842  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:37.009  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:37.009  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:37.173  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:37.173  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:37.347  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:37.347  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:37.515  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:37.515  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:37.671  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:37.671  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:37.833  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:37.833  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:38.012  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:38.012  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:38.175  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:38.175  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:38.332  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:38.332  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:38.500  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:38.500  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:38.680  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:38.680  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:38.842  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:38.842  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:39.008  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:39.008  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:39.163  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:39.163  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:39.338  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:39.338  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:39.505  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:39.505  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:39.662  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:39.662  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:39.841  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:39.841  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:40.009  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:40.009  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:40.063  7807  7807 D HostConnection: createUnique: call
+12-31 13:01:40.066  7807  7807 D HostConnection: HostConnection::get() New Host Connection established 0x770662641640, tid 7807
+12-31 13:01:40.075  7807  7807 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:01:40.075  7807  7807 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:01:40.206  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:40.206  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:40.350  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:40.350  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:40.516  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:40.516  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:40.679  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:40.679  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:40.838  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 1 (1) 0 0
+12-31 13:01:40.838  4171  7720 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 0 0
+12-31 13:01:46.554  4171  4171 I VideoOutput: deleteGlobalObjectRef: ref = 10242
+12-31 13:01:46.849  7824  7824 D HostConnection: createUnique: call
+12-31 13:01:46.850  7824  7824 D HostConnection: HostConnection::get() New Host Connection established 0x7f63ab241640, tid 7824
+12-31 13:01:46.851  7824  7824 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:01:46.852  7824  7824 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
+12-31 13:01:50.963  2857  3104 D EGL_emulation: eglMakeCurrent: 0x7c0e16928440: ver 3 0 (tinfo 0x7c0e168db780)
+12-31 13:01:51.045  2944  3300 D EGL_emulation: eglMakeCurrent: 0xdafb43e0: ver 3 0 (tinfo 0xdc7109f0)
+12-31 13:01:51.796  4171  4206 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7340: ver 3 0 (tinfo 0x7c0e232973a0)
+12-31 13:01:51.849  2018  7760 D eglCodecCommon: setVertexArrayObject: set vao to 0 (0) 4 3
+12-31 13:01:51.890  4171  4223 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf8e20: ver 3 0 (tinfo 0x7c0e23381580)
+12-31 13:01:52.040  4171  4206 D EGL_emulation: eglMakeCurrent: 0x7c0e2cdf7340: ver 3 0 (tinfo 0x7c0e232973a0)
+12-31 13:01:55.615  7893  7893 D HostConnection: createUnique: call
+12-31 13:01:55.616  7893  7893 D HostConnection: HostConnection::get() New Host Connection established 0x7fd8b7641640, tid 7893
+12-31 13:01:55.618  7893  7893 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_YUV420_888_to_NV21 ANDROID_EMU_YUV_Cache ANDROID_EMU_sync_buffer_data ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-31 13:01:55.618  7893  7893 E eglCodecCommon: GoldfishAddressSpaceHostMemoryAllocator: ioctl_ping failed for device_type=5, ret=-1
