@@ -76,6 +76,10 @@ jobs:
           # profil fotoğrafı (image_picker)
           /usr/libexec/PlistBuddy -c "Delete :NSPhotoLibraryUsageDescription" "$P" || true
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Profil fotoğrafını seçmek için" "$P"
+          # AirPlay: telefon kilitlenince televizyondaki film sürsün
+          /usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes" "$P" || true
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" "$P"
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string audio" "$P"
           /usr/libexec/PlistBuddy -c "Delete :NSCameraUsageDescription" "$P" || true
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Profil fotoğrafı çekmek için" "$P"
           /usr/libexec/PlistBuddy -c "Delete :UIStatusBarStyle" "$P" || true

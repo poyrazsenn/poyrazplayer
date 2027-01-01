@@ -10,6 +10,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'airplay.dart';
 import 'api.dart';
 import 'downloads.dart';
 import 'hdr.dart';
@@ -101,6 +102,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
   double speed = 1;
   int openTok = 0;
 
+  // AirPlay: film televizyonda iOS'un kendi oynatıcısıyla sürer, mpv durur (bkz. airplay.dart)
+  bool cast = false;
+  bool _castNo = false; // seçili aygıt görüntü almıyor (ör. HomePod): ses oraya mpv'den gider
+  bool _bgPaused = false;
+  late final _life = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
+  Duration get _at => cast ? pos : player.state.position;
+  bool get _isOn => cast ? playing : player.state.playing;
+  bool get _castable => AirPlay.supported && !_ext && !_sync && !_castNo && AirPlay.I.route.value != null;
+
   /// Jellyfin öğesi olmayan doğrudan video (ör. duyurunun sunucuya indirilmiş fragmanı):
   /// item['_url'] oynatılır; kaldığın yer, atlama noktaları, bölümler ve altyazı arama yok.
   bool get _ext => widget.item['_url'] != null;
@@ -128,12 +138,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
     subs.addAll([
       player.stream.position.listen((p) {
+        if (cast) return;
         pos = p;
         _onPos();
       }),
-      player.stream.duration.listen((d) => dur = d),
+      player.stream.duration.listen((d) {
+        if (!cast) dur = d;
+      }),
       player.stream.playing.listen((p) {
-        if (p == playing) return;
+        if (cast || p == playing) return;
         playing = p;
         if (p && hw.isEmpty) {
           Future.delayed(const Duration(seconds: 2), () async {
@@ -148,22 +161,24 @@ class _PlayerScreenState extends State<PlayerScreen> {
         if (p) _armHide();
       }),
       player.stream.buffering.listen((b) {
+        if (cast) return;
         if (mounted) setState(() => buffering = b);
         _syncBuffer(b);
       }),
       player.stream.completed.listen((c) {
-        if (c && ready && !ended) {
+        if (c && ready && !ended && !cast) {
           ended = true;
           _onEnded();
         }
       }),
       player.stream.subtitle.listen((l) {
+        if (cast) return;
         final t = l.where((s) => s.trim().isNotEmpty).join('\n').trim();
         final v = t.isEmpty ? null : t;
         if (v != shownCue && mounted) setState(() => shownCue = v);
       }),
       player.stream.error.listen((e) {
-        if (!mounted) return;
+        if (!mounted || cast) return;
         // altyazı dosyası açılamadı: video sürsün, altyazı kapansın
         if (e.contains('/Subtitles/') || RegExp(r'\.(srt|ass|ssa|vtt|sup|sub)\b', caseSensitive: false).hasMatch(e) && !e.contains('/stream')) {
           _subFailed();
@@ -172,11 +187,28 @@ class _PlayerScreenState extends State<PlayerScreen> {
         if (!ready && err.isEmpty) setState(() => err = '${tx('Video açılamadı.')}\n\n${_redact(e)}\n\n${_info()}');
       }),
     ]);
+    _life;
+    AirPlay.I.listen();
+    AirPlay.I.route.addListener(_onRoute);
+    subs.addAll([
+      AirPlay.I.state.listen(_onCastState),
+      AirPlay.I.ended.listen((_) {
+        if (cast && ready && !ended) {
+          ended = true;
+          _onEnded();
+        }
+      }),
+      AirPlay.I.errors.listen((e) {
+        if (cast && ready) _castFail(e);
+      }),
+    ]);
     _start(widget.item, restart: widget.restart, syncTicks: (widget.item['_syncTicks'] as num?)?.toInt());
   }
 
   @override
   void dispose() {
+    _life.dispose();
+    AirPlay.I.route.removeListener(_onRoute);
     _repeat?.cancel();
     hideT?.cancel();
     repT?.cancel();
@@ -430,8 +462,132 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
+  // =================== AirPlay ===================
+  void _onRoute() {
+    if (AirPlay.I.route.value == null) _castNo = false;
+    if (!mounted || !ready || closed) return; // açılıyorsa _open sonunda bakar
+    if (_castable != cast) unawaited(_reopen());
+  }
+
+  void _onCastState(CastState s) {
+    if (!cast || !mounted || !ready) return;
+    dur = s.dur;
+    pos = s.pos;
+    final changed = playing != s.playing || buffering != s.buffering;
+    playing = s.playing;
+    buffering = s.buffering;
+    if (changed) {
+      _report('/Progress');
+      setState(() {});
+    }
+    _onPos();
+  }
+
+  /// Televizyonda açılamadı ya da koptu: film telefonda kaldığı yerden sürer
+  Future<void> _castFail(String why) async {
+    debugPrint('AirPlay: ${_redact(why)}');
+    _castNo = true;
+    if (!mounted || closed) return;
+    iosToast(context, 'Televizyona gönderilemedi, film burada sürüyor.', duration: const Duration(seconds: 3));
+    await _reopen();
+  }
+
+  Future<void> _openCast(Duration startAt, int tok) async {
+    setState(() {
+      cast = true;
+      ready = false;
+      buffering = true;
+      shownCue = null;
+      ui = true;
+      pos = startAt;
+    });
+    hideT?.cancel();
+    try {
+      await player.stop();
+    } catch (_) {}
+    // telefona sonradan inen altyazı sunucuda yok
+    final sub = subIdx != null && subIdx! < Downloads.localSub ? subIdx : null;
+    String? why;
+    try {
+      final r = await AirPlay.stream('${it!['Id']}', '${ms!['Id']}', audio: audioIdx, sub: sub);
+      if (!mounted || tok != openTok) return;
+      if (r == null) {
+        why = 'sunucu akış vermedi';
+      } else {
+        if (r.$2.isNotEmpty) sid = r.$2;
+        transcode = true; // kapanınca sunucudaki paketleme de durdurulsun
+        final first = Completer<String?>();
+        final a = AirPlay.I.errors.listen((e) => first.isCompleted ? null : first.complete(e));
+        final b = AirPlay.I.state.listen((s) {
+          if (s.ready && s.dur > Duration.zero && s.external && !first.isCompleted) first.complete(null);
+        });
+        await AirPlay.I.start(r.$1, startAt, sub: r.$3);
+        why = await first.future.timeout(const Duration(seconds: 25), onTimeout: () => 'televizyon görüntü almadı');
+        await a.cancel();
+        await b.cancel();
+      }
+    } catch (e) {
+      why = '$e';
+    }
+    if (!mounted || tok != openTok) return;
+    if (why != null) {
+      debugPrint('AirPlay: ${_redact(why)}');
+      _castNo = true;
+      if (AirPlay.I.route.value != null) {
+        iosToast(context, 'Televizyona gönderilemedi, film burada sürüyor.', duration: const Duration(seconds: 3));
+      }
+      sid = _newSid();
+      return _open(startAt);
+    }
+    ready = true;
+    setState(() => err = '');
+    _report('', at: startAt);
+    repT?.cancel();
+    repT = Timer.periodic(const Duration(seconds: 10), (_) => _report('/Progress'));
+  }
+
+  /// Arkada yalnızca televizyondaki film sürer; telefondaki durur, dönünce kaldığı yerden devam eder
+  void _onHide() {
+    if (cast || _sync || !player.state.playing) return;
+    _bgPaused = true;
+    player.pause();
+  }
+
+  void _onShow() {
+    if (!_bgPaused) return;
+    _bgPaused = false;
+    if (mounted && !cast && !closed) player.play();
+  }
+
+  @visibleForTesting
+  void togglePlayForTest() => _togglePlay();
+  @visibleForTesting
+  Future<void> reopenForTest() => _reopen();
+
+  Widget _castView() {
+    final i = it;
+    return Stack(fit: StackFit.expand, children: [
+      const ColoredBox(color: Color(0xFF000000)),
+      if (i != null) Opacity(opacity: .28, child: netImg(backdrop(i))),
+      Align(
+        alignment: const Alignment(0, -.52),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(CupertinoIcons.tv, size: 20, color: Color(0xFFFFFFFF)),
+          const SizedBox(width: 9),
+          T(tf('{n} üzerinde oynuyor', {'n': AirPlay.I.route.value ?? 'TV'}), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        ]),
+      ),
+    ]);
+  }
+
   Future<void> _open(Duration startAt) async {
     final tok = ++openTok;
+    if (_castable) return _openCast(startAt, tok);
+    if (cast) {
+      cast = false;
+      await AirPlay.I.stop();
+      if (!mounted || tok != openTok) return;
+    }
     final id = '${it!['Id']}', msId = '${ms!['Id']}';
     transcode = burn && loc == null;
     final q = 'MediaSourceId=$msId&DeviceId=${api.deviceId}&ApiKey=${api.token}&PlaySessionId=$sid';
@@ -517,6 +673,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     repT?.cancel();
     repT = Timer.periodic(const Duration(seconds: 10), (_) => _report('/Progress'));
     _armHide();
+    if (_castable) unawaited(_reopen()); // açılırken televizyon seçildi
   }
 
   // ---- Jellyfin akış sırası → mpv parça sırası (aynı dosya, aynı sıra) ----
@@ -524,6 +681,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       streams.where((s) => s['Type'] == type && s['IsExternal'] != true).toList();
 
   Future<void> _applyAudio() async {
+    if (cast) return _reopen();
     final k = _embedded('Audio').indexWhere((s) => s['Index'] == audioIdx);
     final real = player.state.tracks.audio.where((t) => t.id != 'auto' && t.id != 'no').toList();
     if (k >= 0 && k < real.length) await player.setAudioTrack(real[k]);
@@ -548,6 +706,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   Future<void> _applySub() async {
+    if (cast) return _reopen();
     if (burn || subIdx == null) {
       await player.setSubtitleTrack(SubtitleTrack.no());
       if (mounted) setState(() => shownCue = null);
@@ -648,14 +807,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _report(String kind, {Duration? at}) async {
     final i = it;
     if (i == null || !ready || _ext) return;
-    final ticks = (at ?? player.state.position).inMicroseconds * 10;
+    final ticks = (at ?? _at).inMicroseconds * 10;
     if (loc != null) Downloads.I.progress('${i['Id']}', ticks);
     final body = <String, dynamic>{
       'ItemId': i['Id'],
       'MediaSourceId': ms?['Id'],
       'PlaySessionId': sid,
       'PositionTicks': ticks,
-      'IsPaused': !player.state.playing,
+      'IsPaused': !_isOn,
       'CanSeek': true,
       'PlayMethod': transcode ? 'Transcode' : 'DirectPlay',
       if (audioIdx != null) 'AudioStreamIndex': audioIdx,
@@ -675,20 +834,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final told = _report('/Stopped');
     ready = false;
     try {
-      await player.pause();
+      cast ? await AirPlay.I.pause() : await player.pause();
     } catch (_) {}
     await told.timeout(const Duration(seconds: 2), onTimeout: () {});
     if (transcode) {
       api.delete('/Videos/ActiveEncodings?DeviceId=${api.deviceId}&PlaySessionId=$sid').catchError((_) {});
     }
     try {
+      if (cast && closed) await AirPlay.I.stop(); // bölüm değişirken televizyon bağlantısı açık kalsın
       await player.stop();
     } catch (_) {}
   }
 
   /// Sunucu tarafı gömme açılıp kapanınca akışı kaldığı yerden yeniden aç
   Future<void> _reopen() async {
-    final at = player.state.position;
+    final at = _at;
     await _report('/Stopped').timeout(const Duration(seconds: 2), onTimeout: () {});
     if (transcode) {
       api.delete('/Videos/ActiveEncodings?DeviceId=${api.deviceId}&PlaySessionId=$sid').catchError((_) {});
@@ -928,7 +1088,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _armHide() {
     hideT?.cancel();
     hideT = Timer(const Duration(seconds: 4), () {
-      if (mounted && playing && !dragging && !tracksOpen) setState(() => ui = false);
+      if (mounted && playing && !dragging && !tracksOpen && !cast) setState(() => ui = false);
     });
   }
 
@@ -940,6 +1100,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _togglePlay() {
     if (_sync) {
       player.state.playing ? SyncPlay.I.requestPause() : SyncPlay.I.requestUnpause();
+    } else if (cast) {
+      playing ? AirPlay.I.pause() : AirPlay.I.play();
     } else {
       player.playOrPause();
     }
@@ -947,7 +1109,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _seekBy(int s) {
-    var t = player.state.position + Duration(seconds: s);
+    var t = _at + Duration(seconds: s);
     if (t < Duration.zero) t = Duration.zero;
     if (dur > Duration.zero && t > dur) t = dur;
     _seekTo(t);
@@ -958,6 +1120,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _seekTo(Duration t) {
     if (_sync) {
       SyncPlay.I.requestSeek(t.inMicroseconds * 10);
+    } else if (cast) {
+      pos = t;
+      AirPlay.I.seek(t);
     } else {
       player.seek(t);
     }
@@ -1488,7 +1653,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             setState(() => tracksOpen = false);
             return _armHide();
           }
-          ui ? setState(() => ui = false) : _showUI();
+          ui && !cast ? setState(() => ui = false) : _showUI();
         },
         onDoubleTapDown: (d) => tapAt = d.localPosition,
         onDoubleTap: () => _seekBy(tapAt.dx < MediaQuery.sizeOf(context).width / 2 ? -10 : 10),
@@ -1507,6 +1672,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       )
                     : const ColoredBox(color: Color(0xFF000000)),
           ),
+          if (cast) Positioned.fill(child: _castView()),
           // birlikte izle: kaç kişi, kim katıldı
           if (_sync)
             Positioned(
@@ -1592,6 +1758,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                               T(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xB3F5F5F7), fontSize: 12)),
                           ]),
                         ),
+                        if (AirPlay.supported && !_ext && !_sync) ...[
+                          const Glass(blur: 0, radius: 24, padding: EdgeInsets.all(4), child: AirPlayButton()),
+                          const SizedBox(width: 10),
+                        ],
                         Glass(
               blur: 0,
                           radius: 24,

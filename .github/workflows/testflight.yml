@@ -88,6 +88,8 @@ jobs:
           pb "Add :NSAppTransportSecurity:NSAllowsArbitraryLoadsForMedia bool true"
           pb "Delete :CFBundleDisplayName"; pb "Add :CFBundleDisplayName string Poyraz"
           pb "Delete :NSPhotoLibraryUsageDescription"; pb "Add :NSPhotoLibraryUsageDescription string Profil fotoğrafını seçmek için"
+          # AirPlay: telefon kilitlenince televizyondaki film sürsün
+          pb "Delete :UIBackgroundModes"; pb "Add :UIBackgroundModes array"; pb "Add :UIBackgroundModes:0 string audio"
           pb "Delete :NSCameraUsageDescription"; pb "Add :NSCameraUsageDescription string Profil fotoğrafı çekmek için"
           pb "Delete :NSLocalNetworkUsageDescription"; pb "Add :NSLocalNetworkUsageDescription string Ev ağındaki Jellyfin sunucuna bağlanmak için"
           pb "Delete :UIStatusBarStyle"; pb "Add :UIStatusBarStyle string UIStatusBarStyleLightContent"

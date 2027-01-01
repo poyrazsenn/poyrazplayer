@@ -536,6 +536,8 @@ const Map<String, String> kDe = {
   'Klasik': 'Klassisch',
   'Blok': 'Block',
   'Yılbaşı': 'Neujahr',
+  '{n} üzerinde oynuyor': 'Wird auf {n} abgespielt',
+  'Televizyona gönderilemedi, film burada sürüyor.': 'Übertragung an den Fernseher fehlgeschlagen. Die Wiedergabe läuft hier weiter.',
   'Yeni yıla kalan': 'Bis zum neuen Jahr',
   'Bu gecenin filmi': 'Der Film für heute Abend',
   'Yeni yılın ilk filmi': 'Der erste Film des Jahres',

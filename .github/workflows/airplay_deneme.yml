@@ -1,0 +1,75 @@
+name: AirPlay denemesi (iPhone benzetimi)
+
+# Gerçek Jellyfin + AVPlayer. Benzetimde AirPlay aygıtı yok: televizyon seçilmiş gibi yapılır, geçiş ve akış denenir.
+on:
+  push:
+    branches: [airplay-deneme]
+    paths: ['integration_test/airplay_test.dart', 'tool/deneme/**', 'lib/player.dart', 'lib/airplay.dart', 'packages/poyraz_airplay/**', '.github/workflows/airplay_deneme.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  ornek:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python3 - <<'P'
+          s=''
+          for i in range(150):
+              s+=f"{i+1}\n00:{i//60:02d}:{i%60:02d},000 --> 00:{i//60:02d}:{i%60:02d},950\nAltyazı {i+1}\n\n"
+          open('/tmp/a.srt','w').write(s)
+          P
+          mkdir -p "/tmp/media/Dts (2020)" "/tmp/media/Hdr (2021)"
+          IN="-f lavfi -i sine=f=330:r=48000 -f lavfi -i sine=f=550:r=48000 -i /tmp/a.srt -t 150 -map 0:v -map 1:a -map 2:a -map 3:s -metadata:s:a:0 language=eng -metadata:s:a:1 language=tur -metadata:s:s:0 language=tur -disposition:s:0 default -c:s srt"
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=24 $IN -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 96 -c:a:0 dca -strict -2 -ac:a:0 6 -c:a:1 aac -ac:a:1 2 "/tmp/media/Dts (2020)/Dts (2020).mkv"
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=24 $IN -pix_fmt yuv420p10le -c:v libx265 -preset ultrafast -x265-params "log-level=error:keyint=96:colorprim=bt2020:transfer=smpte2084:colormatrix=bt2020nc:hdr10=1:repeat-headers=1" -color_primaries bt2020 -color_trc smpte2084 -colorspace bt2020nc -c:a eac3 -ac:a:0 6 -ac:a:1 2 "/tmp/media/Hdr (2021)/Hdr (2021).mkv"
+          cd /tmp/media && tar cf /tmp/media.tar . && ls -laR
+      - uses: actions/upload-artifact@v4
+        with: { name: film, path: /tmp/media.tar, retention-days: 3 }
+
+  benzetim:
+    needs: ornek
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: film, path: /tmp }
+      - name: Jellyfin
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: mkdir -p /tmp/media && tar xf /tmp/media.tar -C /tmp/media && bash tool/deneme/airplay_sunucu.sh || { tail -40 /tmp/jf.log; exit 1; }
+      - run: |
+          X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v beta | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Proje
+        run: |
+          flutter create --platforms=ios --org com.jellyplus --project-name jellyplus . >/dev/null
+          rm -f test/widget_test.dart
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
+          P=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$P" || true
+          python3 tool/gen_whats_new.py; flutter pub get
+      - name: AirPlay yolu
+        timeout-minutes: 35
+        run: |
+          U=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9] Pro \(|iPhone 1[5-9] \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -1; . /tmp/jf.env
+          TEST=integration_test/airplay_test.dart python3 -u tool/deneme/kos.py /tmp/e "$U" --dart-define=SRV=http://127.0.0.1:8096 --dart-define=JTOK=$JTOK --dart-define=JUID=$JUID --dart-define=IDS=$IDS
+      - name: Sunucu günlüğü
+        if: failure()
+        run: tail -40 /tmp/jf.log; ls -t /tmp/jfl/FFmpeg* | head -4 | while read f; do echo "== $f"; grep -E "^/.*ffmpeg|Error|error|Invalid" "$f" | cut -c1-900 | head -8; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ekran, path: /tmp/e/secilen, retention-days: 3 }
+
+  goruntu:
+    needs: benzetim
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: ekran, path: /tmp/out }
+      - run: cd /tmp/out && git init -q -b airplay-ekran && git add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "AirPlay denemesi" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" airplay-ekran

@@ -12,6 +12,7 @@ import threading
 import time
 
 out, dev, extra = sys.argv[1], sys.argv[2], sys.argv[3:]
+TEST = os.environ.get('TEST', 'integration_test/oynatici_test.dart')
 APP = 'com.jellyplus.jellyplus'
 os.makedirs(f'{out}/secilen', exist_ok=True)
 shots, marks, stop = [], [], threading.Event()
@@ -41,7 +42,7 @@ def logs():
 
 
 def attempt():
-    p = subprocess.Popen(['flutter', 'test', '-r', 'expanded', 'integration_test/oynatici_test.dart', '-d', dev, *extra],
+    p = subprocess.Popen(['flutter', 'test', '-r', 'expanded', TEST, '-d', dev, *extra],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
     q = queue.Queue()
     threading.Thread(target=lambda: [q.put(l) for l in p.stdout] and None or q.put(None), daemon=True).start()

@@ -537,6 +537,8 @@ D = {
 "Neon": ("Neon", "Neon"),
 "Blok": ("Block", "Block"),
 "Yılbaşı": ("New Year", "Neujahr"),
+"{n} üzerinde oynuyor": ("Playing on {n}", "Wird auf {n} abgespielt"),
+"Televizyona gönderilemedi, film burada sürüyor.": ("Couldn't send it to the TV. Playback continues here.", "Übertragung an den Fernseher fehlgeschlagen. Die Wiedergabe läuft hier weiter."),
 "Yeni yıla kalan": ("Until the new year", "Bis zum neuen Jahr"),
 "Bu gecenin filmi": ("Tonight's movie", "Der Film für heute Abend"),
 "Yeni yılın ilk filmi": ("First movie of the year", "Der erste Film des Jahres"),

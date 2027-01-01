@@ -536,6 +536,8 @@ const Map<String, String> kEn = {
   'Klasik': 'Classic',
   'Blok': 'Block',
   'Yılbaşı': 'New Year',
+  '{n} üzerinde oynuyor': 'Playing on {n}',
+  'Televizyona gönderilemedi, film burada sürüyor.': 'Couldn\'t send it to the TV. Playback continues here.',
   'Yeni yıla kalan': 'Until the new year',
   'Bu gecenin filmi': 'Tonight\'s movie',
   'Yeni yılın ilk filmi': 'First movie of the year',
