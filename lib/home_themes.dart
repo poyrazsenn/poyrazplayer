@@ -89,7 +89,7 @@ List<J> mixLatest(List<List<J>> lat, {int limit = 18}) {
 // ───────────────────────────── Ortak parçalar ─────────────────────────────
 
 /// Yapımın logosu; yoksa adı
-Widget _logo(J it, {required double h, required double size, Alignment align = Alignment.center}) {
+Widget itemLogo(J it, {required double h, required double size, Alignment align = Alignment.center}) {
   final center = align.x == 0;
   final name = Align(
     alignment: align,
@@ -511,7 +511,7 @@ class _VitrinHeroState extends State<VitrinHero> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 460),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        _logo(it, h: wide ? 120 : 92, size: 40, align: Alignment.bottomCenter),
+                        itemLogo(it, h: wide ? 120 : 92, size: 40, align: Alignment.bottomCenter),
                         const SizedBox(height: 12),
                         Text(meta,
                             maxLines: 1,
@@ -637,7 +637,7 @@ class TodayFeed extends StatelessWidget {
       height: wide ? 420 : 430,
       over: left.isEmpty ? '' : tf('{t} kaldı', {'t': left}),
       title: 'Kaldığın yerden devam',
-      logo: _logo(it, h: 70, size: 34, align: Alignment.bottomLeft),
+      logo: itemLogo(it, h: 70, size: 34, align: Alignment.bottomLeft),
       sub: it['Type'] == 'Episode' && it['IndexNumber'] != null && name.isNotEmpty ? '${resumeWhere(it)}: $name' : resumeWhere(it),
       progress: resumePct(it),
       onTap: () => openItem(c, it),
@@ -693,7 +693,7 @@ class TodayFeed extends StatelessWidget {
       height: wide ? 420 : 430,
       over: today ? tx('Yeni eklendi') : _addedLine(it),
       title: today ? 'Bugün yayında' : 'Arşivine yeni geldi',
-      logo: _logo(it, h: 70, size: 34, align: Alignment.bottomLeft),
+      logo: itemLogo(it, h: 70, size: 34, align: Alignment.bottomLeft),
       sub: [
         if (ep) resumeWhere(it) else tx(series ? 'Dizi' : 'Film'),
         if (time.isNotEmpty) time,
@@ -940,6 +940,16 @@ class _PreviewPainter extends CustomPainter {
         box(0, 1, 20, 5, .9, 2);
         box(0, 11, w, 31, .4, 5);
         box(0, 46, w, 18, .4, 5);
+      case 'yilbasi': // ışıklar, çamlar, kart
+        for (var i = 0; i < 5; i++) {
+          canvas.drawCircle(Offset(m + w * (i + .5) / 5, m + 3 + (i.isOdd ? 3 : 0)), 1.6, Paint()..color = c);
+        }
+        for (final (x, h) in [(6.0, 18.0), (16.0, 12.0), (w - 6, 18.0), (w - 16, 12.0)]) {
+          canvas.drawPath(Path()..moveTo(m + x, m + 32 - h)..lineTo(m + x + 6, m + 32)..lineTo(m + x - 6, m + 32)..close(), Paint()..color = c.withAlpha(130));
+        }
+        box(0, 33, w, 20, .6, 4);
+        box(0, 57, w / 2 - 1, 7, .4);
+        box(w / 2 + 1, 57, w / 2 - 1, 7, .4);
       case 'akis': // başlık, geniş kart, afişler, kutular
         box(0, 1, 26, 5, .9, 2);
         box(0, 11, w, 20, .4);

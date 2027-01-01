@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'announce.dart';
 import 'api.dart';
+import 'home_newyear.dart';
 import 'home_themes.dart';
 import 'home_widget.dart';
 import 'discover.dart';
@@ -36,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<List<J>> lat = []; // kütüphanelerin son eklenenleri, ne kadar eski olursa olsun
   List<List<J>> news = []; // onların gerçekten yeni olanları
   TopLists top = const TopLists();
-  List<J> soon = [], ann = [], today = [];
+  List<J> soon = [], ann = [], today = [], winter = [];
   final scrollY = ValueNotifier<double>(0);
   bool slow = false;
   Timer? _slowT;
@@ -50,7 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     resumeBus.addListener(_silent);
     L.changed.addListener(_silent); // Seerr'den gelen adlar uygulamanın dilinde
     Seerr.I.changed.addListener(_discover); // Seerr bağlandı: Top 10 hemen gelsin
-    Supporter.I.home.addListener(_theme);
+    Supporter.I.homeChanged.addListener(_theme);
   }
 
   @override
@@ -59,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
     resumeBus.removeListener(_silent);
     L.changed.removeListener(_silent);
     Seerr.I.changed.removeListener(_discover);
-    Supporter.I.home.removeListener(_theme);
+    Supporter.I.homeChanged.removeListener(_theme);
     scrollY.dispose();
     _slowT?.cancel();
     super.dispose();
@@ -185,7 +186,30 @@ class _HomeScreenState extends State<HomeScreen> {
     on(Announce.upcoming(), (v) => ann = v ?? ann);
     on(Discover.I.top10(), (v) => top = v);
     on(Discover.I.upcoming(), (v) => soon = v);
+    _winter();
   }
+
+  /// Kütüphanedeki yılbaşı ve Noel filmleri (yalnızca yılbaşı ekranında)
+  Future<void> _winter() async {
+    if (Supporter.I.homeNow != Supporter.newYearHome.$1 || winter.isNotEmpty) return;
+    final l = await safe(api.items('/Users/${api.uid}/Items?IncludeItemTypes=Movie,Series&Recursive=true&SortBy=Random&Limit=24'
+        '&Tags=${Uri.encodeQueryComponent(NewYearHero.tags.join('|'))}&Fields=$kFields'));
+    if (!mounted || l == null) return;
+    // sunucu etikete bakmadan hepsini döndürürse alakasız film "yılbaşı filmi" olmasın
+    setState(() => winter = l.where(NewYearHero.isWinter).toList());
+  }
+
+  /// Yılbaşı ekranındaki öneriler: önce yılbaşı filmleri, yoksa vitrindekiler
+  List<J> get _nightFilms {
+    bool ok(J x) => x['Type'] == 'Movie' && ((x['BackdropImageTags'] as List?) ?? const []).isNotEmpty;
+    final w = winter.where(ok).toList();
+    if (w.isNotEmpty) return w;
+    final f = feat.where(ok).toList();
+    return f.isNotEmpty ? f : feat;
+  }
+
+  /// Yılbaşı: Cam'ın sıraları, araya yılbaşı filmleri
+  List<Widget> _yilbasi() => _cam()..insert(2, Shelf('Yılbaşı filmleri', winter));
 
   static IconData _libIcon(Object? t) => t == 'movies'
       ? CupertinoIcons.film
@@ -326,13 +350,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _theme() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    _winter();
   }
 
   @override
   Widget build(BuildContext context) {
     final pad = hPad(context);
-    final theme = Supporter.I.home.value;
+    final theme = Supporter.I.homeNow;
     final content = loading
           ? (slow
               ? Center(
@@ -377,6 +403,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         'vitrin' => VitrinHero(feat),
                         'bugun' => const BigTitle('Bugün', maxWidth: TodayFeed.width),
                         'akis' => const BigTitle('Ana Sayfa'),
+                        'yilbasi' => NewYearHero(_nightFilms, scrollY: scrollY),
                         _ => HeroCarousel(feat),
                       },
                     ),
@@ -385,6 +412,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'vitrin' => _vitrin(),
                       'bugun' => _bugun(),
                       'akis' => _akis(),
+                      'yilbasi' => _yilbasi(),
                       _ => _cam(),
                     })
                       SliverToBoxAdapter(child: w),

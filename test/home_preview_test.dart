@@ -152,6 +152,16 @@ Object? answer(Uri u) {
       'relatedVideos': [{'type': 'Trailer', 'url': 'https://www.youtube.com/watch?v=deneme12345'}],
     };
   }
+  if (q['Tags'] != null) {
+    // son ikisi etiketsiz: sunucu süzmeden döndürse de "yılbaşı filmi" sayılmamalı
+    return {
+      'Items': [
+        for (final k in ['tren', 'tuz', 'vagon']) item(k)..addAll({'Tags': ['train', k == 'tuz' ? "New Year’s Eve" : 'Christmas']}),
+        item('mavi')..['Tags'] = ['sea'],
+        item('liman'),
+      ]
+    };
+  }
   if (p.endsWith('/Items/Resume')) return {'Items': [episode('kuzey', 2, 4, 'Tipi', 52), item('tren', pct: 64), episode('kar', 1, 1, 'Yola çıkış', 6)]};
   if (p.endsWith('/Views')) {
     return {
@@ -287,6 +297,66 @@ void main() {
       await shot('$t-telefon', t, const Size(375, 667), top: 20);
       await shot('$t-ipad', t, const Size(1024, 1366), top: 24);
     }
+
+    // yılbaşı ekranı: 31 Aralık'ta geri sayım, yeni yılda "Mutlu yıllar"; Cam seçili olana kendiliğinden gelir
+    final s = Supporter.I;
+    final ilk = DateTime(2027, 12, 31, 20, 14, 30), yeni = DateTime(2028, 1, 1, 13, 5);
+    s.clock = () => DateTime(2027, 12, 30, 23, 59);
+    expect(s.homeNow, isNot('yilbasi'));
+    expect(s.shownHomes.length, 4, reason: '31 Aralık\'a kadar gizli');
+    for (final (ad, saat) in [('sayim', ilk), ('kutlama', yeni)]) {
+      s.clock = () => saat;
+      await shot('yilbasi-$ad', 'yilbasi', const Size(390, 844));
+      await shot('yilbasi-$ad-ipad', 'yilbasi', const Size(1024, 1366), top: 24);
+    }
+    await shot('yilbasi-uzun', 'yilbasi', const Size(390, 1900));
+    await shot('yilbasi-se', 'yilbasi', const Size(320, 568), top: 20);
+    L.lang = 'de';
+    s.clock = () => ilk;
+    await shot('yilbasi-almanca', 'yilbasi', const Size(375, 812));
+    L.lang = 'tr';
+    await tester.runAsync(() async {
+      await s.setHome('cam');
+      expect(s.homeNow, 'cam', reason: 'elle Cam seçen o yılbaşı Cam\'da kalır');
+      await s.setHome('yilbasi');
+      expect(s.homeNow, 'yilbasi');
+      expect(Api.I.prefs.getString('homeTheme'), 'cam', reason: 'kendi seçimi bozulmaz');
+      await Api.I.prefs.remove('homeNY');
+      expect(s.homeNow, 'yilbasi', reason: 'Cam kullanana kendiliğinden gelir');
+      s.home.value = 'akis';
+      expect(s.homeNow, 'akis', reason: 'başka düzen seçmiş olana dokunulmaz');
+      s.home.value = 'cam';
+      s.clock = () => DateTime(2028, 1, 4);
+      expect(s.homeNow, 'cam');
+      await s.setHome('yilbasi');
+      expect(s.homeNow, 'cam');
+      s.clock = () => null;
+      expect(s.homeNow, 'cam', reason: 'sunucunun saati bilinmeden gelmez');
+    });
+    // gece yarısı ekran açıkken geri sayım kutlamaya döner
+    var an = DateTime(2027, 12, 31, 23, 59, 58);
+    s.clock = () => an;
+    await tester.pumpWidget(CupertinoApp(
+      theme: const CupertinoThemeData(
+        brightness: Brightness.dark,
+        textTheme: CupertinoTextThemeData(textStyle: TextStyle(fontFamily: 'Onizleme', fontSize: 14, height: 1.43, color: Color(0xFFF5F5F7))),
+      ),
+      home: const HomeScreen(),
+    ));
+    for (var i = 0; i < 25; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.text('00:00:02'), findsOneWidget);
+    expect([for (final x in tester.widgetList<Shelf>(find.byType(Shelf, skipOffstage: false))) if (x.title == 'Yılbaşı filmleri') for (final f in x.items) f['Id']], ['tren', 'tuz', 'vagon']);
+    an = DateTime(2028, 1, 1, 0, 0, 1);
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Mutlu yıllar'), findsOneWidget);
+    expect(find.text('2028'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 25));
+    s.clock = () => Api.serverNow;
 
     // yenileme sırasında sunucu koparsa ana sayfadaki satırlar kalmalı
     await tester.pumpWidget(CupertinoApp(

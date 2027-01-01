@@ -71,6 +71,39 @@ class Supporter {
     ('akis', 'Akış'),
   ];
 
+  /// Yılbaşı ana ekranı: herkese ücretsiz, 31 Aralık – 3 Ocak arasında Cam'ın yerine kendiliğinden gelir
+  static const newYearHome = ('yilbasi', 'Yılbaşı');
+
+  /// Ayarlar'da görünen ana ekranlar
+  List<(String, String)> get shownHomes => [if (season) newYearHome, ...homes];
+
+  /// O yılbaşı için Ayarlar'da yapılan seçim ("2028:1" yılbaşı, "2028:0" başka düzen). Denemede saklanmaz.
+  String? _trialPick;
+  bool _trial = false;
+  String? get _nyPick => _trial ? _trialPick : Api.I.prefs.getString('homeNY');
+
+  /// Şu an gösterilecek ana ekran. Paketten düzen seçmiş olana dokunulmaz; isterse listeden açar.
+  String get homeNow {
+    if (!season) return home.value;
+    final y = Splash.yearOf(clock()!), p = _nyPick;
+    final on = p == '$y:1' || (p != '$y:0' && home.value == 'cam');
+    return on ? newYearHome.$1 : home.value;
+  }
+
+  /// Seçim değişince artar (seçili düzen aynı kalsa da ana sayfa yenilensin)
+  final homeBus = ValueNotifier<int>(0);
+  late final Listenable homeChanged = Listenable.merge([home, homeBus]);
+
+  /// Yalnızca TestFlight: saati yeni yıla 40 saniye kalaya alır; uygulama yeniden açılınca biter
+  void tryNewYear() {
+    final y = DateTime.now().year, w = Stopwatch()..start();
+    _trial = true;
+    _trialPick = null;
+    clock = () => DateTime(y, 12, 31, 23, 59, 20).add(w.elapsed);
+    home.value = 'cam';
+    homeBus.value++;
+  }
+
   /// Seçili ana ekran teması (paket yoksa her zaman Cam)
   final home = ValueNotifier<String>('cam');
 
@@ -163,9 +196,17 @@ class Supporter {
   }
 
   Future<void> setHome(String key) async {
-    if (key != 'cam' && !unlocked.value) return;
-    await Api.I.prefs.setString('homeTheme', key);
-    home.value = key;
+    final ny = key == newYearHome.$1;
+    if (ny ? !season : key != 'cam' && !unlocked.value) return;
+    if (season) {
+      final pick = '${Splash.yearOf(clock()!)}:${ny ? 1 : 0}';
+      _trial ? _trialPick = pick : await Api.I.prefs.setString('homeNY', pick);
+    }
+    if (!ny) {
+      await Api.I.prefs.setString('homeTheme', key);
+      home.value = key;
+    }
+    homeBus.value++;
   }
 
   /// iOS bir onay penceresi gösterir ("Simgesini değiştirdin"); geri dönüş: başarılı mı
@@ -503,14 +544,23 @@ class _SupporterScreenState extends State<SupporterScreen> {
             _head(tx('ANA EKRAN')),
             _card(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-              child: ValueListenableBuilder<String>(
-                valueListenable: s.home,
-                builder: (context, cur, _) => Row(children: [
-                  for (final h in Supporter.homes)
+              child: ListenableBuilder(
+                listenable: s.homeChanged,
+                builder: (context, _) {
+                  final cur = s.homeNow;
+                  bool free(String k) => k == 'cam' || k == Supporter.newYearHome.$1;
+                  return Row(children: [
+                  for (final h in s.shownHomes)
                     Expanded(
                       child: Pressable(
+                        // yalnızca TestFlight, gizli: Cam'a basılı tutunca yılbaşı ekranı denenir
+                        onLongPress: h.$1 == 'cam' && (widget.beta ?? kBeta) ? () {
+                          HapticFeedback.mediumImpact();
+                          s.tryNewYear();
+                          setState(() {});
+                        } : null,
                         onTap: () {
-                          if (h.$1 != 'cam' && !on) {
+                          if (!free(h.$1) && !on) {
                             _locked();
                             return;
                           }
@@ -529,7 +579,7 @@ class _SupporterScreenState extends State<SupporterScreen> {
                               ),
                               child: HomeThemePreview(h.$1, on: cur == h.$1),
                             ),
-                            if (h.$1 != 'cam' && !on) const Positioned(right: -4, bottom: -4, child: _Lock()),
+                            if (!free(h.$1) && !on) const Positioned(right: -4, bottom: -4, child: _Lock()),
                           ]),
                           const SizedBox(height: 6),
                           T(h.$2,
@@ -541,7 +591,8 @@ class _SupporterScreenState extends State<SupporterScreen> {
                         ]),
                       ),
                     ),
-                ]),
+                ]);
+                },
               ),
             ),
             const SizedBox(height: 12),
