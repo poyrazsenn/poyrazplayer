@@ -32,7 +32,7 @@ q('POST','/Startup/User',{'Name':'ev','Password':'deneme123'})
 q('POST','/Startup/RemoteAccess',{'EnableRemoteAccess':True,'EnableAutomaticPortMapping':False}); q('POST','/Startup/Complete')
 r=q('POST','/Users/AuthenticateByName',{'Username':'ev','Pw':'deneme123'}); t,u=r['AccessToken'],r['User']['Id']
 q('POST','/Library/VirtualFolders?name=Filmler&collectionType=movies&refreshLibrary=true&paths='+urllib.parse.quote('/tmp/media'),{'LibraryOptions':{}},t)
-it=dene(lambda:(lambda x:x if len(x)>=2 and all(m.get('MediaSources',[{}])[0].get('MediaStreams') for m in x) else None)(q('GET',f'/Users/{u}/Items?Recursive=true&IncludeItemTypes=Movie&Fields=MediaSources',t=t)['Items']))
+it=dene(lambda:(lambda x:x if len(x)>=3 and all(m.get('MediaSources',[{}])[0].get('MediaStreams') for m in x) else None)(q('GET',f'/Users/{u}/Items?Recursive=true&IncludeItemTypes=Movie&Fields=MediaSources',t=t)['Items']))
 for m in it: print(m['Name'],[(s['Type'],s['Codec']) for s in m['MediaSources'][0]['MediaStreams']])
-open('/tmp/jf.env','w').write(f'JTOK={t}\nJUID={u}\nIDS='+','.join(f"{m['Name'].split()[0]}:{m['Id']}" for m in it)+'\n')
+open('/tmp/jf.env','w').write(f'JTOK={t}\nJUID={u}\nIDS='+','.join(f"{m['MediaSources'][0]['Path'].split('/')[3].split()[0]}:{m['Id']}" for m in it)+'\n')
 P

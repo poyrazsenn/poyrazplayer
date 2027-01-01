@@ -68,9 +68,10 @@ class AirPlay {
 
   /// Apple'ın oynatıcısının açabildikleri. HEVC ve Dolby (AC3/EAC3) dönüştürülmeden geçer; DTS ve TrueHD ses AAC'ye
   /// çevrilir; metin altyazı akışın içinde gider, resim altyazı (PGS) görüntüye gömülür.
-  static const profile = {
+  /// [safe]: her televizyonun açtığı biçim (H.264 + AAC), ilk deneme açılmazsa
+  static Map<String, Object> profile({bool safe = false}) => {
     'Name': 'Poyraz AirPlay',
-    'MaxStreamingBitrate': 120000000,
+    'MaxStreamingBitrate': safe ? 20000000 : 120000000,
     'DirectPlayProfiles': <Object>[],
     'TranscodingProfiles': [
       {
@@ -78,8 +79,8 @@ class AirPlay {
         'Context': 'Streaming',
         'Protocol': 'hls',
         'Container': 'mp4',
-        'VideoCodec': 'hevc,h264',
-        'AudioCodec': 'eac3,ac3,aac',
+        'VideoCodec': safe ? 'h264' : 'hevc,h264',
+        'AudioCodec': safe ? 'aac' : 'eac3,ac3,aac',
         'MaxAudioChannels': '6',
         'MinSegments': 2,
         'BreakOnNonKeyFrames': false,
@@ -95,21 +96,21 @@ class AirPlay {
   };
 
   /// Sunucudan akış adresi: (adres, oturum kimliği, altyazı akışın içinde mi)
-  static Future<(String, String, bool)?> stream(String id, String msId, {int? audio, int? sub}) async {
+  static Future<(String, String, bool)?> stream(String id, String msId, {int? audio, int? sub, bool safe = false}) async {
     final api = Api.I;
     final r = await api.post('/Items/$id/PlaybackInfo?UserId=${api.uid}', {
       'UserId': api.uid,
       'MediaSourceId': msId,
       if (audio != null) 'AudioStreamIndex': audio,
       'SubtitleStreamIndex': sub ?? -1,
-      'MaxStreamingBitrate': 120000000,
+      'MaxStreamingBitrate': safe ? 20000000 : 120000000,
       'EnableDirectPlay': false,
       'EnableDirectStream': true,
       'EnableTranscoding': true,
       'AllowVideoStreamCopy': true,
       'AllowAudioStreamCopy': true,
       'AutoOpenLiveStream': false,
-      'DeviceProfile': profile,
+      'DeviceProfile': profile(safe: safe),
     });
     final list = (r is Map ? r['MediaSources'] as List? : null) ?? const [];
     if (list.isEmpty) return null;

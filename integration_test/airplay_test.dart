@@ -61,7 +61,7 @@ void main() {
     AirPlay.local = true;
   });
 
-  for (final film in ['Dts', 'Hdr']) {
+  for (final film in ['Dts', 'Hevc', 'Hdr']) {
     testWidgets('$film: telefondan televizyona ve geri', (t) async {
       AirPlay.I.route.value = null;
       final nav = GlobalKey<NavigatorState>();
@@ -88,7 +88,7 @@ void main() {
       await rest(t, 2500);
       var i = await AirPlay.I.info();
       say('BİLGİ $film: akış $i');
-      if (film == 'Hdr') expect('${i['codecs']}', contains('hvc1'));
+      expect('${i['codecs']}', anyOf(contains('hvc1'), contains('avc1')));
       expect((i['subs'] as List), isNotEmpty);
       expect('${i['sub']}', isNotEmpty, reason: 'altyazı seçilmedi');
       say('EKRAN $film-televizyon');

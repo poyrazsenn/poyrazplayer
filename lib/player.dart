@@ -470,7 +470,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _onCastState(CastState s) {
-    if (!cast || !mounted || !ready) return;
+    if (!cast || !mounted || !ready || !s.ready) return; // yeni akış açılırken konum 0 gelir, kaldığın yeri ezmesin
     dur = s.dur;
     pos = s.pos;
     final changed = playing != s.playing || buffering != s.buffering;
@@ -508,26 +508,40 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // telefona sonradan inen altyazı sunucuda yok
     final sub = subIdx != null && subIdx! < Downloads.localSub ? subIdx : null;
     String? why;
-    try {
-      final r = await AirPlay.stream('${it!['Id']}', '${ms!['Id']}', audio: audioIdx, sub: sub);
-      if (!mounted || tok != openTok) return;
-      if (r == null) {
-        why = 'sunucu akış vermedi';
-      } else {
-        if (r.$2.isNotEmpty) sid = r.$2;
-        transcode = true; // kapanınca sunucudaki paketleme de durdurulsun
-        final first = Completer<String?>();
-        final a = AirPlay.I.errors.listen((e) => first.isCompleted ? null : first.complete(e));
-        final b = AirPlay.I.state.listen((s) {
-          if (s.ready && s.dur > Duration.zero && s.external && !first.isCompleted) first.complete(null);
-        });
-        await AirPlay.I.start(r.$1, startAt, sub: r.$3);
-        why = await first.future.timeout(const Duration(seconds: 25), onTimeout: () => 'televizyon görüntü almadı');
-        await a.cancel();
-        await b.cancel();
+    // önce olduğu gibi (HEVC/HDR, Dolby); açılmazsa bir kez de sunucunun çevirdiği H.264 ile
+    for (final safe in [false, true]) {
+      why = null;
+      StreamSubscription? a, b;
+      var retry = false;
+      try {
+        final r = await AirPlay.stream('${it!['Id']}', '${ms!['Id']}', audio: audioIdx, sub: sub, safe: safe);
+        if (!mounted || tok != openTok) return;
+        if (r == null) {
+          why = 'sunucu akış vermedi';
+        } else {
+          if (r.$2.isNotEmpty) sid = r.$2;
+          transcode = true; // kapanınca sunucudaki paketleme de durdurulsun
+          final first = Completer<String?>();
+          a = AirPlay.I.errors.listen((e) {
+            retry = true;
+            if (!first.isCompleted) first.complete(e);
+          });
+          b = AirPlay.I.state.listen((s) {
+            if (s.ready && s.dur > Duration.zero && s.external && !first.isCompleted) first.complete(null);
+          });
+          await AirPlay.I.start(r.$1, startAt, sub: r.$3);
+          why = await first.future.timeout(Duration(seconds: safe ? 40 : 25), onTimeout: () => 'televizyon görüntü almadı');
+        }
+      } catch (e) {
+        why = '$e';
+      } finally {
+        await a?.cancel();
+        await b?.cancel();
       }
-    } catch (e) {
-      why = '$e';
+      if (!mounted || tok != openTok) return;
+      if (why == null || !retry) break;
+      debugPrint('AirPlay (${safe ? 'H.264' : 'özgün'}): ${_redact(why)}');
+      await api.post('/Sessions/Playing/Stopped', {'ItemId': it!['Id'], 'MediaSourceId': ms!['Id'], 'PlaySessionId': sid, 'PositionTicks': startAt.inMicroseconds * 10}).catchError((_) => null);
     }
     if (!mounted || tok != openTok) return;
     if (why != null) {

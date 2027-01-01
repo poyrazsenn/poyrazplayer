@@ -21,10 +21,11 @@ jobs:
               s+=f"{i+1}\n00:{i//60:02d}:{i%60:02d},000 --> 00:{i//60:02d}:{i%60:02d},950\nAltyazı {i+1}\n\n"
           open('/tmp/a.srt','w').write(s)
           P
-          mkdir -p "/tmp/media/Dts (2020)" "/tmp/media/Hdr (2021)"
+          mkdir -p "/tmp/media/Dts (2020)" "/tmp/media/Hdr (2021)" "/tmp/media/Hevc (2022)"
           IN="-f lavfi -i sine=f=330:r=48000 -f lavfi -i sine=f=550:r=48000 -i /tmp/a.srt -t 150 -map 0:v -map 1:a -map 2:a -map 3:s -metadata:s:a:0 language=eng -metadata:s:a:1 language=tur -metadata:s:s:0 language=tur -disposition:s:0 default -c:s srt"
           ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=24 $IN -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 96 -c:a:0 dca -strict -2 -ac:a:0 6 -c:a:1 aac -ac:a:1 2 "/tmp/media/Dts (2020)/Dts (2020).mkv"
           ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=24 $IN -pix_fmt yuv420p10le -c:v libx265 -preset ultrafast -x265-params "log-level=error:keyint=96:colorprim=bt2020:transfer=smpte2084:colormatrix=bt2020nc:hdr10=1:repeat-headers=1" -color_primaries bt2020 -color_trc smpte2084 -colorspace bt2020nc -c:a eac3 -ac:a:0 6 -ac:a:1 2 "/tmp/media/Hdr (2021)/Hdr (2021).mkv"
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=24 $IN -pix_fmt yuv420p -c:v libx265 -preset ultrafast -x265-params "log-level=error:keyint=96:repeat-headers=1" -c:a aac -ac:a:0 6 -ac:a:1 2 "/tmp/media/Hevc (2022)/Hevc (2022).mkv"
           cd /tmp/media && tar cf /tmp/media.tar . && ls -laR
       - uses: actions/upload-artifact@v4
         with: { name: film, path: /tmp/media.tar, retention-days: 3 }
@@ -52,6 +53,10 @@ jobs:
           P=ios/Runner/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$P" || true
           python3 tool/gen_whats_new.py; flutter pub get
+      - name: Aynı akışlar Mac'in oynatıcısında
+        timeout-minutes: 6
+        continue-on-error: true
+        run: . /tmp/jf.env; export JTOK JUID IDS; python3 tool/deneme/airplay_mac.py
       - name: AirPlay yolu
         timeout-minutes: 35
         run: |
