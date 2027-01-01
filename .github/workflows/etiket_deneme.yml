@@ -1,0 +1,64 @@
+name: Yılbaşı filmleri sorgusu (gerçek Jellyfin)
+
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - '.github/workflows/etiket_deneme.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Filmler ve sunucu
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          mk() { mkdir -p "/tmp/media/$1"; ffmpeg -loglevel error -f lavfi -i testsrc=s=320x180:r=10 -t 5 -pix_fmt yuv420p "/tmp/media/$1/$1.mp4"; echo "<movie><title>$2</title><lockdata>true</lockdata><tag>deneme</tag><tag>$3</tag></movie>" > "/tmp/media/$1/movie.nfo"; }
+          mk "Aaa Bir (2020)" Bir christmas
+          mk "Bbb Iki (2021)" Iki "new year's eve"
+          mk "Ccc Uc (2022)" Uc sea
+          docker run -d --name jf -p 8096:8096 -v /tmp/media:/media:ro jellyfin/jellyfin:latest
+      - name: Sorgu
+        run: |
+          python3 - <<'PY'
+          import json, re, sys, time, urllib.parse, urllib.request
+          U = 'http://localhost:8096'
+          def req(m, p, tok='', body=None):
+              a = 'MediaBrowser Client="x", Device="x", DeviceId="x", Version="1"' + (f', Token="{tok}"' if tok else '')
+              r = urllib.request.Request(U + p, method=m, data=None if body is None else json.dumps(body).encode(), headers={'Authorization': a, 'Content-Type': 'application/json'})
+              with urllib.request.urlopen(r, timeout=60) as x:
+                  raw = x.read()
+                  return json.loads(raw) if raw else None
+          for _ in range(60):
+              try:
+                  if req('GET', '/System/Info/Public').get('Version'): break
+              except Exception: pass
+              time.sleep(2)
+          for _ in range(20):
+              try:
+                  req('GET', '/Startup/User'); break
+              except Exception: time.sleep(2)
+          req('POST', '/Startup/Configuration', body={'UICulture': 'en-US', 'MetadataCountryCode': 'US', 'PreferredMetadataLanguage': 'en'})
+          req('POST', '/Startup/User', body={'Name': 'deneme', 'Password': 'deneme123'})
+          req('POST', '/Startup/Complete')
+          l = req('POST', '/Users/AuthenticateByName', body={'Username': 'deneme', 'Pw': 'deneme123'})
+          tok, uid = l['AccessToken'], l['User']['Id']
+          req('POST', '/Library/VirtualFolders?name=Filmler&collectionType=movies&refreshLibrary=true&paths=' + urllib.parse.quote('/media'), tok, {'LibraryOptions': {'PathInfos': [{'Path': '/media'}]}})
+          src = open('lib/home_newyear.dart').read()
+          tags = [a or b for a, b in re.findall(r"""'([^']*)'|"([^"]*)\"""", re.search(r'static const tags = \[(.*?)\];', src)[1])]
+          print('etiketler', tags)
+          for _ in range(40):
+              al = req('GET', f'/Users/{uid}/Items?Recursive=true&IncludeItemTypes=Movie&Fields=Tags', tok)['Items']
+              if len(al) == 3 and all(x.get('Tags') for x in al): break
+              time.sleep(3)
+          print([(x['Name'], x.get('Tags')) for x in al])
+          q = f'/Users/{uid}/Items?IncludeItemTypes=Movie,Series&Recursive=true&SortBy=Random&Limit=24&Tags=' + urllib.parse.quote_plus('|'.join(tags)) + '&Fields=Tags'
+          r = sorted(x['Name'] for x in req('GET', q, tok)['Items'])
+          print('sonuç', r)
+          sys.exit(0 if len(r) == 2 and not any('Uc' in x for x in r) else 1)
+          PY

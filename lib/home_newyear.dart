@@ -349,7 +349,7 @@ class _ScenePainter extends CustomPainter {
   void paint(Canvas c, Size s) {
     final w = s.width, r = Random(12);
     c.drawRect(
-        Offset.zero & s,
+        Rect.fromLTWH(0, 0, w, min(s.height, ground + 24)), // kar en alttaki kenarda tek başına: altından gece sızmasın
         Paint()
           ..shader = const LinearGradient(
             begin: Alignment.topCenter,
@@ -454,8 +454,8 @@ class _AirPainter extends CustomPainter {
       // 20 saniyede dört patlama; hareket kapalıyken biri donmuş görünür
       final still = !a.isAnimating && t == 0;
       for (final (i, x, y, r, cols) in [
-        (0, .78, .30, 84.0, const [Color(0xFFFFE0A3), Color(0xFFFFB45E)]),
-        (1, .20, .36, 66.0, const [Color(0xFFFF9DB0), Color(0xFFFFD6DC)]),
+        (0, .82, .33, 64.0, const [Color(0xFFFFE0A3), Color(0xFFFFB45E)]),
+        (1, .17, .36, 58.0, const [Color(0xFFFF9DB0), Color(0xFFFFD6DC)]),
         (2, .60, .24, 58.0, const [Color(0xFF9FD4FF), Color(0xFFE3F2FF)]),
         (3, .32, .26, 74.0, const [Color(0xFFB9F2C8), Color(0xFFFFE9B8)]),
       ]) {
