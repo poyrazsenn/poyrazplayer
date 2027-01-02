@@ -155,7 +155,7 @@ Poyraz Player kendi başına içerik sunmaz; Jellyfin sunucundaki filmleri ve di
 <details>
 <summary>Plex ya da Emby'de çalışıyor mu?</summary>
 
-Hayır, yalnızca Jellyfin. Emby desteği ileride gelebilir; Plex planlanmıyor.
+Hayır, yalnızca Jellyfin sunucularıyla çalışır.
 
 </details>
 

@@ -155,7 +155,7 @@ First look at **File info** in the player's menu: it shows whether the file play
 <details>
 <summary>Does it work with Plex or Emby?</summary>
 
-No, only Jellyfin. Emby support may come later; Plex isn't planned.
+No, it works only with Jellyfin servers.
 
 </details>
 
