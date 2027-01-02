@@ -87,7 +87,7 @@ Sunucu senin değilse adresi ve hesabını sunucuyu kuran kişiden alırsın. Se
 ### Destekçi paketi
 Poyraz Player ücretsiz ve öyle kalacak. İsteyen, Ayarlar → Geliştiriciyi destekle'den tek seferlik küçük bir ödemeyle projeye destek olabilir; karşılığında alternatif uygulama simgeleri, renk temaları ve ana ekran temaları (Vitrin, Bugün, Akış) açılır. Uygulamadaki hiçbir özellik ücretli değildir.[^yeni]
 
-[^yeni]: 4.0 ile gelir. Şu an [TestFlight betasında](#sık-sorulanlar).
+[^yeni]: 4.0 ile gelir.
 [^seerr]: Sunucuda Seerr varsa.
 [^tema]: Sunucuda [Poyraz Tema](#sunucuna-poyraz-tema-ekle) eklentisi varsa daha eksiksiz çalışır.
 [^push]: Sunucuda [Poyraz Tema](#sunucuna-poyraz-tema-ekle) eklentisi gerekir.
@@ -138,13 +138,6 @@ Poyraz Player kendi başına içerik sunmaz; Jellyfin sunucundaki filmleri ve di
 </details>
 
 <details>
-<summary>4.0 ne zaman çıkıyor?</summary>
-
-4.0 şu an TestFlight'ta beta olarak deneniyor ve 2027'nin başında App Store'a gelecek. App Store'dan kurduysan güncelleme çıkınca kendiliğinden gelir.
-
-</details>
-
-<details>
 <summary>Video açılmıyor ya da takılıyor</summary>
 
 Önce uygulamada oynatıcının menüsündeki **Dosya bilgisi**'ne bak: dosyanın doğrudan mı oynadığını, sunucuda mı dönüştürüldüğünü gösterir. Dışarıdan bağlanıyorsan sunucunun yükleme hızı yetmeyebilir; filmi indirip izlemek ya da kaliteyi 720p'ye düşürmek çoğu zaman çözer. Sorun sürerse aşağıdan bildir.
@@ -154,7 +147,7 @@ Poyraz Player kendi başına içerik sunmaz; Jellyfin sunucundaki filmleri ve di
 <details>
 <summary>Plex ya da Emby'de çalışıyor mu?</summary>
 
-Hayır, yalnızca Jellyfin. Emby desteği ileride gelebilir; Plex planlanmıyor.
+Hayır, yalnızca Jellyfin sunucularıyla çalışır.
 
 </details>
 
@@ -173,7 +166,7 @@ Her sürümde nelerin değiştiği: [Sürüm notları](RELEASE_NOTES.md)
 
 ## Gizlilik
 
-Poyraz Player geliştiriciye hiçbir veri göndermez; analiz, reklam ya da izleme kodu yoktur. Yalnızca senin Jellyfin ve Seerr sunucunla, bölüm takvimi için TVmaze ile ve afişler için TMDB ile konuşur. Ayrıntılar: [Gizlilik politikası](docs/gizlilik.md)
+Analiz, reklam ya da izleme kodu yoktur; hesabın ve izleme geçmişin yalnızca kendi sunucunda durur. Uygulama senin Jellyfin ve Seerr sunucunla, bölüm takvimi için TVmaze, afişler için TMDB, fragman açınca YouTube ve ayar dosyası için GitHub ile konuşur. Bildirimleri açarsan telefonunun Apple bildirim kimliği bildirim geçidinde saklanır; bildirimlerin içeriği saklanmaz. Ayrıntılar: [Gizlilik politikası](docs/gizlilik.md)
 
 ## Geliştiriciler için
 
