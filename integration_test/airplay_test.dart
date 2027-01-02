@@ -82,7 +82,7 @@ void main() {
       var at = pos();
       final w = Stopwatch()..start();
       AirPlay.I.route.value = 'Salon';
-      expect(await until(t, () => st.cast == true && st.ready == true && pos() > at, seconds: 45), isTrue, reason: 'geçmedi: ${st.cast} ${st.ready} $errs');
+      expect(await until(t, () => st.cast == true && st.ready == true && pos() > at, seconds: 90), isTrue, reason: 'geçmedi: ${st.cast} ${st.ready} $errs');
       say('BİLGİ $film: televizyona geçiş ${w.elapsedMilliseconds} ms, $at → ${pos()}, süre ${st.dur}');
       expect((pos() - at).inMilliseconds.abs(), lessThan(4000), reason: 'yerinden sürmedi');
       await rest(t, 2500);
@@ -112,7 +112,7 @@ void main() {
       st.subIdx = null;
       st.audioIdx = 2;
       await st.reopenForTest();
-      expect(await until(t, () => st.cast == true && pos() > at), isTrue, reason: 'ses değişince sürmedi $errs');
+      expect(await until(t, () => st.cast == true && st.ready == true && pos() > at, seconds: 90), isTrue, reason: 'ses değişince sürmedi $errs');
       expect((pos() - at).inMilliseconds.abs(), lessThan(4000));
       i = await AirPlay.I.info();
       say('BİLGİ $film: altyazısız, ikinci ses $i');
@@ -133,7 +133,7 @@ void main() {
       at = pos();
       final keep = Api.I.token;
       AirPlay.I.route.value = 'Salon';
-      await until(t, () => st.cast == true && st.ready == true);
+      await until(t, () => st.cast == true && st.ready == true, seconds: 90);
       await AirPlay.I.start('$srv/yok.m3u8', Duration.zero);
       expect(await until(t, () => st.cast == false && st.ready == true && pos() > at), isTrue, reason: 'hatadan sonra dönmedi');
       say('BİLGİ $film: hata "${errs.isEmpty ? '' : errs.last.replaceAll(keep, '…')}", sonra telefonda ${pos()}');

@@ -512,6 +512,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     for (final safe in [false, true]) {
       why = null;
       StreamSubscription? a, b;
+      Timer? noTv;
       var retry = false;
       try {
         final r = await AirPlay.stream('${it!['Id']}', '${ms!['Id']}', audio: audioIdx, sub: sub, safe: safe);
@@ -527,14 +528,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
             if (!first.isCompleted) first.complete(e);
           });
           b = AirPlay.I.state.listen((s) {
-            if (s.ready && s.dur > Duration.zero && s.external && !first.isCompleted) first.complete(null);
+            if (!s.ready || s.dur <= Duration.zero || first.isCompleted) return;
+            if (s.external) return first.complete(null);
+            // akış açıldı ama görüntü aygıta gitmiyor (ör. HomePod)
+            noTv ??= Timer(const Duration(seconds: 10), () => first.isCompleted ? null : first.complete('aygıt görüntü almadı'));
           });
           await AirPlay.I.start(r.$1, startAt, sub: r.$3);
-          why = await first.future.timeout(Duration(seconds: safe ? 40 : 25), onTimeout: () => 'televizyon görüntü almadı');
+          why = await first.future.timeout(const Duration(seconds: 60), onTimeout: () => 'sunucu akışı hazırlayamadı');
         }
       } catch (e) {
         why = '$e';
       } finally {
+        noTv?.cancel();
         await a?.cancel();
         await b?.cancel();
       }
