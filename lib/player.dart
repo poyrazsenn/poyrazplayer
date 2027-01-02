@@ -534,7 +534,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
             noTv ??= Timer(const Duration(seconds: 10), () => first.isCompleted ? null : first.complete('aygıt görüntü almadı'));
           });
           await AirPlay.I.start(r.$1, startAt, sub: r.$3);
-          why = await first.future.timeout(const Duration(seconds: 60), onTimeout: () => 'sunucu akışı hazırlayamadı');
+          why = await first.future.timeout(const Duration(seconds: 30), onTimeout: () async {
+            // arada bir akış hiç başlamıyor: aynı adres bir kez daha açılır
+            debugPrint('AirPlay: 30 sn içinde açılmadı: ${_redact(await AirPlay.I.why())}');
+            if (tok != openTok) return null;
+            await AirPlay.I.start(r.$1, startAt, sub: r.$3);
+            return first.future.timeout(const Duration(seconds: 30), onTimeout: () async => 'sunucu akışı hazırlayamadı: ${await AirPlay.I.why()}');
+          });
         }
       } catch (e) {
         why = '$e';

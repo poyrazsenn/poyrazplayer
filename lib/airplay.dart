@@ -59,6 +59,7 @@ class AirPlay {
   Future<void> play() => _ch.invokeMethod('play');
   Future<void> pause() => _ch.invokeMethod('pause');
   Future<void> seek(Duration t) => _ch.invokeMethod('seek', {'pos': t.inMilliseconds});
+  Future<String> why() async => '${await _ch.invokeMethod('why')}';
   Future<Map> info() async => await _ch.invokeMethod('info') as Map;
   Future<void> stop() async {
     try {

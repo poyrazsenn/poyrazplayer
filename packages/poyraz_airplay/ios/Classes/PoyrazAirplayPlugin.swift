@@ -49,6 +49,8 @@ public class PoyrazAirplayPlugin: NSObject, FlutterPlugin, FlutterStreamHandler 
   private func sendState() {
     guard let p = player, let i = p.currentItem else { return }
     let d = i.duration.seconds, t = p.currentTime().seconds
+    // açıldı: kare geldi, oynuyor ve istenen yerde
+    if !opened, i.status == .readyToPlay, p.timeControlStatus == .playing, t > startAt.seconds - 2 { opened = true }
     send([
       "type": "state", "pos": t.isFinite ? Int(t * 1000) : 0, "dur": d.isFinite ? Int(d * 1000) : 0,
       "playing": p.timeControlStatus != .paused, "buffering": p.timeControlStatus == .waitingToPlayAtSpecifiedRate,
@@ -81,6 +83,12 @@ public class PoyrazAirplayPlugin: NSObject, FlutterPlugin, FlutterStreamHandler 
       let t = player?.currentTime().seconds ?? 0
       stop()
       result(t.isFinite ? Int(t * 1000) : 0)
+    case "why": // açılmadıysa nerede takıldı
+      let i = player?.currentItem
+      let r = i?.loadedTimeRanges.map { "\(Int($0.timeRangeValue.start.seconds))-\(Int($0.timeRangeValue.end.seconds))" }.joined(separator: ",") ?? ""
+      let l = i?.accessLog()?.events.last
+      let e = i?.errorLog()?.events.map { "\($0.errorStatusCode) \($0.errorComment ?? "")" }.joined(separator: "; ") ?? ""
+      result("durum \(i?.status.rawValue ?? -1) hız \(player?.timeControlStatus.rawValue ?? -1) \(player?.reasonForWaitingToPlay?.rawValue ?? "") konum \(Int(player?.currentTime().seconds ?? -1)) yüklü [\(r)] istek \(l?.numberOfMediaRequests ?? 0) \(l?.numberOfBytesTransferred ?? 0) B, \(e)")
     case "info": // deneme: akışta ne var
       guard let i = player?.currentItem else { return result([:]) }
       let leg = i.asset.mediaSelectionGroup(forMediaCharacteristic: .legible)
@@ -130,7 +138,10 @@ public class PoyrazAirplayPlugin: NSObject, FlutterPlugin, FlutterStreamHandler 
         self?.failed(n.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error, item)
       },
     ]
+    // kaldığın yer baştan söylenir: yoksa sunucudan önce filmin başı, sonra orası istenir ve paketleme yeniden başlar
+    if ms > 0 { item.seek(to: startAt, toleranceBefore: .zero, toleranceAfter: .zero, completionHandler: nil) }
     p.replaceCurrentItem(with: item)
+    p.play()
   }
 
   private func statusChanged(_ i: AVPlayerItem) {
@@ -140,12 +151,8 @@ public class PoyrazAirplayPlugin: NSObject, FlutterPlugin, FlutterStreamHandler 
     if let g = i.asset.mediaSelectionGroup(forMediaCharacteristic: .legible) {
       i.select(wantSub ? g.options.first { !$0.hasMediaCharacteristic(.containsOnlyForcedSubtitles) } ?? g.options.first : nil, in: g)
     }
-    p.seek(to: startAt, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self, weak i] _ in
-      guard let self = self, let p = self.player, let i = i, p.currentItem === i else { return }
-      self.opened = true
-      p.play()
-      self.sendState()
-    }
+    p.play()
+    sendState()
   }
 
   private func failed(_ e: Error?, _ i: AVPlayerItem) {

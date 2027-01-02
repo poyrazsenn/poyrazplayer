@@ -61,6 +61,32 @@ void main() {
     AirPlay.local = true;
   });
 
+  testWidgets('art arda 10 geçiş takılmaz', (t) async {
+    AirPlay.I.route.value = null;
+    final nav = GlobalKey<NavigatorState>();
+    await t.pumpWidget(CupertinoApp(navigatorKey: nav, builder: (_, w) => PadScale(child: w!), home: const ColoredBox(color: Color(0xFF202020))));
+    nav.currentState!.push(CupertinoPageRoute(builder: (_) => PlayerScreen(item: {'Id': ids['Dts'], 'Name': 'Dts', 'Type': 'Movie'})));
+    await until(t, () => find.byType(PlayerScreen).evaluate().isNotEmpty);
+    final st = t.state(find.byType(PlayerScreen)) as dynamic;
+    expect(await until(t, () => st.pos > const Duration(seconds: 1)), isTrue);
+    final took = <int>[];
+    for (var n = 0; n < 10; n++) {
+      await st.player.seek(Duration(seconds: 15 + n * 11));
+      await until(t, () => st.pos > Duration(seconds: 15 + n * 11));
+      final at = st.pos as Duration;
+      final w = Stopwatch()..start();
+      AirPlay.I.route.value = 'Salon';
+      expect(await until(t, () => st.cast == true && st.ready == true && st.pos > at, seconds: 90), isTrue, reason: '$n. geçiş açılmadı');
+      took.add(w.elapsedMilliseconds);
+      expect((st.pos - at as Duration).inMilliseconds.abs(), lessThan(4000), reason: '$n: $at → ${st.pos}');
+      AirPlay.I.route.value = null;
+      expect(await until(t, () => st.cast == false && st.ready == true && st.pos > at), isTrue, reason: '$n. dönüş');
+    }
+    say('BİLGİ geçiş süreleri (ms): $took');
+    nav.currentState!.pop();
+    await rest(t, 2000);
+  }, timeout: const Timeout(Duration(minutes: 12)));
+
   for (final film in ['Dts', 'Hevc', 'Hdr']) {
     testWidgets('$film: telefondan televizyona ve geri', (t) async {
       AirPlay.I.route.value = null;
