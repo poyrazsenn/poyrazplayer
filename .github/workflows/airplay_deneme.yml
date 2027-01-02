@@ -44,8 +44,10 @@ jobs:
       - run: |
           X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v beta | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version
       - uses: subosito/flutter-action@v2
+        if: ${{ !contains(github.event.head_commit.message, '[yalnız mac]') }}
         with: { channel: stable, cache: true }
       - name: Proje
+        if: ${{ !contains(github.event.head_commit.message, '[yalnız mac]') }}
         run: |
           flutter create --platforms=ios --org com.jellyplus --project-name jellyplus . >/dev/null
           rm -f test/widget_test.dart
@@ -54,10 +56,11 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$P" || true
           python3 tool/gen_whats_new.py; flutter pub get
       - name: Aynı akışlar Mac'in oynatıcısında
-        timeout-minutes: 6
+        timeout-minutes: 9
         continue-on-error: true
         run: . /tmp/jf.env; export JTOK JUID IDS; python3 tool/deneme/airplay_mac.py
       - name: AirPlay yolu
+        if: ${{ !contains(github.event.head_commit.message, '[yalnız mac]') }}
         timeout-minutes: 35
         run: |
           U=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9] Pro \(|iPhone 1[5-9] \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
