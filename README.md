@@ -166,20 +166,11 @@ SideStore ile dağıtım 3.0.2 ile sona erdi; yeni sürümler yalnızca App Stor
 
 </details>
 
-## Sırada ne var
-
-| Sürüm | Planlanan |
-| --- | --- |
-| 4.1 · Seerr ve AirPlay | Seerr'e kendi hesabınla giriş, sezon seçerek isteme, AirPlay ve resim içinde resim |
-| 5.0 · Akıllı keşif | Zevkine göre öneriler, arşivinde unutulanlar, izleme geçmişinden keşif |
-| 5.1 · İzleme deneyimi | Altyazı çevirisi, çift altyazı, uyku zamanlayıcısı ve daha fazlası |
-| 5.2 · Sunucunun kontrol paneli | Sunucuyu uygulamadan yönetme: kullanıcılar, kütüphane taraması, sunucu sağlığı |
-
-Her sürümde nelerin değiştiği: [Sürüm notları](RELEASE_NOTES.md)
-
 ## Hata bildirimi ve öneriler
 
 [Issues](https://github.com/poyrazsenn/poyrazplayer/issues) sayfasından yaz. Uygulama sürümünü (Profil sayfasının en altında), iPhone/iPad modelini ve iOS sürümünü ekle. **Sunucu adresini, şifreni ya da API anahtarını paylaşma**; ekran görüntülerinde de bunları kapat.
+
+Her sürümde nelerin değiştiği: [Sürüm notları](RELEASE_NOTES.md)
 
 ## Gizlilik
 

@@ -166,20 +166,11 @@ SideStore distribution ended with 3.0.2; new versions come only from the App Sto
 
 </details>
 
-## What's next
-
-| Version | What's planned |
-| --- | --- |
-| 4.1 · Seerr and AirPlay | Signing in to Seerr with your own account, requesting single seasons, AirPlay and Picture in Picture |
-| 5.0 · Smart discovery | Suggestions based on your taste, forgotten titles in your library, discovery from your watch history |
-| 5.1 · Viewing experience | Subtitle translation, dual subtitles, a sleep timer and more |
-| 5.2 · Server control panel | Manage your server from the app: users, library scans, server health |
-
-What changed in each version: [Release notes](RELEASE_NOTES.en.md)
-
 ## Bug reports and suggestions
 
 Use the [Issues](https://github.com/poyrazsenn/poyrazplayer/issues) page. Include the app version (at the very bottom of Profile), your iPhone or iPad model and your iOS version. **Don't share your server address, password or API key**, and hide them in screenshots too.
+
+What changed in each version: [Release notes](RELEASE_NOTES.en.md)
 
 ## Privacy
 
