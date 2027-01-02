@@ -86,7 +86,20 @@ class AirPlay {
         'BreakOnNonKeyFrames': false,
       }
     ],
-    'CodecProfiles': <Object>[],
+    // HDR türleri bildirilir: sunucu listeyi doğru etiketler (PQ/HLG), H.264'e çevirirken renkleri SDR'a indirir
+    'CodecProfiles': [
+      for (final (codec, range) in const [
+        ('hevc', 'SDR|HDR10|HDR10Plus|HLG|DOVI|DOVIWithHDR10|DOVIWithHDR10Plus|DOVIWithHLG|DOVIWithSDR|DOVIWithEL|DOVIWithELHDR10Plus'),
+        ('h264', 'SDR'),
+      ])
+        {
+          'Type': 'Video',
+          'Codec': codec,
+          'Conditions': [
+            {'Condition': 'EqualsAny', 'Property': 'VideoRangeType', 'Value': range, 'IsRequired': false}
+          ],
+        },
+    ],
     'SubtitleProfiles': [
       {'Format': 'vtt', 'Method': 'Hls'},
       {'Format': 'pgssub', 'Method': 'Encode'},
