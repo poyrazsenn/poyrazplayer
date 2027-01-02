@@ -165,20 +165,11 @@ SideStore ile dağıtım 3.0.2 ile sona erdi; yeni sürümler yalnızca App Stor
 
 </details>
 
-## Sırada ne var
-
-| Sürüm | Ne getiriyor |
-| --- | --- |
-| 4.0 · Birlikte | Yukarıda 4.0 diye işaretli her şey; ayrıca uzaktan kumanda, seçtiğin cihazlara indirme, birlikte izle ve misafir hesabı |
-| 5.0 · Akıllı keşif | Zevkine göre öneriler, arşivinde unutulanlar, izleme geçmişinden keşif |
-| 5.1 · İzleme deneyimi | Altyazı çevirisi, çift altyazı, uyku zamanlayıcısı ve daha fazlası |
-| 5.2 · Sunucunun kontrol paneli | Sunucuyu uygulamadan yönetme: kullanıcılar, kütüphane taraması, sunucu sağlığı |
-
-Her sürümde nelerin değiştiği: [Sürüm notları](RELEASE_NOTES.md)
-
 ## Hata bildirimi ve öneriler
 
 [Issues](https://github.com/poyrazsenn/poyrazplayer/issues) sayfasından yaz. Uygulama sürümünü (Ayarlar'ın en altında), iPhone/iPad modelini ve iOS sürümünü ekle. **Sunucu adresini, şifreni ya da API anahtarını paylaşma**; ekran görüntülerinde de bunları kapat.
+
+Her sürümde nelerin değiştiği: [Sürüm notları](RELEASE_NOTES.md)
 
 ## Gizlilik
 
