@@ -9,7 +9,7 @@ U=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos
 curl -fsSL "$U" | tar xJ -C /tmp/ff
 xattr -cr /tmp/jf /tmp/ff || true
 J=$(find /tmp/jf -type f -name jellyfin | head -1); FF=$(find /tmp/ff -type f -name ffmpeg | head -1); chmod +x "$J" "$(dirname "$FF")"/*; codesign -s - -f "$J" 2>/dev/null || true
-(nohup env "JELLYFIN_Serilog__MinimumLevel__Override__Jellyfin.Api.Controllers=Debug" "JELLYFIN_Serilog__MinimumLevel__Override__MediaBrowser.MediaEncoding.Transcoding=Debug" "JELLYFIN_Serilog__MinimumLevel__Override__Microsoft.AspNetCore.Hosting.Diagnostics=Information" "$J" --datadir /tmp/jfd --cachedir /tmp/jfc --logdir /tmp/jfl --ffmpeg "$FF" --nowebclient >/tmp/jf.log 2>&1 &)
+(nohup "$J" --datadir /tmp/jfd --cachedir /tmp/jfc --logdir /tmp/jfl --ffmpeg "$FF" --nowebclient >/tmp/jf.log 2>&1 &)
 python3 - <<'P'
 import json,time,urllib.request,urllib.parse
 U='http://127.0.0.1:8096'
